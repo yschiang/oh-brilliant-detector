@@ -156,7 +156,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:.01em}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{padding:9px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 #score-table{font-size:13.5px}
-#score-table td:first-child,#score-table th:first-child,#committee-table td:first-child,#committee-table th:first-child,#stress-table td:first-child,#stress-table th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+#score-table td:first-child,#score-table th:first-child,table.cmp td:first-child,table.cmp th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
 .swipe-hint{display:none;font-size:13.5px;color:var(--ink-2)}
 @media (max-width:760px){.swipe-hint{display:block}}
 th{font-weight:600;font-size:13px;color:var(--ink-2)}
@@ -175,7 +175,7 @@ td.sep,th.sep{border-left:1px solid var(--line)}
 <section id="score">
   <div class="sec-head">
     <h2>成績單</h2>
-    <p class="muted">用 20 組不同的 14 天資料打分數。這 20 組在設計規則的時候沒用過，所以分數不是湊出來的。分數是這一頁打開時現場算的。</p>
+    <p class="muted">用 20 組不同的 14 天資料打分數，每組前面另外有 14 天的正常資料當基準。這 20 組在設計規則的時候沒用過，所以分數不是湊出來的。分數是這一頁打開時現場算的，手機上要等幾秒。</p>
   </div>
   <div class="score-grid">
     <p class="swipe-hint">表格可以左右滑。左邊先看新做法，往右是現在的做法。</p>
@@ -184,11 +184,8 @@ td.sep,th.sep{border-left:1px solid var(--line)}
     <div class="card committee" id="committee">
       <h3>這套規則怎麼來的</h3>
       <p class="note" id="committee-lead"></p>
-      <p class="swipe-hint">下面兩張表可以左右滑：方案 A、方案 B、合併版。</p>
-      <h3 style="font-size:14.5px">正常的資料</h3>
-      <div class="tablewrap"><table id="committee-table" aria-label="兩個方案和合併版在正常資料上的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
-      <h3 style="font-size:14.5px">壓力測試：平常水位高 15%</h3>
-      <div class="tablewrap"><table id="stress-table" aria-label="兩個方案和合併版在壓力測試下的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+      <p class="swipe-hint">下面幾張表可以左右滑。由左到右是方案 A、方案 B、合併版沒開取中間值、合併版有開。</p>
+      <div id="committee-tables" style="display:flex;flex-direction:column;gap:12px"><p class="muted" style="font-size:14px">壓力測試計算中…</p></div>
       <ul id="committee-why"></ul>
     </div>
   </div>
@@ -204,6 +201,10 @@ td.sep,th.sep{border-left:1px solid var(--line)}
 .field label output{font-family:var(--f-mono);color:var(--ink);font-weight:500}
 .field input[type=range]{width:100%;accent-color:var(--accent)}
 select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px;width:100%}
+.switch{display:flex;flex-direction:column;gap:2px;font-size:14.5px}
+.switch label{display:flex;align-items:center;gap:8px;font-weight:600;min-height:32px}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+.switch span{font-size:13px}
 .idea{font-size:14px;color:var(--ink-2);border-left:3px solid var(--accent);padding-left:10px}
 .rulechips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -225,12 +226,14 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
 <section id="lab">
   <div class="sec-head">
     <h2>實驗室：自己調，看分數怎麼變</h2>
-    <p class="muted">選一種 pattern，選一種手法，拉參數。圖和分數會馬上跟著變。把固定門檻調低試試看：它會早一點叫，但誤報也跟著變多。</p>
+    <p class="muted">選一種狀況、一種流量型態、一種手法，拉參數，圖和分數會馬上跟著變。可以試兩件事。把流量型態換成「週末只有平日七成」，再把「取中間值」關掉，看誤報怎麼變。或者換成固定門檻，把門檻調低，看它早一點叫、但也更吵。</p>
   </div>
   <div class="lab">
     <div class="card lab-side">
       <div class="field"><label for="lab-sc">Pattern</label><select id="lab-sc"></select></div>
       <p class="muted" id="lab-what" style="font-size:14px"></p>
+      <div class="field"><label for="lab-profile">流量型態</label><select id="lab-profile"><option value="daily">每天差不多（白天高、晚上低）</option><option value="flat">24 小時都在跑，日夜差很小</option><option value="weekend">週末只有平日七成</option></select></div>
+      <div class="switch"><label for="lab-med3"><input type="checkbox" id="lab-med3"> 取中間值</label><span class="muted" id="lab-med3-note"></span></div>
       <div class="rulechips" id="lab-rules" role="group" aria-label="規則"></div>
       <div class="field"><label for="lab-method">手法</label><select id="lab-method"></select></div>
       <p class="idea" id="lab-idea"></p>
@@ -287,7 +290,7 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
   </div>
   <div class="steps">
     <div class="card step now"><span class="tag">第一階段 · 這一頁</span><h3>模擬</h3><p>證明兩件事：規則分得出有事和沒事，分數的算法是對的。</p></div>
-    <div class="card step"><span class="tag">第二階段 · 下一步</span><h3>回測，加上自動調整</h3><ul><li>匯入你們 14 天的 Prometheus 資料，標出真的事故，用同一個裁判打分數。</li><li>閉環：每個系統灌歷史資料進來，自動試各種規則組合，挑分數最好的。留一段資料只驗不調，避免背答案。</li><li>誤報或漏抓的那一段，標成「有事」「沒事」或「差一點出事」，再放回來重跑。</li><li>獨立的紅隊資料產生器：難抓的、好抓的、看起來可怕其實沒事的都要有，分開報分數。</li></ul></div>
+    <div class="card step"><span class="tag">第二階段 · 下一步</span><h3>回測，加上自動調整</h3><ul><li>匯入你們至少 4 週的 Prometheus 資料，標出真的事故，用同一個裁判打分數。4 週是因為取中間值要用到兩週前的資料。</li><li>閉環：每個系統灌歷史資料進來，自動試各種規則組合，挑分數最好的。留一段資料只驗不調，避免背答案。</li><li>誤報或漏抓的那一段，標成「有事」「沒事」或「差一點出事」，再放回來重跑。</li><li>獨立的紅隊資料產生器：難抓的、好抓的、看起來可怕其實沒事的都要有，分開報分數。</li></ul></div>
     <div class="card step"><span class="tag">第三階段</span><h3>線上實測</h3><ul><li>影子模式：規則上線，但只記錄、不叫人，跑兩週對答案。</li><li>在測試環境故意打壞一次，確認真的會叫。</li><li>兩關都過，才轉成正式告警。</li></ul></div>
   </div>
   <div class="card caveats" style="margin-top:14px">

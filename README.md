@@ -14,18 +14,23 @@
 | `site/rules.js` | 規則組：現在的做法、方案 A、方案 B、合併版；還有頁面上的說明文字 |
 | `site/app.js` | 頁面邏輯和圖 |
 | `judge.js` | 裁判。拿一份規則檔，在很多組 14 天資料上打分數 |
-| `rules/*.json` | 四份規則檔，可以直接丟給裁判 |
+| `rules/*.json` | 五份規則檔，可以直接丟給裁判。`merged.json` 是建議的版本（跟昨天、上週、上上週比，取中間值），`merged-no-median.json` 是只跟昨天比的對照版 |
 | `committee/` | 兩個方案各自的設計報告 |
 | `tools/` | PromQL 語法檢查 |
 
 ## 怎麼跑回測
 
 ```bash
-node judge.js rules/merged.json --seeds 101-120            # 沒用來設計規則的 20 組資料
-node judge.js rules/merged.json --seeds 101-120 --level 1.15   # 壓力測試：平常水位高 15%
-node judge.js rules/baseline-static.json --seeds 101-120   # 對照組：固定門檻
-node judge.js rules/merged.json --seeds 101-105 --verbose  # 每次事故的明細
+node judge.js rules/merged.json --seeds 101-120                      # 沒用來設計規則的 20 組資料
+node judge.js rules/merged.json --seeds 101-120 --level 1.15         # 壓力測試一：平常水位高 15%
+node judge.js rules/merged.json --seeds 101-120 --profile weekend    # 壓力測試二：週末流量只有平日七成
+node judge.js rules/merged-no-median.json --seeds 101-120 --profile weekend   # 對照：沒開取中間值
+node judge.js rules/baseline-static.json --seeds 101-120             # 對照組：固定門檻
+node judge.js rules/merged.json --seeds 101-105 --verbose            # 每次事故的明細
 ```
+
+每組資料是 28 天。前 14 天只有正常狀況，給「跟平常比」當歷史；後 14 天才有事故、才打分數。
+流量型態有三種：`daily`（每天差不多）、`flat`（24 小時都在跑，日夜差很小）、`weekend`（週末只有平日七成）。
 
 seeds 1–20 是設計規則用的，101–120 是驗收用的。調規則的時候不要看 101 以後的分數。
 
@@ -45,7 +50,7 @@ seeds 1–20 是設計規則用的，101–120 是驗收用的。調規則的時
 
 ## 第二階段要加的
 
-- 匯入 14 天 Prometheus 資料（`query_range` 的 JSON），標事故區間，用同一個裁判打分數
+- 匯入至少 4 週的 Prometheus 資料（`query_range` 的 JSON），標事故區間，用同一個裁判打分數。4 週是因為取中間值要用到兩週前的資料
 - 閉環：自動掃參數，每個系統找出最合的規則組合；留一段資料只驗不調
 - 誤報、漏抓的區間標記後放回來重跑
 - 獨立的紅隊資料產生器

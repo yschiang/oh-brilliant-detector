@@ -3,6 +3,7 @@
     {
       "method": "ratio_base",
       "params": {
+        "base": "med3",
         "winMin": 5,
         "ratio": 1.5,
         "forMin": 45
@@ -31,6 +32,7 @@
     {
       "method": "ratio_base",
       "params": {
+        "base": "med3",
         "winMin": 5,
         "ratio": 1.1,
         "forMin": 45
@@ -41,6 +43,7 @@
     {
       "method": "ratio_base",
       "params": {
+        "base": "med3",
         "winMin": 10,
         "ratio": 1.15,
         "forMin": 30
@@ -51,6 +54,7 @@
     {
       "method": "ratio_nojump",
       "params": {
+        "base": "med3",
         "winMin": 3,
         "ratio": 1.35,
         "jump": 1.7,

@@ -42,9 +42,18 @@
 
   /* ---------- 模擬資料快取 ---------- */
   var simCache = {};
-  function getSim(id, seed) { var k = id + ':' + seed; return simCache[k] || (simCache[k] = E.simulate(id, seed)); }
+  function getSim(id, seed, profile) {
+    var k = id + ':' + seed + ':' + (profile || 'daily');
+    return simCache[k] || (simCache[k] = E.simulate(id, seed, { profile: profile || 'daily' }));
+  }
+  function purgeSims(keepId, keepProfile) { // 手機記憶體有限：只留實驗室正在用的那一組，和各狀況的第一組（小圖要用）
+    Object.keys(simCache).forEach(function (k) {
+      var p = k.split(':');
+      if (!((p[0] === keepId && p[2] === keepProfile) || (+p[1] === SEEDS[0] && p[2] === 'daily'))) delete simCache[k];
+    });
+  }
   function scoreRules(sc, rules) { return E.score(sc, E.evalRules(sc, rules)); }
-  function aggRules(id, rules) { return E.aggregate(SEEDS.map(function (s) { return scoreRules(getSim(id, s), rules); })); }
+  function aggRules(id, rules, profile) { return E.aggregate(SEEDS.map(function (s) { return scoreRules(getSim(id, s, profile), rules); })); }
 
   /* ---------- 時間序列圖（canvas） ---------- */
   function Chart(canvas, tip, compact) {
@@ -219,7 +228,7 @@
       case 'slope': return '最近 ' + p.winMin + ' 分鐘的走勢是每小時漲超過 ' + fmtVal(p.perHour, u) + f + '就叫';
       case 'predict': return '照最近 ' + p.winMin + ' 分鐘的走勢，' + fmtDur(p.aheadMin) + '後會超過 ' + fmtVal(p.limit, u) + f + '就叫';
       case 'burn': return '超過 ' + (rule.series === 'bad30' ? 30 : 15) + ' 秒的比例，在 ' + p.longMin + ' 分鐘和 ' + p.shortMin + ' 分鐘兩個視窗都高過 ' + Math.round(p.factor * (p.budget || 0.05) * 100) + '%' + f + '就叫';
-      case 'ratio_base': return '比昨天同時段高出 ' + Math.round((p.ratio - 1) * 100) + '%' + f + '就叫';
+      case 'ratio_base': return '比' + (p.base === 'med3' ? '平常（昨天、上週、上上週取中間值）' : p.base === 'w1' ? '上週同一天' : '昨天同時段') + '高出 ' + Math.round((p.ratio - 1) * 100) + '%' + f + '就叫';
       case 'spc': return '連續 ' + p.nPoints + ' 點（每點 ' + p.pointMin + ' 分鐘）都比昨天同時段高出 ' + p.k + 'σ 就叫';
       case 'floor_rise': return '這 ' + p.winMin + ' 分鐘的最低點，比前 ' + p.winMin + ' 分鐘的最低點高出 ' + fmtVal(p.rise, u) + f + '就叫';
       default: return (E.METHODS[rule.method].sentence ? E.METHODS[rule.method].sentence(p, sc) : E.METHODS[rule.method].name);
@@ -329,40 +338,44 @@
     var p = el('td', 'sep'); p.appendChild(pill(a)); tr.appendChild(p);
     td(a.early + ' / ' + a.n); td(fmtLead(a.minLead)); td(fmtLead(a.medLead)); td(a.faPer14d.toFixed(1));
   }
-  function computeScores(done) {
-    var keys = Object.keys(RS), out = { by: {}, raw: {}, kind: {}, stress: { by: {}, raw: {} } }, si = 0, LV = window.STRESS_LEVEL || 1.15;
-    keys.forEach(function (k) { out.raw[k] = []; out.stress.raw[k] = []; });
+  function scorePass(opt, keys, wantKinds, done) { // 跑一種條件：20 組資料 × 5 種狀況。資料用完就丟
+    var out = { by: {}, raw: {}, kind: {}, total: {} }, si = 0;
+    keys.forEach(function (k) { out.raw[k] = []; });
     (function next() {
-      if (si >= E.SCENARIOS.length) {
-        out.total = {}; out.stress.total = {};
-        keys.forEach(function (k) { out.total[k] = E.aggregate(out.raw[k]); out.stress.total[k] = E.aggregate(out.stress.raw[k]); });
-        return done(out);
-      }
-      var meta = E.SCENARIOS[si++], id = meta.id, norm = {}, hard = {};
-      keys.forEach(function (k) { norm[k] = []; hard[k] = []; });
+      if (si >= E.SCENARIOS.length) { keys.forEach(function (k) { out.total[k] = E.aggregate(out.raw[k]); }); return done(out); }
+      var id = E.SCENARIOS[si++].id, per = {};
+      keys.forEach(function (k) { per[k] = []; });
       out.kind[id] = {};
       SEEDS.forEach(function (seed) {
-        var sc = getSim(id, seed), sc2 = E.simulate(id, seed, LV); // 壓力測試的資料用完就丟，不佔記憶體
+        var sc = E.simulate(id, seed, opt);
         keys.forEach(function (k) {
-          var rules = RS[k].rules[id], s1 = scoreRules(sc, rules);
-          norm[k].push(s1); hard[k].push(scoreRules(sc2, rules));
-          if (k === 'merged') s1.incidents.forEach(function (r) {
+          var s1 = scoreRules(sc, RS[k].rules[id]); per[k].push(s1);
+          if (wantKinds && k === 'merged') s1.incidents.forEach(function (r) {
             var o = out.kind[id][r.kind] || (out.kind[id][r.kind] = { leads: [], runways: [] });
             o.leads.push(r.caught ? r.lead : -Infinity); o.runways.push(r.runway);
           });
         });
       });
-      out.by[id] = {}; out.stress.by[id] = {};
-      keys.forEach(function (k) {
-        out.by[id][k] = E.aggregate(norm[k]); out.stress.by[id][k] = E.aggregate(hard[k]);
-        out.raw[k] = out.raw[k].concat(norm[k]); out.stress.raw[k] = out.stress.raw[k].concat(hard[k]);
-      });
+      out.by[id] = {};
+      keys.forEach(function (k) { out.by[id][k] = E.aggregate(per[k]); out.raw[k] = out.raw[k].concat(per[k]); });
       Object.keys(out.kind[id]).forEach(function (kd) {
         var o = out.kind[id][kd]; o.leads.sort(function (a, b) { return a - b; }); o.runways.sort(function (a, b) { return a - b; });
         o.minLead = o.leads[0]; o.medLead = o.leads[Math.floor((o.leads.length - 1) / 2)]; o.minRunway = o.runways[0]; o.n = o.leads.length;
       });
       setTimeout(next, 0);
     })();
+  }
+  function computeScores() {
+    var keys = Object.keys(RS), conds = window.CONDITIONS || [], S = null, ci = 0;
+    scorePass({}, keys, true, function (normal) {
+      S = normal; S.cond = {};
+      renderScores(S); // 主表和頁首的數字先出來
+      (function nextCond() {
+        if (ci >= conds.length) { renderCommittee(S); renderCaveats(S); return; }
+        var c = conds[ci++];
+        scorePass(c.opt, keys, false, function (r) { S.cond[c.key] = r; setTimeout(nextCond, 0); });
+      })();
+    });
   }
   function renderScores(S) {
     var t = $('score-table'); t.innerHTML = '';
@@ -389,8 +402,6 @@
     $('hl-head').textContent = '不只這一次。' + m.n + ' 次模擬事故加起來的結果';
     $('hl-foot').textContent = '大字是新做法，小字是現在的做法（固定門檻）。這 ' + m.n + ' 次事故分成 5 種狀況，設計新做法的時候沒用過，所以分數不是湊出來的。';
     $('score-note').textContent = window.SCORE_NOTE ? window.SCORE_NOTE(S, fmtLead) : '';
-    renderCommittee(S);
-    renderCaveats(S);
   }
   function cmpTable(t, keys, by, total) {
     t.innerHTML = '';
@@ -412,11 +423,17 @@
     t.appendChild(tb);
   }
   function renderCommittee(S) {
-    var keys = ['A', 'B', 'merged'].filter(function (k) { return RS[k]; });
+    var keys = ['A', 'B', 'mergedD1', 'merged'].filter(function (k) { return RS[k]; });
     if (keys.length < 3) { $('committee').style.display = 'none'; return; }
     $('committee-lead').textContent = window.COMMITTEE_LEAD || '';
-    cmpTable($('committee-table'), keys, S.by, S.total);
-    cmpTable($('stress-table'), keys, S.stress.by, S.stress.total);
+    var host = $('committee-tables'); host.innerHTML = '';
+    function block(title, r) {
+      var h = el('h3', null, title); h.style.fontSize = '14.5px'; host.appendChild(h);
+      var w = el('div', 'tablewrap'), t = el('table', 'cmp'); t.setAttribute('aria-label', title);
+      w.appendChild(t); host.appendChild(w); cmpTable(t, keys, r.by, r.total);
+    }
+    block('正常的資料：每天流量差不多', S);
+    (window.CONDITIONS || []).forEach(function (c) { if (S.cond[c.key]) block(c.title, S.cond[c.key]); });
     var ul = $('committee-why'); ul.innerHTML = '';
     (window.COMMITTEE_WHY ? window.COMMITTEE_WHY(S, fmtLead) : []).forEach(function (x) { ul.appendChild(el('li', null, x)); });
   }
@@ -426,7 +443,7 @@
   }
 
   /* ---------- 區塊三：實驗室 ---------- */
-  var st = { sc: 'queue_steady', seedIdx: 0, rules: clone(RS.merged.rules.queue_steady), sel: 0, zoom: 'all' };
+  var st = { sc: 'queue_steady', seedIdx: 0, rules: clone(RS.merged.rules.queue_steady), sel: 0, zoom: 'all', profile: 'daily' };
   var labChart, tradeCache = {}, tradePts = null, aggTimer = null, labAgg = null;
 
   function methodsFor(scId) {
@@ -454,12 +471,21 @@
       rm.addEventListener('click', function () { st.rules.splice(st.sel, 1); st.sel = 0; buildLabControls(); recompute(); snapshot(); });
       chips.appendChild(rm);
     }
+    syncMed3();
     var rule = st.rules[st.sel], ms = $('lab-method'); ms.innerHTML = '';
     methodsFor(st.sc).forEach(function (m) { var o = el('option', null, E.METHODS[m].name); o.value = m; ms.appendChild(o); });
     ms.value = rule.method;
     $('lab-idea').textContent = E.METHODS[rule.method].idea;
     var host = $('lab-params'); host.innerHTML = '';
     E.METHODS[rule.method].params.forEach(function (ps) {
+      if (ps.options) { // 下拉式參數（例如「跟誰比」）
+        var fo = el('div', 'field'), lo = el('label', null, ps.label), so = el('select');
+        lo.setAttribute('for', 'p-' + ps.k); so.id = 'p-' + ps.k;
+        ps.options.forEach(function (op) { var o = el('option', null, op[1]); o.value = op[0]; so.appendChild(o); });
+        so.value = rule.params[ps.k] || ps.options[0][0];
+        so.addEventListener('change', function () { rule.params[ps.k] = so.value; syncMed3(); recompute(); snapshot(); });
+        fo.appendChild(lo); fo.appendChild(so); host.appendChild(fo); return;
+      }
       var scale = ps.rel === 'limit' ? meta.limit : 1, mn = ps.min * scale, mx = ps.max * scale, stp = ps.step * scale, val = rule.params[ps.k];
       if (val < mn) mn = val; if (val > mx) mx = val;
       var f = el('div', 'field'), lab = el('label'), out = el('output'), inp = el('input');
@@ -473,6 +499,13 @@
     });
   }
 
+  function usesBase(r) { return E.METHODS[r.method].params.some(function (ps) { return ps.k === 'base'; }); }
+  function syncMed3() { // 開關的狀態跟著規則走
+    var rs = st.rules.filter(usesBase), box = $('lab-med3');
+    box.disabled = !rs.length;
+    box.checked = rs.length > 0 && rs.every(function (r) { return r.params.base === 'med3'; });
+    $('lab-med3-note').textContent = rs.length ? (box.checked ? '開：跟昨天、上週、上上週比，取中間那個。' : '關：只跟一個時間點比（預設是昨天）。') : '這條規則沒有「跟平常比」，開關用不到。';
+  }
   function buildZoom(sc) {
     var host = $('lab-zoom'); host.innerHTML = '';
     function add(key, label) {
@@ -484,15 +517,15 @@
     add('b0', '沒事的狀況');
   }
   function zoomRange(sc) {
-    if (st.zoom === 'all') return [0, sc.n - 1];
+    if (st.zoom === 'all') return [sc.scoreFrom || 0, sc.n - 1];
     var k = +st.zoom.slice(1);
     if (st.zoom[0] === 'i' && sc.incidents[k]) { var inc = sc.incidents[k], run = inc.impact - inc.onset; return [inc.onset - Math.max(90, Math.round(run * 0.3)), inc.end + 120]; }
     if (st.zoom[0] === 'b' && sc.benign.length) { var b = sc.benign[Math.floor(sc.benign.length / 2)], len = b.end - b.start; return [b.start - Math.max(90, len), b.end + Math.max(90, len)]; }
-    return [0, sc.n - 1];
+    return [sc.scoreFrom || 0, sc.n - 1];
   }
 
   function recompute() {
-    var sc = getSim(st.sc, SEEDS[st.seedIdx]), base = RS.baseline.rules[st.sc];
+    var sc = getSim(st.sc, SEEDS[st.seedIdx], st.profile), base = RS.baseline.rules[st.sc];
     var s = scoreRules(sc, st.rules), sb = scoreRules(sc, base), zr = zoomRange(sc);
     buildZoom(sc);
     labChart.set({ sc: sc, i0: zr[0], i1: zr[1], lanes: [{ label: '規則', full: '你的規則', eps: s.episodes, color: '--s2' }, { label: '現在', full: '現在的做法', eps: sb.episodes, color: '--s3' }] });
@@ -508,7 +541,7 @@
     });
     $('lab-promql').textContent = rulesPromql(st.sc, st.rules);
     clearTimeout(aggTimer);
-    aggTimer = setTimeout(function () { labAgg = aggRules(st.sc, st.rules); renderTiles(s, labAgg); drawTrade(); }, 220);
+    aggTimer = setTimeout(function () { purgeSims(st.sc, st.profile); labAgg = aggRules(st.sc, st.rules, st.profile); renderTiles(s, labAgg); drawTrade(); }, 220);
   }
   function renderTiles(s, agg) {
     var host = $('lab-tiles'); host.innerHTML = '';
@@ -521,13 +554,13 @@
 
   /* ---------- 取捨圖：提早 vs 誤報 ---------- */
   function tradeSweep(scId) {
-    if (tradeCache[scId]) return tradeCache[scId];
+    var ck = scId + ':' + st.profile; if (tradeCache[ck]) return tradeCache[ck];
     var meta = E.SC_BY_ID[scId], base = RS.baseline.rules[scId][0], pts = [];
     for (var f = 0.4; f <= 1.0001; f += 0.05) {
-      var thr = Math.round(meta.limit * f * 10) / 10, a = aggRules(scId, [{ method: 'static', params: { thr: thr, forMin: base.params.forMin } }]);
+      var thr = Math.round(meta.limit * f * 10) / 10, a = aggRules(scId, [{ method: 'static', params: { thr: thr, forMin: base.params.forMin } }], st.profile);
       pts.push({ thr: thr, fa: a.faPer14d, lead: a.minLead, isBase: Math.abs(thr - base.params.thr) < 1e-6 });
     }
-    return (tradeCache[scId] = pts);
+    return (tradeCache[ck] = pts);
   }
   var TY = [-60, 0, 15, 60, 240, 1440], TYL = ['晚 1 小時', '剛好', '15 分', '1 小時', '4 小時', '1 天'], TX = [0, 1, 3, 6, 12, 24];
   function ty(v) { return Math.asinh(v / 20); }
@@ -584,11 +617,12 @@
   }
 
   /* ---------- 啟動 ---------- */
-  function snapshot() { try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(function () { return { sc: st.sc, seedIdx: st.seedIdx, rules: st.rules, sel: st.sel, zoom: st.zoom }; }); } catch (e) { /* 沒有也沒關係 */ } }
+  function snapshot() { try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(function () { return { sc: st.sc, seedIdx: st.seedIdx, rules: st.rules, sel: st.sel, zoom: st.zoom, profile: st.profile }; }); } catch (e) { /* 沒有也沒關係 */ } }
   function redrawAll() { miniCharts.forEach(function (c) { c.draw(); }); if (labChart) labChart.draw(); drawTrade(); }
   function start(saved) {
     if (saved && saved.sc && E.SC_BY_ID[saved.sc] && Array.isArray(saved.rules) && saved.rules.length && saved.rules.every(function (r) { return E.METHODS[r.method]; })) {
       st.sc = saved.sc; st.rules = saved.rules; st.sel = Math.min(saved.sel | 0, saved.rules.length - 1); st.zoom = saved.zoom || 'all'; st.seedIdx = Math.min(saved.seedIdx | 0, SEEDS.length - 1);
+      if (['daily', 'flat', 'weekend'].indexOf(saved.profile) >= 0) st.profile = saved.profile;
     }
     var sel = $('lab-sc');
     E.SCENARIOS.forEach(function (m) { var o = el('option', null, m.title); o.value = m.id; sel.appendChild(o); });
@@ -596,6 +630,13 @@
     sel.addEventListener('change', function () { setScenario(sel.value); });
     $('lab-method').addEventListener('change', function () {
       var m = $('lab-method').value; st.rules[st.sel] = { method: m, params: defaultsFor(st.sc, m) }; buildLabControls(); recompute(); snapshot();
+    });
+    $('lab-profile').value = st.profile;
+    $('lab-profile').addEventListener('change', function () { st.profile = $('lab-profile').value; st.zoom = 'all'; recompute(); snapshot(); });
+    $('lab-med3').addEventListener('change', function () {
+      var on = $('lab-med3').checked;
+      st.rules.forEach(function (r) { if (usesBase(r)) r.params.base = on ? 'med3' : 'd1'; });
+      buildLabControls(); recompute(); snapshot();
     });
     $('lab-preset-new').addEventListener('click', function () { st.rules = clone(RS.merged.rules[st.sc]); st.sel = 0; buildLabControls(); recompute(); snapshot(); });
     $('lab-preset-old').addEventListener('click', function () { st.rules = clone(RS.baseline.rules[st.sc]); st.sel = 0; buildLabControls(); recompute(); snapshot(); });
@@ -616,7 +657,7 @@
     });
     buildLabControls();
     recompute();
-    setTimeout(function () { computeScores(renderScores); }, 30);
+    setTimeout(computeScores, 30);
     var rt = null;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(redrawAll, 120); });
     try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) { /* 舊瀏覽器 */ }
