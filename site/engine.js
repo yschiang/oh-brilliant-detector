@@ -251,7 +251,7 @@
       limitLabel: '92%：CPU 吃滿，開始排隊', what: '平常白天高、晚上低。事故是整條線被往上墊高，直到白天尖峰吃滿。',
       benignWhat: '短暫衝到九十幾，幾分鐘就下來', sim: simCpu, yMax: 105 },
     { id: 'latency', title: 'Latency 慢慢飄', short: 'Latency 慢慢飄', unit: '秒', metric: 'txn_duration_seconds', limit: 30,
-      limitLabel: '30 秒：規格線（95% 交易要在 30 秒內）', what: '回應時間變慢。有慢慢飄的、先跳一階再爬的、一小時內衝上去的。',
+      limitLabel: '30 秒：規格線（95% 交易要在 30 秒內）', limitWord: '規格', what: '回應時間變慢。有慢慢飄的、先跳一階再爬的、一小時內衝上去的。',
       benignWhat: '瞬間變慢幾分鐘，自己掉回來', sim: simLatency, yMax: 70, hasRatio: true }
   ];
   var SC_BY_ID = {}; SCENARIOS.forEach(function (s) { SC_BY_ID[s.id] = s; });

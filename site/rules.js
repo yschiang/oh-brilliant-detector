@@ -33,7 +33,7 @@ window.RULESETS = {
     }
   },
   merged: {
-    label: '建議規則（合併版）',
+    label: '新做法（合併版）',
     rules: {
       queue_steady: [{ method: 'ratio_base', params: { winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
       queue_zigzag: [{ method: 'floor_rise', params: { winMin: 60, rise: 250, forMin: 20 } }],
@@ -58,7 +58,7 @@ window.METHOD_DEFAULTS = {
 window.SCORE_NOTE = function (S, fmt) {
   var L = S.by.latency.merged, k = S.kind.latency;
   if (L.pass || !k.fast) return '';
-  return 'Latency 有一項沒達標，原因是物理上做不到。「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
+  return 'Latency 有一項沒過關，原因是物理上做不到。「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
     '。要分得出它和瞬間突波，至少得看幾分鐘，所以提早不了 15 分鐘。這一類共 ' + k.fast.n + ' 次，' + (L.passCatch ? '每一次都在掉出規格之前叫' : '有幾次叫得比掉出規格晚') +
     '，最慢提早 ' + fmt(k.fast.minLead) + '、中位 ' + fmt(k.fast.medLead) + '。慢慢飄的最慢提早 ' + fmt(k.slow.minLead) + '，先跳一階的最慢提早 ' + fmt(k.step.minLead) + '。';
 };
@@ -66,7 +66,7 @@ window.COMMITTEE_LEAD = '兩個方案各自設計，互相看不到對方。方�
 window.COMMITTEE_WHY = function (S, fmt) {
   var st = S.stress.by.latency, f = function (a) { return a.faPer14d.toFixed(1); };
   return [
-    '兩個方案不約而同選了同一招：把線放低，但要撐得比任何一次良性突波都久才叫。這是最簡單的做法，在正常資料上四種 pattern 都達標。',
+    '兩個方案不約而同選了同一招：把線放低，但要撐得比任何一次良性突波都久才叫。這是最簡單的做法，在正常資料上四種狀況都過關。',
     '壓力測試是把平常水位調高 15%，模擬換到一個比較忙的系統。手訂的線在 latency 上就失效了：誤報從幾乎沒有，變成方案 A 每 14 天 ' + f(st.A) + ' 次、方案 B ' + f(st.B) + ' 次。合併版是 ' + f(st.merged) + ' 次。提早抓到的次數，A 是 ' + st.A.early + '/' + st.A.n + '，B 是 ' + st.B.early + '/' + st.B.n + '，合併版是 ' + st.merged.early + '/' + st.merged.n + '。',
     '合併版留下「撐久一點」，把手訂的線換成「跟昨天同時段比」。每個系統自己跟自己比，不用一個一個訂門檻。你們系統很多、每個的尺度都不一樣，這點最重要。',
     'Latency 用方案 A 想出來的新招「排除瞬跳」：瞬間跳高的是突波，慢慢爬上來的才是事故。接上「跟昨天比」之後，一條規則就夠，等待時間從 10 分鐘縮到 2 分鐘。',
@@ -83,6 +83,7 @@ window.CAVEATS = function (S, fmt) {
     '「排除瞬跳」假設突波是一分鐘內跳上去的。真實的 p95 如果用 5 分鐘視窗算，突波會被抹成慢慢爬，這招會變弱。這一點要用真資料確認。',
     'Queue 的兩種規則會打架。「一直堆」的規則放到平常就忽上忽下的 queue 上會一直誤報。每個 queue 要先看它平常是哪一種。',
     '模擬資料裡沒有的東西：資料斷線、服務重啟、平日假日差異、同一個原因同時觸發好幾條告警。',
+    '平日和週末流量差很多的系統，「跟昨天同時段比」會在週一亂叫。我在副本上試過，改成「昨天、上週、上上週取中間值」可以解決，但還沒放進這一版。',
     'PromQL 的語法用 parser 檢查過，還沒在真的 Prometheus 上跑過。'
   ];
 };
