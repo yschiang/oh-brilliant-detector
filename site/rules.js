@@ -42,8 +42,8 @@ window.RULESETS = {
       latency: [{ method: 'ratio_nojump', params: { base: 'd1', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 15, forMin: 2 } }]
     }
   },
-  merged: {
-    label: '新做法（合併版，開取中間值）',
+  mergedV1: {
+    label: '新做法，紅隊考之前',
     rules: {
       queue_steady: [{ method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
       queue_zigzag: [{ method: 'floor_rise', params: { winMin: 60, rise: 250, forMin: 20 } }],
@@ -51,8 +51,25 @@ window.RULESETS = {
       cpu: [{ method: 'ratio_base', params: { base: 'med3', winMin: 10, ratio: 1.15, forMin: 30 } }],
       latency: [{ method: 'ratio_nojump', params: { base: 'med3', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 15, forMin: 2 } }]
     }
+  },
+  /* 現在的建議。跟 mergedV1 只差三個地方，都是紅隊打出來之後改的：
+   *   queue_zigzag：看谷底的視窗 60 → 90 分鐘（要比良性起伏的一輪還長），抬高量 250 → 400
+   *   cpu：加 keep_firing_for 24 小時（在門檻附近一下叫一下不叫的，併成一次）
+   *   latency：回頭看有沒有瞬跳的時間 15 → 30 分鐘 */
+  merged: {
+    label: '新做法（合併版）',
+    rules: {
+      queue_steady: [{ method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
+      queue_zigzag: [{ method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 } }],
+      memory: [{ method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.1, forMin: 45 } }],
+      cpu: [{ method: 'ratio_base', params: { base: 'med3', winMin: 10, ratio: 1.15, forMin: 30, keepMin: 1440 } }],
+      latency: [{ method: 'ratio_nojump', params: { base: 'med3', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 30, forMin: 2 } }]
+    }
   }
 };
+/* 紅隊對防守隊：哪幾組規則下場、用哪幾組資料考（這幾組在調規則時沒用過；調的時候用 401 起的） */
+window.REDTEAM_TEAMS = ['baseline', 'A', 'B', 'mergedV1', 'merged'];
+window.REDTEAM_SEEDS = [301, 302, 303, 304, 305, 306, 307, 308];
 /* 壓力測試：同一批事故，換一種條件再考一次 */
 window.CONDITIONS = [
   { key: 'level', title: '壓力測試一：平常水位高 15%', opt: { level: 1.15 } },
@@ -62,7 +79,7 @@ window.CONDITIONS = [
 
 /* 實驗室切換手法時用的起始參數 */
 window.METHOD_DEFAULTS = {
-  queue_steady: { static: { thr: 4000, forMin: 5 }, slope: { winMin: 10, perHour: 400, forMin: 15 }, predict: { winMin: 15, aheadMin: 240, limit: 5000, forMin: 15 }, ratio_base: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 }, spc: { pointMin: 10, nPoints: 4, k: 2 }, floor_rise: { winMin: 60, rise: 250, forMin: 20 } },
+  queue_steady: { static: { thr: 4000, forMin: 5 }, slope: { winMin: 10, perHour: 400, forMin: 15 }, predict: { winMin: 15, aheadMin: 240, limit: 5000, forMin: 15 }, ratio_base: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 }, spc: { pointMin: 10, nPoints: 4, k: 2 }, floor_rise: { winMin: 90, rise: 400, forMin: 10 } },
   queue_zigzag: { static: { thr: 4000, forMin: 5 }, slope: { winMin: 120, perHour: 300, forMin: 30 }, predict: { winMin: 180, aheadMin: 240, limit: 5000, forMin: 10 }, ratio_base: { base: 'med3', winMin: 5, ratio: 2, forMin: 90 }, spc: { pointMin: 15, nPoints: 6, k: 2 }, floor_rise: { winMin: 60, rise: 250, forMin: 20 } },
   memory: { static: { thr: 90, forMin: 5 }, slope: { winMin: 120, perHour: 0.5, forMin: 60 }, predict: { winMin: 60, aheadMin: 1440, limit: 98, forMin: 60 }, ratio_base: { base: 'med3', winMin: 5, ratio: 1.1, forMin: 45 }, spc: { pointMin: 10, nPoints: 6, k: 1 }, floor_rise: { winMin: 120, rise: 2, forMin: 20 } },
   cpu: { static: { thr: 85, forMin: 10 }, slope: { winMin: 120, perHour: 2, forMin: 60 }, predict: { winMin: 60, aheadMin: 240, limit: 92, forMin: 30 }, ratio_base: { base: 'med3', winMin: 10, ratio: 1.15, forMin: 30 }, spc: { pointMin: 10, nPoints: 4, k: 1 }, floor_rise: { winMin: 120, rise: 5, forMin: 20 } },

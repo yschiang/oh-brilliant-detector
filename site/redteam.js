@@ -1,0 +1,143 @@
+/* 紅隊：專門出題來考規則。瀏覽器和 Node 共用。
+ *
+ * 每個隊員只會一招。每一招有三個兄弟姐妹：好抓、普通、刁鑽。
+ *   attack  真的事故。規則要在使用者有感之前叫。
+ *   decoy   誘餌。看起來可怕，其實沒事。規則叫了就是誤報。
+ *   normal  完全正常的資料。規則不該叫。
+ * 背景是乾淨的正常資料，一組資料只放一種題目，所以哪一招打穿了哪一條規則，一眼看得出來。
+ */
+(function (E) {
+  'use strict';
+  var DAY = E.DAY, HIST = E.HIST, N = E.N, END = N - 1;
+
+  var MEMBERS = [
+    { id: 'drift', type: 'attack', home: 'latency', name: '慢慢飄', what: '回應時間一路變慢，慢到掉出規格。越慢越難發現，因為「平常」也跟著被帶歪。',
+      levels: ['6 小時內飄完', '花一天半飄完', '花 8 天飄完'],
+      plan: function (lv, c) {
+        var D = [360, 2160, 11520][lv], top = 3.2, onset = HIST + c.R.int(DAY / 2, 14 * DAY - D - 300), k = onset, q;
+        for (q = 1; q <= D && k < END; q++) c.f[k++] = 1 + (top - 1) * q / D;
+        for (q = 0; q < 60 && k < END; q++) c.f[k++] = top;
+        c.incs.push({ onset: onset, end: k, kind: 'drift' });
+      } },
+    { id: 'zigzag', type: 'attack', home: 'queue_zigzag', name: '忽上忽下，谷底墊高', what: 'Queue 衝上去又掉回來，但每次都沒掉回原位。掉回去越多，越像沒事。',
+      levels: ['每次只掉回一半', '每次掉回七成五', '每次掉回九成'],
+      plan: function (lv, c) {
+        var back = [0.5, 0.75, 0.9][lv], lo = [2000, 1200, 2200][lv], hi = [2600, 1800, 3000][lv];
+        var onset = HIST + c.R.int(DAY / 2, 11 * DAY), k = onset, level = 0, peak = 0, target = c.R.u(5700, 6300), q;
+        while (peak < target && k < N - 300) {
+          var per = c.R.int(40, 90), upMin = Math.round(per * 0.6), dnMin = per - upMin, up = c.R.u(lo, hi);
+          for (q = 0; q < upMin && k < END; q++) { level += up / upMin; c.extra[k++] = level; }
+          peak = level; if (peak >= target) break;
+          for (q = 0; q < dnMin && k < END; q++) { level -= up * back / dnMin; c.extra[k++] = level; }
+        }
+        for (q = 0; q < 30 && k < END; q++) c.extra[k++] = level;
+        while (level > 0 && k < END) { level -= 100; c.extra[k++] = Math.max(0, level); }
+        c.incs.push({ onset: onset, end: k, kind: 'zigzag' });
+      } },
+    { id: 'rush', type: 'attack', home: 'queue_steady', name: '快衝', what: 'Queue 一路直線往上堆到滿。衝得越快，能提早的時間越少。',
+      levels: ['90 分鐘堆滿', '35 分鐘堆滿', '15 分鐘堆滿'],
+      plan: function (lv, c) {
+        var mins = [90, 35, 15][lv], onset = HIST + c.R.int(DAY / 2, 13 * DAY), k = onset, level = 0, q;
+        while (level < 5800 && k < END) { level += 4600 / mins; c.extra[k++] = level; }
+        for (q = 0; q < 20 && k < END; q++) c.extra[k++] = level;
+        while (level > 0 && k < END) { level -= 100; c.extra[k++] = Math.max(0, level); }
+        c.incs.push({ onset: onset, end: k, kind: 'rush' });
+      } },
+    { id: 'step', type: 'attack', home: 'cpu', name: '先跳一階，再慢慢爬', what: 'CPU 突然高一截，然後每小時再多一點，直到白天尖峰吃滿。跳得越小，越不起眼。',
+      levels: ['一次跳 22 個百分點', '一次跳 12 個百分點', '一次跳 6 個百分點'],
+      plan: function (lv, c) {
+        var S = [22, 12, 6][lv], onset = HIST + c.R.int(DAY / 2, 9 * DAY), k = onset, level = S, n = Math.round(((36 - S) / 0.6 + 26) * 60), q;
+        for (q = 0; q < n && k < END; q++) { level += 0.6 / 60; c.extra[k++] = level; }
+        for (q = 0; q < 60 && k < END; q++) c.extra[k++] = level;
+        c.incs.push({ onset: onset, end: k, kind: 'step' });
+      } },
+    { id: 'leak', type: 'attack', home: 'memory', name: '記憶體慢漏', what: '記憶體只進不出，漏到被系統砍掉。漏得越慢，每天看起來都跟昨天差不多。',
+      levels: ['每小時漏 6%', '每小時漏 1%', '每小時漏 0.17%，要 11 天才滿'],
+      plan: function (lv, c) {
+        var rph = [6, 1, 0.17][lv], onset = HIST + (lv === 2 ? c.R.int(0, DAY / 2) : c.R.int(DAY / 2, lv === 1 ? 11 * DAY : 13 * DAY)), k = onset, level = 0, q;
+        while (k < END && c.base(k) + level < 99.5) { level += rph / 60; c.extra[k++] = level; }
+        for (q = 0; q < 4 && k < END; q++) c.extra[k++] = level;
+        c.incs.push({ onset: onset, end: k, kind: 'leak' });
+      } },
+
+    { id: 'spike', type: 'decoy', home: 'latency', name: '一陣子變慢，自己好', what: '回應時間突然變慢一陣子，然後自己恢復。拖得越久、幅度越小，越像真的在飄。',
+      levels: ['慢 3 倍，4 分鐘', '慢 2.5 倍，9 分鐘', '慢 1.8 倍，25 分鐘'],
+      plan: function (lv, c) {
+        var m = [3, 2.5, 1.8][lv], len = [4, 9, 25][lv];
+        for (var j = 0; j < 6; j++) {
+          var s = HIST + j * 2 * DAY + c.R.int(DAY / 2, 2 * DAY - 120), k = s;
+          for (var q = 0; q < len; q++) c.f[k++] = m;
+          c.benign.push({ start: s, end: k });
+        }
+      } },
+    { id: 'swing', type: 'decoy', home: 'queue_zigzag', name: '忽上忽下，但有掉回來', what: 'Queue 大起大落，可是每次都掉回原位。起伏越大、越靠近極限，越嚇人。',
+      levels: ['最高衝到 1,900', '最高衝到 3,400', '最高衝到 4,300，中間谷底還高一截'],
+      plan: function (lv, c) {
+        var amp = [1500, 3000, 3900][lv], floor = lv === 2 ? 250 : 0;
+        for (var j = 0; j < 3; j++) {
+          var s = HIST + j * 4 * DAY + c.R.int(DAY, 3 * DAY), k = s, q;
+          for (var cyc = 0; cyc < 5; cyc++) {
+            var per = c.R.int(40, 90), upMin = Math.round(per * 0.6), dnMin = per - upMin, a = amp * c.R.u(0.85, 1), lowTo = cyc === 4 ? 0 : floor, from = cyc === 0 ? 0 : floor;
+            for (q = 1; q <= upMin; q++) c.extra[k++] = from + (a - from) * q / upMin;
+            for (q = dnMin - 1; q >= 0; q--) c.extra[k++] = lowTo + (a - lowTo) * q / dnMin;
+          }
+          c.benign.push({ start: s, end: k });
+        }
+      } },
+    { id: 'holiday', type: 'decoy', home: 'cpu', name: '連假回來', what: '放假時流量只剩六成，收假那天回到正常。假放得越久，「平常」被拉得越低，收假那天越像出事。',
+      levels: ['放 1 天', '放 3 天', '放 9 天'],
+      plan: function (lv, c) {
+        var days = [1, 3, 9][lv], s = HIST + c.R.int(1, 2) * DAY, e = s + days * DAY;
+        for (var k = s; k < e; k++) c.mult[k] = 0.6;
+        c.benign.push({ start: s, end: Math.min(END, e + DAY) });
+      } },
+    { id: 'shift', type: 'decoy', home: 'cpu', name: '流量永久變一階', what: '新機台上線這類的事：從某天起流量就是比較高，不會掉回去，但也沒有出事。',
+      levels: ['永久多 8%', '永久多 20%', '永久多 40%'],
+      plan: function (lv, c) {
+        var up = [0.08, 0.2, 0.4][lv], s = HIST + c.R.int(2, 5) * DAY + c.R.int(0, DAY - 1);
+        for (var k = s; k < N; k++) c.mult[k] = 1 + up;
+        c.benign.push({ start: s, end: END });
+      } },
+
+    { id: 'normal', type: 'normal', home: 'all', name: '完全正常', what: '什麼事都沒有，五種指標一起看。只是流量型態不同。',
+      levels: ['每天差不多', '24 小時都在跑', '週末只有平日七成'], profiles: ['daily', 'flat', 'weekend'],
+      plan: function () { /* 什麼都不放 */ } }
+  ];
+  var LEVEL_NAMES = ['好抓', '普通', '刁鑽'];
+  var GOAL = { attackEarly: 1, quietFaPer14d: 1 }; // 好抓和普通的攻擊：全部比使用者早。誘餌和正常：每 14 天最多誤報 1 次
+
+  function build(member, lv, seed) { // 回傳這一題的資料。完全正常那位一次回傳五種指標
+    function one(id, profile) { return E.simulate(id, seed, { profile: profile, plan: function (c) { member.plan(lv, c); } }); }
+    if (member.home === 'all') return E.SCENARIOS.map(function (m) { return one(m.id, member.profiles[lv]); });
+    return [one(member.home, 'daily')];
+  }
+
+  /* 考一題：一組規則（一個防守隊）對一個隊員的一個強度，跑很多組資料 */
+  function fight(member, lv, seeds, rulesByScenario) {
+    var scores = [];
+    seeds.forEach(function (seed) {
+      build(member, lv, seed).forEach(function (sc) { scores.push(E.score(sc, E.evalRules(sc, rulesByScenario[sc.id]))); });
+    });
+    var a = E.aggregate(scores), per = member.home === 'all' ? E.SCENARIOS.length : 1;
+    var fa = a.fa / seeds.length; // 每組 14 天的誤報次數（完全正常那位是五種指標加總）
+    var r = { type: member.type, n: a.n, early: a.early, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, fa: fa };
+    r.pass = member.type === 'attack' ? (a.n > 0 && a.early === a.n) : fa <= GOAL.quietFaPer14d * per;
+    return r;
+  }
+
+  /* 一個防守隊的總成績 */
+  function teamScore(cells) { // cells[memberId][lv] = fight() 的結果
+    var s = { must: 0, mustEarly: 0, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0 };
+    MEMBERS.forEach(function (m) {
+      for (var lv = 0; lv < 3; lv++) {
+        var c = cells[m.id] && cells[m.id][lv]; if (!c) continue;
+        if (m.type === 'attack') { if (lv < 2) { s.must += c.n; s.mustEarly += c.early; } else { s.hard += c.n; s.hardEarly += c.early; } }
+        else { s.quiet++; if (c.pass) s.quietOk++; s.fa += c.fa; }
+      }
+    });
+    s.pass = s.must > 0 && s.mustEarly === s.must && s.quietOk === s.quiet;
+    return s;
+  }
+
+  E.REDTEAM = { MEMBERS: MEMBERS, LEVEL_NAMES: LEVEL_NAMES, GOAL: GOAL, build: build, fight: fight, teamScore: teamScore };
+})(typeof module === 'object' && module.exports ? require('./engine.js') : self.Engine);

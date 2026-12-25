@@ -213,6 +213,7 @@
     var name = ALERT_NAME[scId] + (total > 1 ? (idx + 1) : '');
     var out = '- alert: ' + name + '\n  expr: |\n' + expr.split('\n').map(function (l) { return '    ' + l; }).join('\n');
     if (p.forMin) out += '\n  for: ' + p.forMin + 'm';
+    if (p.keepMin) out += '\n  keep_firing_for: ' + p.keepMin + 'm';
     return out;
   }
   function rulesPromql(scId, rules) {
@@ -487,6 +488,7 @@
         fo.appendChild(lo); fo.appendChild(so); host.appendChild(fo); return;
       }
       var scale = ps.rel === 'limit' ? meta.limit : 1, mn = ps.min * scale, mx = ps.max * scale, stp = ps.step * scale, val = rule.params[ps.k];
+      if (val === undefined) val = mn; // 舊規則沒有這個參數時，當成最小值
       if (val < mn) mn = val; if (val > mx) mx = val;
       var f = el('div', 'field'), lab = el('label'), out = el('output'), inp = el('input');
       lab.setAttribute('for', 'p-' + ps.k); lab.appendChild(el('span', null, ps.label)); lab.appendChild(out);
