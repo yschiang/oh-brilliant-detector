@@ -231,3 +231,9 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
 body.touring main{padding-bottom:56vh}
 @media (min-width:761px){.tour{left:auto;right:20px;bottom:20px;width:400px}body.touring main{padding-bottom:56px}}
 @media (max-width:760px){.next-row{flex-direction:column;align-items:stretch}}
+
+/* ---------- 考題圖鑑 ---------- */
+.gal-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gal-one{display:flex;flex-direction:column;gap:6px;min-width:0}
+.gal-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){.gal-charts{grid-template-columns:1fr}}
