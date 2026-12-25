@@ -41,7 +41,13 @@ button,select,input{font:inherit;color:inherit}
 .top-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 h1{font-size:30px;font-weight:700;letter-spacing:.01em}
 .badge{font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
-.lede{font-size:20px;line-height:1.55;font-weight:500;max-width:32em}
+.po{display:flex;flex-direction:column;gap:12px;max-width:46em}
+.po-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:baseline}
+.po-k{font-size:14px;font-weight:700;color:var(--accent)}
+.po p{font-size:18.5px;line-height:1.55;font-weight:500}
+.po-goal{display:flex;flex-direction:column;gap:8px}
+.targets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px}
+.targets .t{padding:5px 12px;border-radius:6px;background:var(--accent-soft);color:var(--ink);font-weight:500}
 .jump{display:flex;flex-wrap:wrap;gap:6px}
 .story{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .story-big{font-size:22px;font-weight:700;line-height:1.4}
@@ -57,14 +63,22 @@ h1{font-size:30px;font-weight:700;letter-spacing:.01em}
 .headline .new{font:500 30px/1.2 var(--f-mono)}
 .headline .old{font-size:14px;color:var(--ink-2)}
 .headline .foot{grid-column:1/-1;font-size:13.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px}
-@media (max-width:760px){.headline{grid-template-columns:1fr;gap:12px}h1{font-size:25px}.lede{font-size:18px}.story{padding:14px}.story-big{font-size:19px}.story-steps li{grid-template-columns:26px minmax(0,1fr)}.story-steps .t{grid-column:2}.story-steps li>span:last-child{grid-column:2}}
+@media (max-width:760px){.headline{grid-template-columns:1fr;gap:12px}h1{font-size:25px}.po p{font-size:17px}.po-row{grid-template-columns:40px minmax(0,1fr);gap:8px}.story{padding:14px}.story-big{font-size:19px}.story-steps li{grid-template-columns:26px minmax(0,1fr)}.story-steps .t{grid-column:2}.story-steps li>span:last-child{grid-column:2}}
 </style>
 <header class="top">
   <div class="top-row">
     <h1>提早偵測實驗室</h1>
     <span class="badge">第一階段 · 全部是模擬資料</span>
   </div>
-  <p class="lede">系統慢慢變壞的時候，我們常常是等使用者來報案才知道。這一頁示範：怎麼讓監控比使用者早知道。</p>
+  <div class="po">
+    <div class="po-row"><span class="po-k">問題</span><p>系統慢慢變壞的時候，現在的監控抓不到。Queue 一直堆、CPU 和 memory 慢慢爬、回應時間慢慢飄，常常是使用者來報案，或系統真的掛了，我們才知道。</p></div>
+    <div class="po-row"><span class="po-k">目標</span><div class="po-goal"><p>每一次異常，都由我們自己的監控先發現，比使用者早，而且不亂叫。</p>
+      <div class="targets"><span class="muted">怎麼算做到</span>
+        <span class="t">每次事故都比使用者早發現</span>
+        <span class="t">最慢的一次也要早 15 分鐘</span>
+        <span class="t">沒事亂叫：每種狀況 14 天最多 1 次</span>
+      </div></div></div>
+  </div>
   <div class="card story">
     <h2 style="font-size:17px">同一次事故，兩種做法差多久</h2>
     <p class="story-big" id="hero-big" aria-live="polite">計算中…</p>
@@ -94,8 +108,6 @@ h1{font-size:30px;font-weight:700;letter-spacing:.01em}
 .how div{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 .how b{font-size:15.5px}
 .how span{font-size:14.5px;color:var(--ink-2)}
-.targets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px;margin-top:14px}
-.targets .t{padding:5px 12px;border-radius:6px;background:var(--accent-soft);color:var(--ink);font-weight:500}
 @media (max-width:760px){.how{grid-template-columns:1fr}}
 </style>
 <section id="how">
@@ -107,11 +119,6 @@ h1{font-size:30px;font-weight:700;letter-spacing:.01em}
     <div class="card"><b>1. 跟自己比</b><span>不看數字本身多大，看它比平常同一個時間高多少。這樣每個系統不用各訂一條線。</span></div>
     <div class="card"><b>2. 看持續</b><span>衝一下就掉回來的，不叫。高上去就不下來的，才叫。</span></div>
     <div class="card"><b>3. 看方向</b><span>正在快速往上衝的，不用等，先叫。</span></div>
-  </div>
-  <div class="targets"><span class="muted">每條規則打三個分數，過關的標準是</span>
-    <span class="t">每次事故都比使用者早發現</span>
-    <span class="t">最慢的一次也要早 15 分鐘</span>
-    <span class="t">沒事亂叫：每種狀況 14 天最多 1 次</span>
   </div>
 </section>
 

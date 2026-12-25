@@ -399,7 +399,7 @@
     $('hl-lead-old').textContent = '現在的做法 ' + fmtLead(b.medLead);
     $('hl-fa').textContent = m.faPer14d.toFixed(1) + ' 次';
     $('hl-fa-old').textContent = '現在的做法 ' + b.faPer14d.toFixed(1) + ' 次';
-    $('hl-head').textContent = '不只這一次。' + m.n + ' 次模擬事故加起來的結果';
+    $('hl-head').textContent = '離目標多遠：' + m.n + ' 次模擬事故加起來的結果';
     $('hl-foot').textContent = '大字是新做法，小字是現在的做法（固定門檻）。這 ' + m.n + ' 次事故分成 5 種狀況，設計新做法的時候沒用過，所以分數不是湊出來的。';
     $('score-note').textContent = window.SCORE_NOTE ? window.SCORE_NOTE(S, fmtLead) : '';
   }
