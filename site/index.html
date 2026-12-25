@@ -77,11 +77,12 @@
     <div class="hl"><span class="k">沒事卻亂叫（每種狀況、每 14 天）</span><span class="new" id="hl-fa">計算中</span><span class="old" id="hl-fa-old"></span><span class="goal" id="hl-fa-goal"></span></div>
     <p class="foot" id="hl-foot">大字是新做法，小字是現在的做法。</p>
   </section>
-  <a class="btn next" href="#play">接著玩：自己動手試規則</a>
+  <div class="next-row"><a class="btn next" href="#play">接著玩：自己動手試規則</a><button class="btn tour-start" type="button" data-tour>不知道怎麼玩？帶我玩一遍</button></div>
 </div>
 
 <!-- ================= 第二層：玩 ================= -->
 <div class="view" id="view-play" hidden>
+  <div class="tour-banner"><span>第一次來？一步一步帶你玩一遍，大約兩分鐘。</span><button class="btn" type="button" data-tour>帶我玩一遍</button></div>
   <nav class="rooms" aria-label="玩的四個區">
     <a href="#play-rules" data-room="rules">規則判斷</a>
     <a href="#play-redteam" data-room="redteam">紅隊出題考</a>
@@ -244,6 +245,7 @@
 <script src="copy.js"></script>
 <script src="app.js"></script>
 <script src="redteam-view.js"></script>
+<script src="tour.js"></script>
 <script>window.APP_BOOT();</script>
 </body>
 </html>
