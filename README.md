@@ -73,3 +73,16 @@ node redteam.js --seeds 301-312 --teams merged-before-redteam,merged   # 看紅�
 - 閉環：自動掃參數，每個系統找出最合的規則組合；留一段資料只驗不調
 - 誤報、漏抓的區間標記後放回來重跑
 - 獨立的紅隊資料產生器
+
+## 改畫面的規矩：一定要有改之前、改之後兩張圖
+
+每次改畫面，先拍、再改、再拍，兩張並排給人看。
+
+```
+python3 tools/ux_shots.py before   # 改之前，先拍
+# ...改...
+python3 tools/ux_shots.py after    # 改之後，在同樣的位置再拍
+python3 tools/ux_pair.py           # 併成前後對照圖
+```
+
+都用手機尺寸（390 × 844）拍。需要 Python 的 Playwright 和 Chrome。

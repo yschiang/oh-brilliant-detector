@@ -82,7 +82,7 @@
 
 <!-- ================= 第二層：玩 ================= -->
 <div class="view" id="view-play" hidden>
-  <div class="tour-banner"><span>第一次來？一步一步帶你玩一遍，大約兩分鐘。</span><button class="btn" type="button" data-tour>帶我玩一遍</button></div>
+  <div class="tour-banner"><span>第一次來？</span><button class="btn" type="button" data-tour>帶我玩一遍（兩分鐘）</button></div>
   <nav class="rooms" aria-label="玩的四個區">
     <a href="#play-rules" data-room="rules">規則判斷</a>
     <a href="#play-redteam" data-room="redteam">紅隊出題考</a>
@@ -93,21 +93,21 @@
   <!-- 規則判斷 -->
   <div class="room" id="room-rules" hidden>
     <section>
-      <div class="sec-head"><h2>新做法只有三招</h2><p class="muted">「規則」就是一條告警條件：什麼情況要叫值班的人。</p></div>
-      <div class="how card">
-        <div><b>跟自己比</b><span>不看數字多大，看它比平常同一個時間高多少。不用每個系統各訂一條線。</span></div>
-        <div><b>看持續</b><span>衝一下就掉回來的，不叫。高上去就不下來的，才叫。</span></div>
-        <div><b>看方向</b><span>正在快速往上衝的，不用等，先叫。</span></div>
-      </div>
-    </section>
-    <section>
-      <div class="sec-head"><h2>五種變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。最後一張是沒事的情況。</p></div>
+      <div class="sec-head"><h2>五種變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。</p></div>
       <div class="legend">
         <span><i class="lg-line"></i>監控的數字</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-imp"></i>使用者有感</span>
         <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg> 新做法叫了</span>
         <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg> 現在的做法叫了</span>
       </div>
       <div class="pats" id="pats"></div>
+    </section>
+    <section>
+      <div class="sec-head"><h2>為什麼比較早：新做法只有三招</h2><p class="muted">「規則」就是一條告警條件：什麼情況要叫值班的人。</p></div>
+      <div class="how card">
+        <div><b>跟自己比</b><span>不看數字多大，看它比平常同一個時間高多少。不用每個系統各訂一條線。</span></div>
+        <div><b>看持續</b><span>衝一下就掉回來的，不叫。高上去就不下來的，才叫。</span></div>
+        <div><b>看方向</b><span>正在快速往上衝的，不用等，先叫。</span></div>
+      </div>
     </section>
     <a class="btn next" href="#play-redteam">下一站：看紅隊怎麼考這些規則</a>
   </div>
@@ -116,25 +116,25 @@
   <div class="room" id="room-redteam" hidden>
     <section>
       <div class="sec-head"><h2>紅隊對防守隊</h2>
-        <p>紅隊專門出題考倒規則。防守隊就是一組規則。題目有兩種：<b>真的出事</b>，要叫；<b>誘餌</b>，看起來可怕其實沒事，不能叫。</p>
-        <p class="muted small" id="rt-goal"></p></div>
+        <p>紅隊出題考規則，防守隊就是一組規則。題目有兩種：<b>真的出事</b>，要叫；<b>誘餌</b>，看起來可怕其實沒事，不能叫。</p></div>
       <div class="rt-prog" id="rt-prog"><span id="rt-prog-t" role="status">準備出題…</span><div class="bar"><i id="rt-bar"></i></div></div>
+      <div class="card pad rt-result">
+        <h3>結論</h3>
+        <p class="rt-verdict" id="rt-verdict">等全部考完，這裡會寫結論。</p>
+        <details class="more"><summary>新做法被考出毛病，改了哪三個地方</summary>
+          <div class="changes" id="rt-changes"></div>
+          <p class="muted small" id="rt-cost"></p></details>
+        <details class="more"><summary>過關的標準是什麼</summary><p class="muted small" id="rt-goal"></p></details>
+      </div>
     </section>
     <section class="card pad" id="rt-gallery"></section>
-    <section class="card pad">
-      <h3>紅隊考完，新做法改了三個地方</h3>
-      <p class="rt-verdict" id="rt-verdict">等全部考完，這裡會寫結論。</p>
-      <div class="changes" id="rt-changes"></div>
-      <p class="muted small" id="rt-cost"></p>
-    </section>
     <section>
-      <div class="sec-head"><h2>五個防守隊的總分</h2><p class="muted">點一隊，下面就換成那一隊的每一題。</p></div>
+      <div class="sec-head"><h2>五個防守隊的總分</h2><p class="muted">點一隊，下面會打開那一隊每一題的成績。</p></div>
       <div class="card board" id="rt-board" role="group" aria-label="選防守隊"></div>
-    </section>
-    <section>
-      <div class="sec-head"><h2 id="rt-detail-h">每一條規則守得怎麼樣</h2>
-        <p class="muted">一種指標一條規則。真的出事看「抓到幾次」，誘餌看「每 14 天亂叫幾次」。點任何一格，看那一題長什麼樣。</p></div>
-      <div class="groups" id="rt-groups"></div>
+      <details class="more big" id="rt-detail"><summary id="rt-detail-h">每一題的成績</summary>
+        <p class="muted small">一種指標一條規則。真的出事看「抓到幾次」，誘餌看「每 14 天亂叫幾次」。點任何一格，看規則在那一題上幾點叫。</p>
+        <div class="groups" id="rt-groups"></div>
+      </details>
     </section>
     <section class="card pad caveat"><h3>這是考場，不是證明</h3>
       <p>紅隊和規則是同一個作者寫的，沒想到的狀況，兩邊都不會有。真正的證明有兩個：拿真的事故重播一次，還有在線上只記錄、不叫人地跑一陣子。</p></section>
@@ -163,12 +163,11 @@
   <!-- 調規則 -->
   <div class="room" id="room-tune" hidden>
     <div class="sec-head"><h2>實驗室：換你調</h2>
-      <p class="muted">拉一拉參數，分數會馬上變。先試這個：流量型態選「週末只有平日七成」，再把「取中間值」關掉，看亂叫怎麼變多。</p></div>
+      <p class="muted">拉下面的拉桿，上面的分數和圖會馬上跟著變。</p></div>
     <div class="lab">
       <div class="lab-l">
         <div class="card pad lab-pick">
           <div class="field"><label for="lab-sc">哪一種狀況</label><select id="lab-sc"></select></div>
-          <p class="muted small" id="lab-what"></p>
           <div class="field"><label for="lab-profile">流量型態</label><select id="lab-profile"><option value="daily">每天差不多（白天高、晚上低）</option><option value="flat">24 小時都在跑，日夜差很小</option><option value="weekend">週末只有平日七成</option></select></div>
         </div>
         <div class="card pad lab-tune">
@@ -181,31 +180,39 @@
           <div class="tabs">
             <button class="btn" id="lab-preset-new" type="button">換回新做法</button>
             <button class="btn" id="lab-preset-old" type="button">換成現在的做法</button>
+            <button class="btn" id="lab-copy2" type="button">複製規則</button>
           </div>
         </div>
       </div>
       <div class="lab-r">
-        <div class="tiles" id="lab-tiles"></div>
-        <div class="card pad lab-view">
-          <div class="tabs scroll" id="lab-zoom" role="group" aria-label="看哪一段"></div>
+        <div class="lab-live">
+          <div class="tiles" id="lab-tiles"></div>
+          <div class="card lab-chartcard">
+            <div class="tabs scroll" id="lab-zoom" role="group" aria-label="看哪一段"></div>
+            <div class="chartbox"><canvas id="lab-chart" height="320" aria-label="14 天的指標、事故和告警"></canvas><div class="tip" id="lab-tip"></div></div>
+          </div>
+        </div>
+        <div class="card pad lab-detail">
+          <p class="muted small" id="lab-what"></p>
           <div class="legend">
             <span><i class="lg-line"></i>監控的數字</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-band"></i>事故期間</span><span><i class="lg-imp"></i>使用者有感</span>
             <span><i class="lanekey" style="background:var(--ink-2)"></i>實心 = 叫對了</span><span><i class="lanekey" style="border:1.5px solid var(--ink-2)"></i>空心 = 亂叫</span>
           </div>
-          <div class="chartbox"><canvas id="lab-chart" height="320" aria-label="14 天的指標、事故和告警"></canvas><div class="tip" id="lab-tip"></div></div>
           <div class="inc-list" id="lab-incs"></div>
           <button class="btn" id="lab-seed" type="button">換一組資料</button>
         </div>
-        <div class="card pad lab-trade">
-          <h3>早一點叫，還是少亂叫</h3>
-          <p class="muted small">▲ 是你正在調的規則。綠線是固定門檻從高調到低的結果。越靠左上越好，綠色框是過關區。用 20 組模擬資料算。</p>
-          <div class="chartbox"><canvas id="lab-trade" height="250" aria-label="提早時間和誤報次數的取捨"></canvas><div class="tip" id="trade-tip"></div></div>
-        </div>
-        <div class="card pad lab-prom">
-          <div class="subhead"><h3>寫成 PromQL</h3><button class="btn" id="lab-copy" type="button">複製</button></div>
-          <p class="muted small">PromQL 是 Prometheus（收監控數字的工具）的查詢語法。會跟著參數變。指標名稱是示意，要換成你們自己的。</p>
-          <pre id="lab-promql"></pre>
-        </div>
+      </div>
+    </div>
+    <div class="lab-more">
+      <div class="card pad lab-trade">
+        <h3>早一點叫，還是少亂叫</h3>
+        <p class="muted small">▲ 是你正在調的規則。綠線是固定門檻從高調到低的結果。越靠左上越好，綠色框是過關區。用 20 組模擬資料算。</p>
+        <div class="chartbox"><canvas id="lab-trade" height="250" aria-label="提早時間和誤報次數的取捨"></canvas><div class="tip" id="trade-tip"></div></div>
+      </div>
+      <div class="card pad lab-prom">
+        <div class="subhead"><h3>寫成 PromQL</h3><button class="btn" id="lab-copy" type="button">複製</button></div>
+        <p class="muted small">PromQL 是 Prometheus（收監控數字的工具）的查詢語法。會跟著參數變。指標名稱是示意，要換成你們自己的。</p>
+        <pre id="lab-promql"></pre>
       </div>
     </div>
     <a class="btn next" href="#use">下一步：接你自己的資料</a>

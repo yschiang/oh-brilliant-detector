@@ -204,6 +204,18 @@
     return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
   }
 
+  /* ---------- 複製到剪貼簿：新的方法不行就用舊的，都不行就請人手動選 ---------- */
+  function copyText(btn, text, failMsg) {
+    var old = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    function ok() { btn.textContent = '已複製'; setTimeout(function () { btn.textContent = old; }, 1500); }
+    function legacy() {
+      try { var ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta); ta.select(); var done = document.execCommand('copy'); document.body.removeChild(ta); return done; } catch (e) { return false; }
+    }
+    function fail() { if (legacy()) ok(); else btn.textContent = failMsg || '複製不了，請手動選取'; }
+    try { navigator.clipboard.writeText(text).then(ok, fail); } catch (e) { fail(); }
+  }
+
   /* ---------- PromQL 文字 ---------- */
   function rulePromql(scId, rule, idx, total) {
     var m = E.METHODS[rule.method], p = rule.params;
@@ -265,9 +277,12 @@
       var rp = el('p', 'rule'); rp.appendChild(el('b', null, '規則：'));
       rp.appendChild(document.createTextNode(rec.map(function (r) { return ruleSentence(r, sc); }).join('；或 ') + '。'));
       card.appendChild(rp);
-      var b = el('button', 'btn', '去調這條規則'); b.type = 'button';
+      var pq = rulesPromql(meta.id, rec), row = el('div', 'tabs'), b = el('button', 'btn', '去調這條規則'), cp = el('button', 'btn', '複製規則'); b.type = 'button'; cp.type = 'button';
       b.addEventListener('click', function () { pickScenario(meta.id); location.hash = 'play-tune'; });
-      card.appendChild(b);
+      cp.addEventListener('click', function () { copyText(cp, pq, '複製不了，請點開下面手動選取'); });
+      row.appendChild(b); row.appendChild(cp); card.appendChild(row);
+      var dt = el('details', 'more'), pre = el('pre'); pre.textContent = pq;
+      dt.appendChild(el('summary', null, '看這條規則的 PromQL')); dt.appendChild(pre); card.appendChild(dt);
       host.appendChild(card);
       var ch = new Chart(cv, tip, true);
       ch.set({ sc: sc, i0: i0, i1: i1, marks: [{ i: ab, shape: 'sq', color: '--s3' }, { i: ar, shape: 'tri', color: '--s2' }] });
@@ -640,7 +655,9 @@
 
   /* ---------- 啟動 ---------- */
   function snapshot() { try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(function () { return { sc: st.sc, seedIdx: st.seedIdx, rules: st.rules, sel: st.sel, zoom: st.zoom, profile: st.profile }; }); } catch (e) { /* 沒有也沒關係 */ } }
+  function labH() { try { return window.matchMedia('(max-width:820px)').matches ? 190 : 320; } catch (e) { return 320; } }
   function redrawAll() { // 藏起來的圖量不到寬度，只重畫看得到的
+    if (labChart) labChart.h = labH();
     miniCharts.concat(labChart ? [labChart] : []).forEach(function (c) { if (c.c.offsetParent) c.draw(); }); drawTrade();
   }
 
@@ -651,7 +668,7 @@
     rules: function () { if (!built.rules) { built.rules = 1; buildPatterns(); buildBenignCard(); } },
     redteam: function () { window.RedteamView.open(); },
     score: function () { ensureMain(); renderCompare(); ensureCompare(); },
-    tune: function () { if (!built.tune) { built.tune = 1; labChart = new Chart($('lab-chart'), $('lab-tip'), false); buildLabControls(); recompute(); } else if (labDirty) recompute(); }
+    tune: function () { if (!built.tune) { built.tune = 1; labChart = new Chart($('lab-chart'), $('lab-tip'), false); labChart.h = labH(); buildLabControls(); recompute(); } else if (labDirty) recompute(); }
   };
   function route(first) {
     var h = location.hash.slice(1), m = /^play-(\w+)$/.exec(h);
@@ -689,10 +706,8 @@
     $('lab-preset-new').addEventListener('click', function () { st.rules = clone(RS.merged.rules[st.sc]); st.sel = 0; buildLabControls(); recompute(); snapshot(); });
     $('lab-preset-old').addEventListener('click', function () { st.rules = clone(RS.baseline.rules[st.sc]); st.sel = 0; buildLabControls(); recompute(); snapshot(); });
     $('lab-seed').addEventListener('click', function () { st.seedIdx = (st.seedIdx + 1) % SEEDS.length; st.zoom = 'all'; recompute(); snapshot(); });
-    $('lab-copy').addEventListener('click', function () {
-      var b = $('lab-copy');
-      try { navigator.clipboard.writeText($('lab-promql').textContent).then(function () { b.textContent = '已複製'; setTimeout(function () { b.textContent = '複製'; }, 1500); }, function () { b.textContent = '請手動選取複製'; }); }
-      catch (e) { b.textContent = '請手動選取複製'; }
+    ['lab-copy', 'lab-copy2'].forEach(function (id) {
+      $(id).addEventListener('click', function () { copyText($(id), $('lab-promql').textContent, '複製不了，請到最下面手動選取'); });
     });
     $('lab-trade').addEventListener('mousemove', tradeHover);
     $('lab-trade').addEventListener('mouseleave', function () { $('trade-tip').style.display = 'none'; });
@@ -707,7 +722,7 @@
     snapshot();
   }
   window.APP = { E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtLead: fmtLead, ruleSentence: ruleSentence, addJob: addJob,
-    addChart: function (c) { miniCharts.push(c); }, inRoom: function (r) { return room === r; } };
+    addChart: function (c) { miniCharts.push(c); }, redraw: function () { redrawAll(); }, inRoom: function (r) { return room === r; } };
   window.APP_BOOT = function () {
     if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
     else start((window.claude && window.claude.hot && window.claude.hot.data) || {});

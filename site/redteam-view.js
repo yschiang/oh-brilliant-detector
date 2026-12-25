@@ -27,6 +27,7 @@
     box.appendChild(cv); box.appendChild(tip); peekBox.appendChild(box); peekBox.appendChild(el('div', 'txt'));
     chart = new A.Chart(cv, tip, false); A.addChart(chart);
     buildGallery(); buildGroups(); renderBoard(); renderChanges(); showPeek();
+    $('rt-detail').addEventListener('toggle', function () { A.redraw(); }); // 收起來的時候圖量不到寬度，打開要重畫
     var teams = {}; TEAMS.forEach(function (k) { teams[k] = RS[k].rules; });
     A.addJob({ wanted: function () { return A.inRoom('redteam'); },
       step: function () {
@@ -85,7 +86,7 @@
       var h = el('div', 'bh'); ['防守隊', '該抓的，抓到', '不該叫的，過關', '亂叫加總'].forEach(function (x) { h.appendChild(el('span', null, x)); }); host.appendChild(h);
       ORDER.forEach(function (k) {
         var b = el('button', 'team'); b.type = 'button'; b.dataset.team = k; for (var i = 0; i < 4; i++) b.appendChild(el('span', i ? 'num' : ''));
-        b.addEventListener('click', function () { team = k; renderBoard(); buildGroups(); showPeek(); }); host.appendChild(b);
+        b.addEventListener('click', function () { team = k; renderBoard(); buildGroups(); showPeek(); $('rt-detail').open = true; A.redraw(); }); host.appendChild(b);
       });
     }
     Array.prototype.forEach.call(host.querySelectorAll('.team'), function (b) {
@@ -102,7 +103,7 @@
   function buildGroups() {
     var host = $('rt-groups'); if (peekBox.parentNode) peekBox.parentNode.removeChild(peekBox); host.innerHTML = ''; els = {};
     var cols = [el('div', 'gcol'), el('div', 'gcol')]; cols.forEach(function (c) { host.appendChild(c); });
-    $('rt-detail-h').textContent = NAME[team] + '：每一條規則守得怎麼樣';
+    $('rt-detail-h').textContent = '「' + NAME[team] + '」每一題的成績';
     E.SCENARIOS.map(function (m) { return m.id; }).concat(['all']).forEach(function (home, gi) {
       var meta = E.SC_BY_ID[home], g = el('div', 'card grp');
       g.appendChild(el('h3', null, meta ? meta.short : '五條規則一起考'));
@@ -180,7 +181,7 @@
     txt.appendChild(el('div', 'muted', '這是 ' + SEEDS.length + ' 組模擬資料裡的第 ' + it.no + ' 組，算整段 14 天。'));
   }
   /* ---- 考題圖鑑：選一個隊員，把它三個強度的線並排畫出來 ---- */
-  var gal = { id: R.MEMBERS[0].id, seed: 0, charts: [], caps: [] };
+  var gal = { id: R.MEMBERS[0].id, seed: 0, lv: 1, charts: [], caps: [], tabs: [] };
   function galData(m, lv) { var ds = R.build(m, lv, SEEDS[gal.seed]); return m.home === 'all' ? ds.filter(function (d) { return d.id === 'cpu'; })[0] : ds[0]; }
   function galRange(m, sc) { // 畫哪一段：有事故就畫事故前後，短的誘餌畫第一次，其他畫整段 14 天
     if (m.type === 'attack') { var inc = sc.incidents[0], run = Math.max(30, inc.end - inc.onset); return [Math.max(E.HIST, inc.onset - Math.round(run * 0.4)), Math.min(sc.n - 1, inc.end + Math.max(40, Math.round(run * 0.15)))]; }
@@ -198,11 +199,17 @@
       else cap.appendChild(el('div', 'muted', m.type === 'decoy' ? '沒有事故。規則在這裡叫了，就算亂叫。' : '什麼事都沒有。'));
     }
     $('gal-seed-t').textContent = '第 ' + (gal.seed + 1) + ' 組，共 ' + SEEDS.length + ' 組';
+    gal.tabs.forEach(function (b, i) { b.textContent = lvName(m, i); });
+  }
+  function galLevel(lv) { // 手機用：三張圖一次只看一張
+    gal.lv = lv; gal.grid.dataset.lv = lv;
+    gal.tabs.forEach(function (b, i) { b.setAttribute('aria-pressed', i === lv ? 'true' : 'false'); });
+    gal.charts.forEach(function (c) { c.draw(); });
   }
   function buildGallery() {
     var host = $('rt-gallery'); if (!host) return;
     host.appendChild(el('h3', null, '考題長什麼樣'));
-    host.appendChild(el('p', 'small', '每一題都是手寫的配方，加上亂數。形狀和強度是先訂好的固定數字，例如「35 分鐘堆滿」。發生在哪一天、每一輪多長多高，是在訂好的範圍裡隨機抽的；背景再疊上平常的日夜起伏和雜訊。按「換一組」，同一題會抽出不一樣的線。這些題目不是從真實事故的統計分布抽出來的，那要等第二階段有真實資料才做得到。'));
+    host.appendChild(el('p', 'small', '紅隊有十個隊員，每個只會一招，各有三個強度。選一個，看它出的題目長什麼樣。'));
     var f = el('div', 'field'), lab = el('label', null, '看哪一個隊員'), sel = el('select'); lab.setAttribute('for', 'gal-member'); sel.id = 'gal-member';
     ['attack', 'decoy', 'normal'].forEach(function (t) {
       var g = document.createElement('optgroup'); g.label = TYPE[t];
@@ -212,7 +219,10 @@
     sel.value = gal.id; sel.addEventListener('change', function () { gal.id = sel.value; drawGallery(); });
     f.appendChild(lab); f.appendChild(sel); host.appendChild(f);
     var what = el('p', 'muted small'); what.id = 'gal-what'; host.appendChild(what);
-    var grid = el('div', 'gal-charts');
+    var lvs = el('div', 'tabs gal-lv'); lvs.setAttribute('role', 'group'); lvs.setAttribute('aria-label', '看哪一個強度');
+    [0, 1, 2].forEach(function (i) { var b = el('button', 'btn'); b.type = 'button'; b.addEventListener('click', function () { galLevel(i); }); lvs.appendChild(b); gal.tabs.push(b); });
+    host.appendChild(lvs);
+    var grid = el('div', 'gal-charts'); gal.grid = grid;
     for (var lv = 0; lv < 3; lv++) {
       var d = el('div', 'gal-one'), box = el('div', 'chartbox'), cv = el('canvas'), tip = el('div', 'tip'), cap = el('div', 'gal-cap small');
       cv.setAttribute('height', '150'); cv.setAttribute('aria-label', '這個強度的考題走勢');
@@ -223,8 +233,11 @@
     var row = el('div', 'gal-row'), btn = el('button', 'btn', '換一組'), t = el('span', 'muted small'); btn.type = 'button'; t.id = 'gal-seed-t';
     btn.addEventListener('click', function () { gal.seed = (gal.seed + 1) % SEEDS.length; drawGallery(); });
     row.appendChild(btn); row.appendChild(t); host.appendChild(row);
-    host.appendChild(el('p', 'muted small', '藍線是監控的數字，虛線是極限，灰底是事故期間，紅色虛線是使用者有感的時間。想看規則在這一題上幾點叫，往下點成績表裡的任何一格。'));
-    drawGallery();
+    host.appendChild(el('p', 'muted small', '藍線是監控的數字，虛線是極限，灰底是事故期間，紅色虛線是使用者有感的時間。'));
+    var how = el('details', 'more'); how.appendChild(el('summary', null, '這些題目是怎麼來的'));
+    how.appendChild(el('p', 'small', '每一題都是手寫的配方，加上亂數。形狀和強度是先訂好的固定數字，例如「35 分鐘堆滿」。發生在哪一天、每一輪多長多高，是在訂好的範圍裡隨機抽的；背景再疊上平常的日夜起伏和雜訊。按「換一組」，同一題會抽出不一樣的線。這些題目不是從真實事故的統計分布抽出來的，那要等第二階段有真實資料才做得到。'));
+    host.appendChild(how);
+    drawGallery(); galLevel(gal.lv);
   }
   window.RedteamView = { open: open };
 })();
