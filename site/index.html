@@ -9,12 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5f7;--surface:#ffffff;--ink:#17202a;--ink-2:#5c6773;--line:#dde3e9;--accent:#1c4f9c;--accent-soft:#e6eef9;
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#0f1720;--ink-2:#55606e;--line:#d3d9e0;--accent:#0b3d91;--accent-soft:#eef3fa;--head:#f5f7f9;
+  --pop:#ffcc33;--pop-ink:#251c3a;--play:#5b3df5;--play-ink:#ffffff;
   --s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0aac23;--good-ink:#006c10;--good-soft:#e5f6e8;--warn:#fbb315;--crit:#dc3c3d;--crit-ink:#a81f22;--crit-soft:#fbe9e9;--band:rgba(23,32,42,.07);
   --f-body:"IBM Plex Sans","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;--head:#1f2327;--play:#a996ff;--play-ink:#17122b;
   --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-ink:#ff9a96;--crit-soft:#3a1c1c;--band:rgba(236,239,242,.09)}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;--head:#1f2327;--play:#a996ff;--play-ink:#17122b;
   --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-ink:#ff9a96;--crit-soft:#3a1c1c;--band:rgba(236,239,242,.09)}
 </style>
 <link rel="stylesheet" href="style.css">
@@ -113,10 +114,15 @@
   </div>
 
   <!-- 紅隊 -->
-  <div class="room" id="room-redteam" hidden>
+  <div class="room play" id="room-redteam" hidden>
     <section>
       <div class="sec-head"><h2>紅隊對防守隊</h2>
-        <p>紅隊出題考規則，防守隊就是一組規則。題目有兩種：<b>真的出事</b>，要叫；<b>誘餌</b>，看起來可怕其實沒事，不能叫。</p></div>
+</div>
+      <div class="vs" role="group" aria-label="紅隊對防守隊">
+        <div class="vs-side vs-red"><b>紅隊</b><span>出題。有真的出事，也有誘餌：看起來可怕，其實沒事。</span></div>
+        <span class="vs-mid" aria-hidden="true">VS</span>
+        <div class="vs-side vs-blue"><b>防守隊</b><span>一組規則。出事要叫，誘餌不能叫。</span></div>
+      </div>
       <div class="rt-prog" id="rt-prog"><span id="rt-prog-t" role="status">準備出題…</span><div class="bar"><i id="rt-bar"></i></div></div>
       <div class="card pad rt-result">
         <h3>結論</h3>
@@ -169,7 +175,7 @@
   </div>
 
   <!-- 調規則 -->
-  <div class="room" id="room-tune" hidden>
+  <div class="room play" id="room-tune" hidden>
     <div class="sec-head"><h2>實驗室：換你調</h2>
       <p class="muted">拉下面的拉桿，上面的分數和圖會馬上跟著變。</p></div>
     <div class="lab">

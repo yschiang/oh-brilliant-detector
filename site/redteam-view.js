@@ -40,7 +40,7 @@
     progress();
   }
   function progress() {
-    $('rt-prog-t').textContent = done() ? '考完了：' + total + ' 題 × ' + TEAMS.length + ' 隊，每題用 ' + SEEDS.length + ' 組模擬資料，剛剛在這台機器上算的。' : '現場考試中：第 ' + (pos + 1) + ' 題，共 ' + total + ' 題';
+    $('rt-prog-t').textContent = done() ? '考完了：' + total + ' 題 × ' + TEAMS.length + ' 隊，每題 ' + SEEDS.length + ' 組資料。' : '現場考試中：第 ' + (pos + 1) + ' 題，共 ' + total + ' 題';
     $('rt-bar').style.width = (pos / total * 100) + '%'; $('rt-prog').dataset.done = done() ? '1' : '0';
   }
 
@@ -181,6 +181,7 @@
     txt.appendChild(el('div', 'muted', '這是 ' + SEEDS.length + ' 組模擬資料裡的第 ' + it.no + ' 組，算整段 14 天。'));
   }
   /* ---- 考題圖鑑：選一個隊員，把它三個強度的線並排畫出來 ---- */
+  function stars(m, lv) { return m.type === 'normal' ? '' : '★★★'.slice(0, lv + 1) + ' '; } // 正常題的三個是流量型態，不是難度
   var gal = { id: R.MEMBERS[0].id, seed: 0, lv: 1, charts: [], caps: [], tabs: [] };
   function galData(m, lv) { var ds = R.build(m, lv, SEEDS[gal.seed]); return m.home === 'all' ? ds.filter(function (d) { return d.id === 'cpu'; })[0] : ds[0]; }
   function galRange(m, sc) { // 畫哪一段：有事故就畫事故前後，短的誘餌畫第一次，其他畫整段 14 天
@@ -194,12 +195,12 @@
     for (var lv = 0; lv < 3; lv++) {
       var sc = galData(m, lv), r = galRange(m, sc), cap = gal.caps[lv]; cap.innerHTML = '';
       gal.charts[lv].set({ sc: sc, i0: r[0], i1: r[1] });
-      cap.appendChild(el('b', null, lvName(m, lv))); if (m.type !== 'normal') cap.appendChild(el('span', null, '：' + m.levels[lv]));
+      cap.appendChild(el('b', null, stars(m, lv) + lvName(m, lv))); if (m.type !== 'normal') cap.appendChild(el('span', null, '：' + m.levels[lv]));
       if (m.type === 'attack') { var inc = sc.incidents[0]; cap.appendChild(el('div', 'muted', inc.impact > inc.onset ? '從開始到使用者有感：' + A.fmtDur((inc.impact - inc.onset) * sc.step / 60) : '這一組沒有走到使用者有感')); }
       else cap.appendChild(el('div', 'muted', m.type === 'decoy' ? '沒有事故。規則在這裡叫了，就算亂叫。' : '什麼事都沒有。'));
     }
     $('gal-seed-t').textContent = '第 ' + (gal.seed + 1) + ' 組，共 ' + SEEDS.length + ' 組';
-    gal.tabs.forEach(function (b, i) { b.textContent = lvName(m, i); });
+    gal.tabs.forEach(function (b, i) { b.textContent = stars(m, i) + lvName(m, i); });
   }
   function galLevel(lv) { // 手機用：三張圖一次只看一張
     gal.lv = lv; gal.grid.dataset.lv = lv;

@@ -648,6 +648,7 @@
     if (agg) lastAgg = { key: st.sc + st.profile, a: agg };
     var a = agg || (lastAgg && lastAgg.key === st.sc + st.profile ? lastAgg.a : null);
     host.style.opacity = agg ? 1 : 0.6;
+    if (agg) host.classList.toggle('win', !!(a.passCatch && a.passLead && a.passFa)); // 三個目標都過關
     function tile(k, v, sub, ok) { var t = el('div', 'tile' + (agg ? (ok ? ' ok' : ' no') : '')); t.appendChild(el('span', 'k', k)); t.appendChild(el('span', 'v', v)); t.appendChild(el('span', 's', sub)); host.appendChild(t); }
     tile('比使用者早', a ? a.early + '/' + a.n : '…', '這一組 ' + s.early + '/' + s.n, a && a.passCatch);
     tile('最慢早多久', a ? fmtLead(a.minLead) : '…', '目標 ' + T.minLead + ' 分鐘', a && a.passLead);
