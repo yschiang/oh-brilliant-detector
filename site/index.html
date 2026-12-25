@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提早偵測實驗室</title>
+<meta name="claude:search" content="教工程團隊在 Prometheus 上設定提早偵測規則的互動示範頁。用模擬的 14 天資料示範 queue 堆積、queue 忽上忽下、memory 與 CPU 慢慢爬、latency 飄移五種 pattern，比較固定門檻和新規則的抓到率、提早時間、誤報數。可以調參數、看回測分數、複製 PromQL。又稱 monitoring demo site、early detection lab、告警規則回測。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 版面想法：控制室的值班板。上面一句話和成績單，中間是可以動手的實驗室，下面是下一步。 */
+:root{--bg:#f3f5f7;--surface:#ffffff;--ink:#17202a;--ink-2:#5c6773;--line:#dde3e9;--accent:#1c4f9c;--accent-soft:#e6eef9;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0aac23;--good-ink:#006c10;--good-soft:#e5f6e8;--warn:#fbb315;--crit:#dc3c3d;--crit-soft:#fbe9e9;--band:rgba(23,32,42,.07);
+  --f-body:"IBM Plex Sans","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-soft:#3a1c1c;--band:rgba(236,239,242,.09)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-soft:#3a1c1c;--band:rgba(236,239,242,.09)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--f-body);-webkit-text-size-adjust:100%}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.num,code,pre,td.n,th.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.muted{color:var(--ink-2)}
+.sec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;max-width:68ch}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;flex-direction:column;gap:18px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+h1{font-size:30px;font-weight:700;letter-spacing:.01em}
+.badge{font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.lede{font-size:21px;line-height:1.5;font-weight:500;max-width:30em}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.how b{font-size:15px}
+.how span{font-size:14.5px;color:var(--ink-2)}
+.targets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px}
+.targets .t{padding:5px 12px;border-radius:6px;background:var(--accent-soft);color:var(--ink);font-weight:500}
+.headline{padding:18px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.headline .k{font-size:13.5px;color:var(--ink-2)}
+.headline .v{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.headline .new{font:500 30px/1.2 var(--f-mono)}
+.headline .old{font-size:14px;color:var(--ink-2)}
+.headline .foot{grid-column:1/-1;font-size:13.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:760px){.how,.headline{grid-template-columns:1fr}h1{font-size:25px}.lede{font-size:18px}}
+</style>
+<header class="top">
+  <div class="top-row">
+    <h1>提早偵測實驗室</h1>
+    <span class="badge">第一階段 · 全部是模擬資料</span>
+  </div>
+  <p class="lede">跟自己的昨天比，看有沒有撐住，看是不是正在往上衝。三招加起來，使用者還沒感覺，值班的人已經知道。</p>
+  <div class="how">
+    <div class="card"><b>1. 跟自己比</b><span>不看絕對數字，看它比昨天同一個時間高多少。每個系統不用各訂一條線。</span></div>
+    <div class="card"><b>2. 看持續</b><span>衝一下就掉回來的，不叫。撐住不掉的，才叫。</span></div>
+    <div class="card"><b>3. 看方向</b><span>正在快速往上衝的，不等它撐滿時間，先叫。</span></div>
+  </div>
+  <div class="targets"><span class="muted">每條規則都打三個分數，目標是</span>
+    <span class="t">每次事故都在使用者有感之前叫</span>
+    <span class="t">最慢的一次也要提早 15 分鐘</span>
+    <span class="t">每種 pattern 14 天內最多誤報 1 次</span>
+  </div>
+  <div class="card headline" id="headline" aria-live="polite">
+    <div><div class="k">在使用者有感之前抓到</div><div class="v"><span class="new" id="hl-catch">計算中</span><span class="old" id="hl-catch-old"></span></div></div>
+    <div><div class="k">提早多久（中位數）</div><div class="v"><span class="new" id="hl-lead">計算中</span><span class="old" id="hl-lead-old"></span></div></div>
+    <div><div class="k">誤報（每種 pattern、每 14 天）</div><div class="v"><span class="new" id="hl-fa">計算中</span><span class="old" id="hl-fa-old"></span></div></div>
+    <div class="foot" id="hl-foot">大字是建議規則，小字是現在的做法（固定門檻）。</div>
+  </div>
+</header>
+
+<style>
+.pats{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.pat{padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pat p{font-size:14.5px;color:var(--ink-2)}
+.pat .rule{font-size:14.5px;color:var(--ink)}
+.pat .rule b{font-weight:600}
+.pat .res{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;align-items:baseline}
+.pat .res .num{font-weight:500}
+.pat button{align-self:flex-start}
+.chartbox{position:relative;width:100%}
+.chartbox canvas{display:block;width:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.45;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2);align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.lg-line{width:18px;height:0;border-top:2px solid var(--s1)}
+.lg-lim{width:18px;height:0;border-top:1.5px dashed var(--ink-2)}
+.lg-imp{width:0;height:13px;border-left:2px dashed var(--crit)}
+.lg-band{width:16px;height:11px;background:var(--band);border:1px solid var(--line)}
+.lg-m{width:11px;height:11px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 12px;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+</style>
+<section id="patterns">
+  <div class="sec-head">
+    <h2>五種 pattern，各看一次事故</h2>
+    <p class="muted">每張圖是一次模擬的事故。▲ 是建議規則叫的時間，■ 是固定門檻叫的時間，紅色虛線是使用者有感的時間。▲ 離紅線越遠，值班的人越有時間處理。</p>
+  </div>
+  <div class="legend" style="margin-bottom:12px">
+    <span><i class="lg-line"></i>指標</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-imp"></i>使用者有感</span>
+    <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg> 建議規則叫了</span>
+    <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg> 固定門檻叫了</span>
+  </div>
+  <div class="pats" id="pats"></div>
+</section>
+
+<style>
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+#score-table{font-size:13.5px}
+th{font-weight:600;font-size:13px;color:var(--ink-2)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:600;border-bottom:none}
+th.grp{color:var(--ink);font-size:14px;border-bottom:2px solid var(--ink)}
+td.sep,th.sep{border-left:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;font-family:var(--f-body)}
+.pill.ok{background:var(--good-soft);color:var(--good-ink)}
+.pill.no{background:var(--crit-soft);color:var(--crit)}
+.score-grid{display:flex;flex-direction:column;gap:16px}
+.note{font-size:14px;color:var(--ink-2);max-width:74ch}
+.committee{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.committee ul{margin:0;padding-left:1.2em;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+</style>
+<section id="score">
+  <div class="sec-head">
+    <h2>成績單</h2>
+    <p class="muted">用 20 組不同的 14 天資料打分數。這 20 組在設計規則的時候沒用過，所以分數不是湊出來的。分數是這一頁打開時現場算的。</p>
+  </div>
+  <div class="score-grid">
+    <div class="card tablewrap"><table id="score-table" aria-label="固定門檻和建議規則的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+    <p class="note" id="score-note"></p>
+    <div class="card committee" id="committee">
+      <h3>這套規則怎麼來的</h3>
+      <p class="note" id="committee-lead"></p>
+      <h3 style="font-size:14.5px">正常的資料</h3>
+      <div class="tablewrap"><table id="committee-table" aria-label="兩個方案和合併版在正常資料上的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+      <h3 style="font-size:14.5px">壓力測試：平常水位高 15%</h3>
+      <div class="tablewrap"><table id="stress-table" aria-label="兩個方案和合併版在壓力測試下的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+      <ul id="committee-why"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.lab-side{padding:16px;display:flex;flex-direction:column;gap:14px}
+.lab-main{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:13.5px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px}
+.field label output{font-family:var(--f-mono);color:var(--ink);font-weight:500}
+.field input[type=range]{width:100%;accent-color:var(--accent)}
+select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px;width:100%}
+.idea{font-size:14px;color:var(--ink-2);border-left:3px solid var(--accent);padding-left:10px}
+.rulechips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.tile .k{font-size:12.5px;color:var(--ink-2)}
+.tile .v{font:500 20px/1.3 var(--f-mono)}
+.tile .s{font-size:12.5px;color:var(--ink-2)}
+.inc-list{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.inc-list div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre}
+.subhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lanekey{display:inline-block;width:14px;height:9px;vertical-align:middle;margin-right:5px}
+@media (max-width:900px){.lab,.two{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+</style>
+<section id="lab">
+  <div class="sec-head">
+    <h2>實驗室：自己調，看分數怎麼變</h2>
+    <p class="muted">選一種 pattern，選一種手法，拉參數。圖和分數會馬上跟著變。把固定門檻調低試試看：它會早一點叫，但誤報也跟著變多。</p>
+  </div>
+  <div class="lab">
+    <div class="card lab-side">
+      <div class="field"><label for="lab-sc">Pattern</label><select id="lab-sc"></select></div>
+      <p class="muted" id="lab-what" style="font-size:14px"></p>
+      <div class="rulechips" id="lab-rules" role="group" aria-label="規則"></div>
+      <div class="field"><label for="lab-method">手法</label><select id="lab-method"></select></div>
+      <p class="idea" id="lab-idea"></p>
+      <div id="lab-params" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div class="tabs">
+        <button class="btn" id="lab-preset-new" type="button">換回建議規則</button>
+        <button class="btn" id="lab-preset-old" type="button">換成固定門檻</button>
+      </div>
+    </div>
+    <div class="card lab-main">
+      <div class="subhead">
+        <div class="tabs" id="lab-zoom" role="group" aria-label="看哪一段"></div>
+        <button class="btn" id="lab-seed" type="button">換一組資料</button>
+      </div>
+      <div class="legend">
+        <span><i class="lg-line"></i>指標</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-band"></i>事故期間</span><span><i class="lg-imp"></i>使用者有感</span>
+        <span><i class="lanekey" style="background:var(--s2)"></i>你的規則叫了</span><span><i class="lanekey" style="background:var(--s3)"></i>固定門檻叫了</span>
+        <span><i class="lanekey" style="border:1.5px solid var(--ink-2)"></i>空心 = 誤報</span>
+      </div>
+      <div class="chartbox"><canvas id="lab-chart" height="340" aria-label="14 天的指標、事故和告警"></canvas><div class="tip" id="lab-tip"></div></div>
+      <div class="tiles" id="lab-tiles"></div>
+      <div class="inc-list" id="lab-incs"></div>
+      <div class="two">
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <h3>早一點 vs 少誤報</h3>
+          <p class="muted" style="font-size:13.5px">綠線是固定門檻從高調到低的軌跡。▲ 是你現在的規則。越靠左上越好，左上角的框是達標區。用 20 組資料算。</p>
+          <div class="chartbox"><canvas id="lab-trade" height="250" aria-label="提早時間和誤報次數的取捨"></canvas><div class="tip" id="trade-tip"></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <div class="subhead"><h3>這條規則的 PromQL</h3><button class="btn" id="lab-copy" type="button">複製</button></div>
+          <p class="muted" style="font-size:13.5px">跟著你拉的參數即時更新。指標名稱是示意，要換成你們自己的。</p>
+          <pre id="lab-promql"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.step{padding:16px;display:flex;flex-direction:column;gap:8px}
+.step .tag{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.step p,.step li{font-size:14.5px;color:var(--ink-2)}
+.step ul{margin:0;padding-left:1.2em}
+.step.now{border-color:var(--accent)}
+.caveats{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.caveats ul{margin:0;padding-left:1.2em;font-size:14.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px;max-width:78ch}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+</style>
+<section id="next">
+  <div class="sec-head">
+    <h2>下一步：三段驗證</h2>
+    <p class="muted">先求簡單有效，再一輪一輪加強。每一段都用同一張成績單、同三個目標。</p>
+  </div>
+  <div class="steps">
+    <div class="card step now"><span class="tag">第一階段 · 這一頁</span><h3>模擬</h3><p>證明兩件事：規則分得出有事和沒事，分數的算法是對的。</p></div>
+    <div class="card step"><span class="tag">第二階段 · 下一步</span><h3>回測，加上自動調整</h3><ul><li>匯入你們 14 天的 Prometheus 資料，標出真的事故，用同一個裁判打分數。</li><li>閉環：每個系統灌歷史資料進來，自動試各種規則組合，挑分數最好的。留一段資料只驗不調，避免背答案。</li><li>誤報或漏抓的那一段，標成「有事」「沒事」或「差一點出事」，再放回來重跑。</li><li>獨立的紅隊資料產生器：難抓的、好抓的、看起來可怕其實沒事的都要有，分開報分數。</li></ul></div>
+    <div class="card step"><span class="tag">第三階段</span><h3>線上實測</h3><ul><li>影子模式：規則上線，但只記錄、不叫人，跑兩週對答案。</li><li>在測試環境故意打壞一次，確認真的會叫。</li><li>兩關都過，才轉成正式告警。</li></ul></div>
+  </div>
+  <div class="card caveats" style="margin-top:14px">
+    <h3>之後一輪一輪加強</h3>
+    <ul><li>同一個單位：每條告警都換算成「照這個走勢，大概還有多久會出事」。不用精準到分鐘，分三級就好：一小時內叫人，今天內開單，這週內排進檢討。</li><li>多個訊號互相確認：queue 在漲、消化速度沒跟上、latency 開始歪，都成立才叫人。</li><li>模型類的 anomaly detection 放最後，只補簡單規則抓不到的那一塊。</li></ul>
+  </div>
+  <div class="card caveats" style="margin-top:14px">
+    <h3>這一版我自己決定的地方，和還沒驗證的地方</h3>
+    <ul id="caveats"></ul>
+  </div>
+</section>
+
+</main>
+<script src="engine.js"></script>
+<script src="extra.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

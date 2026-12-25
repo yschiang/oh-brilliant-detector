@@ -1,0 +1,47 @@
+{
+  "queue_steady": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 4000,
+        "forMin": 5
+      }
+    }
+  ],
+  "queue_zigzag": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 4000,
+        "forMin": 5
+      }
+    }
+  ],
+  "memory": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 90,
+        "forMin": 5
+      }
+    }
+  ],
+  "cpu": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 85,
+        "forMin": 10
+      }
+    }
+  ],
+  "latency": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 30,
+        "forMin": 5
+      }
+    }
+  ]
+}

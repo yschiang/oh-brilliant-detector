@@ -1,0 +1,462 @@
+/* 提早偵測實驗室 — 共用引擎
+ * 同一份程式在 Node（回測）和瀏覽器（頁面）都跑，確保頁面數字和回測數字一致。
+ * 內容：1) 模擬資料  2) 偵測手法（每個都對應一段 PromQL）  3) 計分
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Engine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var DAY = 1440, N = 14 * DAY, STEP = 60;
+  var T0 = Date.UTC(2026, 11, 10, 16, 0, 0) / 1000; // 2026-12-11 00:00 台北時間
+
+  /* ---------- 亂數（固定種子，結果可重現） ---------- */
+  function mk(seed) {
+    var a = seed >>> 0;
+    function r() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var spare = null;
+    function g() {
+      if (spare !== null) { var s = spare; spare = null; return s; }
+      var u = 0; while (u === 0) u = r();
+      var v = r(), m = Math.sqrt(-2 * Math.log(u));
+      spare = m * Math.sin(2 * Math.PI * v);
+      return m * Math.cos(2 * Math.PI * v);
+    }
+    return {
+      r: r, g: g,
+      u: function (lo, hi) { return lo + (hi - lo) * r(); },
+      int: function (lo, hi) { return Math.floor(lo + (hi - lo + 1) * r()); }
+    };
+  }
+  function cyc(i) { return Math.cos(2 * Math.PI * (((i % DAY) / 60) - 15) / 24); } // 下午 3 點最高
+  function ar(R, n, phi, sigma) {
+    var e = new Float64Array(n), s = Math.sqrt(1 - phi * phi) * sigma;
+    e[0] = sigma * R.g();
+    for (var i = 1; i < n; i++) e[i] = phi * e[i - 1] + s * R.g();
+    return e;
+  }
+  function shuffle(R, a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = R.int(0, i), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function pickDays(R, k, lo, hi, gap) {
+    for (var tries = 0; tries < 800; tries++) {
+      var d = [], ok = true, j;
+      for (j = 0; j < k; j++) d.push(R.int(lo, hi));
+      d.sort(function (x, y) { return x - y; });
+      for (j = 1; j < k; j++) if (d[j] - d[j - 1] < gap) ok = false;
+      if (ok) return d;
+    }
+    var f = []; for (var q = 0; q < k; q++) f.push(Math.round(lo + (hi - lo) * q / Math.max(1, k - 1)));
+    return f;
+  }
+  function placeBenign(R, count, incs, len, pad) {
+    var out = [], tries = 0;
+    while (out.length < count && tries < 4000) {
+      tries++;
+      var s = R.int(DAY / 2, N - len - 120), ok = true, j;
+      for (j = 0; j < incs.length; j++) if (s + len > incs[j].onset - pad && s < incs[j].end + pad) ok = false;
+      for (j = 0; j < out.length; j++) if (Math.abs(out[j] - s) < len + 240) ok = false;
+      if (ok) out.push(s);
+    }
+    return out.sort(function (x, y) { return x - y; });
+  }
+  function phi(z) { // 常態分佈累積機率
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z >= 0 ? 1 - p : p;
+  }
+  function firstAtOrAbove(x, from, to, lim) { for (var i = from; i < to; i++) if (x[i] >= lim) return i; return -1; }
+
+  /* ---------- 1) 模擬資料：5 種 pattern，各 14 天、每分鐘一點 ---------- */
+
+  function simQueueSteady(seed, lv) {
+    var R = mk(seed * 7919 + 11), i;
+    var e = ar(R, N, 0.9, 40), x = new Float64Array(N), extra = new Float64Array(N);
+    var kinds = shuffle(R, ['slow', 'fast', 'medium']), days = pickDays(R, 3, 2, 12, 3), incs = [];
+    kinds.forEach(function (kind, j) {
+      var onset = days[j] * DAY + R.int(0, DAY - 1);
+      var rph = kind === 'slow' ? R.u(500, 900) : kind === 'fast' ? R.u(4000, 8000) : R.u(1500, 2500);
+      var target = R.u(5800, 7000) - 400, level = 0, k = onset;
+      while (level < target && k < N) { level += rph / 60; extra[k++] = level; }
+      var hold = R.int(20, 40); while (hold-- > 0 && k < N) extra[k++] = level;
+      while (level > 0 && k < N) { level -= 100; extra[k++] = Math.max(0, level); }
+      incs.push({ onset: onset, end: Math.min(k, N - 1), kind: kind });
+    });
+    var bs = placeBenign(R, R.int(6, 10), incs, 40, 240), benign = [];
+    bs.forEach(function (s) {
+      var amp = R.u(1500, 3200), hold = R.int(2, 8), drain = R.int(10, 15), k = s, q;
+      for (q = 1; q <= 3; q++) extra[k++] += amp * q / 3;
+      for (q = 0; q < hold; q++) extra[k++] += amp;
+      for (q = drain - 1; q >= 0; q--) extra[k++] += amp * q / drain;
+      benign.push({ start: s, end: k });
+    });
+    for (i = 0; i < N; i++) x[i] = Math.max(0, (400 + 150 * cyc(i)) * lv + e[i] + extra[i]);
+    incs.forEach(function (c) { c.impact = firstAtOrAbove(x, c.onset, c.end, 5000); });
+    return { series: { main: x }, incidents: incs, benign: benign };
+  }
+
+  function simQueueZigzag(seed, lv) {
+    var R = mk(seed * 7919 + 23), i;
+    var e = ar(R, N, 0.9, 40), x = new Float64Array(N), extra = new Float64Array(N);
+    var kinds = shuffle(R, ['slow', 'quick']), days = pickDays(R, 2, 2, 11, 4), incs = [];
+    kinds.forEach(function (kind, j) {
+      var onset = days[j] * DAY + R.int(0, DAY - 1), level = 0, k = onset;
+      var target = R.u(6000, 7000) - 400, peak = 0;
+      while (peak < target && k < N - 200) { // 每一輪：衝上去，再掉回來一部分。谷底一輪比一輪高。
+        var per = R.int(40, 90), upMin = Math.round(per * 0.6), dnMin = per - upMin;
+        var up = kind === 'slow' ? R.u(900, 1600) : R.u(1800, 3000);
+        var back = up * (kind === 'slow' ? R.u(0.55, 0.8) : R.u(0.45, 0.65)), q;
+        for (q = 0; q < upMin && k < N; q++) { level += up / upMin; extra[k++] = level; }
+        peak = level;
+        if (peak >= target) break;
+        for (q = 0; q < dnMin && k < N; q++) { level -= back / dnMin; extra[k++] = level; }
+      }
+      var hold = R.int(20, 40); while (hold-- > 0 && k < N) extra[k++] = level;
+      while (level > 0 && k < N) { level -= 100; extra[k++] = Math.max(0, level); }
+      incs.push({ onset: onset, end: Math.min(k, N - 1), kind: kind });
+    });
+    // 良性的忽上忽下：上去多少就下來多少，谷底沒有抬高
+    var bs = placeBenign(R, R.int(3, 5), incs, 480, 300), benign = [];
+    bs.forEach(function (s) {
+      var cycles = R.int(4, 6), k = s, q;
+      for (var c = 0; c < cycles; c++) {
+        var per = R.int(40, 90), upMin = Math.round(per * 0.6), dnMin = per - upMin, amp = R.u(1200, 2800);
+        for (q = 1; q <= upMin && k < N; q++) extra[k++] += amp * q / upMin;
+        for (q = dnMin - 1; q >= 0 && k < N; q--) extra[k++] += amp * q / dnMin;
+      }
+      benign.push({ start: s, end: k });
+    });
+    for (i = 0; i < N; i++) x[i] = Math.max(0, (400 + 150 * cyc(i)) * lv + e[i] + extra[i]);
+    incs.forEach(function (c) { c.impact = firstAtOrAbove(x, c.onset, c.end, 5000); });
+    return { series: { main: x }, incidents: incs, benign: benign };
+  }
+
+  function simMemory(seed, lv) {
+    var R = mk(seed * 7919 + 37), i;
+    var e = ar(R, N, 0.9, 0.6), x = new Float64Array(N), extra = new Float64Array(N);
+    function base(k) { return (52 + 4 * cyc(k)) * lv + e[k] + 2 * (((k % 20) / 20) - 0.5); }
+    var kinds = shuffle(R, ['slow', 'fast']), starts = [R.int(2, 3), R.int(8, 10)], incs = [];
+    kinds.forEach(function (kind, j) {
+      var onset = starts[j] * DAY + R.int(0, DAY - 1), rph = kind === 'slow' ? R.u(0.9, 1.6) : R.u(5, 10);
+      var level = 0, k = onset;
+      while (k < N && base(k) + level < 99.5) { level += rph / 60; extra[k++] = level; }
+      var hold = R.int(2, 5); while (hold-- > 0 && k < N) extra[k++] = level; // OOM，然後重啟
+      incs.push({ onset: onset, end: Math.min(k, N - 1), kind: kind });
+    });
+    var bs = placeBenign(R, R.int(5, 8), incs, 30, 240), benign = [];
+    bs.forEach(function (s) {
+      var amp = R.u(12, 28), hold = R.int(10, 25), k = s, q;
+      for (q = 1; q <= 2; q++) extra[k++] += amp * q / 2;
+      for (q = 0; q < hold; q++) extra[k++] += amp;
+      for (q = 1; q >= 0; q--) extra[k++] += amp * q / 2;
+      benign.push({ start: s, end: k });
+    });
+    for (i = 0; i < N; i++) x[i] = Math.min(100, Math.max(0, base(i) + extra[i]));
+    incs.forEach(function (c) { c.impact = firstAtOrAbove(x, c.onset, c.end + 1, 98); });
+    return { series: { main: x }, incidents: incs, benign: benign };
+  }
+
+  function simCpu(seed, lv) {
+    var R = mk(seed * 7919 + 41), i;
+    var e = ar(R, N, 0.7, 2.5), x = new Float64Array(N), extra = new Float64Array(N);
+    function base(k) { return (45 + 15 * cyc(k)) * lv + e[k]; }
+    var kinds = shuffle(R, ['creep', 'step']), starts = [R.int(2, 3), R.int(8, 9)], incs = [];
+    kinds.forEach(function (kind, j) {
+      var onset = starts[j] * DAY + R.int(0, DAY - 1);
+      var rph = kind === 'creep' ? R.u(1.2, 2.0) : R.u(0.5, 0.8);
+      var level = kind === 'step' ? R.u(15, 22) : 0, k = onset, win = [], sum = 0, impact = -1;
+      while (k < N - 200) {
+        level += rph / 60; extra[k] = level;
+        var v = Math.min(100, base(k) + level);
+        win.push(v); sum += v; if (win.length > 5) sum -= win.shift();
+        k++;
+        if (win.length === 5 && sum / 5 >= 92) { impact = k - 1; break; }
+      }
+      var hold = R.int(60, 120); while (hold-- > 0 && k < N) extra[k++] = level;
+      incs.push({ onset: onset, end: Math.min(k, N - 1), kind: kind, impact: impact });
+    });
+    var bs = placeBenign(R, R.int(7, 11), incs, 12, 240), benign = [];
+    bs.forEach(function (s) {
+      var top = R.u(88, 99), hold = R.int(3, 8), k = s;
+      for (var q = 0; q < hold; q++) { extra[k] += Math.max(0, top - base(k)); k++; }
+      benign.push({ start: s, end: k });
+    });
+    for (i = 0; i < N; i++) x[i] = Math.min(100, Math.max(0, base(i) + extra[i]));
+    return { series: { main: x }, incidents: incs, benign: benign };
+  }
+
+  function simLatency(seed, lv) {
+    var R = mk(seed * 7919 + 53), i, SIG = 0.6, REQ = 240;
+    var e = ar(R, N, 0.9, 0.05), f = new Float64Array(N).fill(1);
+    var kinds = shuffle(R, ['slow', 'step', 'fast']), days = pickDays(R, 3, 2, 12, 3), incs = [];
+    kinds.forEach(function (kind, j) {
+      var onset = days[j] * DAY + R.int(0, DAY - 1), k = onset, q, top, n;
+      if (kind === 'slow') {
+        top = R.u(3, 4); n = Math.round(R.u(6, 10) * 60);
+        for (q = 1; q <= n && k < N; q++) f[k++] = 1 + (top - 1) * q / n;
+      } else if (kind === 'fast') {
+        top = R.u(3.5, 4.5); n = R.int(30, 60);
+        for (q = 1; q <= n && k < N; q++) f[k++] = 1 + (top - 1) * q / n;
+      } else { // 先跳一階停住（還在規格內），幾小時後再往上爬
+        var st = R.u(1.4, 1.7); n = Math.round(R.u(3, 6) * 60);
+        for (q = 0; q < n && k < N; q++) f[k++] = st;
+        top = R.u(2.8, 3.5);
+        for (q = 1; q <= 60 && k < N; q++) f[k++] = st + (top - st) * q / 60;
+      }
+      for (q = 0; q < 60 && k < N; q++) f[k++] = top;
+      incs.push({ onset: onset, end: Math.min(k, N - 1), kind: kind });
+    });
+    var bs = placeBenign(R, R.int(7, 11), incs, 12, 240), benign = [];
+    bs.forEach(function (s) {
+      var m = R.u(2, 3.5), hold = R.int(3, 9), k = s;
+      for (var q = 0; q < hold; q++) f[k++] = m;
+      benign.push({ start: s, end: k });
+    });
+    var p95 = new Float64Array(N), bad15 = new Float64Array(N), bad30 = new Float64Array(N);
+    for (i = 0; i < N; i++) {
+      var med = 5 * lv * (1 + 0.1 * cyc(i)) * f[i] * Math.exp(e[i]);
+      p95[i] = med * Math.exp(1.645 * SIG) * (1 + 0.03 * R.g());
+      var a = 1 - phi((Math.log(15) - Math.log(med)) / SIG), b = 1 - phi((Math.log(30) - Math.log(med)) / SIG);
+      bad15[i] = Math.min(1, Math.max(0, a + Math.sqrt(a * (1 - a) / REQ) * R.g()));
+      bad30[i] = Math.min(1, Math.max(0, b + Math.sqrt(b * (1 - b) / REQ) * R.g()));
+    }
+    incs.forEach(function (c) { // 使用者有感 = 最近 5 分鐘超過 30 秒的比例 > 5%，也就是掉出規格
+      c.impact = -1;
+      for (var k = c.onset + 4; k < c.end; k++) {
+        if ((bad30[k] + bad30[k - 1] + bad30[k - 2] + bad30[k - 3] + bad30[k - 4]) / 5 > 0.05) { c.impact = k; break; }
+      }
+    });
+    return { series: { main: p95, bad15: bad15, bad30: bad30 }, incidents: incs, benign: benign };
+  }
+
+  var SCENARIOS = [
+    { id: 'queue_steady', title: 'Queue 一直堆', short: 'Queue 一直堆', unit: '筆', metric: 'queue_depth', limit: 5000,
+      limitLabel: '5,000 筆：交易開始逾時', what: '進來的比消化的快，數量一路往上。有慢的、有快的。',
+      benignWhat: '批次灌進來，衝高幾分鐘就消化完', sim: simQueueSteady, yMax: 7500 },
+    { id: 'queue_zigzag', title: 'Queue 忽上忽下往上爬', short: 'Queue 忽上忽下', unit: '筆', metric: 'queue_depth', limit: 5000,
+      limitLabel: '5,000 筆：交易開始逾時', what: '衝上去又掉回來，但每次掉回來的谷底都比上次高。',
+      benignWhat: '忽上忽下但谷底沒抬高，上去多少就下來多少', sim: simQueueZigzag, yMax: 7500 },
+    { id: 'memory', title: 'Memory 慢慢爬', short: 'Memory 慢慢爬', unit: '%', metric: 'memory_used_percent', limit: 98,
+      limitLabel: '98%：快被 OOM 砍掉', what: '記憶體洩漏。有的一天多才滿，有的幾小時就滿。',
+      benignWhat: '大工作進來，高十幾分鐘就還回去', sim: simMemory, yMax: 105 },
+    { id: 'cpu', title: 'CPU 慢慢爬（有日夜起伏）', short: 'CPU 慢慢爬', unit: '%', metric: 'cpu_used_percent', limit: 92,
+      limitLabel: '92%：CPU 吃滿，開始排隊', what: '平常白天高、晚上低。事故是整條線被往上墊高，直到白天尖峰吃滿。',
+      benignWhat: '短暫衝到九十幾，幾分鐘就下來', sim: simCpu, yMax: 105 },
+    { id: 'latency', title: 'Latency 慢慢飄', short: 'Latency 慢慢飄', unit: '秒', metric: 'txn_duration_seconds', limit: 30,
+      limitLabel: '30 秒：規格線（95% 交易要在 30 秒內）', what: '回應時間變慢。有慢慢飄的、先跳一階再爬的、一小時內衝上去的。',
+      benignWhat: '瞬間變慢幾分鐘，自己掉回來', sim: simLatency, yMax: 70, hasRatio: true }
+  ];
+  var SC_BY_ID = {}; SCENARIOS.forEach(function (s) { SC_BY_ID[s.id] = s; });
+
+  function simulate(id, seed, level) { // level：平常水位的倍數。1 = 原樣，1.15 = 平常就高 15%（用來測規則耐不耐變動）
+    var meta = SC_BY_ID[id], d = meta.sim(seed, level || 1);
+    return { id: id, meta: meta, seed: seed, level: level || 1, step: STEP, t0: T0, n: N, limit: meta.limit,
+      series: d.series, incidents: d.incidents, benign: d.benign, simulated: true };
+  }
+
+  /* ---------- 滾動計算工具 ---------- */
+  function wpts(sc, minutes) { return Math.max(1, Math.round(minutes * 60 / sc.step)); }
+  function prefix(x) { var P = new Float64Array(x.length + 1); for (var i = 0; i < x.length; i++) P[i + 1] = P[i] + x[i]; return P; }
+  function rollAvg(x, w) { // 最近 w 點的平均（不足 w 點為 NaN）
+    var n = x.length, P = prefix(x), o = new Float64Array(n);
+    for (var i = 0; i < n; i++) o[i] = i >= w - 1 ? (P[i + 1] - P[i + 1 - w]) / w : NaN;
+    return o;
+  }
+  function rollMin(x, w) {
+    var n = x.length, o = new Float64Array(n), dq = new Int32Array(n), h = 0, t = 0;
+    for (var i = 0; i < n; i++) {
+      while (t > h && x[dq[t - 1]] >= x[i]) t--;
+      dq[t++] = i;
+      if (dq[h] <= i - w) h++;
+      o[i] = i >= w - 1 ? x[dq[h]] : NaN;
+    }
+    return o;
+  }
+  function rollMax(x, w) {
+    var n = x.length, o = new Float64Array(n), dq = new Int32Array(n), h = 0, t = 0;
+    for (var i = 0; i < n; i++) {
+      while (t > h && x[dq[t - 1]] <= x[i]) t--;
+      dq[t++] = i;
+      if (dq[h] <= i - w) h++;
+      o[i] = i >= w - 1 ? x[dq[h]] : NaN;
+    }
+    return o;
+  }
+  function rollStd(x, w, minPts) { // 會跳過開頭的 NaN；至少要 minPts 點
+    var n = x.length, o = new Float64Array(n).fill(NaN), s = 0, s2 = 0, c = 0;
+    for (var i = 0; i < n; i++) {
+      if (x[i] === x[i]) { s += x[i]; s2 += x[i] * x[i]; c++; }
+      var j = i - w; if (j >= 0 && x[j] === x[j]) { s -= x[j]; s2 -= x[j] * x[j]; c--; }
+      if (c >= minPts) { var m = s / c; o[i] = Math.sqrt(Math.max(0, s2 / c - m * m)); }
+    }
+    return o;
+  }
+  function rollReg(x, w) { // 最近 w 點做線性回歸：slope（每點）、now（回歸線在現在的值）。同 Prometheus 的 deriv / predict_linear
+    var n = x.length, slope = new Float64Array(n).fill(NaN), now = new Float64Array(n).fill(NaN);
+    var P = prefix(x), Q = new Float64Array(n + 1), i;
+    for (i = 0; i < n; i++) Q[i + 1] = Q[i] + i * x[i];
+    var St = -w * (w - 1) / 2, Stt = (w - 1) * w * (2 * w - 1) / 6, den = w * Stt - St * St;
+    for (i = w - 1; i < n; i++) {
+      var Sy = P[i + 1] - P[i + 1 - w], Sty = (Q[i + 1] - Q[i + 1 - w]) - i * Sy;
+      var b = (w * Sty - St * Sy) / den;
+      slope[i] = b; now[i] = (Sy - b * St) / w;
+    }
+    return { slope: slope, now: now };
+  }
+
+  /* ---------- 2) 偵測手法。每個回傳「條件成立」的 0/1 陣列，for 另外套 ---------- */
+  var METHODS = {
+    static: {
+      name: '固定門檻', idea: '數字超過一條線就叫。這是現在的做法。',
+      params: [{ k: 'thr', label: '門檻', min: 0, max: 1, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 1 }],
+      fn: function (sc, p, x) { var c = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) c[i] = x[i] > p.thr ? 1 : 0; return c; },
+      promql: function (p, M) { return M + ' > ' + p.thr; }
+    },
+    slope: {
+      name: '斜率持續', idea: '看最近一段時間是不是一直往上走。走得夠久就叫，不管現在數字多小。',
+      params: [{ k: 'winMin', label: '看最近幾分鐘', min: 5, max: 240, step: 5 }, { k: 'perHour', label: '每小時至少漲多少', min: 0, max: 1, step: 0.005, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 }],
+      fn: function (sc, p, x) {
+        var r = rollReg(x, Math.max(2, wpts(sc, p.winMin))), c = new Uint8Array(x.length), perPt = p.perHour * sc.step / 3600;
+        for (var i = 0; i < x.length; i++) c[i] = r.slope[i] > perPt ? 1 : 0; return c;
+      },
+      promql: function (p, M) { return 'deriv(' + M + '[' + p.winMin + 'm]) * 3600 > ' + p.perHour; }
+    },
+    predict: {
+      name: '線性預測', idea: '照現在的走勢畫一條直線，算幾小時後會不會撞到極限。會，就先叫。',
+      params: [{ k: 'winMin', label: '用最近幾分鐘算走勢', min: 10, max: 720, step: 10 }, { k: 'aheadMin', label: '往後看幾分鐘', min: 30, max: 2880, step: 30 }, { k: 'limit', label: '會撞到的極限', min: 0.5, max: 1.2, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 }],
+      fn: function (sc, p, x) {
+        var r = rollReg(x, Math.max(2, wpts(sc, p.winMin))), c = new Uint8Array(x.length), ah = p.aheadMin * 60 / sc.step;
+        for (var i = 0; i < x.length; i++) c[i] = r.now[i] + r.slope[i] * ah > p.limit ? 1 : 0; return c;
+      },
+      promql: function (p, M) { return 'predict_linear(' + M + '[' + p.winMin + 'm], ' + (p.aheadMin * 60) + ') > ' + p.limit; }
+    },
+    burn: {
+      name: 'Burn rate 雙視窗', idea: '看「壞的比例」燒掉額度的速度。長視窗確認不是瞬間，短視窗確認現在還在壞。',
+      ratio: true,
+      params: [{ k: 'longMin', label: '長視窗（分）', min: 15, max: 360, step: 15 }, { k: 'shortMin', label: '短視窗（分）', min: 1, max: 30, step: 1 }, { k: 'factor', label: '燒幾倍速就叫', min: 1, max: 10, step: 0.25 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 30, step: 1 }],
+      fn: function (sc, p, x) {
+        var a = rollAvg(x, wpts(sc, p.longMin)), b = rollAvg(x, wpts(sc, p.shortMin)), c = new Uint8Array(x.length), lim = p.factor * (p.budget || 0.05);
+        for (var i = 0; i < x.length; i++) c[i] = (a[i] > lim && b[i] > lim) ? 1 : 0; return c;
+      },
+      promql: function (p, M, opt) {
+        var le = (opt && opt.le) || '15', lim = +(p.factor * (p.budget || 0.05)).toFixed(4);
+        function bad(w) { return '(1 - sum(rate(' + M + '_bucket{le="' + le + '"}[' + w + 'm])) / sum(rate(' + M + '_count[' + w + 'm])))'; }
+        return bad(p.longMin) + ' > ' + lim + '\n  and\n' + bad(p.shortMin) + ' > ' + lim;
+      }
+    },
+    ratio_base: {
+      name: '跟昨天同時段比', idea: '拿現在跟昨天同一個時間比。比昨天高出一個倍數、而且撐住，就叫。日夜起伏會被扣掉。',
+      params: [{ k: 'winMin', label: '平均幾分鐘', min: 5, max: 120, step: 5 }, { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 180, step: 5 }],
+      fn: function (sc, p, x) {
+        var a = rollAvg(x, wpts(sc, p.winMin)), off = wpts(sc, p.offsetMin || 1440), c = new Uint8Array(x.length);
+        for (var i = off; i < x.length; i++) c[i] = (a[i - off] > 0 && a[i] / a[i - off] > p.ratio) ? 1 : 0; return c;
+      },
+      promql: function (p, M) { return 'avg_over_time(' + M + '[' + p.winMin + 'm])\n  / avg_over_time(' + M + '[' + p.winMin + 'm] offset 1d) > ' + p.ratio; }
+    },
+    spc: {
+      name: 'SPC 連續點規則', idea: '管制圖的做法。中心線是昨天同時段，σ 由資料自己算。連續 N 點都高過中心線 kσ 就叫，不用自己猜門檻。',
+      params: [{ k: 'pointMin', label: '每點平均幾分鐘', min: 5, max: 30, step: 5 }, { k: 'nPoints', label: '連續幾點', min: 2, max: 12, step: 1 }, { k: 'k', label: '高出幾個 σ', min: 0, max: 4, step: 0.25 }],
+      fn: function (sc, p, x) {
+        var n = x.length, w = wpts(sc, p.pointMin), off = wpts(sc, p.offsetMin || 1440), a = rollAvg(x, w);
+        var r = new Float64Array(n).fill(NaN), i;
+        for (i = off; i < n; i++) r[i] = a[i] - a[i - off];
+        var sg = rollStd(r, wpts(sc, p.sigmaWinMin || 1440), wpts(sc, 360)), above = new Uint8Array(n), c = new Uint8Array(n);
+        for (i = 0; i < n; i++) above[i] = (sg[i] === sg[i] && r[i] > p.k * sg[i]) ? 1 : 0;
+        for (i = (p.nPoints - 1) * w; i < n; i++) {
+          var ok = 1; for (var q = 0; q < p.nPoints; q++) if (!above[i - q * w]) { ok = 0; break; }
+          c[i] = ok;
+        }
+        return c;
+      },
+      promql: function (p, M) {
+        return '# 先用 recording rule 存兩條線\n#   resid = avg_over_time(' + M + '[' + p.pointMin + 'm]) - avg_over_time(' + M + '[' + p.pointMin + 'm] offset 1d)\n#   sigma = stddev_over_time(resid[1d])\nmin_over_time((resid > bool ' + p.k + ' * sigma)[' + (p.pointMin * p.nPoints) + 'm:' + p.pointMin + 'm]) == 1';
+      }
+    },
+    floor_rise: {
+      name: '谷底抬高', idea: '忽上忽下的時候不看峰，看谷。這一段的最低點比上一段的最低點高出一截，就是真的在堆。',
+      params: [{ k: 'winMin', label: '每段幾分鐘', min: 30, max: 360, step: 10 }, { k: 'rise', label: '谷底高出多少', min: 0, max: 0.5, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 5 }],
+      fn: function (sc, p, x) {
+        var w = wpts(sc, p.winMin), m = rollMin(x, w), c = new Uint8Array(x.length);
+        for (var i = 2 * w - 1; i < x.length; i++) c[i] = m[i] - m[i - w] > p.rise ? 1 : 0; return c;
+      },
+      promql: function (p, M) { return 'min_over_time(' + M + '[' + p.winMin + 'm])\n  - min_over_time(' + M + '[' + p.winMin + 'm] offset ' + p.winMin + 'm) > ' + p.rise; }
+    }
+  };
+
+  function applyFor(cond, f) { // Prometheus 的 for：條件連續成立滿 f 個間隔才 firing
+    var n = cond.length, o = new Uint8Array(n), run = 0;
+    for (var i = 0; i < n; i++) { run = cond[i] ? run + 1 : 0; o[i] = run >= f + 1 ? 1 : 0; }
+    return o;
+  }
+  function evalRule(sc, rule) {
+    var m = METHODS[rule.method], x = sc.series[rule.series || (m.ratio ? 'bad15' : 'main')];
+    if (!x) return new Uint8Array(sc.n);
+    var cond = m.fn(sc, rule.params, x);
+    return applyFor(cond, Math.round((rule.params.forMin || 0) * 60 / sc.step));
+  }
+  function evalRules(sc, rules) { // 多條規則：任一條叫就算叫
+    var o = new Uint8Array(sc.n);
+    rules.forEach(function (r) { var f = evalRule(sc, r); for (var i = 0; i < f.length; i++) if (f[i]) o[i] = 1; });
+    return o;
+  }
+
+  /* ---------- 3) 計分 ---------- */
+  var MERGE_MIN = 30, TAIL_MIN = 60;
+  function episodes(sc, firing) { // 連續 firing 算一次；中間斷不到 30 分鐘的併成同一次
+    var eps = [], gap = wpts(sc, MERGE_MIN), i = 0, n = firing.length;
+    while (i < n) {
+      if (!firing[i]) { i++; continue; }
+      var s = i; while (i < n && firing[i]) i++;
+      if (eps.length && s - eps[eps.length - 1].end <= gap) eps[eps.length - 1].end = i;
+      else eps.push({ start: s, end: i });
+    }
+    return eps;
+  }
+  function score(sc, firing) {
+    var eps = episodes(sc, firing), tail = wpts(sc, TAIL_MIN), mins = sc.step / 60;
+    eps.forEach(function (e) { e.kind = 'fa'; });
+    var res = sc.incidents.map(function (inc, idx) {
+      var first = null;
+      eps.forEach(function (e) {
+        if (e.start >= inc.onset && e.start <= inc.end + tail) { e.kind = 'hit'; e.inc = idx; if (!first) first = e; }
+      });
+      var lead = first && inc.impact >= 0 ? (inc.impact - first.start) * mins : null;
+      return { idx: idx, kind: inc.kind, caught: !!first, lead: lead, early: lead !== null && lead > 0,
+        runway: inc.impact >= 0 ? (inc.impact - inc.onset) * mins : null };
+    });
+    var fa = eps.filter(function (e) { return e.kind === 'fa'; }).length;
+    var leads = res.filter(function (r) { return r.caught; }).map(function (r) { return r.lead; }).sort(function (a, b) { return a - b; });
+    var nEarly = res.filter(function (r) { return r.early; }).length, nMiss = res.filter(function (r) { return !r.caught; }).length;
+    return { episodes: eps, incidents: res, n: res.length, early: nEarly, late: res.length - nEarly - nMiss, miss: nMiss,
+      minLead: nMiss ? -Infinity : (leads.length ? leads[0] : null), medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null,
+      fa: fa, days: sc.n * sc.step / 86400 };
+  }
+  var TARGET = { catchAll: true, minLead: 15, faPer14d: 1 };
+  function aggregate(scores) { // 把很多組 14 天的分數加總
+    var n = 0, early = 0, late = 0, miss = 0, fa = 0, days = 0, leads = [];
+    scores.forEach(function (s) {
+      n += s.n; early += s.early; late += s.late; miss += s.miss; fa += s.fa; days += s.days;
+      s.incidents.forEach(function (r) { if (r.caught) leads.push(r.lead); });
+    });
+    leads.sort(function (a, b) { return a - b; });
+    var a = { n: n, early: early, late: late, miss: miss, fa: fa, days: days,
+      faPer14d: days ? fa / days * 14 : 0,
+      minLead: miss ? -Infinity : (leads.length ? leads[0] : null),
+      medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null };
+    a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && a.minLead >= TARGET.minLead; a.passFa = a.faPer14d <= TARGET.faPer14d;
+    a.pass = a.passCatch && a.passLead && a.passFa;
+    return a;
+  }
+
+  return { DAY: DAY, N: N, STEP: STEP, T0: T0, SCENARIOS: SCENARIOS, SC_BY_ID: SC_BY_ID, METHODS: METHODS, TARGET: TARGET,
+    simulate: simulate, evalRule: evalRule, evalRules: evalRules, applyFor: applyFor, episodes: episodes, score: score, aggregate: aggregate,
+    util: { wpts: wpts, prefix: prefix, rollAvg: rollAvg, rollMin: rollMin, rollMax: rollMax, rollStd: rollStd, rollReg: rollReg, mk: mk } };
+});
