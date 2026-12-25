@@ -443,34 +443,40 @@
       return w && w.v > T.resetMin ? '慢的是「' + w.q.short + '」的規則。' : '';
     }
     var rows = [
-      { name: '抓到率', q: '該抓的事故，有幾成比使用者早叫。', goal: '目標：100%，每一次都要比使用者早。',
+      { name: '抓到率', sub: function (t) { return '至少 ' + pc(t.recallLo); }, q: '該抓的事故，有幾成比使用者早叫。', goal: '目標：100%，每一次都要比使用者早。',
         pass: function (t) { return t.passCatch; }, v: function (t) { return pc(t.recall); },
         d: function (t) { return t.n + ' 次事故，' + t.early + ' 次比使用者早。算上誤差，至少 ' + pc(t.recallLo) + '。'; } },
-      { name: '準確率', q: '每次叫人，有幾成是真的出事。', goal: '目標：每種狀況每 14 天最多亂叫 ' + T.faPer14d + ' 次。',
+      { name: '準確率', sub: function (t) { return '亂叫 ' + t.fa + ' 次'; }, q: '每次叫人，有幾成是真的出事。', goal: '目標：每種狀況每 14 天最多亂叫 ' + T.faPer14d + ' 次。',
         pass: function (t, k) { return faOk(k); }, v: function (t) { return pc(t.precision); },
         d: function (t) { return '一共叫了 ' + t.alerts + ' 次，' + t.hits + ' 次是真的出事，' + t.fa + ' 次是亂叫。'; } },
-      { name: '比使用者早多久', q: '從叫人到使用者開始受影響，中間有多少時間可以處理。', goal: '目標：最慢的一次也要早 ' + T.minLead + ' 分鐘。',
+      { name: '早多久', sub: function (t) { return '最慢' + leadWord(t.minLead); }, q: '從叫人到使用者開始受影響，中間有多少時間可以處理。', goal: '目標：最慢的一次也要早 ' + T.minLead + ' 分鐘。',
         pass: function (t) { return t.passLead; }, v: function (t) { return leadWord(t.medLead); },
         d: function (t) { return '這是中間值，一半的事故比這更早。最慢的一成：' + leadWord(t.p10Lead) + '。最慢的一次：' + leadWord(t.minLead) + '。'; } },
-      { name: '解除時間', q: '事故結束後，警報多久才關。拖太久，值班的人分不出是舊的事還是新的事。', goal: '建議目標：最慢的一成也在 ' + T.resetMin + ' 分鐘內。這一項是新加的。',
+      { name: '解除時間', sub: function (t) { return '最慢一成 ' + fmtDur(t.p90Reset); }, q: '事故結束後，警報多久才關。拖太久，值班的人分不出是舊的事還是新的事。', goal: '建議目標：最慢的一成也在 ' + T.resetMin + ' 分鐘內。這一項是新加的。',
         pass: function (t) { return t.passReset; }, v: function (t) { return fmtDur(t.medReset); },
         d: function (t, k) { return '這是中間值，一半的事故比這更快關。最慢的一成：' + fmtDur(t.p90Reset) + '。' + slowReset(k); } }
     ];
     keys.forEach(function (k) { got[k] = rows.filter(function (r) { return r.pass(S.total[k], k); }).length; });
     var host = $('four'); host.innerHTML = '';
     host.appendChild(el('h3', 'four-h', '四個指標：新做法做到 ' + got.merged + ' 個，現在的做法做到 ' + got.baseline + ' 個'));
-    rows.forEach(function (r) {
-      var d = el('div', 'fm'), hd = el('div', 'fm-h'), vs = el('div', 'fm-v');
-      hd.appendChild(el('b', null, r.name)); d.appendChild(hd); d.appendChild(el('p', 'fm-q', r.q));
+    var hd = el('div', 'frow fhead'); hd.appendChild(el('span')); keys.forEach(function (k) { hd.appendChild(el('span', null, names[k])); }); host.appendChild(hd);
+    rows.forEach(function (r) { // 一列一個指標。點開才看怎麼算、目標是什麼
+      var d = el('details', 'fm'), sm = el('summary', 'frow'), more = el('div', 'fm-more');
+      sm.appendChild(el('b', null, r.name));
       keys.forEach(function (k) {
-        var t = S.total[k], ok = r.pass(t, k), c = el('div', k === 'merged' ? 'new' : 'old');
-        c.appendChild(el('i', null, names[k])); c.appendChild(el('span', 'v num', r.v(t, k)));
-        c.appendChild(el('span', 'pill ' + (ok ? 'ok' : 'no'), ok ? '✓ 做到' : '✕ 沒做到')); c.appendChild(el('span', 'd', r.d(t, k))); vs.appendChild(c);
+        var t = S.total[k], ok = r.pass(t, k), c = el('span', 'fv ' + (k === 'merged' ? 'new' : 'old'));
+        var v = el('span', 'v num'); v.appendChild(el('i', ok ? 'ok-t' : 'no-t', ok ? '✓' : '✕')); v.appendChild(document.createTextNode(' ' + r.v(t, k)));
+        v.setAttribute('aria-label', r.v(t, k) + (ok ? '，做到' : '，沒做到'));
+        c.appendChild(v); c.appendChild(el('span', 'd', r.sub(t, k))); sm.appendChild(c);
       });
-      d.appendChild(vs); d.appendChild(el('p', 'fm-g', r.goal)); host.appendChild(d);
+      d.appendChild(sm);
+      more.appendChild(el('p', null, r.q)); more.appendChild(el('p', 'fm-g', r.goal));
+      keys.forEach(function (k) { more.appendChild(el('p', 'muted', names[k] + ' ' + r.v(S.total[k], k) + '。' + r.d(S.total[k], k))); });
+      d.appendChild(more); host.appendChild(d);
     });
+    host.appendChild(el('p', 'four-hint muted', '✓ 是做到，✕ 是沒做到。點任何一列，看它怎麼算、目標是什麼。'));
     var note = $('four-note'); note.innerHTML = '';
-    note.appendChild(document.createTextNode('這四個指標是 Google 的 SRE（維運工程）團隊評估告警的方式，英文是 recall、precision、detection time、reset time。第三項他們量「從出事到叫人」，這裡改量「比使用者早多久」，因為目標是比使用者早。「算上誤差」的意思是：題數有限，分數會有誤差，那個數字是有 95% 把握的最低值。出處：'));
+    note.appendChild(document.createTextNode('這四個指標是 Google 的 SRE（維運工程）團隊評估告警的方式，英文是 recall、precision、detection time、reset time。第三項他們量「從出事到叫人」，這裡改量「比使用者早多久」，因為目標是比使用者早。抓到率的「至少」是算上誤差的意思：題數有限，分數會有誤差，那個數字是有 95% 把握的最低值。出處：'));
     var lk = el('a', null, 'Google SRE Workbook 第 5 章'); lk.href = 'https://sre.google/workbook/alerting-on-slos/'; lk.target = '_blank'; lk.rel = 'noopener'; note.appendChild(lk);
     note.appendChild(document.createTextNode('。'));
     // 每一次事故早了多久
@@ -488,11 +494,12 @@
       var tr = el('tr'), c0 = el('th'), sw = el('i', 'sw b' + i); c0.appendChild(sw); c0.appendChild(document.createTextNode(b)); tr.appendChild(c0);
       keys.forEach(function (k) { tr.appendChild(el('td', 'num', S.total[k].bins[i] + ' 次')); }); bd.appendChild(tr);
     });
-    tb.appendChild(bd); tw.appendChild(tb); lb.appendChild(tw);
+    tb.appendChild(bd); tw.appendChild(tb);
+    var dt = el('details', 'more'); dt.appendChild(el('summary', null, '看每一段各有幾次')); dt.appendChild(tw); lb.appendChild(dt);
   }
   function renderScore() {
     renderFour();
-    $('score-lead').textContent = '用 ' + SEEDS.length + ' 組模擬資料考，每組 14 天，一共 ' + S.total.merged.n + ' 次事故。設計規則時沒用過這些資料。分數是在你的手機或電腦上現場算的。';
+    $('score-lead').textContent = S.total.merged.n + ' 次模擬事故的成績。這些資料，設計規則時沒用過。';
     var tb = gridHead($('score-table'), ['新做法', '現在的做法']);
     E.SCENARIOS.forEach(function (m) {
       var tr = el('tr'); tr.appendChild(el('th', null, m.short));

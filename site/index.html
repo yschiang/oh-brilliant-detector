@@ -146,17 +146,16 @@
     <section>
       <div class="sec-head"><h2>成績單：四個指標</h2><p class="muted" id="score-lead"></p></div>
       <div class="card four" id="four" aria-live="polite"><p class="muted four-wait">計算中…</p></div>
-      <p class="note" id="four-note"></p>
+      <details class="more"><summary>這四個指標哪裡來的</summary><p class="note" id="four-note"></p></details>
     </section>
     <section>
-      <div class="sec-head"><h2>每一次事故，各早了多久</h2><p class="muted">只看平均會漏掉最慢的那幾次，所以把每一次事故都算進來。藍色越多、越深越好。</p></div>
+      <div class="sec-head"><h2>每一次事故，各早了多久</h2><p class="muted">藍色越多、越深越好。紅色是比使用者晚，黃色是早不到 15 分鐘。</p></div>
       <div class="card pad" id="leadbars"><p class="muted">計算中…</p></div>
     </section>
-    <section>
-      <div class="sec-head"><h2>分五種狀況看</h2></div>
+    <details class="more big"><summary>分五種狀況看</summary>
       <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
       <p class="note" id="score-note"></p>
-    </section>
+    </details>
     <details class="more big" id="how-picked"><summary>這套規則怎麼選出來的，還有壓力測試</summary>
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
