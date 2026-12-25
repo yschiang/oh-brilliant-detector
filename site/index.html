@@ -144,19 +144,28 @@
   <!-- 打分數 -->
   <div class="room" id="room-score" hidden>
     <section>
-      <div class="sec-head"><h2>成績單</h2><p class="muted" id="score-lead"></p></div>
+      <div class="sec-head"><h2>成績單：四個指標</h2><p class="muted" id="score-lead"></p></div>
+      <div class="card four" id="four" aria-live="polite"><p class="muted four-wait">計算中…</p></div>
+      <p class="note" id="four-note"></p>
+    </section>
+    <section>
+      <div class="sec-head"><h2>每一次事故，各早了多久</h2><p class="muted">只看平均會漏掉最慢的那幾次，所以把每一次事故都算進來。藍色越多、越深越好。</p></div>
+      <div class="card pad" id="leadbars"><p class="muted">計算中…</p></div>
+    </section>
+    <section>
+      <div class="sec-head"><h2>分五種狀況看</h2></div>
       <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
       <p class="note" id="score-note"></p>
     </section>
-    <section>
-      <div class="sec-head"><h2>這套規則怎麼選出來的</h2>
+    <details class="more big" id="how-picked"><summary>這套規則怎麼選出來的，還有壓力測試</summary>
+      <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
       <div class="tabs" id="cond-tabs" role="group" aria-label="選條件"></div>
       <p class="muted small" id="cond-key">每一格三行：比使用者早發現幾次、最慢的一次早多久、每 14 天亂叫幾次。紅字是沒達到目標。</p>
       <div class="card tablewrap"><table class="grid cmp" id="cmp-table" aria-label="各方案比較"></table></div>
       <p class="swipe-hint">表格放不下時可以左右滑。</p>
       <ul class="list" id="committee-why"></ul>
-    </section>
+    </details>
     <a class="btn next" href="#play-tune">下一站：換你調規則</a>
   </div>
 

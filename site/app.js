@@ -432,7 +432,66 @@
     labels.forEach(function (x) { r.appendChild(el('th', null, x)); }); h.appendChild(r); t.appendChild(h);
     var b = el('tbody'); t.appendChild(b); return b;
   }
+  /* ---------- 四個指標：抓到率、準確率、比使用者早多久、解除時間 ---------- */
+  function pc(v) { return v === null ? '—' : Math.floor(v * 100 + 1e-9) + '%'; } // 無條件捨去，99.6% 不寫成 100%
+  function leadWord(v) { return v > 0 ? '早 ' + fmtLead(v) : fmtLead(v); }
+  function renderFour() {
+    var T = E.TARGET, keys = ['merged', 'baseline'], names = { merged: '新做法', baseline: '現在的做法' }, got = {};
+    function faOk(k) { return E.SCENARIOS.every(function (q) { return S.by[q.id][k].passFa; }); }
+    function slowReset(k) { // 解除最慢的是哪一種狀況
+      var w = null; E.SCENARIOS.forEach(function (q) { var v = S.by[q.id][k].p90Reset; if (v !== null && (!w || v > w.v)) w = { q: q, v: v }; });
+      return w && w.v > T.resetMin ? '慢的是「' + w.q.short + '」的規則。' : '';
+    }
+    var rows = [
+      { name: '抓到率', q: '該抓的事故，有幾成比使用者早叫。', goal: '目標：100%，每一次都要比使用者早。',
+        pass: function (t) { return t.passCatch; }, v: function (t) { return pc(t.recall); },
+        d: function (t) { return t.n + ' 次事故，' + t.early + ' 次比使用者早。算上誤差，至少 ' + pc(t.recallLo) + '。'; } },
+      { name: '準確率', q: '每次叫人，有幾成是真的出事。', goal: '目標：每種狀況每 14 天最多亂叫 ' + T.faPer14d + ' 次。',
+        pass: function (t, k) { return faOk(k); }, v: function (t) { return pc(t.precision); },
+        d: function (t) { return '一共叫了 ' + t.alerts + ' 次，' + t.hits + ' 次是真的出事，' + t.fa + ' 次是亂叫。'; } },
+      { name: '比使用者早多久', q: '從叫人到使用者開始受影響，中間有多少時間可以處理。', goal: '目標：最慢的一次也要早 ' + T.minLead + ' 分鐘。',
+        pass: function (t) { return t.passLead; }, v: function (t) { return leadWord(t.medLead); },
+        d: function (t) { return '這是中間值，一半的事故比這更早。最慢的一成：' + leadWord(t.p10Lead) + '。最慢的一次：' + leadWord(t.minLead) + '。'; } },
+      { name: '解除時間', q: '事故結束後，警報多久才關。拖太久，值班的人分不出是舊的事還是新的事。', goal: '建議目標：最慢的一成也在 ' + T.resetMin + ' 分鐘內。這一項是新加的。',
+        pass: function (t) { return t.passReset; }, v: function (t) { return fmtDur(t.medReset); },
+        d: function (t, k) { return '這是中間值，一半的事故比這更快關。最慢的一成：' + fmtDur(t.p90Reset) + '。' + slowReset(k); } }
+    ];
+    keys.forEach(function (k) { got[k] = rows.filter(function (r) { return r.pass(S.total[k], k); }).length; });
+    var host = $('four'); host.innerHTML = '';
+    host.appendChild(el('h3', 'four-h', '四個指標：新做法做到 ' + got.merged + ' 個，現在的做法做到 ' + got.baseline + ' 個'));
+    rows.forEach(function (r) {
+      var d = el('div', 'fm'), hd = el('div', 'fm-h'), vs = el('div', 'fm-v');
+      hd.appendChild(el('b', null, r.name)); d.appendChild(hd); d.appendChild(el('p', 'fm-q', r.q));
+      keys.forEach(function (k) {
+        var t = S.total[k], ok = r.pass(t, k), c = el('div', k === 'merged' ? 'new' : 'old');
+        c.appendChild(el('i', null, names[k])); c.appendChild(el('span', 'v num', r.v(t, k)));
+        c.appendChild(el('span', 'pill ' + (ok ? 'ok' : 'no'), ok ? '✓ 做到' : '✕ 沒做到')); c.appendChild(el('span', 'd', r.d(t, k))); vs.appendChild(c);
+      });
+      d.appendChild(vs); d.appendChild(el('p', 'fm-g', r.goal)); host.appendChild(d);
+    });
+    var note = $('four-note'); note.innerHTML = '';
+    note.appendChild(document.createTextNode('這四個指標是 Google 的 SRE（維運工程）團隊評估告警的方式，英文是 recall、precision、detection time、reset time。第三項他們量「從出事到叫人」，這裡改量「比使用者早多久」，因為目標是比使用者早。「算上誤差」的意思是：題數有限，分數會有誤差，那個數字是有 95% 把握的最低值。出處：'));
+    var lk = el('a', null, 'Google SRE Workbook 第 5 章'); lk.href = 'https://sre.google/workbook/alerting-on-slos/'; lk.target = '_blank'; lk.rel = 'noopener'; note.appendChild(lk);
+    note.appendChild(document.createTextNode('。'));
+    // 每一次事故早了多久
+    var BIN = ['比使用者晚，或沒抓到', '早不到 15 分鐘', '早 15 到 60 分鐘', '早 1 到 4 小時', '早超過 4 小時'], lb = $('leadbars'); lb.innerHTML = '';
+    keys.forEach(function (k) {
+      var t = S.total[k], row = el('div', 'lbar'), bar = el('div', 'lbar-b'); bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', names[k] + '：' + BIN.map(function (b, i) { return b + ' ' + t.bins[i] + ' 次'; }).join('，'));
+      row.appendChild(el('span', 'lbar-n', names[k]));
+      t.bins.forEach(function (c, i) { if (!c) return; var s = el('i', 'b' + i); s.style.flexGrow = c; s.title = BIN[i] + '：' + c + ' 次'; bar.appendChild(s); });
+      row.appendChild(bar); lb.appendChild(row);
+    });
+    var tw = el('div', 'tablewrap'), tb = el('table', 'lbar-t'), th = el('thead'), hr = el('tr'), bd = el('tbody');
+    ['早了多久', '新做法', '現在的做法'].forEach(function (x) { hr.appendChild(el('th', null, x)); }); th.appendChild(hr); tb.appendChild(th);
+    BIN.forEach(function (b, i) {
+      var tr = el('tr'), c0 = el('th'), sw = el('i', 'sw b' + i); c0.appendChild(sw); c0.appendChild(document.createTextNode(b)); tr.appendChild(c0);
+      keys.forEach(function (k) { tr.appendChild(el('td', 'num', S.total[k].bins[i] + ' 次')); }); bd.appendChild(tr);
+    });
+    tb.appendChild(bd); tw.appendChild(tb); lb.appendChild(tw);
+  }
   function renderScore() {
+    renderFour();
     $('score-lead').textContent = '用 ' + SEEDS.length + ' 組模擬資料考，每組 14 天，一共 ' + S.total.merged.n + ' 次事故。設計規則時沒用過這些資料。分數是在你的手機或電腦上現場算的。';
     var tb = gridHead($('score-table'), ['新做法', '現在的做法']);
     E.SCENARIOS.forEach(function (m) {

@@ -42,9 +42,9 @@
     { hash: 'play-redteam', target: function () { return $('rt-verdict') && $('rt-verdict').parentNode; },
       title: '紅隊：專門出題考規則',
       body: '紅隊有十個隊員，每個只會一招，各有好抓、普通、刁鑽三個強度。有的是真的出事，有的是看起來可怕其實沒事的誘餌。這一頁要等幾秒才算完。算完後，框起來的地方是結論：新做法被考出哪些毛病、改了什麼、代價是什麼。再往下，可以看每一題的線，還有五個防守隊的總分。' },
-    { hash: 'play-score', target: function () { return $('score-table') && $('score-table').parentNode; },
-      title: '成績單：全部事故加起來',
-      body: '這張表把五種狀況的事故全部加起來。左邊是新做法，往右滑是現在的做法。再往下是兩個壓力測試：平常水位變高、週末流量變少。導覽到這裡結束。想再看一次，回到「玩」最上面按「帶我玩一遍」。' }
+    { hash: 'play-score', target: function () { return $('four'); },
+      title: '成績單：四個指標',
+      body: '成績單用四個指標打分數：該抓的有沒有抓到、叫的時候是不是真的出事、比使用者早多久、事故結束後警報多久才關。每一項都把新做法和現在的做法放在一起比，紅字是還沒做到的。再往下，可以看每一次事故各早了多久。導覽到這裡結束。想再看一次，回到「玩」最上面按「帶我玩一遍」。' }
   ];
 
   var card = null, idx = -1, focused = null, timer = null;
