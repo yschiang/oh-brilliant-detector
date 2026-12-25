@@ -393,7 +393,7 @@
       }
     },
     ratio_base: {
-      name: '跟平常同時段比', idea: '拿現在跟平常同一個時間比。比平常高出一個倍數、而且撐住，就叫。「平常」可以是昨天、上週同一天，或三次取中間值。取中間值最穩：其中一次怪怪的，不會把基準帶歪。',
+      name: '跟平常同時段比', idea: '拿這一刻的數字，跟平常同一個時間比。比平常高出一個倍數、而且撐住，就叫。「平常」可以是昨天、上週同一天，或三次取中間值。取中間值最穩：其中一次怪怪的，不會把基準帶歪。',
       params: [{ k: 'base', label: '跟誰比', options: BASES }, { k: 'winMin', label: '平均幾分鐘', min: 5, max: 120, step: 5 }, { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 180, step: 5 }, { k: 'keepMin', label: '叫了之後至少維持幾分鐘', min: 0, max: 1440, step: 60 }],
       fn: function (sc, p, x) {
         var a = rollAvg(x, wpts(sc, p.winMin)), b = baseline(sc, a, p.base), c = new Uint8Array(x.length);

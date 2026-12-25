@@ -1,0 +1,183 @@
+/* 紅隊對防守隊的畫面。分數全部來自 Engine.REDTEAM，打開這一區才開始算，一次一題。 */
+(function () {
+  'use strict';
+  var A = window.APP, E = A.E, RS = A.RS, R = E.REDTEAM, $ = A.$, el = A.el, TEAMS = window.REDTEAM_TEAMS, SEEDS = window.REDTEAM_SEEDS;
+  var NAME = { merged: '新做法', mergedV1: '新做法，紅隊考之前', baseline: '現在的做法', A: '方案 A', B: '方案 B' };
+  var ORDER = ['merged', 'mergedV1', 'baseline', 'A', 'B'].filter(function (k) { return TEAMS.indexOf(k) >= 0; });
+  var TYPE = { attack: '真的出事', decoy: '誘餌', normal: '沒事' };
+  var CH = [ // 三個改動，各由哪一個誘餌逼出來
+    { rule: 'queue_zigzag', by: 'swing' }, { rule: 'cpu', by: 'shift' }, { rule: 'latency', by: 'spike' }
+  ];
+  var cells = {}, rows = [], pos = 0, team = 'merged', peek = { id: 'shift', lv: 1 }, opened = false, els = {}, chart, peekBox, peekSeen = {};
+  TEAMS.forEach(function (k) { cells[k] = {}; });
+  var total = R.MEMBERS.length * 3;
+  function member(id) { return R.MEMBERS.filter(function (m) { return m.id === id; })[0]; }
+  function lvName(m, lv) { return m.type === 'normal' ? m.levels[lv] : R.LEVEL_NAMES[lv]; }
+  function done() { return pos >= rows.length; }
+  function fa1(c) { return c.fa.toFixed(1) + ' 次'; }
+
+  function open() {
+    if (opened) return; opened = true;
+    $('rt-goal').textContent = '過關的標準：好抓和普通的事故，全部要比使用者早叫。誘餌和沒事的資料，每 14 天最多亂叫 ' + R.GOAL.quietFaPer14d + ' 次。刁鑽的事故只用來找極限，不算分。';
+    var first = CH.map(function (c) { return c.by; }); // 先考跟三個改動有關的誘餌，結論早一點出來
+    R.MEMBERS.slice().sort(function (a, b) { return (first.indexOf(b.id) >= 0) - (first.indexOf(a.id) >= 0); }).forEach(function (m) { for (var l = 0; l < 3; l++) rows.push([m, l]); });
+    peekBox = el('div', 'peek');
+    peekBox.appendChild(el('b')); var box = el('div', 'chartbox'), cv = el('canvas'), tip = el('div', 'tip');
+    cv.setAttribute('height', '220'); cv.setAttribute('aria-label', '這一題的走勢，和三組規則叫的時間');
+    box.appendChild(cv); box.appendChild(tip); peekBox.appendChild(box); peekBox.appendChild(el('div', 'txt'));
+    chart = new A.Chart(cv, tip, false); A.addChart(chart);
+    buildGroups(); renderBoard(); renderChanges(); showPeek();
+    var teams = {}; TEAMS.forEach(function (k) { teams[k] = RS[k].rules; });
+    A.addJob({ wanted: function () { return A.inRoom('redteam'); },
+      step: function () {
+        var m = rows[pos][0], lv = rows[pos][1], r = R.fightAll(m, lv, SEEDS, teams);
+        TEAMS.forEach(function (k) { (cells[k][m.id] = cells[k][m.id] || [])[lv] = r[k]; });
+        pos++; progress(); paintCell(m, lv); groupScore(m.home); renderBoard(); if (m.type === 'decoy' || done()) renderChanges();
+        return !done();
+      },
+      done: function () { verdict(); } });
+    progress();
+  }
+  function progress() {
+    $('rt-prog-t').textContent = done() ? '考完了：' + total + ' 題 × ' + TEAMS.length + ' 隊，每題用 ' + SEEDS.length + ' 組模擬資料，剛剛在這台機器上算的。' : '現場考試中：第 ' + (pos + 1) + ' 題，共 ' + total + ' 題';
+    $('rt-bar').style.width = (pos / total * 100) + '%'; $('rt-prog').dataset.done = done() ? '1' : '0';
+  }
+
+  /* ---- 改之前和改之後 ---- */
+  function chgText(id) {
+    var o = RS.mergedV1.rules[id][0].params, n = RS.merged.rules[id][0].params;
+    if (id === 'queue_zigzag') return '看谷底的時間從 ' + o.winMin + ' 分鐘拉長到 ' + n.winMin + ' 分鐘。谷底要抬高 ' + n.rise + ' 筆才叫，原本是 ' + o.rise + ' 筆。等待時間從 ' + o.forMin + ' 分鐘縮成 ' + n.forMin + ' 分鐘。';
+    if (id === 'cpu') return '叫了之後至少亮 ' + n.keepMin / 60 + ' 小時。在線附近一下叫、一下停的，算成同一次，不重複吵人。';
+    return '檢查「有沒有瞬間跳高」時，往回看 ' + n.lookMin + ' 分鐘，原本是 ' + o.lookMin + ' 分鐘。';
+  }
+  function renderChanges() {
+    var host = $('rt-changes'); host.innerHTML = '';
+    CH.forEach(function (c) {
+      var m = member(c.by), b = cells.mergedV1[c.by], a = cells.merged[c.by], lv = 0, i;
+      for (i = 1; b && i < 3; i++) if (b[i] && b[i].fa > b[lv].fa) lv = i;
+      var ready = b && b[0] && b[1] && b[2], d = el('div', 'chg'), t = el('div', 't');
+      t.appendChild(el('b', null, E.SC_BY_ID[c.rule].short + ' 的規則'));
+      t.appendChild(el('span', null, '誘餌「' + m.name + '」' + (ready ? '（' + m.levels[lv] + '）' : '') + '讓它亂叫。'));
+      t.appendChild(el('span', null, '改法：' + chgText(c.rule))); d.appendChild(t);
+      var ba = el('div', 'ba');
+      function side(label, r) { var s = el('div', r ? (r.pass ? 'good' : 'bad') : '', label); s.appendChild(el('span', 'v', r ? fa1(r) : '…')); ba.appendChild(s); }
+      side('考之前亂叫', ready ? b[lv] : null); ba.appendChild(el('span', null, '→')); side('考之後亂叫', ready ? a[lv] : null);
+      d.appendChild(ba); host.appendChild(d);
+    });
+  }
+  function verdict() {
+    var b = R.teamScore(cells.mergedV1), a = R.teamScore(cells.merged);
+    var s1 = b.mustEarly === b.must ? '考之前，新做法就抓到每一次該抓的事故' : '考之前，新做法抓到 ' + b.mustEarly + '/' + b.must + ' 次該抓的事故';
+    var bad = b.quiet - b.quietOk;
+    var s2 = bad ? '，但 ' + b.quiet + ' 題不該叫的，有 ' + bad + ' 題亂叫太多。' : '，也沒有亂叫太多。';
+    $('rt-verdict').textContent = s1 + s2 + (a.pass ? '改完之後，全部過關。' : '改完之後，抓到 ' + a.mustEarly + '/' + a.must + '，不該叫的過了 ' + a.quietOk + '/' + a.quiet + ' 題，還沒全過。');
+    function minLead(k) { return Math.min(cells[k].zigzag[0].minLead, cells[k].zigzag[1].minLead); }
+    var sc = R.build(member('shift'), 1, SEEDS[0])[0];
+    function lit(k) { return A.fmtDur(onTime(E.score(sc, E.evalRules(sc, RS[k].rules.cpu)))); }
+    var o = minLead('mergedV1'), n = minLead('merged');
+    $('rt-cost').textContent = (n < o ? '代價：「忽上忽下，谷底墊高」這種事故，最慢的一次從早 ' + A.fmtLead(o) + '變成早 ' + A.fmtLead(n) + '。' : '') + 'CPU 的規則也不是變安靜，是把很多次併成一次。拿「流量永久多 20%」的第 1 組模擬資料看，警報亮著的時間從 ' + lit('mergedV1') + '變成 ' + lit('merged') + '。';
+  }
+
+  /* ---- 五隊總分，同時是選單 ---- */
+  function renderBoard() {
+    var host = $('rt-board');
+    if (!host.firstChild) {
+      var h = el('div', 'bh'); ['防守隊', '該抓的，抓到', '不該叫的，過關', '亂叫加總'].forEach(function (x) { h.appendChild(el('span', null, x)); }); host.appendChild(h);
+      ORDER.forEach(function (k) {
+        var b = el('button', 'team'); b.type = 'button'; b.dataset.team = k; for (var i = 0; i < 4; i++) b.appendChild(el('span', i ? 'num' : ''));
+        b.addEventListener('click', function () { team = k; renderBoard(); buildGroups(); showPeek(); }); host.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(host.querySelectorAll('.team'), function (b) {
+      var k = b.dataset.team, s = R.teamScore(cells[k]), c = b.children;
+      b.setAttribute('aria-pressed', k === team ? 'true' : 'false');
+      c[0].innerHTML = ''; c[0].appendChild(el('b', null, NAME[k]));
+      c[0].appendChild(done() ? el('small', s.pass ? 'ok-t' : 'no-t', s.pass ? '✓ 過關' : '✕ 沒過關') : el('small', 'muted', '考試中'));
+      c[1].textContent = pos ? s.mustEarly + '/' + s.must : '…'; c[2].textContent = pos ? s.quietOk + '/' + s.quiet : '…'; c[3].textContent = pos ? fa1(s) : '…';
+      c[1].className = 'num' + (s.mustEarly < s.must ? ' no-t' : ''); c[2].className = 'num' + (s.quietOk < s.quiet ? ' no-t' : '');
+    });
+  }
+
+  /* ---- 每一條規則、每一題 ---- */
+  function buildGroups() {
+    var host = $('rt-groups'); if (peekBox.parentNode) peekBox.parentNode.removeChild(peekBox); host.innerHTML = ''; els = {};
+    var cols = [el('div', 'gcol'), el('div', 'gcol')]; cols.forEach(function (c) { host.appendChild(c); });
+    $('rt-detail-h').textContent = NAME[team] + '：每一條規則守得怎麼樣';
+    E.SCENARIOS.map(function (m) { return m.id; }).concat(['all']).forEach(function (home, gi) {
+      var meta = E.SC_BY_ID[home], g = el('div', 'card grp');
+      g.appendChild(el('h3', null, meta ? meta.short : '五條規則一起考'));
+      g.appendChild(el('p', 'rule', meta ? '規則：' + RS[team].rules[home].map(function (r) { return A.ruleSentence(r, { meta: meta }); }).join('；或 ') + '。' : '五種指標一起看，所以這裡的上限是 ' + R.GOAL.quietFaPer14d * E.SCENARIOS.length + ' 次。'));
+      els['g-' + home] = g.appendChild(el('p', 'gs'));
+      R.MEMBERS.filter(function (m) { return m.home === home; }).forEach(function (m) {
+        var d = el('div', 'mem'), t = el('div'), lv = el('div', 'lv');
+        t.appendChild(el('b', null, m.name)); t.appendChild(el('span', 'tag', TYPE[m.type])); d.appendChild(t); d.appendChild(el('p', 'what', m.what)); d.appendChild(lv);
+        [0, 1, 2].forEach(function (l) {
+          var b = el('button', 'cell'); b.type = 'button'; b.appendChild(el('span', null, lvName(m, l))); b.appendChild(el('span', 'v', '…')); b.appendChild(el('span', 's'));
+          b.setAttribute('aria-expanded', 'false');
+          b.addEventListener('click', function () { peek = { id: m.id, lv: l }; showPeek(); });
+          lv.appendChild(b); els[m.id + l] = b;
+        });
+        els['m-' + m.id] = d; g.appendChild(d);
+      });
+      g.style.order = gi; cols[home === 'queue_zigzag' || home === 'cpu' ? 1 : 0].appendChild(g); // 桌機兩欄；手機照原本順序排成一欄
+      groupScore(home);
+    });
+    R.MEMBERS.forEach(function (m) { for (var l = 0; l < 3; l++) paintCell(m, l); });
+  }
+  function paintCell(m, l) {
+    var c = cells[team][m.id] && cells[team][m.id][l], b = els[m.id + l]; if (!c) return;
+    var free = m.type === 'attack' && l === 2; // 刁鑽的事故不算分，沒抓完也不標紅
+    b.className = 'cell' + (c.pass ? ' ok' : free ? '' : ' no');
+    b.children[1].textContent = m.type === 'attack' ? c.early + '/' + c.n : fa1(c);
+    b.children[2].textContent = m.type === 'attack' ? (c.pass ? '✓ 都抓到' : free ? '沒抓完，不算分' : '✕ 沒抓完') : (c.pass ? '✓ 過關' : '✕ 亂叫太多');
+  }
+  function groupScore(home) {
+    var must = 0, early = 0, q = 0, ok = 0, decoys = 0, p = els['g-' + home];
+    R.MEMBERS.filter(function (m) { return m.home === home; }).forEach(function (m) {
+      if (m.type === 'decoy') decoys++;
+      for (var l = 0; l < 3; l++) { var c = cells[team][m.id] && cells[team][m.id][l]; if (!c) continue; if (m.type === 'attack') { if (l < 2) { must += c.n; early += c.early; } } else { q++; if (c.pass) ok++; } }
+    });
+    var parts = []; if (must) parts.push('該抓的 ' + early + '/' + must); if (q) parts.push('不該叫的 ' + ok + '/' + q + ' 題過關');
+    if (home !== 'all' && !decoys) parts.push('還沒有專門的誘餌');
+    p.textContent = must || q ? parts.join('，') : '還沒考到'; p.className = 'gs ' + (must || q ? (early < must || ok < q ? 'no-t' : 'ok-t') : 'muted');
+  }
+
+  /* ---- 點一格，看那一題 ---- */
+  function onTime(s) { return s.episodes.reduce(function (t, e) { return t + e.end - Math.max(e.start, E.HIST); }, 0); }
+  function pickData(m, lv) { // 挑第一組「考之前和考之後結果不同」的資料；都一樣就用第一組
+    var key = m.id + lv; if (peekSeen[key]) return peekSeen[key];
+    var k0 = null;
+    for (var i = 0; i < SEEDS.length; i++) {
+      var ds = R.build(m, lv, SEEDS[i]), sc = m.home === 'all' ? ds.filter(function (d) { return d.id === 'cpu'; })[0] : ds[0];
+      var o = E.score(sc, E.evalRules(sc, RS.mergedV1.rules[sc.id])), n = E.score(sc, E.evalRules(sc, RS.merged.rules[sc.id]));
+      var it = { sc: sc, no: i + 1 }; if (!k0) k0 = it;
+      if (m.type !== 'decoy') break; if (o.fa !== n.fa) { k0 = it; break; }
+    }
+    return (peekSeen = {}, peekSeen[key] = k0); // 手機記憶體有限，只留最近一題
+  }
+  function showPeek() {
+    var m = member(peek.id), lv = peek.lv, it = pickData(m, lv), sc = it.sc, show = ['mergedV1', 'merged', 'baseline'];
+    if (show.indexOf(team) < 0) show[2] = team;
+    Object.keys(els).forEach(function (k) { if (els[k].classList.contains('cell')) els[k].setAttribute('aria-expanded', k === m.id + lv ? 'true' : 'false'); });
+    els['m-' + m.id].appendChild(peekBox);
+    peekBox.children[0].textContent = lvName(m, lv) + (m.type === 'normal' ? '（圖上只畫 CPU）' : '：' + m.levels[lv]);
+    var res = show.map(function (k) { return { k: k, s: E.score(sc, E.evalRules(sc, RS[k].rules[sc.id])) }; }), i0 = E.HIST, i1 = sc.n - 1;
+    if (m.type === 'attack') { var inc = sc.incidents[0], run = Math.max(30, inc.end - inc.onset); i0 = Math.max(E.HIST, inc.onset - Math.round(run * 0.4)); i1 = Math.min(sc.n - 1, inc.end + Math.max(40, Math.round(run * 0.15))); }
+    else if (m.id === 'spike' || m.id === 'swing') {
+      var hit = sc.benign.filter(function (b) { return res[0].s.episodes.some(function (e) { return e.start <= b.end + 60 && e.end >= b.start; }); })[0] || sc.benign[0], len = hit.end - hit.start;
+      i0 = hit.start - Math.max(60, Math.round(len * 0.4)); i1 = hit.end + Math.max(60, Math.round(len * 0.4));
+    }
+    var LN = { mergedV1: ['考之前', '--ink-2'], merged: ['考之後', '--s2'], baseline: ['現在的做法', '--s3'], A: ['方案 A', '--s3'], B: ['方案 B', '--s3'] };
+    chart.set({ sc: sc, i0: i0, i1: i1, ml: 66, lanes: res.map(function (r) { return { label: LN[r.k][0], full: NAME[r.k], eps: r.s.episodes, color: LN[r.k][1] }; }) });
+    var txt = peekBox.children[2]; txt.innerHTML = '';
+    txt.appendChild(el('div', 'muted', '上面三排色塊是叫的時間，實心是叫對，空心是亂叫。' + (m.type === 'attack' ? '紅色虛線是使用者有感。' : '')));
+    res.forEach(function (r) {
+      var a = r.s, s;
+      if (m.type === 'attack') { var q = a.incidents[0]; s = !q.caught ? '沒叫' : q.lead > 0 ? '早 ' + A.fmtLead(q.lead) + '叫' : q.lead === 0 ? '跟使用者同時' : A.fmtLead(q.lead) + '才叫'; }
+      else s = a.fa ? '亂叫 ' + a.fa + ' 次，一共亮 ' + A.fmtDur(onTime(a)) : '沒叫';
+      txt.appendChild(el('div', null, NAME[r.k] + '：' + s));
+    });
+    txt.appendChild(el('div', 'muted', '這是 ' + SEEDS.length + ' 組模擬資料裡的第 ' + it.no + ' 組，算整段 14 天。'));
+  }
+  window.RedteamView = { open: open };
+})();

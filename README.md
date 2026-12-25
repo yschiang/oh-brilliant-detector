@@ -8,11 +8,13 @@
 
 | 路徑 | 用途 |
 |---|---|
-| `site/index.html` | demo site。用任何靜態伺服器開：`cd site && python3 -m http.server 8000` |
+| `site/index.html` | demo site，分三層：看懂（`#understand`）、玩（`#play`）、用（`#use`）。用任何靜態伺服器開：`cd site && python3 -m http.server 8000` |
 | `site/engine.js` | 共用引擎：模擬資料、偵測手法（每個對應一段 PromQL）、計分。頁面和回測用同一份 |
 | `site/extra.js` | 委員會新增的手法（排除瞬跳） |
 | `site/rules.js` | 規則組：現在的做法、方案 A、方案 B、合併版；還有頁面上的說明文字 |
-| `site/app.js` | 頁面邏輯和圖 |
+| `site/app.js` | 頁面邏輯和圖：三層的切換、成績單、實驗室 |
+| `site/redteam-view.js` | 「紅隊對防守隊」那一區的畫面 |
+| `site/copy.js`、`site/style.css` | 說明文字、樣式 |
 | `judge.js` | 裁判。拿一份規則檔，在很多組 14 天資料上打分數 |
 | `redteam.js`、`site/redteam.js` | 紅隊：10 個隊員 × 3 個強度，對每個防守隊打分數 |
 | `rules/*.json` | 六份規則檔（`merged-before-redteam.json` 是紅隊考之前的版本）；另外原本的五份，可以直接丟給裁判。`merged.json` 是建議的版本（跟昨天、上週、上上週比，取中間值），`merged-no-median.json` 是只跟昨天比的對照版 |
