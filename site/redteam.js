@@ -113,11 +113,22 @@
   }
 
   /* 考一題：一組規則（一個防守隊）對一個隊員的一個強度，跑很多組資料 */
-  function fight(member, lv, seeds, rulesByScenario) {
-    var scores = [];
+  function fight(member, lv, seeds, rulesByScenario) { return fightAll(member, lv, seeds, { t: rulesByScenario }).t; }
+
+  /* 同一題讓好幾個防守隊一起考。資料只產生一次，比一隊一隊考快很多。teams = { 隊名: 各指標的規則 }，回傳 { 隊名: 成績 } */
+  function fightAll(member, lv, seeds, teams) {
+    var names = Object.keys(teams), scores = {}, out = {};
+    names.forEach(function (t) { scores[t] = []; });
     seeds.forEach(function (seed) {
-      build(member, lv, seed).forEach(function (sc) { scores.push(E.score(sc, E.evalRules(sc, rulesByScenario[sc.id]))); });
+      build(member, lv, seed).forEach(function (sc) {
+        names.forEach(function (t) { scores[t].push(E.score(sc, E.evalRules(sc, teams[t][sc.id]))); });
+      });
     });
+    names.forEach(function (t) { out[t] = summarize(member, scores[t], seeds.length); });
+    return out;
+  }
+  function summarize(member, scores, nSeeds) {
+    var seeds = { length: nSeeds };
     var a = E.aggregate(scores), per = member.home === 'all' ? E.SCENARIOS.length : 1;
     var fa = a.fa / seeds.length; // 每組 14 天的誤報次數（完全正常那位是五種指標加總）
     var r = { type: member.type, n: a.n, early: a.early, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, fa: fa };
@@ -139,5 +150,5 @@
     return s;
   }
 
-  E.REDTEAM = { MEMBERS: MEMBERS, LEVEL_NAMES: LEVEL_NAMES, GOAL: GOAL, build: build, fight: fight, teamScore: teamScore };
+  E.REDTEAM = { MEMBERS: MEMBERS, LEVEL_NAMES: LEVEL_NAMES, GOAL: GOAL, build: build, fight: fight, fightAll: fightAll, teamScore: teamScore };
 })(typeof module === 'object' && module.exports ? require('./engine.js') : self.Engine);
