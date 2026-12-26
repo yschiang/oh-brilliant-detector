@@ -1,0 +1,2128 @@
+{
+ "replaced": [
+  "latency",
+  "cpu",
+  "notify"
+ ],
+ "rules": {
+  "queue_steady": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 5000,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "static",
+    "params": {
+     "thr": 4600,
+     "forMin": 0
+    }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 5,
+     "ratio": 4,
+     "forMin": 120
+    }
+   },
+   {
+    "method": "floor_rise",
+    "params": {
+     "winMin": 60,
+     "rise": 800,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "sigma",
+    "params": {
+     "win": 5,
+     "thr": 6,
+     "forMin": 5,
+     "est": "std",
+     "span": 1440,
+     "lag": 0
+    },
+    "tier": "notify"
+   }
+  ],
+  "queue_zigzag": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 5000,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "static",
+    "params": {
+     "thr": 4600,
+     "forMin": 0
+    }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 5,
+     "ratio": 4,
+     "forMin": 120
+    }
+   },
+   {
+    "method": "floor_rise",
+    "params": {
+     "winMin": 60,
+     "rise": 800,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "sigma",
+    "params": {
+     "win": 5,
+     "thr": 6,
+     "forMin": 5,
+     "est": "std",
+     "span": 1440,
+     "lag": 0
+    },
+    "tier": "notify"
+   }
+  ],
+  "memory": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 98,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 5,
+     "ratio": 1.1,
+     "forMin": 45
+    }
+   }
+  ],
+  "cpu": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 92,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "sigma",
+    "params": {
+     "win": 10,
+     "thr": 3,
+     "forMin": 15,
+     "height": 70,
+     "clear": 0.6,
+     "est": "mad0",
+     "span": 4320,
+     "lag": 0
+    }
+   }
+  ],
+  "latency": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 30,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "sigma",
+    "params": {
+     "win": 5,
+     "thr": 3,
+     "forMin": 10,
+     "gate": {
+      "jump": 1.7,
+      "look": 30
+     },
+     "est": "mad0",
+     "span": 4320,
+     "lag": 0
+    }
+   }
+  ]
+ },
+ "sets": {
+  "tuning": {
+   "merged": {
+    "summary": {
+     "nPass": 4,
+     "nPassClean": 5,
+     "passed": [
+      "base",
+      "level085",
+      "flat",
+      "weekend"
+     ],
+     "early": 185,
+     "n": 240,
+     "caught": 234,
+     "lead": "-Infinity",
+     "fa": 102.875,
+     "faClean": 102.875,
+     "sumEarly": 1421,
+     "nEarly": 100,
+     "nNotice": 100,
+     "note": 12.799999999999999,
+     "pass": false
+    },
+    "rows": [
+     {
+      "regime": "base",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 208,
+      "recall": 0.8666666666666667,
+      "recallLo": 0.8178332153308512,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 10,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.125,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level085",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 214,
+      "recall": 0.8916666666666667,
+      "recallLo": 0.8460003972826801,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 14,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level115",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 199,
+      "recall": 0.8291666666666667,
+      "recallLo": 0.7764570764446659,
+      "maxRecall": 0.9666666666666667,
+      "neverEarly": 8,
+      "p90Reset": 7,
+      "p10Lead": 6,
+      "minLead": 1,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 7.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 12,
+      "faClean": {
+       "v": 6.875,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.125,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": false
+     },
+     {
+      "regime": "level130",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 185,
+      "recall": 0.7708333333333334,
+      "recallLo": 0.7136398864226179,
+      "maxRecall": 0.8958333333333334,
+      "neverEarly": 25,
+      "p90Reset": 7,
+      "p10Lead": 4,
+      "minLead": -23,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 14.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 29,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "連假回來，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 11.625,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "flat",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 207,
+      "recall": 0.8625,
+      "recallLo": 0.8131885436096844,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 10,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.125,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "weekend",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 211,
+      "recall": 0.8791666666666667,
+      "recallLo": 0.8318491096433814,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 11,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 11.75,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "noisy",
+      "n": 240,
+      "caught": 234,
+      "caughtRate": 0.975,
+      "early": 197,
+      "recall": 0.8208333333333333,
+      "recallLo": 0.7673794084441969,
+      "maxRecall": 0.9916666666666667,
+      "neverEarly": 2,
+      "p90Reset": 14,
+      "p10Lead": "-Infinity",
+      "minLead": "-Infinity",
+      "nJump": 48,
+      "jumpOk": 40,
+      "maxDetect": "Infinity",
+      "fa": {
+       "v": 102.875,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 2,
+      "faClean": {
+       "v": 102.875,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M0",
+       "M2",
+       "M4"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.799999999999999,
+        "metric": "Queue",
+        "name": "Queue 忽上忽下（事故題的空檔）"
+       }
+      },
+      "passClean": false
+     }
+    ]
+   },
+   "mix": {
+    "summary": {
+     "nPass": 5,
+     "nPassClean": 7,
+     "passed": [
+      "base",
+      "level085",
+      "flat",
+      "weekend",
+      "noisy"
+     ],
+     "early": 189,
+     "n": 240,
+     "caught": 240,
+     "lead": 1,
+     "fa": 20.25,
+     "faClean": 1.75,
+     "sumEarly": 1394,
+     "nEarly": 100,
+     "nNotice": 100,
+     "note": 6.15,
+     "pass": false
+    },
+    "rows": [
+     {
+      "regime": "base",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 201,
+      "recall": 0.8375,
+      "recallLo": 0.7855742813269524,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 5,
+      "minLead": 0,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.15,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level085",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 206,
+      "recall": 0.8583333333333333,
+      "recallLo": 0.808556667305257,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 6,
+      "p10Lead": 7,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.15,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level115",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 199,
+      "recall": 0.8291666666666667,
+      "recallLo": 0.7764570764446659,
+      "maxRecall": 0.9666666666666667,
+      "neverEarly": 8,
+      "p90Reset": 9,
+      "p10Lead": 4,
+      "minLead": -5,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 15.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 12,
+      "faClean": {
+       "v": 1.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.15,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level130",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 189,
+      "recall": 0.7875,
+      "recallLo": 0.7314251575172397,
+      "maxRecall": 0.8958333333333334,
+      "neverEarly": 25,
+      "p90Reset": 9,
+      "p10Lead": 1,
+      "minLead": -31,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 20.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 29,
+      "faClean": {
+       "v": 1.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，好抓"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.15,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "flat",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 202,
+      "recall": 0.8416666666666667,
+      "recallLo": 0.7901484413732998,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 6,
+      "p10Lead": 6,
+      "minLead": 1,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.15,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "weekend",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 203,
+      "recall": 0.8458333333333333,
+      "recallLo": 0.794733400773219,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 6,
+      "minLead": 0,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.15,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "noisy",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 194,
+      "recall": 0.8083333333333333,
+      "recallLo": 0.7538324872699529,
+      "maxRecall": 0.9916666666666667,
+      "neverEarly": 2,
+      "p90Reset": 7,
+      "p10Lead": 3,
+      "minLead": -7,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 14,
+      "fa": {
+       "v": 1.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 2,
+      "faClean": {
+       "v": 1.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.95,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     }
+    ]
+   }
+  },
+  "acceptance": {
+   "merged": {
+    "summary": {
+     "nPass": 4,
+     "nPassClean": 4,
+     "passed": [
+      "base",
+      "level085",
+      "flat",
+      "weekend"
+     ],
+     "early": 180,
+     "n": 240,
+     "caught": 232,
+     "lead": "-Infinity",
+     "fa": 103.125,
+     "faClean": 103.125,
+     "sumEarly": 1421,
+     "nEarly": 100,
+     "nNotice": 100,
+     "note": 13.350000000000001,
+     "pass": false
+    },
+    "rows": [
+     {
+      "regime": "base",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 207,
+      "recall": 0.8625,
+      "recallLo": 0.8131885436096844,
+      "maxRecall": 0.9875,
+      "neverEarly": 3,
+      "p90Reset": 8,
+      "p10Lead": 9,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.25,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level085",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 217,
+      "recall": 0.9041666666666667,
+      "recallLo": 0.8603070960253913,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 15,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.875,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.875,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.5,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level115",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 201,
+      "recall": 0.8375,
+      "recallLo": 0.7855742813269524,
+      "maxRecall": 0.9708333333333333,
+      "neverEarly": 7,
+      "p90Reset": 8,
+      "p10Lead": 6,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 6.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 11,
+      "faClean": {
+       "v": 6.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.125,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": false
+     },
+     {
+      "regime": "level130",
+      "n": 240,
+      "caught": 239,
+      "caughtRate": 0.9958333333333333,
+      "early": 180,
+      "recall": 0.75,
+      "recallLo": 0.6915684460424208,
+      "maxRecall": 0.8958333333333334,
+      "neverEarly": 25,
+      "p90Reset": 6,
+      "p10Lead": "-Infinity",
+      "minLead": "-Infinity",
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 13.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 27,
+      "faClean": {
+       "v": 1.25,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M0",
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.2,
+        "metric": "Queue",
+        "name": "Queue 忽上忽下（事故題的空檔）"
+       }
+      },
+      "passClean": false
+     },
+     {
+      "regime": "flat",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 207,
+      "recall": 0.8625,
+      "recallLo": 0.8131885436096844,
+      "maxRecall": 0.9916666666666667,
+      "neverEarly": 2,
+      "p90Reset": 8,
+      "p10Lead": 9,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.875,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.875,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.25,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "weekend",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 208,
+      "recall": 0.8666666666666667,
+      "recallLo": 0.8178332153308512,
+      "maxRecall": 0.9875,
+      "neverEarly": 3,
+      "p90Reset": 8,
+      "p10Lead": 11,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.25,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "noisy",
+      "n": 240,
+      "caught": 232,
+      "caughtRate": 0.9666666666666667,
+      "early": 201,
+      "recall": 0.8375,
+      "recallLo": 0.7855742813269524,
+      "maxRecall": 0.9833333333333333,
+      "neverEarly": 4,
+      "p90Reset": 17,
+      "p10Lead": "-Infinity",
+      "minLead": "-Infinity",
+      "nJump": 48,
+      "jumpOk": 40,
+      "maxDetect": "Infinity",
+      "fa": {
+       "v": 103.125,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 3,
+      "faClean": {
+       "v": 103.125,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M0",
+       "M2",
+       "M4"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 13.350000000000001,
+        "metric": "Queue",
+        "name": "Queue 忽上忽下（事故題的空檔）"
+       }
+      },
+      "passClean": false
+     }
+    ]
+   },
+   "mix": {
+    "summary": {
+     "nPass": 4,
+     "nPassClean": 6,
+     "passed": [
+      "base",
+      "level085",
+      "flat",
+      "weekend"
+     ],
+     "early": 186,
+     "n": 240,
+     "caught": 240,
+     "lead": 1,
+     "fa": 19.75,
+     "faClean": 2.375,
+     "sumEarly": 1397,
+     "nEarly": 100,
+     "nNotice": 100,
+     "note": 6.25,
+     "pass": false
+    },
+    "rows": [
+     {
+      "regime": "base",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 203,
+      "recall": 0.8458333333333333,
+      "recallLo": 0.794733400773219,
+      "maxRecall": 0.9875,
+      "neverEarly": 3,
+      "p90Reset": 9,
+      "p10Lead": 6,
+      "minLead": -2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.199999999999999,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level085",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 206,
+      "recall": 0.8583333333333333,
+      "recallLo": 0.808556667305257,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 8,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.199999999999999,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level115",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 200,
+      "recall": 0.8333333333333334,
+      "recallLo": 0.7810105949835986,
+      "maxRecall": 0.9708333333333333,
+      "neverEarly": 7,
+      "p90Reset": 9,
+      "p10Lead": 4,
+      "minLead": -5,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 13.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 11,
+      "faClean": {
+       "v": 1.25,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.199999999999999,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level130",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 186,
+      "recall": 0.775,
+      "recallLo": 0.7180751243867866,
+      "maxRecall": 0.8958333333333334,
+      "neverEarly": 25,
+      "p90Reset": 8,
+      "p10Lead": 1,
+      "minLead": -36,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 19.75,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 27,
+      "faClean": {
+       "v": 1.25,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.199999999999999,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "flat",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 201,
+      "recall": 0.8375,
+      "recallLo": 0.7855742813269524,
+      "maxRecall": 0.9916666666666667,
+      "neverEarly": 2,
+      "p90Reset": 8,
+      "p10Lead": 5,
+      "minLead": 0,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.875,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.875,
+       "metric": "Queue",
+       "name": "忽上忽下，但有掉回來，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.199999999999999,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "weekend",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 203,
+      "recall": 0.8458333333333333,
+      "recallLo": 0.794733400773219,
+      "maxRecall": 0.9875,
+      "neverEarly": 3,
+      "p90Reset": 8,
+      "p10Lead": 6,
+      "minLead": -2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 6.25,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "noisy",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 198,
+      "recall": 0.825,
+      "recallLo": 0.7719134379521685,
+      "maxRecall": 0.9833333333333333,
+      "neverEarly": 4,
+      "p90Reset": 7,
+      "p10Lead": 4,
+      "minLead": -6,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 2.375,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 3,
+      "faClean": {
+       "v": 2.375,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.9,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": false
+     }
+    ]
+   }
+  },
+  "confirmation": {
+   "merged": {
+    "summary": {
+     "nPass": 4,
+     "nPassClean": 5,
+     "passed": [
+      "base",
+      "level085",
+      "flat",
+      "weekend"
+     ],
+     "early": 185,
+     "n": 240,
+     "caught": 238,
+     "lead": "-Infinity",
+     "fa": 102.75,
+     "faClean": 102.28571428571428,
+     "sumEarly": 1417,
+     "nEarly": 100,
+     "nNotice": 100,
+     "note": 14.500000000000002,
+     "pass": false
+    },
+    "rows": [
+     {
+      "regime": "base",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 206,
+      "recall": 0.8583333333333333,
+      "recallLo": 0.808556667305257,
+      "maxRecall": 0.9958333333333333,
+      "neverEarly": 1,
+      "p90Reset": 8,
+      "p10Lead": 10,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.125,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level085",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 216,
+      "recall": 0.9,
+      "recallLo": 0.8555194571936857,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 16,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.625,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.625,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level115",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 199,
+      "recall": 0.8291666666666667,
+      "recallLo": 0.7764570764446659,
+      "maxRecall": 0.9791666666666666,
+      "neverEarly": 5,
+      "p90Reset": 8,
+      "p10Lead": 6,
+      "minLead": 3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 6.75,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 14,
+      "faClean": {
+       "v": 6.75,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.25,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": false
+     },
+     {
+      "regime": "level130",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 185,
+      "recall": 0.7708333333333334,
+      "recallLo": 0.7136398864226179,
+      "maxRecall": 0.9041666666666667,
+      "neverEarly": 23,
+      "p90Reset": 7,
+      "p10Lead": 3,
+      "minLead": -28,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 11.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 28,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "連假回來，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.125,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "flat",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 204,
+      "recall": 0.85,
+      "recallLo": 0.7993295067318532,
+      "maxRecall": 0.9958333333333333,
+      "neverEarly": 1,
+      "p90Reset": 8,
+      "p10Lead": 10,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.625,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.625,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 12.375,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "weekend",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 209,
+      "recall": 0.8708333333333333,
+      "recallLo": 0.8224911734941868,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 11,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 11.875,
+        "metric": "Queue",
+        "name": "忽上忽下，但有掉回來，好抓"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "noisy",
+      "n": 240,
+      "caught": 238,
+      "caughtRate": 0.9916666666666667,
+      "early": 198,
+      "recall": 0.825,
+      "recallLo": 0.7719134379521685,
+      "maxRecall": 0.9916666666666667,
+      "neverEarly": 2,
+      "p90Reset": 9,
+      "p10Lead": "-Infinity",
+      "minLead": "-Infinity",
+      "nJump": 48,
+      "jumpOk": 38,
+      "maxDetect": "Infinity",
+      "fa": {
+       "v": 102.75,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 2,
+      "faClean": {
+       "v": 102.28571428571428,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M0",
+       "M2",
+       "M4"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 14.500000000000002,
+        "metric": "Queue",
+        "name": "Queue 忽上忽下（事故題的空檔）"
+       }
+      },
+      "passClean": false
+     }
+    ]
+   },
+   "mix": {
+    "summary": {
+     "nPass": 4,
+     "nPassClean": 6,
+     "passed": [
+      "base",
+      "level085",
+      "flat",
+      "weekend"
+     ],
+     "early": 186,
+     "n": 240,
+     "caught": 238,
+     "lead": "-Infinity",
+     "fa": 19.125,
+     "faClean": 2.4285714285714284,
+     "sumEarly": 1388,
+     "nEarly": 100,
+     "nNotice": 100,
+     "note": 5.8500000000000005,
+     "pass": false
+    },
+    "rows": [
+     {
+      "regime": "base",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 201,
+      "recall": 0.8375,
+      "recallLo": 0.7855742813269524,
+      "maxRecall": 0.9958333333333333,
+      "neverEarly": 1,
+      "p90Reset": 9,
+      "p10Lead": 5,
+      "minLead": 0,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.8500000000000005,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level085",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 209,
+      "recall": 0.8708333333333333,
+      "recallLo": 0.8224911734941868,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 6,
+      "p10Lead": 9,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.8500000000000005,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level115",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 199,
+      "recall": 0.8291666666666667,
+      "recallLo": 0.7764570764446659,
+      "maxRecall": 0.9791666666666666,
+      "neverEarly": 5,
+      "p90Reset": 9,
+      "p10Lead": 4,
+      "minLead": -3,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 12.625,
+       "metric": "CPU",
+       "name": "流量永久變一階，刁鑽"
+      },
+      "over": 14,
+      "faClean": {
+       "v": 1.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，好抓"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.8500000000000005,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "level130",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 186,
+      "recall": 0.775,
+      "recallLo": 0.7180751243867866,
+      "maxRecall": 0.9041666666666667,
+      "neverEarly": 23,
+      "p90Reset": 9,
+      "p10Lead": -1,
+      "minLead": -36,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 19.125,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 28,
+      "faClean": {
+       "v": 1.375,
+       "metric": "CPU",
+       "name": "流量永久變一階，好抓"
+      },
+      "passFa": false,
+      "fails": [
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.8500000000000005,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "flat",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 201,
+      "recall": 0.8375,
+      "recallLo": 0.7855742813269524,
+      "maxRecall": 0.9958333333333333,
+      "neverEarly": 1,
+      "p90Reset": 6,
+      "p10Lead": 5,
+      "minLead": 1,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 0.625,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 0.625,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.8500000000000005,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "weekend",
+      "n": 240,
+      "caught": 240,
+      "caughtRate": 1,
+      "early": 203,
+      "recall": 0.8458333333333333,
+      "recallLo": 0.794733400773219,
+      "maxRecall": 1,
+      "neverEarly": 0,
+      "p90Reset": 8,
+      "p10Lead": 6,
+      "minLead": 2,
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "over": 0,
+      "faClean": {
+       "v": 1,
+       "metric": "CPU",
+       "name": "流量永久變一階，普通"
+      },
+      "passFa": true,
+      "fails": [],
+      "pass": true,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.800000000000001,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": true
+     },
+     {
+      "regime": "noisy",
+      "n": 240,
+      "caught": 238,
+      "caughtRate": 0.9916666666666667,
+      "early": 189,
+      "recall": 0.7875,
+      "recallLo": 0.7314251575172397,
+      "maxRecall": 0.9916666666666667,
+      "neverEarly": 2,
+      "p90Reset": 7,
+      "p10Lead": "-Infinity",
+      "minLead": "-Infinity",
+      "nJump": 48,
+      "jumpOk": 48,
+      "maxDetect": 10,
+      "fa": {
+       "v": 2.375,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "over": 2,
+      "faClean": {
+       "v": 2.4285714285714284,
+       "metric": "Latency",
+       "name": "一陣子變慢，自己好，刁鑽"
+      },
+      "passFa": false,
+      "fails": [
+       "M0",
+       "M2"
+      ],
+      "pass": false,
+      "notice": {
+       "n": 100,
+       "early": 100,
+       "rate": 1,
+       "worst": {
+        "v": 5.6000000000000005,
+        "metric": "Queue",
+        "name": "Queue 一直堆（事故題的空檔）"
+       }
+      },
+      "passClean": false
+     }
+    ]
+   }
+  }
+ }
+}

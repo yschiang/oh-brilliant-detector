@@ -1,0 +1,231 @@
+{
+ "regimes": [
+  {
+   "rules": "merged.json",
+   "regime": "base",
+   "mine": [
+    "240/240",
+    "207/240",
+    "1.00"
+   ],
+   "judge": [
+    "240/240",
+    "207/240",
+    "1.00"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level085",
+   "mine": [
+    "240/240",
+    "217/240",
+    "0.88"
+   ],
+   "judge": [
+    "240/240",
+    "217/240",
+    "0.88"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level115",
+   "mine": [
+    "240/240",
+    "201/240",
+    "6.38"
+   ],
+   "judge": [
+    "240/240",
+    "201/240",
+    "6.38"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level130",
+   "mine": [
+    "239/240",
+    "180/240",
+    "13.13"
+   ],
+   "judge": [
+    "239/240",
+    "180/240",
+    "13.13"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "flat",
+   "mine": [
+    "240/240",
+    "207/240",
+    "0.88"
+   ],
+   "judge": [
+    "240/240",
+    "207/240",
+    "0.88"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "weekend",
+   "mine": [
+    "240/240",
+    "208/240",
+    "1.38"
+   ],
+   "judge": [
+    "240/240",
+    "208/240",
+    "1.38"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "noisy",
+   "mine": [
+    "232/240",
+    "201/240",
+    "103.13"
+   ],
+   "judge": [
+    "232/240",
+    "201/240",
+    "103.13"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "base",
+   "mine": [
+    "240/240",
+    "152/240",
+    "5.13"
+   ],
+   "judge": [
+    "240/240",
+    "152/240",
+    "5.13"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level085",
+   "mine": [
+    "240/240",
+    "147/240",
+    "2.55"
+   ],
+   "judge": [
+    "240/240",
+    "147/240",
+    "2.55"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level115",
+   "mine": [
+    "240/240",
+    "155/240",
+    "12.50"
+   ],
+   "judge": [
+    "240/240",
+    "155/240",
+    "12.50"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level130",
+   "mine": [
+    "240/240",
+    "143/240",
+    "12.25"
+   ],
+   "judge": [
+    "240/240",
+    "143/240",
+    "12.25"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "flat",
+   "mine": [
+    "240/240",
+    "148/240",
+    "5.75"
+   ],
+   "judge": [
+    "240/240",
+    "148/240",
+    "5.75"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "weekend",
+   "mine": [
+    "240/240",
+    "151/240",
+    "3.88"
+   ],
+   "judge": [
+    "240/240",
+    "151/240",
+    "3.88"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "noisy",
+   "mine": [
+    "224/240",
+    "116/240",
+    "14.63"
+   ],
+   "judge": [
+    "224/240",
+    "116/240",
+    "14.63"
+   ]
+  }
+ ],
+ "1 跟 judge.js --regimes 印的一樣：有叫到": {
+  "comparisons": 14,
+  "mismatched": 0
+ },
+ "1 跟 judge.js --regimes 印的一樣：提早抓到": {
+  "comparisons": 14,
+  "mismatched": 0
+ },
+ "1 跟 judge.js --regimes 印的一樣：誤報": {
+  "comparisons": 14,
+  "mismatched": 0
+ },
+ "2 跟 regimeJob 的整列一樣（解除、跳高、通知、拿掉誘餌都比）": {
+  "comparisons": 14,
+  "mismatched": 0
+ },
+ "3 規則：快的寫法對照字面流程（activeAt、ALERTS、逐點重算 sigma）": {
+  "comparisons": 420,
+  "mismatched": 0,
+  "fired": 227
+ },
+ "4 區間計分對 Engine.score": {
+  "comparisons": 420,
+  "mismatched": 0,
+  "fired": 246
+ },
+ "5 倍數規則對引擎現有的手法": {
+  "comparisons": 35,
+  "mismatched": 0,
+  "fired": 19
+ }
+}

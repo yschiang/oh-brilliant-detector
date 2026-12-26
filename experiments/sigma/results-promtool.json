@@ -1,0 +1,45 @@
+{
+ "version": "promtool, version 2.53.2 (branch: HEAD, revision: 6e971a7dc905696d4bc4ffa150bf282fcfac5fa9)",
+ "cases": [
+  {
+   "task": "latency",
+   "syntax": true,
+   "minutes": 2880,
+   "firingMinutes": 602,
+   "episodes": 13,
+   "same": true
+  },
+  {
+   "task": "memory",
+   "syntax": true,
+   "minutes": 2880,
+   "firingMinutes": 176,
+   "episodes": 2,
+   "same": true
+  },
+  {
+   "task": "cpu",
+   "syntax": true,
+   "minutes": 2880,
+   "firingMinutes": 834,
+   "episodes": 3,
+   "same": true
+  },
+  {
+   "task": "queue",
+   "syntax": true,
+   "minutes": 2880,
+   "firingMinutes": 527,
+   "episodes": 3,
+   "same": true
+  },
+  {
+   "task": "notify",
+   "syntax": true,
+   "minutes": 2880,
+   "firingMinutes": 48,
+   "episodes": 3,
+   "same": true
+  }
+ ]
+}
