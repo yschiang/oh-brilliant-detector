@@ -115,3 +115,32 @@ python3 tools/ux_pair.py           # 併成前後對照圖
 都用手機尺寸（390 × 844）拍。需要 Python 的 Playwright 和 Chrome。
 
 拍的時候會印出每一頁要滑幾個螢幕。改完之後頁面不應該變長。新東西先放結論，細節收起來，要看再點開。
+
+## 參考文獻
+
+文獻支持的是做法，不是這裡的成績。這裡的成績全是模擬資料。
+
+### 學術文獻
+
+1. Liu, D., Zhao, Y., Xu, H., Sun, Y., Pei, D., Luo, J., Jing, X., Feng, M. Opprentice: Towards Practical and Automatic Anomaly Detection Through Machine Learning. ACM Internet Measurement Conference (IMC) 2015, pp. 211–224. <https://doi.org/10.1145/2815675.2815679>
+   - 支持：人只要定期標出異常，程式自動選偵測方法、參數和門檻。
+   - 提醒：他們在真實資料上的目標是抓到率和準確率各 0.66 以上，比這裡的過關線鬆。
+2. Goswami, M., Challu, C., Callot, L., Minorics, L., Kan, A. Unsupervised Model Selection for Time-series Anomaly Detection. ICLR 2023. <https://arxiv.org/abs/2210.01078>
+   - 支持：沒有標註時，可以用「注入的合成異常」來選方法，效果接近用部分標註來選。
+3. Chatterjee, S., Bopardikar, R., Guerard, M., Thakore, U., Jiang, X. MOSPAT: AutoML based Model Selection and Parameter Tuning for Time Series Anomaly Detection. arXiv:2205.11755, 2022. <https://arxiv.org/abs/2205.11755>
+   - 支持：先做出乾淨的資料，再注入位置已知的異常，用來自動選方法和參數。
+4. Lavin, A., Ahmad, S. Evaluating Real-time Anomaly Detection Algorithms – the Numenta Anomaly Benchmark. IEEE ICMLA 2015. <https://arxiv.org/abs/1510.03336>
+   - 支持：評分要算時間。早抓到加分，誤報扣分。
+5. Carrasco, J., López, D., Aguilera-Martos, I., García-Gil, D., Markova, I., García-Barzana, M., Arias-Rodil, M., Luengo, J., Herrera, F. Anomaly Detection in Predictive Maintenance: A New Evaluation Framework for Temporal Unsupervised Anomaly Detection Algorithms. arXiv:2105.12818, 2021. <https://arxiv.org/abs/2105.12818>
+   - 提醒：把早晚和誤報混成一個總分，會太獎勵「不誤報」，漏抓很多也能拿高分。所以這裡先看過關線，再比誰早。
+6. Wu, R., Keogh, E. Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress. IEEE Transactions on Knowledge and Data Engineering, 2021. <https://doi.org/10.1109/TKDE.2021.3112126>
+   - 提醒：測試資料常見四種毛病：太簡單、異常太密、標註錯、異常總在資料尾端。紅隊的題目還沒對照檢查。
+
+### 業界做法（產品文件，不是學術文獻）
+
+7. IBM Instana. Adaptive thresholds in Smart Alerts（產品文件）. <https://www.ibm.com/docs/en/SSE1JP5/src/pages/adaptive-threshold/adaptive-thresholds-in-smart-alerts.html>
+   - 一致：需要至少 14 天連續資料，並定期重新訓練。
+8. New Relic. Anomaly detection（產品文件）. <https://docs.newrelic.com/docs/alerts/create-alert/set-thresholds/anomaly-detection/>
+   - 一致：需要 1 到 4 週的歷史資料。硬上限和規格仍然用固定門檻。
+
+查閱日期：2026-12-26

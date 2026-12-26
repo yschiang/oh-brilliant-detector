@@ -963,6 +963,19 @@
     if (OPEN[room || layer]) OPEN[room || layer]();
     redrawAll(); kick();
   }
+  /* 表裡的 [n]：打開最下面的參考文獻，捲到那一筆，亮一下。不改網址的 #，所以不會換頁，也不會多一筆「上一頁」 */
+  function bindRefs() {
+    var lit = null, timer = null;
+    document.querySelector('table.plan').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-ref]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var li = $('ref-' + a.getAttribute('data-ref')); if (!li) return;
+      e.preventDefault(); $('refs').open = true;
+      if (lit) lit.classList.remove('hit');
+      clearTimeout(timer); lit = li; li.classList.add('hit'); timer = setTimeout(function () { li.classList.remove('hit'); }, 2500);
+      li.focus({ preventScroll: true });
+      li.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
   function start(saved) {
     if (saved && saved.sc && E.SC_BY_ID[saved.sc] && Array.isArray(saved.rules) && saved.rules.length && saved.rules.every(function (r) { return E.METHODS[r.method]; })) {
       st.sc = saved.sc; st.rules = saved.rules; st.sel = Math.min(saved.sel | 0, saved.rules.length - 1); st.zoom = saved.zoom || 'all'; st.seedIdx = Math.min(saved.seedIdx | 0, SEEDS.length - 1);
@@ -992,6 +1005,7 @@
     $('lab-trade').addEventListener('mouseleave', function () { $('trade-tip').style.display = 'none'; });
     $('caveats').innerHTML = ''; window.COPY.caveats.forEach(function (x) { $('caveats').appendChild(el('li', null, x)); });
     fillPlan(); buildSearch();
+    bindRefs();
     window.addEventListener('hashchange', route);
     route(true);
     var rt = null;

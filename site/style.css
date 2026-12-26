@@ -466,3 +466,20 @@ table.grid thead th{background:var(--head)}
   .search-t td:not(.sv)::before{content:attr(data-l) " ";font-family:var(--f-body);font-size:12.5px;color:var(--ink-2)}
   .search-t .sp{grid-column:1/-1}.search-t .sp span:first-child{display:inline}
 }
+/* ---------- 參考文獻：表裡的 [n]，和「看懂」最下面的清單 ---------- */
+.nb{white-space:nowrap}
+/* 點得到的範圍 24 × 24；上下用負的外距抵掉，不會把表格撐高 */
+.ut a.ref{display:inline-block;min-width:26px;padding:6px 0;margin:-6px 0;text-align:center;font:500 12px/12px var(--f-mono);text-decoration:none}
+.refs{padding:0 14px}
+.refs[open]{padding-bottom:14px}
+.refs h3{font-size:14.5px;margin:14px 0 4px}
+.refs-note{font-size:14.5px;font-weight:600}
+.refs ol{list-style:none;margin:0;padding:0}
+.refs li{position:relative;scroll-margin-top:60px;padding:8px 8px 8px 38px;font-size:14px;line-height:1.55;border-top:1px solid var(--line);transition:background-color .3s}
+.refs li::before{content:"[" counter(list-item) "]";position:absolute;left:8px;top:8px;font:500 12px/22px var(--f-mono);color:var(--accent)}
+.refs li p+p{margin-top:4px}
+.ref-c{font-size:13px;color:var(--ink-2);overflow-wrap:break-word}.ref-c b{font-weight:600;color:var(--ink)}
+.ref-c a{display:inline-block;padding:4px 6px 4px 0;margin:-4px 0;color:var(--accent)}
+.ref-k{font-size:12px;color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:6px}
+.refs li.hit{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--pop)}
+.refs-date{margin-top:8px;font-size:13px;color:var(--ink-2)}

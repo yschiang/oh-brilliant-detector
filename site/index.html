@@ -61,7 +61,7 @@
       <div class="card tablewrap"><table class="ut plan">
         <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
         <tbody>
-        <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早，誤報不增加。新做法是一組規則，各管一種模式；成績看整組。</td></tr>
+        <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早，誤報不增加。新做法是一組規則，各管一種模式；成績看整<span class="nb">組。<a class="ref" href="#ref-7" data-ref="7" aria-label="參考文獻 [7]">[7]</a><a class="ref" href="#ref-8" data-ref="8" aria-label="參考文獻 [8]">[8]</a></span></td></tr>
         <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、6 種模式。</td></tr>
         <tr><td class="sparks-td" colspan="2">
           <ul class="sparks">
@@ -73,14 +73,14 @@
             <li><canvas data-spark="jump" role="img" aria-label="直接跳起來的走勢，一分鐘內跳過極限，虛線是極限"></canvas><span>直接跳起來</span></li>
           </ul></td></tr>
         <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過極限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</td></tr>
-        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內叫。</td></tr>
-        <tr><th scope="row"><a href="#play-score">優化目標</a></th><td>過關之後，比最慢的一成早多久。分數相同，選較簡單、參數不敏感的。</td></tr>
+        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內<span class="nb">叫。<a class="ref" href="#ref-5" data-ref="5" aria-label="參考文獻 [5]">[5]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-score">優化目標</a></th><td>過關之後，比最慢的一成早多久。分數相同，選較簡單、參數不敏感<span class="nb">的。<a class="ref" href="#ref-4" data-ref="4" aria-label="參考文獻 [4]">[4]</a></span></td></tr>
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
-        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正常。</td></tr>
-        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果：<span data-search="result"></span></td></tr>
+        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正<span class="nb">常。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果：<span data-search="result"></span><a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
         <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
-        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。</td></tr>
+        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。紅隊題目還沒對照常見的四種毛病檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -93,6 +93,33 @@
       <p class="story-why">固定門檻等碰線才叫；這裡先叫的規則，看的是高於平常、而且沒掉回去。</p>
     </section>
   </div>
+  <details class="card more refs" id="refs"><summary>作法的依據：6 篇學術文獻、2 份業界文件</summary>
+    <p class="refs-note">文獻支持的是做法，不是這裡的成績。這裡的成績全是模擬資料。</p>
+    <h3>學術文獻</h3>
+    <ol role="list">
+      <li id="ref-1" tabindex="-1"><p class="ref-c" lang="en">Liu, D., Zhao, Y., Xu, H., Sun, Y., Pei, D., Luo, J., Jing, X., Feng, M. <b>Opprentice: Towards Practical and Automatic Anomaly Detection Through Machine Learning.</b> ACM Internet Measurement Conference (IMC) 2015, pp. 211–224. <a lang="zh-Hant" href="https://doi.org/10.1145/2815675.2815679" target="_blank" rel="noopener noreferrer" aria-label="原文 [1]，開新分頁">原文</a></p>
+        <p><span class="ref-k">支持</span>人只要定期標出異常，程式自動選偵測方法、參數和門檻。</p>
+        <p><span class="ref-k">提醒</span>他們在真實資料上的目標是抓到率和準確率各 0.66 以上，比這裡的過關線鬆。</p></li>
+      <li id="ref-2" tabindex="-1"><p class="ref-c" lang="en">Goswami, M., Challu, C., Callot, L., Minorics, L., Kan, A. <b>Unsupervised Model Selection for Time-series Anomaly Detection.</b> ICLR 2023. <a lang="zh-Hant" href="https://arxiv.org/abs/2210.01078" target="_blank" rel="noopener noreferrer" aria-label="原文 [2]，開新分頁">原文</a></p>
+        <p><span class="ref-k">支持</span>沒有標註時，可以用「注入的合成異常」來選方法，效果接近用部分標註來選。</p></li>
+      <li id="ref-3" tabindex="-1"><p class="ref-c" lang="en">Chatterjee, S., Bopardikar, R., Guerard, M., Thakore, U., Jiang, X. <b>MOSPAT: AutoML based Model Selection and Parameter Tuning for Time Series Anomaly Detection.</b> arXiv:2205.11755, 2022. <a lang="zh-Hant" href="https://arxiv.org/abs/2205.11755" target="_blank" rel="noopener noreferrer" aria-label="原文 [3]，開新分頁">原文</a></p>
+        <p><span class="ref-k">支持</span>先做出乾淨的資料，再注入位置已知的異常，用來自動選方法和參數。</p></li>
+      <li id="ref-4" tabindex="-1"><p class="ref-c" lang="en">Lavin, A., Ahmad, S. <b>Evaluating Real-time Anomaly Detection Algorithms – the Numenta Anomaly Benchmark.</b> IEEE ICMLA 2015. <a lang="zh-Hant" href="https://arxiv.org/abs/1510.03336" target="_blank" rel="noopener noreferrer" aria-label="原文 [4]，開新分頁">原文</a></p>
+        <p><span class="ref-k">支持</span>評分要算時間。早抓到加分，誤報扣分。</p></li>
+      <li id="ref-5" tabindex="-1"><p class="ref-c" lang="en">Carrasco, J., López, D., Aguilera-Martos, I., García-Gil, D., Markova, I., García-Barzana, M., Arias-Rodil, M., Luengo, J., Herrera, F. <b>Anomaly Detection in Predictive Maintenance: A New Evaluation Framework for Temporal Unsupervised Anomaly Detection Algorithms.</b> arXiv:2105.12818, 2021. <a lang="zh-Hant" href="https://arxiv.org/abs/2105.12818" target="_blank" rel="noopener noreferrer" aria-label="原文 [5]，開新分頁">原文</a></p>
+        <p><span class="ref-k">提醒</span>把早晚和誤報混成一個總分，會太獎勵「不誤報」，漏抓很多也能拿高分。所以這裡先看過關線，再比誰早。</p></li>
+      <li id="ref-6" tabindex="-1"><p class="ref-c" lang="en">Wu, R., Keogh, E. <b>Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress.</b> IEEE Transactions on Knowledge and Data Engineering, 2021. <a lang="zh-Hant" href="https://doi.org/10.1109/TKDE.2021.3112126" target="_blank" rel="noopener noreferrer" aria-label="原文 [6]，開新分頁">原文</a></p>
+        <p><span class="ref-k">提醒</span>測試資料常見四種毛病：太簡單、異常太密、標註錯、異常總在資料尾端。紅隊的題目還沒對照檢查。</p></li>
+    </ol>
+    <h3>業界做法（產品文件，不是學術文獻）</h3>
+    <ol role="list" start="7">
+      <li id="ref-7" tabindex="-1"><p class="ref-c" lang="en">IBM Instana. <b>Adaptive thresholds in Smart Alerts</b><span lang="zh-Hant">（產品文件）</span>. <a lang="zh-Hant" href="https://www.ibm.com/docs/en/SSE1JP5/src/pages/adaptive-threshold/adaptive-thresholds-in-smart-alerts.html" target="_blank" rel="noopener noreferrer" aria-label="原文 [7]，開新分頁">原文</a></p>
+        <p><span class="ref-k">一致</span>需要至少 14 天連續資料，並定期重新訓練。</p></li>
+      <li id="ref-8" tabindex="-1"><p class="ref-c" lang="en">New Relic. <b>Anomaly detection</b><span lang="zh-Hant">（產品文件）</span>. <a lang="zh-Hant" href="https://docs.newrelic.com/docs/alerts/create-alert/set-thresholds/anomaly-detection/" target="_blank" rel="noopener noreferrer" aria-label="原文 [8]，開新分頁">原文</a></p>
+        <p><span class="ref-k">一致</span>需要 1 到 4 週的歷史資料。硬上限和規格仍然用固定門檻。</p></li>
+    </ol>
+    <p class="refs-date">查閱日期：2026-12-26</p>
+  </details>
   <div class="next-row"><a class="btn next" href="#play">進入模擬</a><button class="btn tour-start" type="button" data-tour>帶我玩一遍</button></div>
 </div>
 
