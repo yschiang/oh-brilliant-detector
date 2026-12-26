@@ -65,10 +65,12 @@ node redteam.js --seeds 301-312 --teams merged-before-redteam,merged   # 看紅�
 ```bash
 node optimize.js --check                  # 計分對帳
 node optimize.js --metric all             # 正式搜尋，約 3 分鐘
+node optimize.js --metric all --frontier  # 取捨曲線（誤報對抓到率），約 3 分鐘，寫 optimizer/frontier-*.json，不改搜尋結果
 node optimize.js --metric queue --probe   # 補充試算，cpu 也可以
 node tools/export_search_results.js       # 重跑之後，更新頁面用的 site/search-results.js
 ```
 
+- 取捨曲線在第 4 站「程式怎麼調」裡（`site/curve.js`），資料也由 `tools/export_search_results.js` 併進 `site/search-results.js`。
 - 結果在 `optimizer/results-*.json`，報告在 `optimizer/REPORT.md`。
 - `rules/searched.json` 不能上線：CPU 和 Queue 放的是最接近的解，不是合格的解。
 - 網站用的還是人工合併的那一組（`rules/merged.json`）。

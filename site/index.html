@@ -79,7 +79,7 @@
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
         <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正<span class="nb">常。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
-        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
+        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果是一條<a href="#play-tune" data-open-search="curve">取捨曲線</a>：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
         <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
         <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。紅隊題目還沒對照常見的四種毛病檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
         </tbody>
@@ -331,6 +331,31 @@
           <div class="tablewrap"><table class="ut search-t" id="search-t" aria-label="每個指標的搜尋結果"></table></div>
           <p class="muted small">每一組都有保底（超過極限 <span data-fill="hold"></span> 分鐘就叫），表裡不寫。全過，指在調參資料上。</p>
           <div><h3>做不到的原因</h3><ul class="list" id="search-why"></ul></div>
+          <div class="curve" id="curve"><h3>取捨曲線</h3>
+            <p id="curve-how"></p>
+            <div class="tabs" id="curve-metric" role="group" aria-label="看哪個指標"></div>
+            <div id="curve-views" hidden><p class="small" id="curve-two"></p><div class="tabs" id="curve-view" role="group" aria-label="看哪一張圖"></div></div>
+            <div class="curve-in">
+              <div class="curve-l">
+                <div class="chartbox"><canvas id="curve-chart" height="310" role="img"></canvas><div class="tip" id="curve-tip"></div></div>
+                <div class="legend"><span><i class="lg-front"></i>線上的點</span><span><i class="lg-cloud"></i>其他組（抽樣）</span><span><i class="lg-pass"></i>過關區</span></div>
+                <div class="curve-notes" id="curve-notes"></div>
+              </div>
+              <div class="curve-r">
+                <h4>選你的取捨：每 14 天最多誤報幾次</h4>
+                <div class="tabs" id="curve-caps" role="group" aria-label="誤報上限"></div>
+                <p class="curve-say" id="curve-say" aria-live="polite"></p>
+                <div id="curve-point">
+                  <div class="curve-step"><button class="btn" id="curve-prev" type="button" aria-label="上一點">‹</button><b id="curve-name"></b><button class="btn" id="curve-next" type="button" aria-label="下一點">›</button></div>
+                  <div class="cp" id="curve-params"></div>
+                  <table class="ut curve-d" id="curve-detail" aria-label="這一點的成績"></table>
+                  <p class="muted small">有叫到包含晚叫的。誤報是每 14 天。解除和提早都看最慢的一成。</p>
+                </div>
+              </div>
+            </div>
+            <p class="muted small">曲線來自調參資料；點開看得到驗收資料上的值。F1 是準確率和提早抓到率的調和平均；F2 把漏抓看得比誤報重。</p>
+            <details class="more"><summary id="curve-table-h"></summary><div class="tablewrap"><table class="ut curve-t" id="curve-table" aria-label="線上的點"></table></div></details>
+          </div>
           <div><h3>目前的處置</h3><p>搜尋出來的規則沒有採用，網站用的還是人工合併的那一組。</p></div>
           <div><h3>限制</h3><ul class="list"><li>「做不到」只對試過的候選值成立。</li><li>資料全是模擬的。</li></ul></div>
           <p class="small"><span class="ib">重跑：<code>node optimize.js --metric all</code></span> <span class="ib">報告：<code>optimizer/REPORT.md</code></span></p>
@@ -398,6 +423,7 @@
 <script src="search-results.js"></script>
 <script src="app.js"></script>
 <script src="redteam-view.js"></script>
+<script src="curve.js"></script>
 <script src="tour.js"></script>
 <script>window.APP_BOOT();</script>
 </body>

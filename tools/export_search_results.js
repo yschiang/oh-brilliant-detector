@@ -1,4 +1,4 @@
-/* 把自動搜尋的結果（optimizer/results-*.json）整理成頁面用的小檔 site/search-results.js。
+/* 把自動搜尋的結果（optimizer/results-*.json、frontier-*.json）整理成頁面用的小檔 site/search-results.js。
  * 用法：node tools/export_search_results.js
  * 同樣的輸入，輸出一定一樣：不寫時間、不寫路徑。
  *
@@ -15,18 +15,8 @@ const METRICS = [['memory', 'Memory'], ['latency', 'Latency'], ['cpu', 'CPU'], [
 const PROBES = ['queue', 'cpu'], BARELY_SHARE = 0.05;
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'optimizer', 'results-' + name + '.json'), 'utf8'));
-const hold = (p) => (p.forMin ? '、撐 ' + p.forMin + ' 分' : '') + (p.keepMin ? '、至少亮 ' + p.keepMin + ' 分' : '');
-const SAY = { // 名稱和頁面上「規則判斷」那一站用的一樣
-  static: (p) => '固定門檻 ' + p.thr + hold(p),
-  ratio_base: (p) => '比平常 ' + p.ratio + ' 倍' + hold(p),
-  ratio_nojump: (p) => '比平常 ' + p.ratio + ' 倍' + hold(p) + '、排除 ' + p.lookMin + ' 分內瞬跳 ' + p.jump + ' 倍',
-  slope: (p) => '看走勢 每小時漲 ' + p.perHour + hold(p),
-  floor_rise: (p) => '看谷底 ' + p.winMin + ' 分抬高 ' + p.rise + hold(p)
-};
-const say = (rules) => rules.slice(1).map((r) => { // 第一條是保底，每一組都有，不寫
-  if (!SAY[r.method]) throw new Error('沒有這個手法的說法：' + r.method);
-  return SAY[r.method](r.params);
-});
+const sayAll = require('./rule_text.js');
+const say = (rules) => sayAll(rules.slice(1)); // 第一條是保底，每一組都有，不寫
 const round = (v) => Math.round(v * 100) / 100;
 const five = (m) => ({ M1: [m.M1.early, m.M1.n], M2: round(m.M2.worst), M3: m.M3.worst, M4: m.M4, M5: m.M5.p10, fails: m.fails });
 const side = (c) => ({ rules: say(c.rules), tuning: five(c.tuning.metrics), acceptance: five(c.acceptance.metrics) });
@@ -50,7 +40,18 @@ PROBES.forEach((id) => {
   const j = read(id + '.probe'), ok = Object.keys(j.feasibleByTypes).filter((k) => j.feasibleByTypes[k].feasible > 0);
   probes[id] = Object.assign(summary(j), { needsStatic: ok.length > 0 && ok.every((k) => k.split('+').includes('static')) }); // 全過的是不是都有那條較低的固定門檻
 });
+/* 取捨曲線（optimizer/frontier-*.json）：頁面要用的欄位，寫成短陣列省空間，順序寫在 fields。
+ * front：提早抓到對誤報。reset：誤報對解除（只有 CPU）。refs：人工版、固定門檻、搜尋選中。cloud：其他組，抽樣。 */
+const r6 = (v) => Math.round(v * 1e6) / 1e6; // 留六位，頁面再進位時才不會差一
+const FIELDS = ['early', 'caught', 'fa', 'reset', 'lead', 'f1', 'f2'], CLOUD = ['early', 'fa', 'reset'];
+function curve(id) {
+  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'optimizer', 'frontier-' + id + '.json'), 'utf8')), row = (x, f) => f.map((k) => r6(x[k]));
+  const pt = (p) => ({ params: p.params, rules: p.nRules, tuning: row(p.tuning, FIELDS), acceptance: row(p.acceptance, FIELDS) }), R = j.references;
+  return { id, evaluated: j.evaluated, n: { tuning: j.points[0].tuning.n, acceptance: j.points[0].acceptance.n }, front: j.points.map(pt), reset: j.resetPoints && j.resetPoints.map(pt),
+    refs: { hand: pt(R.hand), baseline: pt(R.baseline), search: pt(R.search) }, cloud: j.cloud.map((x) => row(x, CLOUD)) };
+}
+const frontier = { fields: FIELDS, cloudFields: CLOUD, metrics: ['queue', 'memory', 'cpu', 'latency'].map(curve) };
 const add = (f) => metrics.reduce((s, m) => s + f(m), 0);
 const out = { totals: { evaluated: add((m) => m.evaluated), seconds: round(add((m) => m.seconds)) }, metrics, probes };
-fs.writeFileSync(OUT, '/* 由 tools/export_search_results.js 產生，不要手改。M1–M5 和評量報告同一套編號；M5 是最慢一成的提早分鐘數，負的是晚。 */\nwindow.SEARCH = ' + JSON.stringify(out, null, 1) + ';\n');
+fs.writeFileSync(OUT, '/* 由 tools/export_search_results.js 產生，不要手改。M1–M5 和評量報告同一套編號；M5 是最慢一成的提早分鐘數，負的是晚。 */\nwindow.SEARCH = ' + JSON.stringify(out, null, 1) + ';\nwindow.SEARCH.frontier = ' + JSON.stringify(frontier) + ';\n');
 console.log(metrics.map((m) => m.name + ' ' + m.verdict + ' ' + m.feasible + '/' + m.evaluated + ' ' + JSON.stringify(m.conflict)).join('\n') + '\n合計 ' + out.totals.evaluated + ' 組，' + out.totals.seconds + ' 秒');

@@ -379,7 +379,7 @@
       $('search-why').appendChild(el('li', null, t + '。'));
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-search]'), function (a) { // 換到第 4 站之後，打開那一段
-      a.addEventListener('click', function () { setTimeout(function () { $('search').open = true; $('search').scrollIntoView(); }, 60); });
+      a.addEventListener('click', function () { setTimeout(function () { $('search').open = true; $(a.getAttribute('data-open-search') || 'search').scrollIntoView(); }, 60); });
     });
   }
 

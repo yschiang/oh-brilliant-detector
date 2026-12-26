@@ -1,0 +1,574 @@
+{
+ "metric": "memory",
+ "evaluated": 20,
+ "datasets": {
+  "tuning": 132,
+  "acceptance": 132
+ },
+ "points": [
+  {
+   "params": [
+    "比平常 1.05 倍、撐 45 分"
+   ],
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 98,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.05,
+      "forMin": 45
+     }
+    }
+   ],
+   "nRules": 2,
+   "tied": 15,
+   "tuning": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0,
+    "faWhere": "scen|memory|default",
+    "reset": 4,
+    "jump": null,
+    "lead": 230,
+    "precision": 1,
+    "alerts": 196,
+    "f1": 1,
+    "f2": 1,
+    "fails": []
+   },
+   "acceptance": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0,
+    "faWhere": "scen|memory|default",
+    "reset": 4,
+    "jump": null,
+    "lead": 215,
+    "precision": 1,
+    "alerts": 202,
+    "f1": 1,
+    "f2": 1,
+    "fails": []
+   }
+  }
+ ],
+ "resetPoints": null,
+ "references": {
+  "hand": {
+   "params": [
+    "比平常 1.1 倍、撐 45 分"
+   ],
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 98,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.1,
+      "forMin": 45
+     }
+    }
+   ],
+   "nRules": 2,
+   "onFrontier": true,
+   "tuning": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0,
+    "faWhere": "scen|memory|default",
+    "reset": 4,
+    "jump": null,
+    "lead": 208,
+    "precision": 1,
+    "alerts": 183,
+    "f1": 1,
+    "f2": 1,
+    "fails": []
+   },
+   "acceptance": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0,
+    "faWhere": "scen|memory|default",
+    "reset": 4,
+    "jump": null,
+    "lead": 193,
+    "precision": 1,
+    "alerts": 181,
+    "f1": 1,
+    "f2": 1,
+    "fails": []
+   }
+  },
+  "baseline": {
+   "params": [
+    "固定門檻 90、撐 5 分"
+   ],
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 90,
+      "forMin": 5
+     }
+    }
+   ],
+   "nRules": 1,
+   "onFrontier": false,
+   "tuning": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0.39999999999999997,
+    "faWhere": "scen|memory|level1.15",
+    "reset": 0,
+    "jump": null,
+    "lead": 44,
+    "precision": 0.9656652360515021,
+    "alerts": 233,
+    "f1": 0.982532751091703,
+    "f2": 0.9929390997352163,
+    "fails": []
+   },
+   "acceptance": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0.25,
+    "faWhere": "scen|memory|level1.15",
+    "reset": 0,
+    "jump": null,
+    "lead": 43,
+    "precision": 0.9811320754716981,
+    "alerts": 265,
+    "f1": 0.9904761904761905,
+    "f2": 0.9961685823754789,
+    "fails": []
+   }
+  },
+  "search": {
+   "params": [
+    "比平常 1.05 倍、撐 30 分"
+   ],
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 98,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.05,
+      "forMin": 30
+     }
+    }
+   ],
+   "nRules": 2,
+   "onFrontier": false,
+   "tuning": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0.3,
+    "faWhere": "scen|memory|default",
+    "reset": 4,
+    "jump": null,
+    "lead": 245,
+    "precision": 0.9375,
+    "alerts": 240,
+    "f1": 0.967741935483871,
+    "f2": 0.9868421052631579,
+    "fails": []
+   },
+   "acceptance": {
+    "early": 144,
+    "n": 144,
+    "recall": 1,
+    "caught": 144,
+    "caughtShare": 1,
+    "fa": 0.25,
+    "faWhere": "scen|memory|default",
+    "reset": 4,
+    "jump": null,
+    "lead": 230,
+    "precision": 0.9508196721311475,
+    "alerts": 244,
+    "f1": 0.9747899159663865,
+    "f2": 0.9897610921501706,
+    "fails": []
+   }
+  }
+ },
+ "cloudStride": 1,
+ "cloud": [
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 6.6499999999999995,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 260,
+   "precision": 0.33557046979865773,
+   "alerts": 596,
+   "f1": 0.5025125628140704,
+   "f2": 0.7163323782234957,
+   "fails": [
+    "M2"
+   ]
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0.3,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 245,
+   "precision": 0.9375,
+   "alerts": 240,
+   "f1": 0.967741935483871,
+   "f2": 0.9868421052631579,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 215,
+   "precision": 1,
+   "alerts": 190,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 185,
+   "precision": 1,
+   "alerts": 176,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 6.199999999999999,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 238,
+   "precision": 0.3611111111111111,
+   "alerts": 576,
+   "f1": 0.5306122448979591,
+   "f2": 0.7386363636363635,
+   "fails": [
+    "M2"
+   ]
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 223,
+   "precision": 1,
+   "alerts": 211,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 208,
+   "precision": 1,
+   "alerts": 183,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 193,
+   "precision": 1,
+   "alerts": 171,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 163,
+   "precision": 1,
+   "alerts": 163,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 5.95,
+   "faWhere": "scen|memory|weekend",
+   "reset": 4,
+   "jump": null,
+   "lead": 222,
+   "precision": 0.4166666666666667,
+   "alerts": 600,
+   "f1": 0.5882352941176471,
+   "f2": 0.78125,
+   "fails": [
+    "M2"
+   ]
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 207,
+   "precision": 1,
+   "alerts": 252,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 192,
+   "precision": 1,
+   "alerts": 207,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 177,
+   "precision": 1,
+   "alerts": 184,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 147,
+   "precision": 1,
+   "alerts": 169,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 5.35,
+   "faWhere": "scen|memory|weekend",
+   "reset": 4,
+   "jump": null,
+   "lead": 205,
+   "precision": 0.40117416829745595,
+   "alerts": 511,
+   "f1": 0.5726256983240223,
+   "f2": 0.7700976709241172,
+   "fails": [
+    "M2"
+   ]
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 190,
+   "precision": 1,
+   "alerts": 226,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 175,
+   "precision": 1,
+   "alerts": 203,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 160,
+   "precision": 1,
+   "alerts": 187,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  },
+  {
+   "early": 144,
+   "n": 144,
+   "recall": 1,
+   "caught": 144,
+   "caughtShare": 1,
+   "fa": 0,
+   "faWhere": "scen|memory|default",
+   "reset": 4,
+   "jump": null,
+   "lead": 130,
+   "precision": 1,
+   "alerts": 177,
+   "f1": 1,
+   "f2": 1,
+   "fails": []
+  }
+ ]
+}

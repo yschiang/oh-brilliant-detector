@@ -3,6 +3,8 @@
  * 用法：node optimize.js --metric queue|memory|cpu|latency|all [--quick]
  *       node optimize.js --check      計分對帳：rules/merged.json 在驗收資料上，和 judge.js、redteam.js 逐格比
  *       node optimize.js --metric queue|cpu --probe    補充試算：格子加寬，再加一條較低的固定門檻
+ *       node optimize.js --metric all --frontier      取捨曲線：同一個搜尋空間重算一次，寫 optimizer/frontier-<metric>.json
+ *   --frontier：單獨跑。不改 results-*.json，也不改 rules/searched.json；「搜尋選中」從 results-<metric>.json 讀
  *   --probe：只用來確認「做不到」是規則種類的極限，還是格子太窄。寫到 results-<metric>.probe.json，不動 rules/searched.json
  *   --quick：每個參數隔一格取一個。結果寫到 results-<metric>.quick.json，不動 rules/searched.json
  * 調參資料：seeds 1-20（三種狀況）+ 紅隊 401-412。驗收資料：101-120 + 301-312，選完才產生，只讀數字，不參與排序。
@@ -15,9 +17,10 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const E = require('./site/engine.js'); require('./site/extra.js'); require('./site/redteam.js');
+const say = require('./tools/rule_text.js');
 const RT = E.REDTEAM, T = E.TARGET;
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const QUICK = args.includes('--quick'), PROBE = args.includes('--probe'), TAG = QUICK ? '.quick' : PROBE ? '.probe' : '', OUT = path.join(__dirname, 'optimizer');
+const FRONTIER = args.includes('--frontier'), QUICK = args.includes('--quick'), PROBE = args.includes('--probe'), TAG = QUICK ? '.quick' : PROBE ? '.probe' : '', OUT = path.join(__dirname, 'optimizer');
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SETS = { tuning: { seeds: range(1, 20), rt: range(401, 412) }, acceptance: { seeds: range(101, 120), rt: range(301, 312) } };
 const CONDS = [['default', {}], ['level1.15', { level: 1.15 }], ['weekend', { profile: 'weekend' }]];
@@ -83,12 +86,12 @@ function union(a, b) { // 兩份排好的區間聯集，間隔 <= GAP 的併成�
   return o;
 }
 function scoreIv(sc, iv) { // 和 Engine.score 同一套規則，只是吃區間。欄位給 Engine.aggregate 用
-  const inc = sc.incidents, from = sc.scoreFrom, hit = inc.map(() => null), min = sc.step / 60; let fa = 0;
+  const inc = sc.incidents, from = sc.scoreFrom, hit = inc.map(() => null), min = sc.step / 60; let fa = 0, real = 0;
   for (let q = 0; q < iv.length; q += 2) {
     const s = iv[q], e = iv[q + 1]; if (e <= from) continue;
     let isHit = false;
     for (let k = 0; k < inc.length; k++) if (s >= inc[k].onset && s <= inc[k].end + TAIL) { isHit = true; if (!hit[k]) hit[k] = [s, e]; else hit[k][1] = e; }
-    if (!isHit) fa++;
+    if (isHit) real++; else fa++;
   }
   let early = 0, miss = 0;
   const incidents = inc.map((c, k) => {
@@ -97,7 +100,7 @@ function scoreIv(sc, iv) { // 和 Engine.score 同一套規則，只是吃區間
     if (ok) early++; if (!h) miss++;
     return { kind: c.kind, caught: !!h, lead, detect, early: ok, reset: h ? Math.max(0, (h[1] - c.end) * min) : null };
   });
-  return { incidents, n: inc.length, early, miss, late: inc.length - early - miss, fa, days: (sc.n - from) * sc.step / 86400 };
+  return { incidents, n: inc.length, early, miss, late: inc.length - early - miss, fa, real, days: (sc.n - from) * sc.step / 86400 };
 }
 
 /* ---------- 五個指標 ----------
@@ -127,15 +130,15 @@ function detail(scores, L) { // 逐格明細，對帳和報告用
   const o = {}; L.all.forEach(([g, ix]) => { const a = E.aggregate(ix.map(i => scores[i])); o[g] = { n: a.n, early: a.early, miss: a.miss, fa: a.faPer14d, minLead: a.minLead, medLead: a.medLead, p10Lead: a.p10Lead, p90Reset: a.p90Reset, maxDetect: a.maxDetect }; });
   return o;
 }
-function readout(ds, L, rules, slow) { // 固定一組規則。slow = 走 Engine.evalRules + Engine.score，不走區間
+function readout(ds, L, rules, slow, extra) { // 固定一組規則。slow = 走 Engine.evalRules + Engine.score，不走區間
   const scores = ds.map(d => slow ? E.score(d.sc, E.evalRules(d.sc, rules)) : scoreIv(d.sc, rules.map(r => toIv(E.evalRule(d.sc, r))).reduce(union, [])));
   const m = measure(scores, L), hard = E.aggregate(L.hard.map(i => scores[i])), atk = L.attack.map(([g, ix]) => [E.aggregate(ix.map(i => scores[i])).faPer14d, g]).sort((a, b) => b[0] - a[0])[0];
   m.hard = { early: hard.early, n: hard.n }; m.attackFa = atk ? { worst: atk[0], where: atk[1] } : null; // 這兩個只供參考，不是過關線
-  return { metrics: m, detail: detail(scores, L) };
+  return Object.assign({ metrics: m, detail: detail(scores, L) }, extra && { x: extra(scores, m) });
 }
 
 /* ---------- 搜尋 ---------- */
-function search(metric, ds, L) {
+function search(metric, ds, L, extra) { // extra：多算的東西，只有取捨曲線用
   const S = SPACE[metric].types.map(expand), net = netRule(metric);
   const base = ds.map(d => toIv(E.evalRule(d.sc, net)));
   const single = S.map(t => t.items.map(it => ds.map(d => toIv(E.evalRule(d.sc, it.rule)))));
@@ -143,7 +146,8 @@ function search(metric, ds, L) {
   (function rec(k, lists, key) {
     if (k === S.length) {
       if (key.every(i => i < 0)) return; // 只有保底的不算候選
-      const c = { key, id: key.join(','), nRules: 1 + key.filter(i => i >= 0).length, m: measure(ds.map((d, i) => scoreIv(d.sc, lists[i])), L) };
+      const scores = ds.map((d, i) => scoreIv(d.sc, lists[i])), c = { key, id: key.join(','), nRules: 1 + key.filter(i => i >= 0).length, m: measure(scores, L) };
+      if (extra) c.x = extra(scores, c.m);
       cands.push(c); table.set(c.id, c); return;
     }
     rec(k + 1, lists, key.concat(-1));
@@ -205,6 +209,49 @@ function run(metric) {
   fs.writeFileSync(path.join(OUT, 'results-' + metric + TAG + '.json'), JSON.stringify(res, inf, 1) + '\n');
   return res;
 }
+
+/* ---------- 取捨曲線：每一組參數是一點，線上的點是沒有別組兩邊都不輸、又有一邊更好 ----------
+ * 主曲線：提早抓到越多越好、誤報（M2）越少越好。CPU 卡在 M2 對 M3，另外一條：提早抓到 100% 的組裡，誤報和解除時間都越少越好。
+ * 只用調參資料決定誰在線上。同一個位置有好幾組時留一組：沒過的線少的、提早久的、規則少的、先算到的。
+ * 準確率 = 對到真事故的告警次數 / 全部告警次數，整份資料（含紅隊刁鑽題）混在一起算。F1、F2 用它和「提早抓到率」算。 */
+const RESET_FRONT = ['cpu'], CLOUD_MAX = 400;
+const fbeta = (p, r, b) => p + r ? (1 + b * b) * p * r / (b * b * p + r) : 0;
+function tradeoff(scores, L, m) {
+  let real = 0, fa = 0; scores.forEach(s => { real += s.real; fa += s.fa; });
+  const caught = L.must.reduce((a, i) => a + scores[i].n - scores[i].miss, 0), recall = m.M1.early / m.M1.n, precision = real + fa ? real / (real + fa) : 0;
+  return { early: m.M1.early, n: m.M1.n, recall, caught, caughtShare: caught / m.M1.n, fa: m.M2.worst, faWhere: m.M2.where, reset: m.M3.worst, jump: m.M4, lead: m.M5.p10,
+    precision, alerts: real + fa, f1: fbeta(precision, recall, 1), f2: fbeta(precision, recall, 2), fails: m.fails };
+}
+const beats = (a, b, axes) => axes.every(f => f(a) <= f(b)) && axes.some(f => f(a) < f(b)); // axes 都是越小越好
+const same = (a, b, axes) => axes.every(f => f(a) === f(b));
+function pareto(cands, axes) {
+  const pick = (a, b) => a.x.fails.length - b.x.fails.length || b.x.lead - a.x.lead || a.nRules - b.nRules || a.order - b.order;
+  const sorted = cands.slice().sort((a, b) => axes[0](a.x) - axes[0](b.x) || axes[1](a.x) - axes[1](b.x) || pick(a, b)), front = [];
+  let best = Infinity; sorted.forEach(c => { if (axes[1](c.x) < best) { best = axes[1](c.x); front.push(c); } });
+  // 自己驗一次：線上的沒有被任何一組贏過；線下的都被線上某一點贏過或打平
+  cands.forEach(c => { if (front.some(f => beats(c.x, f.x, axes)) || !front.some(f => beats(f.x, c.x, axes) || same(f.x, c.x, axes))) throw new Error('取捨曲線算錯：' + c.id); });
+  front.forEach(f => { f.tied = cands.filter(c => same(c.x, f.x, axes)).length; });
+  return front;
+}
+function frontier(metric) {
+  const t0 = Date.now(), tune = buildSet(metric, 'tuning'), L = layout(tune), S = search(metric, tune, L, (scores, m) => tradeoff(scores, L, m)), id = SPACE[metric].scenarios[0];
+  S.cands.forEach((c, i) => { c.order = i; });
+  const FA = x => x.fa, MISS = x => x.n - x.early, main = pareto(S.cands, [FA, MISS]);
+  const reset = RESET_FRONT.includes(metric) ? pareto(S.cands.filter(c => c.x.early === c.x.n), [FA, x => x.reset]) : null;
+  const used = new Set(main.concat(reset || [])), rest = S.cands.filter(c => !used.has(c)), stride = Math.ceil(rest.length / CLOUD_MAX), cloud = rest.filter((_, i) => i % stride === 0); // 每隔幾組取一組，結果固定
+  // 線已經定了。驗收資料現在才產生，只讀數字
+  const acc = buildSet(metric, 'acceptance'), LA = layout(acc), read = (ds, l, rules) => readout(ds, l, rules, false, (scores, m) => tradeoff(scores, l, m)).x;
+  const net = JSON.stringify(netRule(metric)), params = rules => say(rules.filter(r => JSON.stringify(r) !== net)); // 保底每組都有，不寫；固定門檻那組沒有保底
+  const point = c => { const rules = S.rulesOf(c); return { params: params(rules), rules, nRules: c.nRules, tied: c.tied, tuning: c.x, acceptance: read(acc, LA, rules) }; };
+  const baseline = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules/baseline-static.json'), 'utf8')), picked = JSON.parse(fs.readFileSync(path.join(OUT, 'results-' + metric + '.json'), 'utf8')).chosen.rules;
+  const ref = rules => { const x = read(tune, L, rules); return { params: params(rules), rules, nRules: rules.length, onFrontier: main.some(f => same(f.x, x, [FA, MISS])), tuning: x, acceptance: read(acc, LA, rules) }; };
+  const out = { metric, evaluated: S.cands.length, datasets: { tuning: tune.length, acceptance: acc.length }, points: main.map(point), resetPoints: reset && reset.map(point),
+    references: { hand: ref(merged[id]), baseline: ref(baseline[id]), search: ref(picked) }, cloudStride: stride, cloud: cloud.map(c => c.x) };
+  fs.writeFileSync(path.join(OUT, 'frontier-' + metric + '.json'), JSON.stringify(out, inf, 1) + '\n'); // 不寫時間，重跑內容一樣
+  console.log(`\n${metric}：${out.evaluated} 組，線上 ${main.length} 點${reset ? '，誤報對解除 ' + reset.length + ' 點' : ''}，雲 ${cloud.length} 點，${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
+  const row = (name, p) => ({ '': name, 誤報: p.tuning.fa.toFixed(2), 提早抓到: p.tuning.early + '/' + p.tuning.n, 有叫到: p.tuning.caught, 解除: p.tuning.reset, 提早: p.tuning.lead, F1: p.tuning.f1.toFixed(3), F2: p.tuning.f2.toFixed(3), 規則: p.nRules, 驗收誤報: p.acceptance.fa.toFixed(2), 驗收抓到: p.acceptance.early + '/' + p.acceptance.n, 參數: p.params.join(' | ') });
+  console.table(out.points.map((p, i) => row('線 ' + (i + 1), p)).concat((out.resetPoints || []).map((p, i) => row('解除線 ' + (i + 1), p)), Object.entries(out.references).map(([k, p]) => row(k + (p.onFrontier ? '（線上）' : ''), p))));
+}
 const inf = (k, v) => v === Infinity ? 'Infinity' : v === -Infinity ? '-Infinity' : v;
 const short = rs => rs.slice(1).map(r => r.method + ' ' + Object.entries(r.params).filter(([k]) => k !== 'base').map(([k, v]) => k + '=' + v).join(' ')).join(' | ');
 const line = (name, m) => ({ '': name, M1: m.M1.early + '/' + m.M1.n, 'M2 最差': m.M2.worst.toFixed(2) + ' ' + m.M2.where, 'M3 最差': m.M3.worst, 'M4': m.M4 === null ? '—' : m.M4, 'M5 最慢一成': m.M5.p10, 最慢一次: m.M5.min, 沒過: m.fails.join('+') || '全過' });
@@ -243,7 +290,11 @@ function check() {
 if (args.includes('--check')) check();
 else {
   const which = opt('--metric', ''), list = which === 'all' ? Object.keys(SPACE) : [which];
-  if (!list.every(m => SPACE[m])) { console.error('用法：node optimize.js --metric queue|memory|cpu|latency|all [--quick]  或  --check'); process.exit(2); }
+  if (!list.every(m => SPACE[m])) { console.error('用法：node optimize.js --metric queue|memory|cpu|latency|all [--quick | --frontier]  或  --check'); process.exit(2); }
+  if (FRONTIER) {
+    if (TAG) { console.error('--frontier 不能和 --quick、--probe 一起用'); process.exit(2); }
+    const s0 = Date.now(); list.forEach(frontier); console.log(`\n總時間 ${((Date.now() - s0) / 1000).toFixed(1)} 秒`); process.exit(0);
+  }
   const file = path.join(__dirname, 'rules/searched.json'), searched = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}, t0 = Date.now();
   list.forEach(metric => {
     const r = run(metric); SPACE[metric].scenarios.forEach(id => { searched[id] = r.chosen.rules; });
