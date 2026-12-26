@@ -541,3 +541,10 @@ table.grid thead th{background:var(--head)}
   .score-def{margin-top:6px}.goal>.tablewrap{margin-top:8px}.goal .verdict{margin-top:6px}.goals tbody>tr>*{padding-top:4px;padding-bottom:4px}#view-understand .inp{gap:8px}.rep{gap:5px}
   .goals .main .gv{font-size:20px}.rep-main{column-gap:8px}.rep-main .n{font-size:13px}
   .mt.obj .m-v .bdg{display:block;width:fit-content;margin:0}.mtab .mt.obj .m-v .v{font-size:20px}}
+
+/* ---------- 通知層（Strategy 8 分級）：虛線框，看得出是另外一筆，不是結論 ---------- */
+.rep-nt{border:1px dashed var(--ink-2);border-radius:4px;background:var(--surface);padding:4px 10px;font-size:13.5px;line-height:1.45}
+.abl-t th small{white-space:normal}.abl-nt th{background:var(--head);font-size:13px;color:var(--ink-2)}
+/* 多了通知層那一段，從留白省回來，頁面不變長 */
+@media (min-width:821px){.cov-t th,.cov-t td{padding:2px 10px}.rep{gap:7px}.rep-meta{grid-template-columns:repeat(3,auto minmax(0,auto))}.cov-k{padding-top:2px;padding-bottom:2px;gap:1px;font-size:13.5px}}
+@media (max-width:820px){.cov-t td{white-space:normal}.cov-k{padding:6px 10px;gap:1px}.rep{gap:4px}#room-score{gap:12px}#m-main .lvl{display:none}.rep-nt{padding:2px 8px;font-size:13px;letter-spacing:-.02em}.pat{gap:8px}.pats{gap:10px}}

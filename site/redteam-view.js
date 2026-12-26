@@ -46,9 +46,11 @@
 
   /* ---- 改之前和改之後 ---- */
   function chgText(id) {
-    var o = RS.mergedV1.rules[id][0], n = RS.merged.rules[id].filter(function (r) { return r.method === o.method; })[0].params; o = o.params; // 保底那條不算，比同一種手法的
-    if (id === 'queue_zigzag') return '看谷底的時間從 ' + o.winMin + ' 分鐘拉長到 ' + n.winMin + ' 分鐘。谷底要抬高 ' + n.rise + ' 筆才叫，原本是 ' + o.rise + ' 筆。等待時間從 ' + o.forMin + ' 分鐘縮成 ' + n.forMin + ' 分鐘。';
-    if (id === 'cpu') return '叫了之後至少亮 ' + n.keepMin / 60 + ' 小時。在線附近一下叫、一下停的，算成同一次，不重複吵人。';
+    function first(team, method) { return RS[team].rules[id].filter(function (r) { return r.method === method; })[0].params; } // 叫人的規則排在前面
+    var n;
+    if (id === 'queue_zigzag') { n = first('merged', 'floor_rise'); return '用 Strategy 8 分級。叫人的 Strategy 4 看谷底，谷底要抬高 ' + n.rise + ' 筆才叫，原本是 ' + first('mergedV1', 'floor_rise').rise + ' 筆；靈敏的幾條只通知，不叫人。'; }
+    if (id === 'cpu') { n = first('merged', 'ratio_height'); return '換成 Strategy 5+7：還要高過 ' + n.height + '% 才叫；叫了之後，掉到平常的 ' + n.clear + ' 倍以下才解除，不會一直重叫。'; }
+    n = first('merged', 'ratio_nojump'); var o = first('mergedV1', 'ratio_nojump');
     return '檢查「有沒有瞬間跳高」時，往回看 ' + n.lookMin + ' 分鐘，原本是 ' + o.lookMin + ' 分鐘。';
   }
   function renderChanges() {
@@ -58,12 +60,12 @@
       var m = member(c.by), b = cells.mergedV1[c.by], a = cells.merged[c.by], lv = 0, i, atk = m.type === 'attack';
       for (i = 1; b && !atk && i < 3; i++) if (b[i] && b[i].fa > b[lv].fa) lv = i;
       var ready = b && b[0] && b[1] && b[2], d = el('div', 'chg'), t = el('div', 't');
-      t.appendChild(el('b', null, atk ? '每種指標加一條保底' : E.SC_BY_ID[c.rule].short + ' 的規則'));
+      t.appendChild(el('b', null, atk ? '每種指標加一條 Strategy 1 保底門檻' : E.SC_BY_ID[c.rule].short + ' 的規則'));
       t.appendChild(el('span', null, (atk ? '事故「' : '誘餌「') + m.name + '」' + (ready ? '（' + m.levels[lv] + '）' : '') + (atk ? '，' + E.TARGET.jumpAlertMin + ' 分鐘內叫不出來。' : '讓它亂叫。')));
-      t.appendChild(el('span', null, '改法：' + (atk ? '超過極限撐 ' + E.TARGET.limitHoldMin + ' 分鐘就叫。新做法從此是一組規則，各管一種模式。' : chgText(c.rule)))); d.appendChild(t);
+      t.appendChild(el('span', null, '改法：' + (atk ? '超過極限撐 ' + E.TARGET.limitHoldMin + ' 分鐘就叫。新做法從此是一組規則。' : chgText(c.rule)))); d.appendChild(t);
       var ba = el('div', 'ba');
       function side(label, r) { var s = el('div', r ? (r.pass ? 'good' : 'bad') : '', label); s.appendChild(el('span', 'v', r ? (atk ? r.early + '/' + r.n : fa1(r)) : '…')); ba.appendChild(s); }
-      side(atk ? '考之前及時' : '考之前亂叫', ready ? b[lv] : null); ba.appendChild(el('span', null, '→')); side(atk ? '考之後及時' : '考之後亂叫', ready ? a[lv] : null);
+      side(atk ? '考之前及時' : '考之前亂叫', ready ? b[lv] : null); ba.appendChild(el('span', null, '→')); side(atk ? '現在及時' : '現在亂叫', ready ? a[lv] : null);
       d.appendChild(ba); host.appendChild(d);
     });
   }
@@ -71,15 +73,19 @@
     var f = R.MEMBERS.filter(function (m) { return m.type !== 'attack'; }).map(function (m) { return { m: m, n: cells.merged[m.id].filter(function (c) { return !c.pass; }).length }; }).filter(function (x) { return x.n; });
     return f.length ? '沒過：' + f.map(function (x) { return '「' + x.m.name + '」' + x.n + ' 題'; }).join('、') + '。' : '';
   }
+  function notice() { // 通知層：自己一行，不進過關的判定
+    var q = R.teamScore(cells.merged).notice, p = $('rt-notice'); p.hidden = !q; if (!q) return;
+    p.textContent = '通知層（只有 Queue，不影響過關）：提早通知 ' + q.early + '/' + q.n + '；沒事時 14 天最多通知 ' + q.worst.toFixed(1) + ' 次。';
+  }
   function verdict() {
     var b = R.teamScore(cells.mergedV1), a = R.teamScore(cells.merged);
     function res(t) { return '該抓的 ' + t.mustCaught + '/' + t.must + '（提早 ' + t.mustEarly + '），不該叫的 ' + t.quietOk + '/' + t.quiet + ' 題'; }
+    notice();
     $('rt-verdict').textContent = (a.pass ? '全部過關：' : '還沒全過：') + res(a) + '。' + (a.pass ? '' : failNames());
     function minLead(k) { return Math.min(cells[k].zigzag[0].minLead, cells[k].zigzag[1].minLead); }
-    var sc = R.build(member('shift'), 1, SEEDS[0])[0];
-    function lit(k) { return A.fmtDur(onTime(E.score(sc, E.evalRules(sc, RS[k].rules.cpu)))); }
+    var sc = R.build(member('shift'), 2, SEEDS[0])[0], long = E.score(sc, E.evalRules(sc, RS.merged.rules.cpu));
     var o = minLead('mergedV1'), n = minLead('merged');
-    $('rt-cost').textContent = '考之前：' + res(b) + '。考之前的 Queue 規則是兩種模式分開算的；現在的新做法是一起掛在同一個指標上算，所以比較嚴。' + (n < o ? '代價：「忽上忽下，谷底墊高」這種事故，最慢的一次從早 ' + A.fmtLead(o) + '變成早 ' + A.fmtLead(n) + '。' : '') + 'CPU 的規則也不是變安靜，是把很多次併成一次。拿「流量永久多 20%」的第 1 組模擬資料看，警報亮著的時間從 ' + lit('mergedV1') + '變成 ' + lit('merged') + '。';
+    $('rt-cost').textContent = '考之前：' + res(b) + '。考之前的 Queue 規則是兩種模式分開算的；現在的新做法是一起掛在同一個指標上算，所以比較嚴。' + (n < o ? '代價：「忽上忽下，谷底墊高」這種事故，最慢的一次從早 ' + A.fmtLead(o) + '變成' + (n > 0 ? '早 ' : '') + A.fmtLead(n) + '。' : '') + 'CPU 的誤報次數少了，但一次會亮很久。「流量永久多 40%」的第 1 組模擬資料，誤報 ' + long.fa + ' 次，一共亮了 ' + A.fmtDur(onTime(long)) + '。';
   }
 
   /* ---- 五隊總分，同時是選單 ---- */
@@ -110,7 +116,7 @@
     E.SCENARIOS.map(function (m) { return m.id; }).concat(['all']).forEach(function (home, gi) {
       var meta = E.SC_BY_ID[home], g = el('div', 'card grp');
       g.appendChild(el('h3', null, meta ? meta.short : '五種指標一起考'));
-      g.appendChild(el('p', 'rule', meta ? '規則：' + RS[team].rules[home].map(function (r) { return A.ruleSentence(r, { meta: meta }); }).join('；或 ') + '。' : '五種指標一起看，所以這裡的上限是 ' + R.GOAL.quietFaPer14d * E.SCENARIOS.length + ' 次。'));
+      g.appendChild(el('p', 'rule', meta ? '規則：' + RS[team].rules[home].map(function (r) { return (E.tierOf(r) === 'notify' ? '（只通知）' : '') + A.namedRule(r, meta); }).join('；') + '。' : '五種指標一起看，所以這裡的上限是 ' + R.GOAL.quietFaPer14d * E.SCENARIOS.length + ' 次。'));
       els['g-' + home] = g.appendChild(el('p', 'gs'));
       R.MEMBERS.filter(function (m) { return m.home === home; }).forEach(function (m) {
         var d = el('div', 'mem'), t = el('div'), lv = el('div', 'lv');
@@ -181,6 +187,7 @@
       else s = a.fa ? '亂叫 ' + a.fa + ' 次，一共亮 ' + A.fmtDur(onTime(a)) : '沒叫';
       txt.appendChild(el('div', null, NAME[r.k] + '：' + s));
     });
+    var nt = E.scoreRules(sc, RS.merged.rules[sc.id]).notice; if (nt) txt.appendChild(el('div', 'muted', '新做法的通知層，另外算：' + (nt.episodes.length ? '通知 ' + nt.episodes.length + ' 次' : '沒通知') + '。'));
     txt.appendChild(el('div', 'muted', '這是 ' + SEEDS.length + ' 組模擬資料裡的第 ' + it.no + ' 組，算整段 14 天。'));
   }
   /* ---- 考題圖鑑：選一個隊員，把它三個強度的線並排畫出來 ---- */
@@ -212,8 +219,7 @@
   }
   function buildGallery() {
     var host = $('rt-gallery'); if (!host) return;
-    host.appendChild(el('h3', null, '考題長什麼樣'));
-    host.appendChild(el('p', 'small', '紅隊有 ' + R.MEMBERS.length + ' 個隊員，每個只會一招，各有三個強度。選一個，看它出的題目長什麼樣。'));
+    host.appendChild(el('h3', null, '考題長什麼樣：' + R.MEMBERS.length + ' 個隊員，各三個強度'));
     var f = el('div', 'field'), lab = el('label', null, '看哪一個隊員'), sel = el('select'); lab.setAttribute('for', 'gal-member'); sel.id = 'gal-member';
     ['attack', 'decoy', 'normal'].forEach(function (t) {
       var g = document.createElement('optgroup'); g.label = TYPE[t];

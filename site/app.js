@@ -53,7 +53,8 @@
       if (!((p[0] === keepId && p[2] === keepProfile) || (+p[1] === SEEDS[0] && p[2] === 'daily'))) delete simCache[k];
     });
   }
-  function scoreRules(sc, rules) { return E.score(sc, E.evalRules(sc, rules)); }
+  var scoreRules = E.scoreRules, AB = E.ABLATION; // 有通知規則的，成績多一個 notice；其他欄位只看叫人的規則
+  function tiered(rules) { return E.ofTier(rules, 'notify').length > 0; }
   function aggRules(id, rules, profile) { return E.aggregate(SEEDS.map(function (s) { return scoreRules(getSim(id, s, profile), rules); })); }
 
   /* ---------- 時間序列圖（canvas） ---------- */
@@ -218,27 +219,33 @@
   }
 
   /* ---------- PromQL 文字 ---------- */
-  function rulePromql(scId, rule, idx, total) {
+  function rulePromql(scId, rule, idx, total, tier) {
     var m = E.METHODS[rule.method], p = rule.params;
     var M = m.ratio ? 'txn_duration_seconds' : PROM_MAIN[scId];
     var le = rule.series === 'bad30' ? '30' : '15';
-    var expr = m.promql(p, M, { le: le });
     var name = ALERT_NAME[scId] + (total > 1 ? (idx + 1) : '');
-    var out = '- alert: ' + name + '\n  expr: |\n' + expr.split('\n').map(function (l) { return '    ' + l; }).join('\n');
+    var expr = m.promql(p, M, { le: le, alert: name });
+    function block(s) { return '\n  expr: |\n' + s.split('\n').map(function (l) { return '    ' + l; }).join('\n'); }
+    var out = (m.records ? '# 倍數先算好、存起來（recording rule）\n' + m.records(p, M).map(function (r) { return '- record: ' + r.record + block(r.expr) + '\n'; }).join('') + '# ALERTS 是 Prometheus 自己記的「現在哪些告警在叫」。叫了之後，掉到 ' + p.clear + ' 倍以下才解除\n' : '') + '- alert: ' + name + block(expr);
     if (p.forMin) out += '\n  for: ' + p.forMin + 'm';
     if (p.keepMin) out += '\n  keep_firing_for: ' + p.keepMin + 'm';
+    if (tier) out += '\n  labels:\n    severity: ' + tier; // 分兩層的才寫
     return out;
   }
   function rulesPromql(scId, rules) {
     var usesBurn = rules.some(function (r) { return E.METHODS[r.method].ratio; });
     var head = scId !== 'latency' ? '' : usesBurn ? '# histogram 要有 le="15" 這一格，才算得出「超過 15 秒的比例」\n'
       : '# txn:p95_seconds 是 recording rule：\n#   histogram_quantile(0.95, sum by (le) (rate(txn_duration_seconds_bucket[5m])))\n';
-    return head + rules.map(function (r, i) { return rulePromql(scId, r, i, rules.length); }).join('\n\n');
+    return head + rules.map(function (r, i) { return rulePromql(scId, r, i, rules.length, tiered(rules) ? E.tierOf(r) : ''); }).join('\n\n');
   }
   function ruleSentence(rule, sc) { return ruleCore(rule, sc) + (rule.params.keepMin ? '；叫了之後至少亮 ' + Math.round(rule.params.keepMin / 60) + ' 小時' : ''); }
+  function namedRule(rule, meta) { return AB.nameOf(rule, meta.id) + '：' + ruleSentence(rule, { meta: meta }); } // 固定的名字在前，說明在後
   function mainIdx(scId, rules) { // 調規則時先選為這個模式寫的那條，不是保底那條
-    for (var i = 0; i < rules.length; i++) if (!E.ABLATION.isNet(rules[i], scId) && E.ABLATION.own(rules[i], scId)) return i;
+    for (var i = 0; i < rules.length; i++) if (!AB.isNet(rules[i], scId) && AB.own(rules[i], scId)) return i;
     return 0;
+  }
+  function overBase(p) { // 「平常」的定義寫在第 1 站最上面
+    var b = p.base === 'med3' ? '平常' : p.base === 'w1' ? '上週同一天' : '昨天同時段'; return p.ratio >= 2 ? '超過' + b + '的 ' + p.ratio + ' 倍' : '比' + b + '高出 ' + Math.round((p.ratio - 1) * 100) + '%';
   }
   function ruleCore(rule, sc) {
     var p = rule.params, u = sc.meta.unit, f = p.forMin ? '，撐 ' + p.forMin + ' 分鐘' : '';
@@ -247,7 +254,8 @@
       case 'slope': return '最近 ' + p.winMin + ' 分鐘的走勢是每小時漲超過 ' + fmtVal(p.perHour, u) + f + '就叫';
       case 'predict': return '照最近 ' + p.winMin + ' 分鐘的走勢，' + fmtDur(p.aheadMin) + '後會超過 ' + fmtVal(p.limit, u) + f + '就叫';
       case 'burn': return '超過 ' + (rule.series === 'bad30' ? 30 : 15) + ' 秒的比例，在 ' + p.longMin + ' 分鐘和 ' + p.shortMin + ' 分鐘兩個視窗都高過 ' + Math.round(p.factor * (p.budget || 0.05) * 100) + '%' + f + '就叫';
-      case 'ratio_base': return '比' + (p.base === 'med3' ? '平常（昨天、上週、上上週取中間值）' : p.base === 'w1' ? '上週同一天' : '昨天同時段') + '高出 ' + Math.round((p.ratio - 1) * 100) + '%' + f + '就叫';
+      case 'ratio_base': return overBase(p) + f + '就叫';
+      case 'ratio_height': return overBase(p) + '，也高過 ' + fmtVal(p.height, u) + f + '就叫；掉到平常的 ' + p.clear + ' 倍以下才解除';
       case 'spc': return '連續 ' + p.nPoints + ' 點（每點 ' + p.pointMin + ' 分鐘）都比昨天同時段高出 ' + p.k + 'σ 就叫';
       case 'floor_rise': return '這 ' + p.winMin + ' 分鐘的最低點，比前 ' + p.winMin + ' 分鐘的最低點高出 ' + fmtVal(p.rise, u) + f + '就叫';
       default: return (E.METHODS[rule.method].sentence ? E.METHODS[rule.method].sentence(p, sc) : E.METHODS[rule.method].name);
@@ -267,7 +275,7 @@
       sc.incidents.forEach(function (inc, k) { var r = order.indexOf(inc.kind); if (r >= 0 && r < best) { best = r; pick = k; } });
       var inc = sc.incidents[pick], run = inc.impact - inc.onset;
       function firstStart(s) { var f = null; s.episodes.forEach(function (e) { if (e.kind === 'hit' && e.inc === pick && f === null) f = e.start; }); return f; }
-      var ar = firstStart(sr), ab = firstStart(sb);
+      var ar = firstStart(sr), ab = firstStart(sb), nt = null; if (sr.notice) sr.notice.episodes.forEach(function (e) { if (e.kind === 'hit' && e.inc === pick && nt === null) nt = e.start; }); // 通知層第一次通知
       var i0 = inc.onset - Math.max(60, Math.round(run * 0.25)), i1 = Math.max(inc.impact, ab || 0) + Math.max(40, Math.round(run * 0.12));
       var card = el('div', 'card pat');
       card.appendChild(el('h3', null, meta.title));
@@ -279,16 +287,20 @@
       res.appendChild(el('span', null, '▲ 新做法')); res.appendChild(el('span', 'num', '提早 ' + fmtLead(sr.incidents[pick].lead)));
       res.appendChild(el('span', 'muted', '■ 現在的做法')); res.appendChild(el('span', 'num muted', (sb.incidents[pick].lead > 0 ? '提早 ' : '') + fmtLead(sb.incidents[pick].lead)));
       card.appendChild(res);
-      var rp = el('p', 'rule'); rp.appendChild(el('b', null, '規則：'));
-      var main = rec.filter(function (r) { return !E.ABLATION.isNet(r, meta.id) && E.ABLATION.own(r, meta.id); }), rest = rec.filter(function (r) { return main.indexOf(r) < 0; }); // 為這個模式寫的寫全句，同一個指標上的其他條只寫名字
-      rp.appendChild(document.createTextNode(main.map(function (r) { return ruleSentence(r, sc); }).join('；或 ') + '。' + (rest.length ? '另有' + rest.map(function (r) { return E.ABLATION.kindOf(r).name; }).join('、') + '。' : '')));
+      var rp = el('p', 'rule'), two = tiered(rec), pageRs = E.ofTier(rec, 'page'); rp.appendChild(el('b', null, two ? '叫人：' : '規則：')); // 保底每個指標都有，寫在這一站最上面，不重複
+      var main = pageRs.filter(function (r) { return !AB.isNet(r, meta.id); });
+      function names(l) { return l.map(function (r) { return AB.nameOf(r, meta.id); }).join('、'); }
+      rp.appendChild(document.createTextNode((two ? names(main) : main.map(function (r) { return namedRule(r, meta); }).join('；')) + '。')); // 分兩層的條數多，這裡只列名字，全句在下面的細節
+      if (two) { rp.appendChild(el('br')); rp.appendChild(el('b', null, '通知' + (nt !== null ? '（早 ' + fmtLead((inc.impact - nt) * sc.step / 60) + '）' : '') + '：')); rp.appendChild(document.createTextNode(names(E.ofTier(rec, 'notify')) + '。')); }
       card.appendChild(rp);
       var pq = rulesPromql(meta.id, rec), row = el('div', 'tabs'), b = el('button', 'btn', '去調規則'), cp = el('button', 'btn', '複製規則'); b.type = 'button'; cp.type = 'button';
       b.addEventListener('click', function () { pickScenario(meta.id); location.hash = 'play-tune'; });
       cp.addEventListener('click', function () { copyText(cp, pq, '複製不了，請點開下面手動選取'); });
       row.appendChild(b); row.appendChild(cp); card.appendChild(row); row.className = 'tabs pat-act';
       var dt = el('details', 'more'), pre = el('pre'); pre.textContent = pq;
-      dt.appendChild(el('summary', null, 'PromQL')); dt.appendChild(pre); row.appendChild(dt); // 跟按鈕同一排，打開才佔一整列
+      dt.appendChild(el('summary', null, two ? '細節' : 'PromQL'));
+      if (two) { var ul = el('ul', 'list small'); rec.forEach(function (r) { ul.appendChild(el('li', null, (E.tierOf(r) === 'notify' ? '通知｜' : '叫人｜') + namedRule(r, meta))); }); dt.appendChild(ul); }
+      dt.appendChild(pre); row.appendChild(dt); // 跟按鈕同一排，打開才佔一整列
       host.appendChild(card);
       var ch = new Chart(cv, tip, true);
       ch.set({ sc: sc, i0: i0, i1: i1, marks: [{ i: ab, shape: 'sq', color: '--s3' }, { i: ar, shape: 'tri', color: '--s2' }] });
@@ -434,16 +446,14 @@
     function rang(s) { return s.episodes.some(function (e) { return e.start < i1 && e.end > i0; }); }
     var card = el('div', 'card pat');
     card.appendChild(el('h3', null, rang(sr) ? '沒事的時候，新做法也叫了' : '沒事的時候，不叫'));
-    card.appendChild(el('p', null, '同一個 queue，也是忽上忽下，但上去多少就下來多少，谷底沒抬高。這種不該叫人。'));
+    card.appendChild(el('p', null, '同一個 queue，也是忽上忽下，但谷底沒抬高。在這裡叫，就算亂叫。'));
     var box = el('div', 'chartbox'), cv = el('canvas'), tip = el('div', 'tip');
     cv.setAttribute('height', '170'); cv.setAttribute('aria-label', '良性的忽上忽下，沒有事故');
     box.appendChild(cv); box.appendChild(tip); card.appendChild(box);
     var res = el('div', 'res');
-    res.appendChild(el('span', null, '▲ 新做法')); res.appendChild(el('span', 'num', rang(sr) ? '叫了（亂叫）' : '沒叫 ✓'));
+    res.appendChild(el('span', null, '▲ 新做法')); res.appendChild(el('span', 'num', (rang(sr) ? '叫了（亂叫）' : '沒叫 ✓') + (sr.notice && rang(sr.notice) ? '，只通知' : '')));
     res.appendChild(el('span', 'muted', '■ 現在的做法')); res.appendChild(el('span', 'num muted', rang(sb) ? '叫了（亂叫）' : '沒叫 ✓'));
     card.appendChild(res);
-    var p = el('p', 'rule'); p.textContent = '資料裡都混了這類起伏，在這裡叫就算亂叫。';
-    card.appendChild(p);
     $('pats').appendChild(card);
     var ch = new Chart(cv, tip, true); ch.set({ sc: sc, i0: i0, i1: i1, marks: [] }); miniCharts.push(ch);
   }
@@ -498,7 +508,7 @@
   var abl = null;
   function ensureAblation() {
     if (abl) return;
-    abl = E.ABLATION.create(RS.merged.rules, SEEDS, window.REDTEAM_SEEDS);
+    abl = AB.create(RS.merged.rules, SEEDS, window.REDTEAM_SEEDS);
     var shown = false;
     addJob({ wanted: function () { return room === 'rules' || room === 'score'; },
       step: function () {
@@ -515,21 +525,17 @@
     h.appendChild(r); t.appendChild(h); t.appendChild(b); return b;
   }
   function renderCoverage() { // 每種模式，每種規則單獨看，誰最常最早叫
-    var used = E.ABLATION.KINDS.filter(function (k) { return Object.keys(abl.first).some(function (q) { return abl.first[q].rules.some(function (r) { return r.kind === k; }); }); });
-    var tb = tableHead($('cov'), ['模式'].concat(used.map(function (k) { return k.name; })));
+    var used = AB.KINDS.filter(function (k) { return E.SCENARIOS.some(function (m) { return RS.merged.rules[m.id].some(function (r) { return AB.kindOf(r, m.id) === k; }); }); });
+    var tb = tableHead($('cov'), ['模式', '最常先叫人的規則（次數）']);
     E.SCENARIOS.map(function (m) { return [m.id, m.short]; }).concat([['jump', jumpMember().name]]).forEach(function (q) {
       var w = abl.first[q[0]], top = Math.max.apply(null, w.rules.map(function (r) { return r.first; })), tr = el('tr'), c0 = el('th', null, q[1]); c0.scope = 'row'; tr.appendChild(c0);
-      used.forEach(function (k) {
-        var r = w.rules.filter(function (x) { return x.kind === k; })[0], td = el('td', 'num');
-        if (!r) { td.textContent = '—'; td.className = 'num muted'; td.setAttribute('aria-label', '沒有用這種規則'); }
-        else { var win = r.first > 0 && r.first === top; td.textContent = (win ? '● ' : '') + r.first + '/' + w.n; td.className = 'num' + (win ? ' win' : ' muted'); td.setAttribute('aria-label', (win ? '最常先叫，' : '') + w.n + ' 次裡先叫 ' + r.first + ' 次'); }
-        tr.appendChild(td);
-      });
-      tb.appendChild(tr);
+      var td = el('td'), win = w.rules.filter(function (r) { return r.first === top; }); // 名字太長，一種規則一欄放不下，所以只列最常先叫的
+      td.appendChild(document.createTextNode(win.map(function (r) { return r.kind.full; }).join('、') + ' ')); td.appendChild(el('span', 'num', top + '/' + w.n));
+      tr.appendChild(td); tb.appendChild(tr);
     });
     var ul = $('cov-kinds'); ul.innerHTML = '';
-    used.forEach(function (k) { var li = el('li'); li.appendChild(el('b', null, k.name)); li.appendChild(document.createTextNode('：' + k.what)); ul.appendChild(li); });
-    ul.appendChild(el('li', 'muted', '● 最常先叫。數字：先叫／事故次數；—：沒用。'));
+    used.forEach(function (k) { var li = el('li'); li.appendChild(el('b', null, k.full)); li.appendChild(document.createTextNode('：' + k.what)); ul.appendChild(li); });
+    if (tiered(RS.merged.rules.queue_steady)) { var t8 = el('li'); t8.appendChild(el('b', null, 'Strategy 8 分級')); t8.appendChild(document.createTextNode('：Queue 分叫人、通知兩層')); ul.appendChild(t8); }
   }
   function renderAblation(a) {
     function n1(v) { return v.toFixed(v && Math.abs(v) < 0.1 ? 2 : 1); }
@@ -540,15 +546,19 @@
     }
     var head = ['少了它，會漏', '它誤報／14 天', '判定'], bad = a.rows.filter(function (r) { return r.bad; }), idle = a.rows.filter(function (r) { return r.lost === 0 && !r.bad; });
     var tb = tableHead($('abl-t'), ['規則'].concat(head));
-    a.rows.forEach(function (r) { row(tb, r.name, r.kind.name, r); });
+    a.rows.forEach(function (r) { row(tb, r.name, r.full, r); });
+    if (a.notices.length) { // 通知層：同一張表，自己一段
+      var hr = el('tr', 'abl-nt'); ['通知層', '少提早通知', '沒事時通知／14 天', '判定'].forEach(function (x) { var c = el('th', null, x); c.scope = 'col'; hr.appendChild(c); }); tb.appendChild(hr);
+      a.notices.forEach(function (r) { row(tb, r.name, r.full, r); });
+    }
     var td = tableHead($('abl-d'), ['種類'].concat(head));
-    a.kinds.forEach(function (k) { row(td, k.kind.name, '用在 ' + k.used + ' 個指標', k); });
-    $('abl-h').textContent = '每條規則的功與過：' + a.rows.length + ' 條裡，' + bad.length + ' 條過大於功' + (idle.length ? '，' + idle.length + ' 條還沒用到' : '');
-    $('abl-share').textContent = 'Queue 的規則一起掛在同一個指標上：忽上忽下的資料每 14 天誤報 ' + a.share.fa.toFixed(1) + ' 次（分開算時 ' + a.share.own.toFixed(1) + ' 次）。';
+    a.kinds.forEach(function (k) { row(td, k.kind.full, '用在 ' + k.used + ' 個指標', k); });
+    $('abl-h').textContent = '每條規則的功與過：' + (a.notices.length ? '叫人的 ' : '') + a.rows.length + ' 條裡，' + bad.length + ' 條過大於功' + (idle.length ? '，' + idle.length + ' 條還沒用到' : '');
+    $('abl-share').textContent = 'Queue 叫人的規則一起掛在同一個指標上：忽上忽下的資料每 14 天誤報 ' + a.share.fa.toFixed(1) + ' 次（分開算時 ' + a.share.own.toFixed(1) + ' 次）。';
     var x = a.ex[0], y = a.ex[1];
-    $('abl-ex').textContent = '取捨的例子：Latency 的保底撐 ' + x.hold + ' 分鐘就叫，每 14 天誤報 ' + x.fa.toFixed(1) + ' 次；撐 ' + y.hold + ' 分鐘，' + y.fa.toFixed(1) + ' 次。只停 12 分鐘的跳高，兩種各抓到 ' + x.early + '/' + x.n + ' 和 ' + y.early + '/' + y.n + '。';
+    $('abl-ex').textContent = '取捨的例子：Latency 的 Strategy 1 保底門檻，撐 ' + x.hold + ' 分鐘就叫，每 14 天誤報 ' + x.fa.toFixed(1) + ' 次；撐 ' + y.hold + ' 分鐘，' + y.fa.toFixed(1) + ' 次。只停 12 分鐘的跳高，兩種各抓到 ' + x.early + '/' + x.n + ' 和 ' + y.early + '/' + y.n + '。';
     $('abl-note').textContent = '整組在評量報告那 ' + a.sum.holdSets + ' 組資料上誤報 ' + a.sum.holdFa + ' 次，在紅隊的誘餌和正常題上 ' + a.sum.quietFa + ' 次。' +
-      (idle.length ? '「沒用到」：在這批題上，拿掉也沒差。直接跳起來的題目只出在 Latency，其他指標的保底還沒考到。' : '');
+      (idle.length ? '「沒用到」：在這批題上，拿掉也沒差。直接跳起來的題目只出在 Latency，其他指標的 Strategy 1 保底門檻還沒考到。' : '');
   }
   var S = null, mainAsked = false, cmpAsked = false, cond = 'normal', CMP = ['merged', 'mergedD1', 'A', 'B'];
   /* 直接跳起來：紅隊那一題的前兩個強度，新做法和現在的做法各幾分鐘內叫 */
@@ -589,6 +599,12 @@
   }
   function ruleCount(k) { // 同一個指標上的同一條規則只算一條
     var seen = {}; E.SCENARIOS.forEach(function (m) { RS[k].rules[m.id].forEach(function (r) { seen[m.metric + JSON.stringify(r)] = 1; }); }); return Object.keys(seen).length;
+  }
+  function tierCount(k, tier) { // 某一層有幾條，同樣只算一次
+    var seen = {}; E.SCENARIOS.forEach(function (m) { E.ofTier(RS[k].rules[m.id], tier).forEach(function (r) { seen[m.metric + JSON.stringify(r)] = 1; }); }); return Object.keys(seen).length;
+  }
+  function noticeWorst(k) { // 通知層：沒事時的通知次數，最差的模式
+    var w = null; E.SCENARIOS.forEach(function (q) { var x = S.by[q.id][k].notice; if (x && (!w || x.per14d > w.v)) w = { v: x.per14d, q: q }; }); return w;
   }
   function badRules() { return AR.rows.filter(function (r) { return r.bad; }).length; }
   function sum(k) { return S && S.total[k]; }
@@ -684,8 +700,8 @@
     metricRows($('m-main'), METRICS.slice(0, 6)); metricRows($('m-more'), METRICS.slice(6));
     if (!S || !J) return;
     var t = S.total.merged, sets = E.SCENARIOS.length * SEEDS.length, days = (E.N - E.HIST) / E.DAY, dl = $('rep-meta'); dl.innerHTML = '';
-    [['受評對象', '新做法：規則組，共 ' + ruleCount('merged') + ' 條'], ['對照組', '現在的做法：固定門檻，共 ' + ruleCount('baseline') + ' 條'],
-      ['資料', sets + ' 組 ' + t.n + ' 次事故＋' + J.merged.n + ' 次跳高題，設計時未用'], ['狀態', '第一階段：模擬資料，數字為現場計算']]
+    [['受評對象', '新做法：規則組，' + (t.notice ? '叫人 ' + tierCount('merged', 'page') + ' 條、通知 ' + tierCount('merged', 'notify') + ' 條' : '共 ' + ruleCount('merged') + ' 條')], ['對照組', '現在的做法：固定門檻，共 ' + ruleCount('baseline') + ' 條'],
+      ['資料', sets + ' 組 ' + t.n + ' 次事故＋' + J.merged.n + ' 次跳高題，設計時未用']]
       .forEach(function (x) { dl.appendChild(el('dt', null, x[0])); dl.appendChild(el('dd', null, x[1])); });
     KEYS.forEach(function (k) {
       var v = verdictOf(k), host = $(k === 'merged' ? 'rep-main' : 'rep-ctl'), score = '主要分數 ' + METRICS[1].get(k).v + '，' + budgetText(k), fails = v.pass ? '' : '未通過：' + v.bad.map(function (m) { return nb(m.no + ' ' + m.name); }).join('、') + '。'; host.innerHTML = '';
@@ -695,6 +711,11 @@
         host.appendChild(el('span', 'n', score.replace('誤報預算', '預算'))); if (fails) host.appendChild(el('span', 'f', fails));
       } else host.textContent = '對照組：' + v.word + (v.pass ? '' : '（' + v.bad.map(function (m) { return nb(m.no + ' ' + m.name); }).join('、') + '）') + '。' + score + '。';
     });
+    var nt = $('rep-nt'), nw = noticeWorst('merged'); nt.hidden = !t.notice; nt.innerHTML = '';
+    if (t.notice) { // 通知層：另外報告，不進結論
+      nt.appendChild(el('b', null, '通知層')); nt.appendChild(document.createTextNode('（只有 Queue，不影響結論）：提早通知率 ')); nt.appendChild(el('b', 'num', pc(t.notice.rate))); nt.appendChild(document.createTextNode('（' + t.notice.early + '/' + t.notice.n + '）；沒事時的通知，14 天最差 ')); nt.appendChild(el('b', 'num', nw.v.toFixed(1) + ' 次'));
+      nt.appendChild(document.createTextNode('，平均 ' + t.notice.per14d.toFixed(1) + ' 次。通知層還沒有訂預算。'));
+    }
     $('m-more-h').textContent = 'M6–M8：' + (AR ? badRules() + '/' + AR.rows.length + ' 條規則過大於功；' : '逐條計算中；') + 'M1 下限 ' + pc(t.recallLo);
     // 以下是各節的標題和內容
     $('rs-1').textContent = E.SCENARIOS.length + ' 種慢變模式，加直接跳起來';
@@ -708,8 +729,9 @@
     ['兩次告警間隔 ' + E.MERGE_MIN + ' 分鐘內，算同一次。',
       '告警在事故開始之後、結束後 ' + E.TAIL_MIN + ' 分鐘之內出現，算有叫到這次事故；其他都算誤報。至少早使用者有感 ' + T.minLead + ' 分鐘叫的，才計入提早抓到率；更晚的算晚叫。' + (t.neverEarly ? '有 ' + t.neverEarly + ' 次從開始到有感不到 ' + T.minLead + ' 分鐘，不可能提早。' : ''),
       '合格 = 有叫到率 100%、誤報在預算內、兩條過關線都過。合格的才比提早抓到率；一樣高，再比提早時間。',
+      t.notice ? '以上只看叫人的規則。通知層另外算：叫人或通知，有一個至少早 ' + T.minLead + ' 分鐘，就算提早通知。' : '',
       '只算後 ' + days + ' 天；前 ' + E.HIST / E.DAY + ' 天給規則學「平常」。',
-      '調規則和驗收用不同的資料。例外：第 4 站讓你試調，分數用的就是驗收資料。'].forEach(function (x) { ul.appendChild(el('li', null, x)); });
+      '調規則和驗收用不同的資料。例外：第 4 站讓你試調，分數用的就是驗收資料。'].filter(Boolean).forEach(function (x) { ul.appendChild(el('li', null, x)); });
     ul = $('rep-limits'); ul.innerHTML = ''; window.COPY.limits.forEach(function (x) { ul.appendChild(el('li', null, x)); });
     $('rs-4').textContent = (t.bins[3] + t.bins[4]) + '/' + t.n + ' 次早 1 小時以上';
     $('rs-5').textContent = '新做法 ' + E.SCENARIOS.filter(function (m) { return pill(S.by[m.id].merged).classList.contains('ok'); }).length + '/' + E.SCENARIOS.length + ' 種通過';
@@ -741,7 +763,7 @@
       var tr = el('tr'); tr.appendChild(el('th', null, m.short));
       ['merged', 'baseline'].forEach(function (k) {
         var a = S.by[m.id][k], td = el('td'), pd = el('div'); pd.appendChild(pill(a)); td.appendChild(pd);
-        [['提早抓到', a.early + '/' + a.n], ['最慢早', fmtLead(a.minLead)], ['通常早', fmtLead(a.medLead)], ['誤報', a.faPer14d.toFixed(1) + ' 次']].forEach(function (p) {
+        [['提早抓到', a.early + '/' + a.n], ['最慢早', fmtLead(a.minLead)], ['通常早', fmtLead(a.medLead)], ['誤報', a.faPer14d.toFixed(1) + ' 次']].concat(a.notice ? [['提早通知', a.notice.early + '/' + a.notice.n], ['通知', a.notice.per14d.toFixed(1) + ' 次']] : []).forEach(function (p) {
           var d = el('div', 'kv'); d.appendChild(el('i', null, p[0])); d.appendChild(el('span', 'num', p[1])); td.appendChild(d);
         });
         tr.appendChild(td);
@@ -750,6 +772,7 @@
     });
     var la = S.by.latency.merged; // 這段文字的 passCatch 是問「每一次都在有感之前叫嗎」，不是「至少早 minLead 分鐘」
     $('score-note').textContent = window.SCORE_NOTE ? window.SCORE_NOTE({ by: { latency: { merged: { passLead: la.passLead, passCatch: la.minLead > 0 } } }, kind: S.kind }, fmtLead) : '';
+    var cn = $('cpu-note'); cn.innerHTML = ''; window.COPY.cpuNotes.forEach(function (x) { cn.appendChild(el('li', null, x)); });
   }
   function condList() { return [{ key: 'normal', name: '一般的資料' }, { key: 'level', name: '平常水位高 15%' }, { key: 'weekend', name: '週末流量七成' }]; }
   function renderCompare() {
@@ -791,9 +814,9 @@
   function buildLabControls() {
     var meta = E.SC_BY_ID[st.sc];
     $('lab-what').textContent = meta.what + ' 也混了一些沒事的狀況：' + meta.benignWhat + '。';
-    var chips = $('lab-rules'); chips.innerHTML = '';
+    var chips = $('lab-rules'), two = tiered(st.rules); chips.innerHTML = '';
     st.rules.forEach(function (r, i) {
-      var b = el('button', 'btn', (i + 1) + ' ' + (E.ABLATION.isNet(r, st.sc) ? '保底' : (E.ABLATION.kindOf(r) || E.METHODS[r.method]).name)); b.type = 'button';
+      var b = el('button', 'btn', (i + 1) + ' ' + (two ? (E.tierOf(r) === 'notify' ? '通知｜' : '叫人｜') : '') + AB.nameOf(r, st.sc)); b.type = 'button';
       b.setAttribute('aria-pressed', i === st.sel ? 'true' : 'false');
       b.addEventListener('click', function () { st.sel = i; buildLabControls(); });
       chips.appendChild(b);
@@ -812,7 +835,7 @@
     var rule = st.rules[st.sel], ms = $('lab-method'); ms.innerHTML = '';
     methodsFor(st.sc).forEach(function (m) { var o = el('option', null, E.METHODS[m].name); o.value = m; ms.appendChild(o); });
     ms.value = rule.method;
-    $('lab-idea').textContent = E.METHODS[rule.method].idea;
+    $('lab-idea').textContent = (E.tierOf(rule) === 'notify' ? '這條只通知，不叫人。改它，只會動到通知的數字。' : '') + E.METHODS[rule.method].idea;
     var host = $('lab-params'); host.innerHTML = '';
     E.METHODS[rule.method].params.forEach(function (ps) {
       if (ps.options) { // 下拉式參數（例如「跟誰比」）
@@ -829,6 +852,7 @@
       var f = el('div', 'field'), lab = el('label'), out = el('output'), inp = el('input');
       lab.setAttribute('for', 'p-' + ps.k); lab.appendChild(el('span', null, ps.label)); lab.appendChild(out);
       for (var h = 0; h < 5 && Math.abs((val - mn) / stp - Math.round((val - mn) / stp)) > 1e-6; h++) stp = stp / (h % 2 ? 5 : 2);
+      if (Math.abs((val - mn) / stp - Math.round((val - mn) / stp)) > 1e-6) stp = niceStep(ps.step * scale); // 還是對不齊（例如 92 的 1%），改用整齊的一格，數字才不會變成 74.998
       inp.type = 'range'; inp.id = 'p-' + ps.k; inp.min = mn; inp.max = mx; inp.step = stp; inp.value = val;
       function show() { out.textContent = (Math.round(+inp.value * 1000) / 1000).toLocaleString('en-US'); }
       show();
@@ -866,7 +890,7 @@
     var sc = getSim(st.sc, SEEDS[st.seedIdx], st.profile), base = RS.baseline.rules[st.sc];
     var s = scoreRules(sc, st.rules), sb = scoreRules(sc, base), zr = zoomRange(sc);
     buildZoom(sc);
-    labChart.set({ sc: sc, i0: zr[0], i1: zr[1], ml: 66, lanes: [{ label: '你的規則', full: '你的規則', eps: s.episodes, color: '--s2' }, { label: '現在的做法', full: '現在的做法', eps: sb.episodes, color: '--s3' }] });
+    labChart.set({ sc: sc, i0: zr[0], i1: zr[1], ml: 66, lanes: [{ label: '你的規則', full: '你的規則', eps: s.episodes, color: '--s2' }].concat(s.notice ? [{ label: '通知層', full: '通知層', eps: s.notice.episodes, color: '--ink-2' }] : [], [{ label: '現在的做法', full: '現在的做法', eps: sb.episodes, color: '--s3' }]) });
     renderTiles(s, null);
     var list = $('lab-incs'); list.innerHTML = '';
     s.incidents.forEach(function (r, k) {
@@ -886,11 +910,13 @@
     if (agg) lastAgg = { key: st.sc + st.profile, a: agg };
     var a = agg || (lastAgg && lastAgg.key === st.sc + st.profile ? lastAgg.a : null);
     host.style.opacity = agg ? 1 : 0.6;
-    if (agg) host.classList.toggle('win', !!(a.passCatch && a.passFa)); // 兩條過關線都過；提早時間是優化目標，不算
+    if (agg) host.classList.toggle('win', !!(a.passCaught && a.passFa && a.passReset)); // 合格：全部叫到、誤報在預算內、解除夠快。提早抓到率沒有及格線
     function tile(k, v, sub, ok) { var t = el('div', 'tile' + (ok === undefined ? ' obj' : agg ? (ok ? ' ok' : ' no') : '')); t.appendChild(el('span', 'k', k)); t.appendChild(el('span', 'v', v)); t.appendChild(el('span', 's', sub)); host.appendChild(t); }
-    tile('比使用者早', a ? a.early + '/' + a.n : '…', '這一組 ' + s.early + '/' + s.n, !!a && a.passCatch);
-    tile('最慢早多久', a ? fmtLead(a.minLead) : '…', '期望 ' + T.minLead + ' 分鐘');
-    tile('14 天亂叫', a ? a.faPer14d.toFixed(1) + ' 次' : '…', T.faPer14d + ' 次內過關', !!a && a.passFa);
+    // 順序和評量報告一樣：主要分數（漏抓才變紅）、誤報預算、平手才比的提早時間。分兩層的，小字寫通知層
+    var nt = a && a.notice, late = a && !a.passReset && a.p90Reset !== null;
+    tile('提早抓到', a ? a.early + '/' + a.n : '…', a && a.miss ? '漏 ' + a.miss + ' 次' : nt ? '加通知 ' + nt.early + '/' + nt.n  : '至少早 ' + T.minLead + ' 分', a && !a.passCaught ? false : undefined);
+    tile('14 天誤報', a ? a.faPer14d.toFixed(1) + ' 次' : '…', nt ? '通知 ' + nt.per14d.toFixed(1) + ' 次' : '預算 ' + T.faPer14d + ' 次', !!a && a.passFa);
+    tile('最慢一成早', a ? fmtLead(a.p10Lead) : '…', late ? '解除要 ' + fmtDur(a.p90Reset) : '平手才比', late ? false : undefined);
   }
 
   /* ---------- 取捨圖：提早 vs 誤報 ---------- */
@@ -1019,7 +1045,7 @@
     sel.value = st.sc;
     sel.addEventListener('change', function () { setScenario(sel.value); });
     $('lab-method').addEventListener('change', function () {
-      var m = $('lab-method').value; st.rules[st.sel] = { method: m, params: defaultsFor(st.sc, m) }; buildLabControls(); recompute(); snapshot();
+      var m = $('lab-method').value; var old = st.rules[st.sel]; st.rules[st.sel] = { method: m, params: defaultsFor(st.sc, m) }; if (old.tier) st.rules[st.sel].tier = old.tier; /* 換手法，不換層 */ buildLabControls(); recompute(); snapshot();
     });
     $('lab-profile').value = st.profile;
     $('lab-profile').addEventListener('change', function () { st.profile = $('lab-profile').value; st.zoom = 'all'; recompute(); snapshot(); });
@@ -1037,7 +1063,7 @@
     $('lab-trade').addEventListener('mousemove', tradeHover);
     $('lab-trade').addEventListener('mouseleave', function () { $('trade-tip').style.display = 'none'; });
     $('caveats').innerHTML = ''; window.COPY.caveats.forEach(function (x) { $('caveats').appendChild(el('li', null, x)); });
-    fillPlan(); buildSearch();
+    fillPlan(); buildSearch(); $('how-changed').textContent = window.COPY.changed;
     bindRefs(); bindCompare();
     window.addEventListener('hashchange', route);
     route(true);
@@ -1048,7 +1074,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
     snapshot();
   }
-  window.APP = { E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtLead: fmtLead, ruleSentence: ruleSentence, addJob: addJob,
+  window.APP = { E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtLead: fmtLead, ruleSentence: ruleSentence, namedRule: namedRule, addJob: addJob,
     addChart: function (c) { miniCharts.push(c); }, redraw: function () { redrawAll(); }, inRoom: function (r) { return room === r; } };
   window.APP_BOOT = function () {
     if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);

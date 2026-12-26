@@ -10,7 +10,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { fork } = require('child_process');
 const S = require('./lib.js'), { E, T, METRICS, SCENARIOS } = S, ROOT = path.join(__dirname, '../..'), args = process.argv.slice(2);
-const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), merged = json('rules/merged.json'), baseline = json('rules/baseline-static.json');
+const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), merged = json('rules/hand-v1.json'), baseline = json('rules/baseline-static.json');
 const inf = (k, v) => v === Infinity ? 'Infinity' : v === -Infinity ? '-Infinity' : v;
 const save = (name, o) => fs.writeFileSync(path.join(__dirname, name), JSON.stringify(o, inf, 1) + '\n'); // 不寫時間，重跑內容一樣
 

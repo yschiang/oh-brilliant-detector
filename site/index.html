@@ -178,7 +178,7 @@
   <!-- 規則判斷 -->
   <div class="room" id="room-rules" hidden>
     <section>
-      <div class="sec-head"><h2 data-st="1">五種慢慢變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。</p></div>
+      <div class="sec-head"><h2 data-st="1">五種慢慢變壞的方式</h2><p class="muted">▲ 離紅線越遠，越有時間處理。「平常」＝昨天、上週、上上週同時段的中間值。</p></div>
       <div class="legend">
         <span><i class="lg-line"></i>監控的數字</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-imp"></i>使用者有感</span>
         <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg> 新做法叫了</span>
@@ -219,6 +219,7 @@
       <div class="card pad rt-result">
         <h3>結論</h3>
         <p class="rt-verdict" id="rt-verdict">等全部考完，這裡會寫結論。</p>
+        <p class="small muted" id="rt-notice" hidden></p>
         <details class="more"><summary id="rt-changes-h">新做法被考出毛病，改了哪些地方</summary>
           <div class="changes" id="rt-changes"></div>
           <p class="muted small" id="rt-cost"></p></details>
@@ -250,6 +251,7 @@
         <table class="mtab" id="m-main" aria-label="整組規則的評量指標 M0 到 M5"></table>
         <details class="more" id="m-more-d"><summary id="m-more-h">M6–M8：計算中…</summary><table class="mtab" id="m-more" aria-label="每條規則和可信度的評量指標 M6 到 M8"></table></details>
       </div>
+      <p class="rep-nt" id="rep-nt" hidden></p>
       <div class="card rep-secs">
         <details class="more"><summary><b>1 評量範圍與資料</b><span id="rs-1"></span></summary><ul class="list" id="rep-scope"></ul></details>
         <details class="more"><summary><b>2 計算方式與出處</b><span id="rs-2"></span></summary><h3>怎麼算一次</h3><ol class="list" id="rep-how"></ol><h3>指標出處</h3>
@@ -260,9 +262,10 @@
           <div class="pad" id="leadbars"></div></details>
         <details class="more"><summary><b>5 分五種狀況看</b><span id="rs-5"></span></summary>
           <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
-          <p class="note" id="score-note"></p></details>
-        <details class="more" id="how-picked"><summary><b>6 這套規則怎麼選出來的</b><span>紅隊修正，搜尋未採用</span></summary>
-      <p class="picked"><b>兩案合併 → 紅隊考完修正 → 自動搜尋（實驗，未採用）</b><br>搜尋：程式試了 <span data-search="total"></span> 組。<span data-search="result"></span><a href="#play-tune" data-open-search>看程式怎麼調</a></p>
+          <p class="note" id="score-note"></p>
+          <p class="note"><b>CPU 這條規則，還要知道兩件事：</b></p><ul class="list" id="cpu-note"></ul></details>
+        <details class="more" id="how-picked"><summary><b>6 這套規則怎麼選出來的</b><span>Strategy 實驗後換過</span></summary>
+      <p class="picked"><b>兩案合併 → 紅隊考完修正 → 自動搜尋（實驗）→ Strategy 5–8 實驗後換過</b><br><span id="how-changed"></span><br>搜尋：程式試了 <span data-search="total"></span> 組。<span data-search="result"></span><a href="#play-tune" data-open-search>看程式怎麼調</a></p>
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
       <div class="tabs" id="cond-tabs" role="group" aria-label="選條件"></div>
@@ -366,7 +369,7 @@
             <p class="muted small">曲線來自調參資料；點開看得到驗收資料上的值。F1 是準確率和提早抓到率的調和平均；F2 把漏抓看得比誤報重。</p>
             <details class="more"><summary id="curve-table-h"></summary><div class="tablewrap"><table class="ut curve-t" id="curve-table" aria-label="線上的點"></table></div></details>
           </div>
-          <div><h3>目前的處置</h3><p>搜尋出來的規則沒有採用，網站用的還是人工合併的那一組。</p></div>
+          <div><h3>目前的處置</h3><p>正式搜尋選中的沒有採用。人工版＝換成 Strategy 之前的那一組；現在 Queue 叫人的規則，用的是補充試算選中的。</p></div>
           <div><h3>限制</h3><ul class="list"><li>「做不到」只對試過的候選值成立。</li><li>資料全是模擬的。</li></ul></div>
           <p class="small"><span class="ib">重跑：<code>node optimize.js --metric all</code></span> <span class="ib">報告：<code>optimizer/REPORT.md</code></span></p>
         </div>

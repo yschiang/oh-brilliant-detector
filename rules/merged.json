@@ -8,13 +8,38 @@
       }
     },
     {
+      "method": "static",
+      "params": {
+        "thr": 4600,
+        "forMin": 0
+      }
+    },
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+      }
+    },
+    {
+      "method": "floor_rise",
+      "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+      }
+    },
+    {
       "method": "ratio_base",
       "params": {
         "base": "med3",
         "winMin": 5,
         "ratio": 1.5,
         "forMin": 45
-      }
+      },
+      "tier": "notify"
     },
     {
       "method": "slope",
@@ -22,7 +47,8 @@
         "winMin": 5,
         "perHour": 2400,
         "forMin": 10
-      }
+      },
+      "tier": "notify"
     },
     {
       "method": "floor_rise",
@@ -30,7 +56,8 @@
         "winMin": 90,
         "rise": 400,
         "forMin": 10
-      }
+      },
+      "tier": "notify"
     }
   ],
   "queue_zigzag": [
@@ -42,13 +69,38 @@
       }
     },
     {
+      "method": "static",
+      "params": {
+        "thr": 4600,
+        "forMin": 0
+      }
+    },
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+      }
+    },
+    {
+      "method": "floor_rise",
+      "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+      }
+    },
+    {
       "method": "ratio_base",
       "params": {
         "base": "med3",
         "winMin": 5,
         "ratio": 1.5,
         "forMin": 45
-      }
+      },
+      "tier": "notify"
     },
     {
       "method": "slope",
@@ -56,7 +108,8 @@
         "winMin": 5,
         "perHour": 2400,
         "forMin": 10
-      }
+      },
+      "tier": "notify"
     },
     {
       "method": "floor_rise",
@@ -64,7 +117,8 @@
         "winMin": 90,
         "rise": 400,
         "forMin": 10
-      }
+      },
+      "tier": "notify"
     }
   ],
   "memory": [
@@ -94,13 +148,14 @@
       }
     },
     {
-      "method": "ratio_base",
+      "method": "ratio_height",
       "params": {
         "base": "med3",
         "winMin": 10,
         "ratio": 1.15,
-        "forMin": 30,
-        "keepMin": 1440
+        "height": 75,
+        "forMin": 15,
+        "clear": 1.06
       }
     }
   ],

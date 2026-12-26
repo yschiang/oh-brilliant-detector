@@ -2,6 +2,7 @@
 /* 紅隊對防守隊。每個紅隊隊員（一招 × 三個強度）考每一個防守隊（一份規則檔）。
  * 用法：node redteam.js [--seeds 301-308] [--teams baseline-static,plan-a-fable,plan-b-opus,merged]
  * 過關：好抓和普通的攻擊全部叫到，晚叫也算（直接跳起來的，要在 TARGET.jumpAlertMin 分鐘內）；誘餌和正常資料在誤報預算內。
+ * 規則檔有分兩層的，表和過關只看叫人層；通知層最後另外印一行。
  * 分數：提早抓到幾次，也就是至少早 TARGET.minLead 分鐘叫（直接跳起來的，看有沒有及時）。不擋過關。刁鑽的只量極限。
  */
 const fs = require('fs'), path = require('path');
@@ -26,3 +27,4 @@ for (const m of RT.MEMBERS) for (let lv = 0; lv < 3; lv++) {
 console.table(rows);
 console.log('\n防守隊總成績（' + seeds.length + ' 組資料）。提早 = 至少早使用者有感 ' + E.TARGET.minLead + ' 分鐘；直接跳起來的 = ' + E.TARGET.jumpAlertMin + ' 分鐘內叫');
 console.table(teams.map(t => { const s = RT.teamScore(cells[t]); return { 防守隊: t, '好抓+普通 有叫到': s.mustCaught + '/' + s.must, '其中提早抓到': s.mustEarly + '/' + s.must + '（' + (s.mustEarly / s.must * 100).toFixed(1) + '%，最多能到 ' + (s.mustMax / s.must * 100).toFixed(1) + '%）', '刁鑽 提早抓到': s.hardEarly + '/' + s.hard, '誘餌和正常 在預算內': s.quietOk + '/' + s.quiet + ' 題', '誤報合計/14天': s.fa.toFixed(1), 過關: s.pass ? 'PASS' : 'FAIL' }; }));
+teams.forEach(t => { const q = RT.teamScore(cells[t]).notice; if (q) console.log(`${t} 的通知層（Strategy 8 分級，另外算，不影響過關）：提早通知率 ${(q.early / q.n * 100).toFixed(1)}%（${q.early}/${q.n}），沒事時的通知次數：最差 ${q.worst.toFixed(2)} 次/14 天（${q.where}），平均 ${(q.fa / q.days * 14).toFixed(2)} 次。通知層還沒有訂預算`); });

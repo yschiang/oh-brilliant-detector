@@ -355,13 +355,13 @@
   /* ---------- 2) 偵測手法。每個回傳「條件成立」的 0/1 陣列，for 另外套 ---------- */
   var METHODS = {
     static: {
-      name: '固定門檻', idea: '數字超過一條線就叫。這是現在的做法；新做法只拿它保底。',
+      name: 'Strategy 1 固定門檻', idea: '數字超過一條線就叫。線放在極限上，就是保底；放低一點，會早一點叫。',
       params: [{ k: 'thr', label: '門檻', min: 0, max: 1, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 1 }],
       fn: function (sc, p, x) { var c = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) c[i] = x[i] > p.thr ? 1 : 0; return c; },
       promql: function (p, M) { return M + ' > ' + p.thr; }
     },
     slope: {
-      name: '斜率持續', idea: '看最近一段時間是不是一直往上走。走得夠久就叫，不管現在數字多小。',
+      name: 'Strategy 3 看走勢', idea: '看最近一段時間是不是一直往上走。走得夠久就叫，不管現在數字多小。',
       params: [{ k: 'winMin', label: '看最近幾分鐘', min: 5, max: 240, step: 5 }, { k: 'perHour', label: '每小時至少漲多少', min: 0, max: 1, step: 0.005, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 }],
       fn: function (sc, p, x) {
         var r = rollReg(x, Math.max(2, wpts(sc, p.winMin))), c = new Uint8Array(x.length), perPt = p.perHour * sc.step / 3600;
@@ -393,7 +393,7 @@
       }
     },
     ratio_base: {
-      name: '跟平常同時段比', idea: '拿這一刻的數字，跟平常同一個時間比。比平常高出一個倍數、而且撐住，就叫。「平常」可以是昨天、上週同一天，或三次取中間值。取中間值最穩：其中一次怪怪的，不會把基準帶歪。',
+      name: 'Strategy 2 偏離常態', idea: '拿這一刻的數字，跟平常同一個時間比。比平常高出一個倍數、而且撐住，就叫。「平常」可以是昨天、上週同一天，或三次取中間值。取中間值最穩：其中一次怪怪的，不會把基準帶歪。',
       params: [{ k: 'base', label: '跟誰比', options: BASES }, { k: 'winMin', label: '平均幾分鐘', min: 5, max: 120, step: 5 }, { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 180, step: 5 }, { k: 'keepMin', label: '叫了之後至少維持幾分鐘', min: 0, max: 1440, step: 60 }],
       fn: function (sc, p, x) {
         var a = rollAvg(x, wpts(sc, p.winMin)), b = baseline(sc, a, p.base), c = new Uint8Array(x.length);
@@ -421,7 +421,7 @@
       }
     },
     floor_rise: {
-      name: '谷底抬高', idea: '忽上忽下的時候不看峰，看谷。這一段的最低點比上一段的最低點高出一截，就是真的在堆。',
+      name: 'Strategy 4 看谷底', idea: '忽上忽下的時候不看峰，看谷。這一段的最低點比上一段的最低點高出一截，就是真的在堆。',
       params: [{ k: 'winMin', label: '每段幾分鐘', min: 30, max: 360, step: 10 }, { k: 'rise', label: '谷底高出多少', min: 0, max: 0.5, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 5 }],
       fn: function (sc, p, x) {
         var w = wpts(sc, p.winMin), m = rollMin(x, w), c = new Uint8Array(x.length);
@@ -448,11 +448,16 @@
     var firing = applyFor(cond, Math.round((rule.params.forMin || 0) * 60 / sc.step));
     return rule.params.keepMin ? keepFiring(firing, Math.round(rule.params.keepMin * 60 / sc.step)) : firing;
   }
-  function evalRules(sc, rules) { // 多條規則：任一條叫就算叫
+  /* Strategy 8 分級：規則可以寫 tier: 'notify'（通知），沒寫就是叫人（page）。
+   * evalRules 只看叫人的規則，所以底線、分數、預算、過關線都只看叫人層。通知層用 evalTier 另外算。 */
+  function tierOf(rule) { return rule.tier === 'notify' ? 'notify' : 'page'; }
+  function ofTier(rules, tier) { return rules.filter(function (r) { return tierOf(r) === tier; }); }
+  function evalTier(sc, rules, tier) { // 同一層的多條規則：任一條叫就算叫
     var o = new Uint8Array(sc.n);
-    rules.forEach(function (r) { var f = evalRule(sc, r); for (var i = 0; i < f.length; i++) if (f[i]) o[i] = 1; });
+    ofTier(rules, tier).forEach(function (r) { var f = evalRule(sc, r); for (var i = 0; i < f.length; i++) if (f[i]) o[i] = 1; });
     return o;
   }
+  function evalRules(sc, rules) { return evalTier(sc, rules, 'page'); }
 
   /* ---------- 3) 計分 ---------- */
   var MERGE_MIN = 30, TAIL_MIN = 60;
@@ -491,6 +496,13 @@
       minLead: missLead ? -Infinity : (leads.length ? leads[0] : null), medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null,
       fa: fa, days: (sc.n - from) * sc.step / 86400 };
   }
+  /* 叫人層照 score 算；有通知規則的，多一個 notice。兩層各自計分，一件事故只要有一層提早就算「提早通知」 */
+  function scoreRules(sc, rules) {
+    var s = score(sc, evalRules(sc, rules)); if (!ofTier(rules, 'notify').length) return s;
+    var q = score(sc, evalTier(sc, rules, 'notify'));
+    s.notice = { n: s.n, early: s.incidents.filter(function (r, i) { return r.early || q.incidents[i].early; }).length, fa: q.fa, days: s.days, episodes: q.episodes };
+    return s;
+  }
   // 提早抓到：第一次叫至少早使用者有感 minLead 分鐘。這是留給值班的人反應的時間。更晚的（到事故結束後 TAIL_MIN 分鐘）算晚叫，不算漏。從開始到有感不到 minLead 分鐘的，一定不可能提早
   // 定義：超過極限 limitHoldMin 分鐘以上才算事故，不到的是尖峰，不該叫。直接跳起來的，要在 jumpAlertMin 分鐘內叫
   var TARGET = { catchAll: true, minLead: 15, faPer14d: 1, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
@@ -527,10 +539,13 @@
     a.passReset = a.p90Reset !== null && a.p90Reset <= TARGET.resetMin;
     a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && (a.nJump === n || a.minLead >= TARGET.minLead); a.passFa = a.faPer14d <= TARGET.faPer14d;
     a.pass = a.passCatch && a.passFa; // 提早時間是優化目標，不擋過關
+    // 通知層：另外報告，不影響上面任何一個欄位。沒有通知規則的是 null。只算有通知規則的那幾組資料
+    var q = scores.filter(function (s) { return s.notice; }).map(function (s) { return s.notice; }), add = function (k) { return q.reduce(function (t, x) { return t + x[k]; }, 0); };
+    a.notice = q.length ? { n: add('n'), early: add('early'), rate: add('n') ? add('early') / add('n') : null, fa: add('fa'), days: add('days'), per14d: add('fa') / add('days') * 14 } : null;
     return a;
   }
 
   return { DAY: DAY, N: N, HIST: HIST, STEP: STEP, T0: T0, BASES: BASES, SCENARIOS: SCENARIOS, SC_BY_ID: SC_BY_ID, METHODS: METHODS, TARGET: TARGET, MERGE_MIN: MERGE_MIN, TAIL_MIN: TAIL_MIN, wilsonLo: wilsonLo,
-    simulate: simulate, evalRule: evalRule, evalRules: evalRules, applyFor: applyFor, episodes: episodes, score: score, aggregate: aggregate,
+    simulate: simulate, evalRule: evalRule, evalRules: evalRules, evalTier: evalTier, tierOf: tierOf, ofTier: ofTier, scoreRules: scoreRules, applyFor: applyFor, episodes: episodes, score: score, aggregate: aggregate,
     util: { baseline: baseline, baseExpr: baseExpr, wpts: wpts, prefix: prefix, rollAvg: rollAvg, rollMin: rollMin, rollMax: rollMax, rollStd: rollStd, rollReg: rollReg, mk: mk } };
 });

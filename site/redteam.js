@@ -132,7 +132,7 @@
     names.forEach(function (t) { scores[t] = []; });
     seeds.forEach(function (seed) {
       build(member, lv, seed).forEach(function (sc) {
-        names.forEach(function (t) { scores[t].push(E.score(sc, E.evalRules(sc, teams[t][sc.id]))); });
+        names.forEach(function (t) { scores[t].push(E.scoreRules(sc, teams[t][sc.id])); });
       });
     });
     names.forEach(function (t) { out[t] = summarize(member, scores[t], seeds.length); });
@@ -142,17 +142,22 @@
     var seeds = { length: nSeeds };
     var a = E.aggregate(scores), per = member.home === 'all' ? E.SCENARIOS.length : 1;
     var fa = a.fa / seeds.length; // 每組 14 天的誤報次數（完全正常那位是五種指標加總）
-    var r = { type: member.type, n: a.n, caught: a.caught, early: a.early, maxEarly: a.maxEarly, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa };
+    var r = { type: member.type, n: a.n, caught: a.caught, early: a.early, maxEarly: a.maxEarly, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa, notice: a.notice }; // notice：通知層，另外報告，不影響過關
     r.pass = member.type === 'attack' ? (a.passCaught && (!a.nJump || a.maxDetect <= E.TARGET.jumpAlertMin)) : fa <= GOAL.quietFaPer14d * per;
     return r;
   }
 
   /* 一個防守隊的總成績 */
   function teamScore(cells) { // cells[memberId][lv] = fight() 的結果
-    var s = { must: 0, mustCaught: 0, mustEarly: 0, mustMax: 0, attackOk: true, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0 };
+    var s = { must: 0, mustCaught: 0, mustEarly: 0, mustMax: 0, attackOk: true, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0, notice: null }; // notice：通知層。攻擊題看提早知道幾次，誘餌和正常題看通知幾次
     MEMBERS.forEach(function (m) {
       for (var lv = 0; lv < 3; lv++) {
         var c = cells[m.id] && cells[m.id][lv]; if (!c) continue;
+        if (c.notice) {
+          var q = s.notice = s.notice || { n: 0, early: 0, worst: null, fa: 0, days: 0 };
+          if (m.type !== 'attack') { q.fa += c.notice.fa; q.days += c.notice.days; if (q.worst === null || c.notice.per14d > q.worst) { q.worst = c.notice.per14d; q.where = m.name; } }
+          else if (lv < 2) { q.n += c.notice.n; q.early += c.notice.early; }
+        }
         if (m.type === 'attack') { if (lv < 2) { s.must += c.n; s.mustCaught += c.caught; s.mustEarly += c.early; s.mustMax += c.maxEarly; if (!c.pass) s.attackOk = false; } else { s.hard += c.n; s.hardEarly += c.early; } }
         else { s.quiet++; if (c.pass) s.quietOk++; s.fa += c.fa; }
       }

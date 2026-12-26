@@ -2,7 +2,7 @@
 /* 自動搜尋：只用現有手法、現有參數，每個指標找一組合格、提早抓到最多的規則。
  * 合格 = 底線 M0（必抓的事故全部叫到，晚叫也算）、誤報預算 M2、過關線 M3 和 M4（有跳高題才看）。排序：合格的先比提早抓到幾次（M1，至少早 TARGET.minLead 分鐘才算），再比最慢一成早多久（M5），再比規則少、鄰居穩。
  * 用法：node optimize.js --metric queue|memory|cpu|latency|all [--quick]
- *       node optimize.js --check      計分對帳：rules/merged.json 在驗收資料上，和 judge.js、redteam.js 逐格比
+ *       node optimize.js --check      計分對帳：rules/hand-v1.json（人工版：換成 Strategy 之前的那一組）在驗收資料上，和 judge.js、redteam.js 逐格比
  *       node optimize.js --metric queue|cpu --probe    補充試算：格子加寬，再加一條較低的固定門檻
  *       node optimize.js --metric all --frontier      取捨曲線：同一個搜尋空間重算一次，寫 optimizer/frontier-<metric>.json
  *   --frontier：單獨跑。不改 results-*.json，也不改 rules/searched.json；「搜尋選中」從 results-<metric>.json 讀
@@ -25,7 +25,7 @@ const FRONTIER = args.includes('--frontier'), QUICK = args.includes('--quick'), 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SETS = { tuning: { seeds: range(1, 20), rt: range(401, 412) }, acceptance: { seeds: range(101, 120), rt: range(301, 312) } };
 const CONDS = [['default', {}], ['level1.15', { level: 1.15 }], ['weekend', { profile: 'weekend' }]];
-const merged = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules/merged.json'), 'utf8')), baselineRules = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules/baseline-static.json'), 'utf8'));
+const merged = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules/hand-v1.json'), 'utf8')), baselineRules = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules/baseline-static.json'), 'utf8'));
 
 /* ---------- 搜尋空間 ---------- */
 const SPACE = {
@@ -267,9 +267,9 @@ function check() {
   Object.keys(SPACE).forEach(metric => { const ds = buildSet(metric, 'acceptance'); Object.assign(cells, readout(ds, layout(ds), merged[SPACE[metric].scenarios[0]]).detail); });
   const cmp = (what, mine, judge) => rows.push({ what, mine, judge, same: mine === judge });
   const flags = { default: [], 'level1.15': ['--level', '1.15'], weekend: ['--profile', 'weekend'] };
-  CONDS.forEach(([c]) => table('judge.js', ['rules/merged.json', '--seeds', '101-120'].concat(flags[c])).slice(1).forEach(r => {
+  CONDS.forEach(([c]) => table('judge.js', ['rules/hand-v1.json', '--seeds', '101-120'].concat(flags[c])).slice(1).forEach(r => {
     const d = cells['scen|' + r[1] + '|' + c]; cmp(c + ' ' + r[1], [d.n, d.early, d.n - d.early - d.miss, d.miss, fmt(d.minLead), fmt(d.medLead), d.fa.toFixed(2), fmt(d.p90Reset), d.caught + '/' + d.n].join(' '), r.slice(2, 11).join(' ')); }));
-  const rt = table('redteam.js', ['--seeds', '301-312', '--teams', 'merged']).filter(r => r.length === 5 && r[0] !== '(index)'); let q = 0, quietOk = 0, quiet = 0;
+  const rt = table('redteam.js', ['--seeds', '301-312', '--teams', 'hand-v1']).filter(r => r.length === 5 && r[0] !== '(index)'); let q = 0, quietOk = 0, quiet = 0;
   RT.MEMBERS.forEach(m => { for (let lv = 0; lv < 3; lv++) {
     const ks = Object.keys(cells).filter(k => k.startsWith('rt|' + m.id + '|' + lv)), n = ks.reduce((s, k) => s + cells[k].n, 0), early = ks.reduce((s, k) => s + cells[k].early, 0), caught = ks.reduce((s, k) => s + cells[k].caught, 0), fa = ks.reduce((s, k) => s + cells[k].fa, 0), txt = rt[q++][4];
     const ok = m.type === 'attack' ? caught === n && (m.id !== 'jump' || early === n) : fa <= RT.GOAL.quietFaPer14d * ks.length; if (m.type !== 'attack') { quiet++; if (ok) quietOk++; }

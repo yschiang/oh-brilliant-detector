@@ -10,8 +10,8 @@
 |---|---|
 | `site/index.html` | demo site，分四層：看懂（`#understand`）、玩：模擬（`#play`）、試：回測（`#try`，還沒做）、用：上線（`#use`，還沒做）。用任何靜態伺服器開：`cd site && python3 -m http.server 8000` |
 | `site/engine.js` | 共用引擎：模擬資料、偵測手法（每個對應一段 PromQL）、計分。頁面和回測用同一份 |
-| `site/extra.js` | 委員會新增的手法（排除瞬跳） |
-| `site/ablation.js` | 逐條拿掉規則：誰先叫、少了它會漏幾次、它帶來幾次誤報 |
+| `site/extra.js` | 後來加的手法：排除瞬跳（委員會）、`ratio_height`（Strategy 5+7，出自 `experiments/strategies/`） |
+| `site/ablation.js` | 規則的固定名字（Strategy 1–8），還有逐條拿掉規則：誰先叫、少了它會漏幾次、它帶來幾次誤報 |
 | `site/rules.js` | 規則組：現在的做法、方案 A、方案 B、合併版；還有頁面上的說明文字 |
 | `site/app.js` | 頁面邏輯和圖：四層的切換、成績單、實驗室 |
 | `site/redteam-view.js` | 「紅隊對防守隊」那一區的畫面 |
@@ -22,9 +22,34 @@
 | `optimize.js` | 自動搜尋規則參數（實驗），說明在下面 |
 | `optimizer/` | 搜尋的結果檔和報告 `REPORT.md` |
 | `site/search-results.js` | 頁面用的搜尋結果。由 `tools/export_search_results.js` 產生，不要手改 |
-| `rules/*.json` | 七份規則檔（`merged-before-redteam.json` 是紅隊考之前的版本）；另外原本的五份，可以直接丟給裁判。`merged.json` 是建議的版本（跟昨天、上週、上上週比，取中間值），`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
+| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`hand-v1.json` 是上一版（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
-| `tools/` | PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面 |
+| `tools/` | `check_strategy_rules.js`（Strategy 5+7 和新規則組的對帳）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面 |
+
+## 規則的名字和分級
+
+每一種規則有固定的名字。網站、規則檔的說明、命令列都用這一套。
+
+| 名字 | 做什麼 | 程式裡的 `method` |
+|---|---|---|
+| Strategy 1 保底門檻 | 超過極限撐 10 分鐘就叫。線放在極限下面的，叫「Strategy 1 固定門檻（較低的線）」 | `static` |
+| Strategy 2 偏離常態 | 比平常高出一個倍數，而且撐住 | `ratio_base`；瞬間跳高的不算：`ratio_nojump` |
+| Strategy 3 看走勢 | 正在快速往上 | `slope` |
+| Strategy 4 看谷底 | 最低點有沒有抬高 | `floor_rise` |
+| Strategy 5 偏離加高度 | 比平常高，而且高過一條線 | `ratio_height`（和 Strategy 7 一起） |
+| Strategy 7 撐住與解除 | 撐住才叫；掉到另一條更低的線才解除 | 同上 |
+| Strategy 8 分級 | 分兩層：叫人（page）、通知（notify） | 規則裡的 `"tier"` |
+
+- **分級的寫法**：規則加 `"tier": "notify"` 就是通知，沒寫就是叫人。
+- **成績只看叫人的規則**：底線、主要分數、誤報預算、過關線、平手時都是。`Engine.evalRules` 只跑叫人的規則。
+- **通知層另外報告，不影響結論**：提早通知率（叫人或通知，有一個至少早 15 分鐘）、沒事時的通知次數（每 14 天，最差的模式和平均）。在 `Engine.scoreRules(...)` 的 `notice` 和 `Engine.aggregate(...)` 的 `notice`。通知層還沒有訂預算。
+- **現在的新做法**：Queue 分兩層；CPU 是 Strategy 1＋Strategy 5+7；Memory、Latency 是 Strategy 1＋Strategy 2。
+- CPU 這條要知道兩件事：流量永久變高之後，會亮約 7 天；只在平常水位 0.85 到 1.15 倍驗證過。
+- `optimizer/` 和 `experiments/` 是做完的實驗，裡面用的是舊說法（比平常、看走勢、看谷底）。
+
+```bash
+node tools/check_strategy_rules.js    # 對帳：手法和實驗逐分鐘一樣、成績和實驗一樣、網站和規則檔一樣
+```
 
 ## 怎麼跑回測
 
@@ -74,12 +99,14 @@ node tools/export_search_results.js       # 重跑之後，更新頁面用的 si
 - 取捨曲線在第 4 站「程式怎麼調」裡（`site/curve.js`），資料也由 `tools/export_search_results.js` 併進 `site/search-results.js`。
 - 結果在 `optimizer/results-*.json`，報告在 `optimizer/REPORT.md`。
 - `rules/searched.json` 不能上線：CPU 放的是最接近的，不是合格的；Queue 在調參資料上合格，驗收誤報超出預算。
-- 網站用的還是人工合併的那一組（`rules/merged.json`）。
+- 「人工版」是 `rules/hand-v1.json`，也就是換成 Strategy 之前的那一組。
+- 正式搜尋選中的沒有採用。現在 `rules/merged.json` 裡 Queue 叫人的規則，用的是補充試算選中的（`optimizer/results-queue.probe.json`）。
+- `experiments/strategies/run.js` 的「merged」指的也是 `hand-v1.json` 的內容。它讀的是 `rules/merged.json`，所以換版之後直接跑 `--check`，CPU 的總分那一格會不一致（144 對 143）；把 `rules/merged.json` 暫時換成 `hand-v1.json` 就全部一致。
 
 ## 事故的定義，和一組規則
 
 - 定義：超過極限撐 10 分鐘以上是事故；不到 10 分鐘是尖峰，不該叫。這是先訂的預設，可以改（`TARGET.limitHoldMin`）。
-- 新做法是一組規則，各管一種模式，成績看整組。每個指標有一條保底：超過極限 10 分鐘就叫，抓直接跳起來的。
+- 新做法是一組規則，各管一種模式，成績看整組。每個指標有一條 Strategy 1 保底門檻：超過極限 10 分鐘就叫，抓直接跳起來的。
 - 過關線之一：直接跳起來的，15 分鐘內要叫（`TARGET.jumpAlertMin`）。使用者馬上有感，所以不算進提早量。
 - 每一條規則都要證明自己有用：拿掉它，看會多漏幾次、少幾次誤報（`site/ablation.js`，頁面在「規則判斷」）。
 
