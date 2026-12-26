@@ -19,9 +19,12 @@
 | `site/tour.js` | 導覽模式：八步帶人玩一遍。只會換頁、選選單、按按鈕，不碰引擎 |
 | `judge.js` | 裁判。拿一份規則檔，在很多組 14 天資料上打分數 |
 | `redteam.js`、`site/redteam.js` | 紅隊：11 個隊員 × 3 個強度，對每個防守隊打分數 |
-| `rules/*.json` | 六份規則檔（`merged-before-redteam.json` 是紅隊考之前的版本）；另外原本的五份，可以直接丟給裁判。`merged.json` 是建議的版本（跟昨天、上週、上上週比，取中間值），`merged-no-median.json` 是只跟昨天比的對照版 |
+| `optimize.js` | 自動搜尋規則參數（實驗），說明在下面 |
+| `optimizer/` | 搜尋的結果檔和報告 `REPORT.md` |
+| `site/search-results.js` | 頁面用的搜尋結果。由 `tools/export_search_results.js` 產生，不要手改 |
+| `rules/*.json` | 七份規則檔（`merged-before-redteam.json` 是紅隊考之前的版本）；另外原本的五份，可以直接丟給裁判。`merged.json` 是建議的版本（跟昨天、上週、上上週比，取中間值），`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
-| `tools/` | PromQL 語法檢查 |
+| `tools/` | PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面 |
 
 ## 怎麼跑回測
 
@@ -54,6 +57,22 @@ node redteam.js --seeds 301-312 --teams merged-before-redteam,merged   # 看紅�
 
 注意：紅隊和規則是同一個人寫的，不算真正獨立。它是考場，用來擋掉爛規則、防止改壞；規則對不對，要靠真實事故重播和線上實測。
 
+## 自動搜尋參數（實驗，沒有採用）
+
+`optimize.js` 一次調一個指標：每個參數訂幾個候選值，組合全部試過。先看四條過關線有沒有全過，再比最慢的一成早多久。
+調參和驗收用不同的資料，驗收資料選完才看。
+
+```bash
+node optimize.js --check                  # 計分對帳
+node optimize.js --metric all             # 正式搜尋，約 3 分鐘
+node optimize.js --metric queue --probe   # 補充試算，cpu 也可以
+node tools/export_search_results.js       # 重跑之後，更新頁面用的 site/search-results.js
+```
+
+- 結果在 `optimizer/results-*.json`，報告在 `optimizer/REPORT.md`。
+- `rules/searched.json` 不能上線：CPU 和 Queue 放的是最接近的解，不是合格的解。
+- 網站用的還是人工合併的那一組（`rules/merged.json`）。
+
 ## 事故的定義，和一組規則
 
 - 定義：超過極限撐 10 分鐘以上是事故；不到 10 分鐘是尖峰，不該叫。這是先訂的預設，可以改（`TARGET.limitHoldMin`）。
@@ -78,7 +97,7 @@ node redteam.js --seeds 301-312 --teams merged-before-redteam,merged   # 看紅�
 ## 第二階段要加的
 
 - 匯入至少 4 週的 Prometheus 資料（`query_range` 的 JSON），標事故區間，用同一個裁判打分數。4 週是因為取中間值要用到兩週前的資料
-- 閉環：自動掃參數，每個系統找出最合的規則組合；留一段資料只驗不調
+- 閉環：用真實資料自動掃參數，每個系統找出最合的規則組合；留一段資料只驗不調。搜尋程式已經有了（`optimize.js`），目前只跑過模擬資料
 - 誤報、漏抓的區間標記後放回來重跑
 - 獨立的紅隊資料產生器
 

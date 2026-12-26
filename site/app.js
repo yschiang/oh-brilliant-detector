@@ -331,6 +331,50 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-fill]'), function (s) { s.textContent = v[s.getAttribute('data-fill')]; });
   }
 
+  /* ---------- 自動搜尋的結果：數字全部來自 search-results.js（由 optimizer 的結果檔產生） ---------- */
+  var SR = window.SEARCH, VERDICT = { yes: ['✓', '做得到', 'ok-t'], barely: ['△', '勉強', ''], no: ['✕', '做不到', 'no-t'] };
+  function int(v) { return v.toLocaleString('en-US'); }
+  function lineName(no) { return METRICS.filter(function (m) { return m.no === no; })[0].name; }
+  function byVerdict(v) { return SR.metrics.filter(function (m) { return m.verdict === v; }); }
+  function searchResult() { // 一句話的結果，由結論代碼組出來
+    return Object.keys(VERDICT).filter(function (v) { return byVerdict(v).length; }).map(function (v) {
+      return byVerdict(v).map(function (m) { return m.name; }).join('、') + ' ' + (v === 'no' ? '只調參數' : '') + VERDICT[v][1];
+    }).join('；') + '。';
+  }
+  function sideNote(who, a) { // 驗收資料上哪幾條線沒過；抓到率寫漏幾次
+    return who + (a.fails.length ? a.fails.map(function (f) { return f === 'M1' ? '漏 ' + (a.M1[1] - a.M1[0]) + '/' + a.M1[1] + ' 次' : lineName(f) + '沒過'; }).join('、') : '全過');
+  }
+  function m5(v) { return (v > 0 ? '早 ' : '晚 ') + Math.abs(v) + ' 分鐘'; }
+  function buildSearch() {
+    var fill = { total: int(SR.totals.evaluated), minutes: (SR.totals.seconds / 60).toFixed(1), result: searchResult() };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-search]'), function (s) { s.textContent = fill[s.getAttribute('data-search')]; });
+    $('search-h').textContent = '程式怎麼調：試了 ' + fill.total + ' 組，' + Object.keys(VERDICT).filter(function (v) { return byVerdict(v).length; })
+      .map(function (v, i) { return byVerdict(v).length + ' 個' + (i ? '' : '指標') + VERDICT[v][1]; }).join('、');
+    var ns = SR.metrics.map(function (m) { return m.datasets.tuning; }), nv = SR.metrics.map(function (m) { return m.datasets.acceptance; });
+    function span(a) { return Math.min.apply(null, a) + '–' + Math.max.apply(null, a); }
+    $('search-data').textContent = '每個指標用 ' + span(ns) + ' 組資料調，另外 ' + span(nv) + ' 組驗收；驗收資料選完才看。';
+    var heads = ['指標', '試了幾組', '幾組全過', '結論', '選中的參數', '和人工版比（驗收）'], tb = tableHead($('search-t'), heads);
+    $('search-t').querySelector('th:nth-child(5)').appendChild(el('small', null, '沒有全過的，列最接近的'));
+    $('search-t').querySelector('th:nth-child(6)').appendChild(el('small', null, '最慢一成的提早時間'));
+    SR.metrics.forEach(function (m) {
+      var tr = el('tr'), c0 = el('th', null, m.name), v = VERDICT[m.verdict], a = m.chosen.acceptance, h = m.hand.acceptance; c0.scope = 'row'; tr.appendChild(c0);
+      [['num', int(m.evaluated)], ['num', int(m.feasible)], ['sv ' + v[2], v[0] + ' ' + v[1]]].forEach(function (x, i) { var td = el('td', x[0], x[1]); td.setAttribute('data-l', heads[i + 1]); tr.appendChild(td); });
+      var p = el('td', 'sp'); p.setAttribute('data-l', m.feasible ? '選中的' : '最接近的'); m.chosen.rules.forEach(function (r) { p.appendChild(el('span', null, r)); }); tr.appendChild(p);
+      var c = el('td', 'sp'); c.setAttribute('data-l', '驗收，最慢一成');
+      c.appendChild(el('span', null, m5(a.M5) + '；人工版' + m5(h.M5))); c.appendChild(el('small', null, sideNote('這組', a) + '；' + sideNote('人工版', h))); tr.appendChild(c);
+      tb.appendChild(tr);
+    });
+    byVerdict('no').forEach(function (m) {
+      var p = SR.probes[m.id], t = m.name + '：' + m.conflict.map(function (c) { return c.map(lineName).join('和') + '沒有一組同時過'; }).join('；');
+      if (p && p.feasible && p.needsStatic) t += '；加一條較低的固定門檻可以全過，但提早時間從 ' + m.hand.acceptance.M5 + ' 分鐘掉到 ' + p.chosen.acceptance.M5 + ' 分鐘';
+      else if (p && !p.feasible) t += '；另外試了 ' + int(p.evaluated) + ' 組，也沒有';
+      $('search-why').appendChild(el('li', null, t + '。'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-search]'), function (a) { // 換到第 4 站之後，打開那一段
+      a.addEventListener('click', function () { setTimeout(function () { $('search').open = true; $('search').scrollIntoView(); }, 60); });
+    });
+  }
+
   function buildHero() {
     var sc = getSim('latency', SEEDS[0]), sr = scoreRules(sc, RS.merged.rules.latency), sb = scoreRules(sc, RS.baseline.rules.latency);
     var pick = 0; sc.incidents.forEach(function (inc, k) { if (inc.kind === 'slow') pick = k; });
@@ -897,7 +941,7 @@
   /* ---------- 四層和四個區：全部由網址的 # 決定 ---------- */
   var LAYERS = ['understand', 'play', 'try', 'use'], ROOMS = ['rules', 'redteam', 'score', 'tune'], built = {}, labDirty = false;
   var OPEN = {
-    understand: function () { if (!built.hero) { built.hero = 1; renderGoals(); fillPlan(); buildSparks(); buildHero(); } ensureMain(); },
+    understand: function () { if (!built.hero) { built.hero = 1; renderGoals(); buildSparks(); buildHero(); } ensureMain(); },
     rules: function () { if (!built.rules) { built.rules = 1; buildPatterns(); buildBenignCard(); } ensureAblation(); },
     redteam: function () { window.RedteamView.open(); },
     score: function () { ensureMain(); renderReport(); ensureAblation(); renderCompare(); ensureCompare(); },
@@ -947,6 +991,7 @@
     $('lab-trade').addEventListener('mousemove', tradeHover);
     $('lab-trade').addEventListener('mouseleave', function () { $('trade-tip').style.display = 'none'; });
     $('caveats').innerHTML = ''; window.COPY.caveats.forEach(function (x) { $('caveats').appendChild(el('li', null, x)); });
+    fillPlan(); buildSearch();
     window.addEventListener('hashchange', route);
     route(true);
     var rt = null;

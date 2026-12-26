@@ -78,7 +78,7 @@
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
         <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正常。</td></tr>
-        <tr><th scope="row">搜尋最佳解</th><td>目前是兩個 AI 各設計一套、人工合併再調。自動搜尋還沒做。</td></tr>
+        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果：<span data-search="result"></span></td></tr>
         <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
         <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。</td></tr>
         </tbody>
@@ -191,7 +191,8 @@
         <details class="more"><summary><b>5 分五種狀況看</b><span id="rs-5"></span></summary>
           <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
           <p class="note" id="score-note"></p></details>
-        <details class="more" id="how-picked"><summary><b>6 這套規則怎麼選出來的</b><span>兩案合併，加壓力測試</span></summary>
+        <details class="more" id="how-picked"><summary><b>6 這套規則怎麼選出來的</b><span>紅隊修正，搜尋未採用</span></summary>
+      <p class="picked"><b>兩案合併 → 紅隊考完修正 → 自動搜尋（實驗，未採用）</b><br>搜尋：程式試了 <span data-search="total"></span> 組。<span data-search="result"></span><a href="#play-tune" data-open-search>看程式怎麼調</a></p>
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
       <div class="tabs" id="cond-tabs" role="group" aria-label="選條件"></div>
@@ -224,7 +225,7 @@
           <div class="field"><label for="lab-method">手法</label><select id="lab-method"></select></div>
           <p class="idea" id="lab-idea"></p>
           <div id="lab-params"></div>
-          <div class="tabs">
+          <div class="tabs lab-presets">
             <button class="btn" id="lab-preset-new" type="button">換回新做法</button>
             <button class="btn" id="lab-preset-old" type="button">換成現在的做法</button>
             <button class="btn" id="lab-copy2" type="button">複製規則</button>
@@ -258,9 +259,24 @@
       </div>
       <div class="card pad lab-prom">
         <div class="subhead"><h3>寫成 PromQL</h3><button class="btn" id="lab-copy" type="button">複製</button></div>
-        <p class="muted small">會跟著參數變。指標名稱是示意，要換成你們自己的。</p>
+        <p class="muted small">跟著參數變。指標名稱是示意，要換成自己的。</p>
         <pre id="lab-promql"></pre>
       </div>
+      <details class="more big" id="search"><summary id="search-h"></summary>
+        <div class="card pad">
+          <div><h3>做法</h3><ol class="list">
+            <li>一個指標的規則一起調，考題是那個指標的全部模式加誘餌。</li>
+            <li>每個旋鈕訂幾個候選值，組合全部試過。</li>
+            <li>先看四條過關線有沒有全過，再比最慢的一成早多久；差不多就選規則少的。</li></ol></div>
+          <div><h3>資料</h3><p id="search-data"></p></div>
+          <div class="tablewrap"><table class="ut search-t" id="search-t" aria-label="每個指標的搜尋結果"></table></div>
+          <p class="muted small">每一組都有保底（超過極限 <span data-fill="hold"></span> 分鐘就叫），表裡不寫。全過，指在調參資料上。</p>
+          <div><h3>做不到的原因</h3><ul class="list" id="search-why"></ul></div>
+          <div><h3>目前的處置</h3><p>搜尋出來的規則沒有採用，網站用的還是人工合併的那一組。</p></div>
+          <div><h3>限制</h3><ul class="list"><li>「做不到」只對試過的候選值成立。</li><li>資料全是模擬的。</li></ul></div>
+          <p class="small"><span class="ib">重跑：<code>node optimize.js --metric all</code></span> <span class="ib">報告：<code>optimizer/REPORT.md</code></span></p>
+        </div>
+      </details>
     </div>
     <a class="btn next" href="#try">下一步：接你自己的資料</a>
   </div>
@@ -318,6 +334,7 @@
 <script src="ablation.js"></script>
 <script src="rules.js"></script>
 <script src="copy.js"></script>
+<script src="search-results.js"></script>
 <script src="app.js"></script>
 <script src="redteam-view.js"></script>
 <script src="tour.js"></script>
