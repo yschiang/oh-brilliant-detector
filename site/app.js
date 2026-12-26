@@ -290,6 +290,39 @@
     });
   }
 
+  /* ---------- 看懂：五種模式的小走勢 ---------- */
+  var SPARK = { w: 96, h: 28, pts: 96 }; // 設計尺寸記在這裡，不從 canvas 的屬性讀回來
+  function drawSpark(c, sc, i0, i1) {
+    var dpr = window.devicePixelRatio || 1, w = SPARK.w, h = SPARK.h, x = sc.series.main, v = [], k, i;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px';
+    for (k = 0; k < SPARK.pts; k++) { // 每一格取平均
+      var a = i0 + Math.floor((i1 - i0) * k / SPARK.pts), b = Math.max(a + 1, i0 + Math.floor((i1 - i0) * (k + 1) / SPARK.pts)), sum = 0;
+      for (i = a; i < b; i++) sum += x[i];
+      v.push(sum / (b - a));
+    }
+    var hi = Math.max(sc.limit, Math.max.apply(null, v)), lo = Math.min.apply(null, v);
+    function Y(q) { return h - 2 - (q - lo) / (hi - lo) * (h - 4); }
+    var x2 = c.getContext('2d'); x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.clearRect(0, 0, w, h);
+    x2.globalAlpha = 0.55; x2.setLineDash([4, 3]); x2.strokeStyle = css('--ink-2'); x2.lineWidth = 1;
+    x2.beginPath(); x2.moveTo(0, Y(sc.limit)); x2.lineTo(w, Y(sc.limit)); x2.stroke(); x2.setLineDash([]); x2.globalAlpha = 1;
+    x2.strokeStyle = css('--s1'); x2.lineWidth = 1.5; x2.lineJoin = 'round'; x2.beginPath();
+    v.forEach(function (q, j) { var px = 1 + j / (SPARK.pts - 1) * (w - 2); if (j) x2.lineTo(px, Y(q)); else x2.moveTo(px, Y(q)); });
+    x2.stroke();
+  }
+  function buildSparks() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-spark]'), function (c) {
+      var id = c.getAttribute('data-spark'), sc = getSim(id, SEEDS[0]), inc = sc.incidents[0], run = inc.impact - inc.onset;
+      var i0 = Math.max(0, inc.onset - (id === 'cpu' ? 2880 : Math.round(run * 0.5))); // CPU 往前多看兩天，才看得到日夜起伏
+      var i1 = Math.min(inc.end, inc.impact + Math.max(3, Math.round(run * 0.08)));
+      var s = { c: c, draw: function () { drawSpark(c, sc, i0, i1); } };
+      s.draw(); miniCharts.push(s);
+    });
+  }
+  function fillPlan() { // 作法那張表裡的數字，從程式帶入
+    var v = { fa: E.TARGET.faPer14d, reset: E.TARGET.resetMin, members: E.REDTEAM.MEMBERS.length, seeds: window.REDTEAM_SEEDS.length };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fill]'), function (s) { s.textContent = v[s.getAttribute('data-fill')]; });
+  }
+
   function buildHero() {
     var sc = getSim('latency', SEEDS[0]), sr = scoreRules(sc, RS.merged.rules.latency), sb = scoreRules(sc, RS.baseline.rules.latency);
     var pick = 0; sc.incidents.forEach(function (inc, k) { if (inc.kind === 'slow') pick = k; });
@@ -298,22 +331,22 @@
     var an = firstStart(sr), ao = firstStart(sb), run = inc.impact - inc.onset;
     function gap(i) { return fmtDur(Math.abs(inc.impact - i) * mins); }
     var steps = [
-      { i: inc.onset, color: '--ink-2', text: '開始變慢。還在規格內，沒有人發現。' },
-      { i: inc.impact, color: '--crit', text: '掉出規格，使用者開始受影響。' }
+      { i: inc.onset, color: '--ink-2', text: '開始飄，還在規格內。' },
+      { i: inc.impact, color: '--crit', text: '超出規格，使用者有感。' }
     ];
-    if (an !== null) steps.push({ i: an, color: '--s2', text: '新做法叫人。' + (an < inc.impact ? '比使用者早 ' + gap(an) + '。' : '比使用者晚 ' + gap(an) + '。') });
-    if (ao !== null) steps.push({ i: ao, color: '--s3', text: '現在的做法這時才叫。' + (ao < inc.impact ? '只比使用者早 ' + gap(ao) + '。' : '比使用者晚了 ' + gap(ao) + '。') });
+    if (an !== null) steps.push({ i: an, color: '--s2', text: '新做法叫，' + (an < inc.impact ? '早 ' : '晚 ') + gap(an) + '。' });
+    if (ao !== null) steps.push({ i: ao, color: '--s3', text: '現在的做法叫，' + (ao < inc.impact ? '早 ' : '晚 ') + gap(ao) + '。' });
     steps.sort(function (a, b) { return a.i - b.i; });
-    var ol = $('hero-steps'); ol.innerHTML = '';
+    var ol = $('hero-steps'), day = timeParts(sc, steps[0].i).md; ol.innerHTML = '';
     steps.forEach(function (st, k) {
       st.n = k + 1;
       var li = el('li'), dot = el('span', 'dot', '' + st.n), t = timeParts(sc, st.i);
       dot.style.background = 'var(' + st.color + ')';
-      li.appendChild(dot); li.appendChild(el('span', 't num', t.md + ' ' + t.hm)); li.appendChild(el('span', null, st.text));
+      li.appendChild(dot); li.appendChild(el('span', 't num', (t.md === day ? '' : t.md + ' ') + t.hm)); li.appendChild(el('span', null, st.text));
       ol.appendChild(li);
     });
-    var big = an === null ? '這一次新做法沒抓到。' : '新做法比使用者早 ' + gap(an) + '知道。';
-    big += ao === null ? '現在的做法沒叫。' : (ao < inc.impact ? '現在的做法只早 ' + gap(ao) + '。' : '現在的做法晚了 ' + gap(ao) + '才叫。');
+    var big = an === null ? '這一次新做法沒抓到。' : '新做法比使用者早 ' + gap(an) + '。';
+    big += ao === null ? '現在的做法沒叫。' : (ao < inc.impact ? '現在的做法只早 ' + gap(ao) + '。' : '現在的做法晚 ' + gap(ao) + '。');
     $('hero-big').textContent = big;
     var last = Math.max(inc.impact, ao === null ? 0 : ao, an === null ? 0 : an);
     var ch = new Chart($('hero-chart'), $('hero-tip'), true);
@@ -390,11 +423,11 @@
       } });
   }
   var S = null, mainAsked = false, cmpAsked = false, cond = 'normal', CMP = ['merged', 'mergedD1', 'A', 'B'];
-  function ensureMain() { // 看懂那一層要的三個數字：只算新做法和現在的做法
+  function ensureMain() { // 看懂那一層的現況表和成績單：只算新做法和現在的做法
     if (mainAsked) return; mainAsked = true;
     scoreJob({}, ['merged', 'baseline'], true, function () { return layer === 'understand' || room === 'score'; }, function (r) {
-      S = r; S.cond = {}; renderHeadline(); renderScore();
-    }, function (p) { $('hl-foot').textContent = '正在用模擬資料現場計算… ' + Math.round(p * 100) + '%'; });
+      S = r; S.cond = {}; renderGoals(); renderScore();
+    }, function (p) { $('goals-foot').textContent = '計算中… ' + Math.round(p * 100) + '%'; });
   }
   function ensureCompare() { // 委員會比較和壓力測試：打開「打分數」才算
     if (cmpAsked) return; cmpAsked = true;
@@ -406,21 +439,36 @@
     });
     (window.CONDITIONS || []).forEach(function (c) { scoreJob(c.opt, CMP, false, want, function (r) { S.cond[c.key] = r; renderCompare(); }); });
   }
-  function goalText(id, ok, text) { var g = $(id); g.className = 'goal ' + (ok ? 'ok-t' : 'no-t'); g.textContent = (ok ? '✓ ' : '✕ ') + text; }
-  function renderHeadline() {
-    var b = S.total.baseline, m = S.total.merged, T = E.TARGET;
-    var faOk = E.SCENARIOS.every(function (q) { return S.by[q.id].merged.passFa; });
-    $('hl-catch').textContent = Math.round(m.early / m.n * 100) + '%';
-    $('hl-catch-old').textContent = '現在的做法 ' + Math.round(b.early / b.n * 100) + '%';
-    $('hl-lead').textContent = fmtLead(m.medLead); $('hl-lead-old').textContent = '現在的做法 ' + fmtLead(b.medLead);
-    $('hl-fa').textContent = m.faPer14d.toFixed(1) + ' 次'; $('hl-fa-old').textContent = '現在的做法 ' + b.faPer14d.toFixed(1) + ' 次';
-    goalText('hl-catch-goal', m.passCatch, m.passCatch ? '做到了：每次都比使用者早' : '還沒做到：不是每次都比較早');
-    goalText('hl-lead-goal', m.passLead, m.passLead ? '做到了：最慢也早 ' + fmtLead(m.minLead) : '還沒做到：最慢一次只早 ' + fmtLead(m.minLead) + '，目標 ' + T.minLead + ' 分鐘');
-    goalText('hl-fa-goal', faOk, faOk ? '做到了：目標是 ' + T.faPer14d + ' 次以內' : '還沒做到：有的狀況超過 ' + T.faPer14d + ' 次');
-    var got = [m.passCatch, m.passLead, faOk].filter(Boolean).length;
-    $('hl-head').textContent = m.n + ' 次模擬事故加起來：三個目標，新做法做到' + (got === 3 ? '全部' : ' ' + got + ' 個');
-    var worst = null; E.SCENARIOS.forEach(function (q) { Object.keys(S.kind[q.id]).forEach(function (kd) { var o = S.kind[q.id][kd]; if (!worst || o.minLead < worst.o.minLead) worst = { q: q, kd: kd, o: o }; }); });
-    $('hl-foot').textContent = '大字是新做法，小字是現在的做法。' + (m.passLead ? '' : '最慢的那一次，是「' + worst.q.short + '」裡「' + KIND[worst.q.id][worst.kd] + '」的事故，本來就沒多少時間。') + '這些模擬資料，設計規則時沒用過。';
+  /* ---------- 看懂：目標與現況。過不過關的算法和成績單一樣 ---------- */
+  function faPass(k) { return E.SCENARIOS.every(function (q) { return S.by[q.id][k].passFa; }); }
+  function renderGoals() { // 還沒算完時 S 是空的，先把列畫出來
+    var T = E.TARGET, tb = $('goals'), keys = ['merged', 'baseline'];
+    function faWorst(k) { return Math.max.apply(null, E.SCENARIOS.map(function (q) { return S.by[q.id][k].faPer14d; })); }
+    var rows = [
+      { tag: '過關線', name: '抓到率 100%', sub: '早於使用者有感', fail: '抓到率', pass: function (t) { return t.passCatch; }, v: function (t) { return pc(t.recall); } },
+      { tag: '過關線', name: '誤報', sub: '每種模式 14 天 ≤ ' + T.faPer14d + ' 次', fail: '誤報', pass: function (t, k) { return faPass(k); }, v: function (t, k) { return faWorst(k).toFixed(1) + ' 次'; }, d: function () { return '最差的模式'; } },
+      { tag: '過關線', name: '解除', sub: '事故結束後 ' + T.resetMin + ' 分鐘內（最慢的一成）', fail: '解除', pass: function (t) { return t.passReset; }, v: function (t) { return fmtDur(t.p90Reset); } },
+      { tag: '優化目標', name: '最慢的一成早多久', sub: '越早越好；期望最慢的一次也早 ' + T.minLead + ' 分鐘', v: function (t) { return leadWord(t.p10Lead); }, d: function (t) { return '最慢一次 ' + leadWord(t.minLead).replace(/ /g, '\u00a0'); } }
+    ];
+    tb.innerHTML = '';
+    var th = el('thead'), hr = el('tr'), bd = el('tbody');
+    ['項目', '新做法', '現在的做法'].forEach(function (x) { var c = el('th', null, x); c.scope = 'col'; hr.appendChild(c); }); th.appendChild(hr); tb.appendChild(th); tb.appendChild(bd);
+    rows.forEach(function (r) {
+      var tr = el('tr'), c0 = el('th'); c0.scope = 'row';
+      c0.appendChild(el('span', 'gt', r.tag)); c0.appendChild(el('b', null, r.name)); c0.appendChild(el('small', null, r.sub)); tr.appendChild(c0);
+      keys.forEach(function (k) {
+        var td = el('td'), t = S && S.total[k], v = el('span', 'gv num'); td.appendChild(v); tr.appendChild(td);
+        if (!t) { v.textContent = '計算中'; return; }
+        if (r.pass) { var ok = r.pass(t, k), mk = el('i', ok ? 'ok-t' : 'no-t', ok ? '✓' : '✕'); mk.setAttribute('role', 'img'); mk.setAttribute('aria-label', ok ? '過關' : '沒過關'); v.appendChild(mk); v.appendChild(document.createTextNode(' ')); }
+        v.appendChild(document.createTextNode(r.v(t, k)));
+        if (r.d) td.appendChild(el('small', null, r.d(t, k)));
+      });
+      bd.appendChild(tr);
+    });
+    if (!S) return;
+    var m = S.total.merged, gates = rows.filter(function (r) { return r.pass; }), bad = gates.filter(function (r) { return !r.pass(m, 'merged'); });
+    $('goals-verdict').textContent = '三條過關線，新做法過 ' + (gates.length - bad.length) + ' 條。' + (bad.length ? '沒過：' + bad.map(function (r) { return r.fail; }).join('、') + '。' : '');
+    $('goals-foot').textContent = m.n + ' 次模擬事故；這些資料沒用來設計規則。';
   }
   function pill(a) {
     if (a.pass) return el('span', 'pill ok', '✓ 過關');
@@ -437,7 +485,6 @@
   function leadWord(v) { return v > 0 ? '早 ' + fmtLead(v) : fmtLead(v); }
   function renderFour() {
     var T = E.TARGET, keys = ['merged', 'baseline'], names = { merged: '新做法', baseline: '現在的做法' }, got = {};
-    function faOk(k) { return E.SCENARIOS.every(function (q) { return S.by[q.id][k].passFa; }); }
     function slowReset(k) { // 解除最慢的是哪一種狀況
       var w = null; E.SCENARIOS.forEach(function (q) { var v = S.by[q.id][k].p90Reset; if (v !== null && (!w || v > w.v)) w = { q: q, v: v }; });
       return w && w.v > T.resetMin ? '慢的是「' + w.q.short + '」的規則。' : '';
@@ -447,7 +494,7 @@
         pass: function (t) { return t.passCatch; }, v: function (t) { return pc(t.recall); },
         d: function (t) { return t.n + ' 次事故，' + t.early + ' 次比使用者早。算上誤差，至少 ' + pc(t.recallLo) + '。'; } },
       { name: '準確率', sub: function (t) { return '亂叫 ' + t.fa + ' 次'; }, q: '每次叫人，有幾成是真的出事。', goal: '目標：每種狀況每 14 天最多亂叫 ' + T.faPer14d + ' 次。',
-        pass: function (t, k) { return faOk(k); }, v: function (t) { return pc(t.precision); },
+        pass: function (t, k) { return faPass(k); }, v: function (t) { return pc(t.precision); },
         d: function (t) { return '一共叫了 ' + t.alerts + ' 次，' + t.hits + ' 次是真的出事，' + t.fa + ' 次是亂叫。'; } },
       { name: '早多久', sub: function (t) { return '最慢' + leadWord(t.minLead); }, q: '從叫人到使用者開始受影響，中間有多少時間可以處理。', goal: '目標：最慢的一次也要早 ' + T.minLead + ' 分鐘。',
         pass: function (t) { return t.passLead; }, v: function (t) { return leadWord(t.medLead); },
@@ -728,10 +775,10 @@
     miniCharts.concat(labChart ? [labChart] : []).forEach(function (c) { if (c.c.offsetParent) c.draw(); }); drawTrade();
   }
 
-  /* ---------- 三層和四個區：全部由網址的 # 決定 ---------- */
-  var ROOMS = ['rules', 'redteam', 'score', 'tune'], built = {}, labDirty = false;
+  /* ---------- 四層和四個區：全部由網址的 # 決定 ---------- */
+  var LAYERS = ['understand', 'play', 'try', 'use'], ROOMS = ['rules', 'redteam', 'score', 'tune'], built = {}, labDirty = false;
   var OPEN = {
-    understand: function () { if (!built.hero) { built.hero = 1; buildHero(); } ensureMain(); },
+    understand: function () { if (!built.hero) { built.hero = 1; renderGoals(); fillPlan(); buildSparks(); buildHero(); } ensureMain(); },
     rules: function () { if (!built.rules) { built.rules = 1; buildPatterns(); buildBenignCard(); } },
     redteam: function () { window.RedteamView.open(); },
     score: function () { ensureMain(); renderCompare(); ensureCompare(); },
@@ -739,14 +786,14 @@
   };
   function route(first) {
     var h = location.hash.slice(1), m = /^play-(\w+)$/.exec(h);
-    layer = h === 'use' ? 'use' : h === 'play' || (m && ROOMS.indexOf(m[1]) >= 0) ? 'play' : 'understand';
+    layer = h === 'use' || h === 'try' ? h : h === 'play' || (m && ROOMS.indexOf(m[1]) >= 0) ? 'play' : 'understand';
     room = layer !== 'play' ? '' : m ? m[1] : lastRoom; if (room) lastRoom = room;
-    ['understand', 'play', 'use'].forEach(function (v) { $('view-' + v).hidden = v !== layer; });
+    LAYERS.forEach(function (v) { $('view-' + v).hidden = v !== layer; });
     ROOMS.forEach(function (r) { $('room-' + r).hidden = r !== room; });
     function mark(attr, val) { Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (a) { if (a.getAttribute(attr) === val) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
     mark('data-layer', layer); mark('data-room', room);
     var rl = room && document.querySelector('.rooms [data-room="' + room + '"]'); // 往下滑之後四站的列會不見，所以最上面也寫
-    $('where').textContent = rl ? (ROOMS.indexOf(room) + 1) + '/' + ROOMS.length + ' ' + rl.textContent : '自己動手試';
+    $('where').textContent = '模擬' + (rl ? ' ' + (ROOMS.indexOf(room) + 1) + '/' + ROOMS.length + ' ' + rl.textContent : '');
     if (first !== true) { // 換層或換區：從那一頁的最上面開始看，導覽列還在
       var top = document.querySelector('.layers-in').parentNode; window.scrollTo(0, Math.min(window.scrollY, top.previousElementSibling.offsetHeight));
     }

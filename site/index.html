@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>提早偵測實驗室</title>
-<meta name="claude:search" content="教工程團隊在 Prometheus 上設定提早偵測告警的方法頁，分三層。「看懂」用一分鐘講問題、目標、方法循環圖和模擬成績。「玩」可以調規則參數、看紅隊對防守隊、比較新做法和固定門檻的分數、複製 PromQL。「用」說明第二階段怎麼接自己的資料，目前還沒做好。又稱 monitoring demo site、early detection lab、告警規則回測、red team。">
+<meta name="claude:search" content="教工程團隊在 Prometheus 上設定提早偵測告警的方法頁，分四層。「看懂」講問題、目標與現況、實驗作法和一個例子。「玩」可以調規則參數、看紅隊對防守隊、比較新做法和固定門檻的分數、複製 PromQL。「試」說明怎麼用自己的資料回測，「用」說明怎麼上線，這兩層都還沒做。又稱 monitoring demo site、early detection lab、告警規則回測、red team。">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f7f5;--surface:#ffffff;--ink:#10221f;--ink-2:#51625e;--line:#c7d4cf;--accent:#0f766e;--accent-soft:#e1f0ec;--head:#e9f1ee;
+:root{color-scheme:light;color-scheme:only light;--bg:#f3f7f5;--surface:#ffffff;--ink:#10221f;--ink-2:#51625e;--line:#c7d4cf;--accent:#0f766e;--accent-soft:#e1f0ec;--head:#e9f1ee;
   --pop:#ffc21a;--pop-ink:#10221f;--grid:rgba(15,118,110,.055);--grid2:rgba(15,118,110,.11);--lcd:#0e1e1b;--lcd-edge:#1c3a34;--lcd-ink:#7dffb5;--lcd-dim:#8fb9ac;--lcd-bad:#ffb3a6;
   --s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0aac23;--good-ink:#006c10;--good-soft:#e5f6e8;--warn:#fbb315;--crit:#dc3c3d;--crit-ink:#a81f22;--crit-soft:#fbe9e9;--band:rgba(16,34,31,.07);
   --f-body:"IBM Plex Sans","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -20,61 +21,79 @@
 <header class="brand">
   <h1>提早偵測實驗室</h1><span class="badge">第一階段，全部是模擬資料</span>
 </header>
-<nav class="layers" aria-label="三層">
+<nav class="layers" aria-label="四層">
   <div class="layers-in">
-    <a href="#understand" data-layer="understand"><b>看懂</b><span>一分鐘看完</span></a>
-    <a href="#play" data-layer="play"><b>玩</b><span id="where">自己動手試</span></a>
-    <a href="#use" data-layer="use"><b>用</b><span>接你的資料</span></a>
+    <a href="#understand" data-layer="understand"><b>看懂</b></a>
+    <a href="#play" data-layer="play"><b>玩</b><span id="where">模擬</span></a>
+    <a href="#try" data-layer="try"><b>試</b><span>回測</span></a>
+    <a href="#use" data-layer="use"><b>用</b><span>上線</span></a>
   </div>
 </nav>
 
 <main>
 <!-- ================= 第一層：看懂 ================= -->
 <div class="view" id="view-understand">
-  <section class="pg">
-    <div><h2 class="k">問題</h2><p class="lead">系統慢慢變壞時，現在的做法太晚才叫。</p><p class="muted">常常是使用者先來報案，我們才知道。</p></div>
-    <div><h2 class="k">目標</h2><p class="lead">每次出事，監控都比使用者早知道，而且不亂叫。</p>
-      <p class="muted">最慢的一次也要早 15 分鐘。每種狀況 14 天最多亂叫 1 次。</p></div>
-  </section>
-
   <section>
-    <h2>我們怎麼做：一直考，一直改</h2>
-    <div class="loop" id="loop">
-      <a class="node n-data" href="#use"><b>資料進來</b><span>系統每分鐘的數字，像排隊筆數、回應時間</span></a>
-      <svg class="ar a1" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
-      <a class="node n-rule" href="#play-rules"><b>規則判斷</b><span>什麼情況要叫值班的人</span></a>
-      <svg class="ar a2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
-      <a class="node n-red" href="#play-redteam"><b>紅隊出題考</b><span>專門想辦法考倒規則</span></a>
-      <svg class="ar a3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M6 14l6 6 6-6"/></svg>
-      <a class="node n-score" href="#play-score"><b>打分數</b><span>抓到幾次、早多久、亂叫幾次</span></a>
-      <svg class="ar a4" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6"/></svg>
-      <a class="node n-tune" href="#play-tune"><b>回去調規則</b><span>哪一題沒過，就改哪一條</span></a>
-      <svg class="ar a5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg>
-      <p class="mid">沒過關<br>就再跑一圈</p>
-    </div>
+    <h2 class="k">問題</h2>
+    <p class="lead"><span>異常常常沒抓到，</span><span>或等到變成事故才抓到。</span></p>
+    <p class="muted">慢慢變壞的指標碰不到固定門檻；碰到時，使用者已經有感。</p>
   </section>
 
-  <section class="card story">
-    <h2>同一次事故，兩種做法差多久</h2>
-    <p class="story-big" id="hero-big" aria-live="polite">計算中…</p>
-    <div class="story-grid">
-      <div>
-        <p class="muted small">一次模擬的事故：交易的回應時間慢慢變長。虛線是規格，30 秒。</p>
-        <div class="chartbox"><canvas id="hero-chart" height="230" aria-label="一次回應時間慢慢變長的事故，標出四個時間點"></canvas><div class="tip" id="hero-tip"></div></div>
-      </div>
+  <section class="goal">
+    <h2 class="k">目標與現況</h2>
+    <p class="lead"><span>每一次異常，</span><span>都在使用者有感之前抓到，</span><span>而且不亂叫。</span></p>
+    <div class="card tablewrap"><table class="ut goals" id="goals" aria-label="過關線和優化目標的現況"></table></div>
+    <p class="verdict" id="goals-verdict" aria-live="polite">計算中…</p>
+    <p class="foot"><span id="goals-foot"></span><a href="#play-score">完整成績單</a></p>
+  </section>
+
+  <div class="ug">
+    <section>
+      <h2 class="k">作法：一場實驗</h2>
+      <ol class="steps" aria-label="實驗的循環">
+        <li><span class="chip data">模擬資料</span></li>
+        <li><a class="chip" href="#play-rules"><i>1</i>規則判斷</a></li>
+        <li><a class="chip" href="#play-redteam"><i>2</i>紅隊出題考</a></li>
+        <li><a class="chip" href="#play-score"><i>3</i>打分數</a></li>
+        <li><a class="chip" href="#play-tune"><i>4</i>調規則</a></li>
+        <li class="back">回到 1</li>
+      </ol>
+      <div class="card tablewrap"><table class="ut plan">
+        <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早，誤報不增加。</td></tr>
+        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、5 種模式。</td></tr>
+        <tr><td class="sparks-td" colspan="2">
+          <ul class="sparks">
+            <li><canvas data-spark="queue_steady" role="img" aria-label="Queue 一直堆的走勢，虛線是極限"></canvas><span>Queue 一直堆</span></li>
+            <li><canvas data-spark="queue_zigzag" role="img" aria-label="Queue 忽上忽下、谷底墊高的走勢，虛線是極限"></canvas><span>Queue 忽上忽下、谷底墊高</span></li>
+            <li><canvas data-spark="memory" role="img" aria-label="Memory 慢慢爬的走勢，虛線是極限"></canvas><span>Memory 慢慢爬</span></li>
+            <li><canvas data-spark="cpu" role="img" aria-label="CPU 慢慢爬的走勢，虛線是極限"></canvas><span>CPU 慢慢爬</span></li>
+            <li><canvas data-spark="latency" role="img" aria-label="Latency（P95）慢慢飄離規格的走勢，虛線是極限"></canvas><span>Latency（P95）慢慢飄離規格</span></li>
+          </ul></td></tr>
+        <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移。</td></tr>
+        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除。</td></tr>
+        <tr><th scope="row"><a href="#play-score">優化目標</a></th><td>過關之後，比最慢的一成早多久。分數相同，選較簡單、參數不敏感的。</td></tr>
+        <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
+        <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
+        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正常。</td></tr>
+        <tr><th scope="row">搜尋最佳解</th><td>目前是兩個 AI 各設計一套、人工合併再調。自動搜尋還沒做。</td></tr>
+        <tr><th scope="row">驗證</th><td>調規則和驗收用不同的資料，避免背答案。</td></tr>
+        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全部是模擬資料；出題和訂規則是同一方。真實資料要到「試：回測」。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card story">
+      <h2 class="k">例：同一次異常，兩種做法差多久</h2>
+      <p class="story-big" id="hero-big" aria-live="polite">計算中…</p>
+      <p class="muted small">模擬：Latency 慢慢飄，規格 30 秒。</p>
+      <div class="chartbox"><canvas id="hero-chart" height="190" aria-label="一次 Latency 慢慢飄的異常，標出四個時間點"></canvas><div class="tip" id="hero-tip"></div></div>
       <ol class="story-steps" id="hero-steps"></ol>
-    </div>
-    <p class="story-why"><b>為什麼差這麼多：</b>現在的做法等數字超過一條線才叫，碰到線的時候已經出事了。新做法看的是：它比平常高，而且一直沒掉回去。</p>
-  </section>
-
-  <section class="card headline" id="headline" aria-live="polite">
-    <h2 id="hl-head">很多次事故加起來，有沒有用</h2>
-    <div class="hl"><span class="k">比使用者早發現</span><span class="new" id="hl-catch">計算中</span><span class="old" id="hl-catch-old"></span><span class="goal" id="hl-catch-goal"></span></div>
-    <div class="hl"><span class="k">通常早多久</span><span class="new" id="hl-lead">計算中</span><span class="old" id="hl-lead-old"></span><span class="goal" id="hl-lead-goal"></span></div>
-    <div class="hl"><span class="k">沒事卻亂叫（每種狀況、每 14 天）</span><span class="new" id="hl-fa">計算中</span><span class="old" id="hl-fa-old"></span><span class="goal" id="hl-fa-goal"></span></div>
-    <p class="foot" id="hl-foot">大字是新做法，小字是現在的做法。</p>
-  </section>
-  <div class="next-row"><a class="btn next" href="#play">接著玩：自己動手試規則</a><button class="btn tour-start" type="button" data-tour>不知道怎麼玩？帶我玩一遍</button></div>
+      <p class="story-why">固定門檻等碰線才叫；新做法看的是高於平常、而且沒掉回去。</p>
+    </section>
+  </div>
+  <div class="next-row"><a class="btn next" href="#play">進入模擬</a><button class="btn tour-start" type="button" data-tour>帶我玩一遍</button></div>
 </div>
 
 <!-- ================= 第二層：玩 ================= -->
@@ -225,14 +244,16 @@
         <pre id="lab-promql"></pre>
       </div>
     </div>
-    <a class="btn next" href="#use">下一步：接你自己的資料</a>
+    <a class="btn next" href="#try">下一步：接你自己的資料</a>
   </div>
 </div>
 
-<!-- ================= 第三層：用 ================= -->
-<div class="view" id="view-use" hidden>
+<!-- ================= 第三層：試 ================= -->
+<div class="view" id="view-try" hidden>
   <section>
-    <div class="notyet"><h2>第二階段：接你自己的資料</h2><p><b>這一層還沒做好。</b>目前不能上傳資料。下面是做好之後，一個團隊要走的步驟。</p></div>
+    <div class="notyet"><h2>試：回測</h2>
+      <p><b>回答的問題：</b>在我們的系統上有沒有用。</p>
+      <p><b>狀態：</b>還沒做，目前不能上傳資料。需要至少 4 週的真實資料。</p></div>
     <ol class="usteps">
       <li><b>匯出資料</b><span>從 Prometheus 匯出至少 4 週。</span>
         <div class="weeks" aria-label="四週資料的用法"><span class="w2">第 1、2 週<br>當「平常」</span><span class="w1">第 3 週<br>調規則</span><span class="wv">第 4 週<br>只驗不調</span></div></li>
@@ -243,16 +264,33 @@
     </ol>
   </section>
   <section>
-    <div class="sec-head"><h2>三段驗證，過了才上線</h2><p class="muted">每一段都用同一張成績單、同三個目標。</p></div>
+    <div class="sec-head"><h2>三段驗證，過了才上線</h2><p class="muted">每一段都用同一張成績單、同樣的過關線。</p></div>
     <ol class="stages card">
       <li class="now"><span class="tag">第一階段，就是這個網站</span><b>模擬</b><span>證明規則分得出有事和沒事，算分數的方式也對。</span></li>
       <li><span class="tag">第二階段，還沒做</span><b>回測</b><span>拿過去真的資料重播，看規則當時會不會叫。</span></li>
-      <li><span class="tag">第三階段，還沒做</span><b>線上實測</b><span>規則上線，但只記錄、不叫人，跑兩週對答案。再到測試環境故意弄壞一次。都過了才正式叫人。</span></li>
+      <li><span class="tag">第三階段，還沒做</span><b>上線</b><span>先只記錄、不叫人，跑幾週對答案。再到測試環境故意弄壞一次。都過了才正式叫人。</span></li>
     </ol>
   </section>
   <section>
     <div class="sec-head"><h2>還沒驗證的地方</h2></div>
     <ul class="list" id="caveats"></ul>
+  </section>
+</div>
+
+<!-- ================= 第四層：用 ================= -->
+<div class="view" id="view-use" hidden>
+  <section>
+    <div class="notyet"><h2>用：上線</h2>
+      <p><b>回答的問題：</b>真的上線會不會亂叫。</p>
+      <p><b>狀態：</b>還沒做。先完成「<a href="#try">試：回測</a>」。</p></div>
+  </section>
+  <section>
+    <h2>做法（建議）</h2>
+    <ol class="usteps">
+      <li><b>先只記錄、不叫人</b><span>新規則和現在的告警並排跑幾週。</span></li>
+      <li><b>值班的人標記每一次</b><span>有事、沒事、差一點。</span></li>
+      <li><b>過關線都過了，才真的叫人</b><span>沒過就回去調，再跑一次。</span></li>
+    </ol>
   </section>
 </div>
 </main>

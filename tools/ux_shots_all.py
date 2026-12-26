@@ -9,7 +9,7 @@ async def main():
             b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
             for name, vp, dsf, mob, scheme in [('phone', {'width': 390, 'height': 844}, 2, True, 'light'), ('desk', {'width': 1280, 'height': 900}, 1, False, 'light'), ('phonedark', {'width': 390, 'height': 844}, 2, True, 'dark')]:
                 ctx = await b.new_context(viewport=vp, device_scale_factor=dsf, is_mobile=mob, has_touch=mob, color_scheme=scheme); errs = []; res = {}
-                for h in ['understand', 'play-rules', 'play-redteam', 'play-score', 'play-tune', 'use']:
+                for h in ['understand', 'play-rules', 'play-redteam', 'play-score', 'play-tune', 'try', 'use']:
                     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
                     await pg.goto('http://localhost:8802/index.html#' + h); await pg.wait_for_timeout(2500)
                     if h == 'play-redteam': await pg.wait_for_function("document.body.innerText.indexOf('考完了') >= 0", timeout=120000)

@@ -1,4 +1,4 @@
-/* 版面想法：值班室的板子。三層導覽固定在上面；「玩」的四個區，名字和循環圖上的四站一樣。 */
+/* 版面想法：值班室的板子。四層導覽固定在上面；「玩」的四個區，名字和「看懂」步驟列上的四站一樣。 */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -15,14 +15,14 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---- 頁首和三層導覽 ---- */
+/* ---- 頁首和四層導覽 ---- */
 .brand{max-width:1080px;margin:0 auto;padding:14px 16px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .brand h1{font-size:18px;font-weight:700}
 .badge{font-size:13px;color:var(--ink-2)}
 .layers{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.layers-in{max-width:1080px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);max-height:60px}
-.layers a{min-height:58px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-2);text-decoration:none;border-bottom:3px solid transparent;line-height:1.3}
-.layers b{font-size:17px}.layers span{font-size:12.5px}
+.layers-in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;max-height:60px}
+.layers a{flex:1 1 0;min-width:0;white-space:nowrap;min-height:58px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-2);text-decoration:none;border-bottom:3px solid transparent;line-height:1.3}
+.layers b{font-size:17px}.layers b{flex:none}.layers span{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .layers a[aria-current]{color:var(--accent);border-bottom-color:var(--accent)}
 main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .view,.room{display:flex;flex-direction:column;gap:32px}
@@ -33,38 +33,43 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
 
 /* ---- 看懂 ---- */
-.pg{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px}
-.pg .k{font-size:14.5px;color:var(--accent)}
-.lead{font-size:22px;font-weight:700;line-height:1.4}
-.pg .muted{font-size:15px;margin-top:4px}
-.loop{margin-top:14px;display:grid;grid-template-columns:1fr 44px 1.15fr 44px 1.15fr;grid-template-rows:auto 56px auto;
-  grid-template-areas:"d a1 r a2 t" ". . a5 a5 a3" ". . f a4 s"}
-.n-data{grid-area:d}.n-rule{grid-area:r}.n-red{grid-area:t}.n-score{grid-area:s}.n-tune{grid-area:f}
-.a1{grid-area:a1}.a2{grid-area:a2}.a3{grid-area:a3}.a4{grid-area:a4}.a5{grid-column:3;grid-row:2}
-.mid{grid-column:3/6;grid-row:2;align-self:center;justify-self:center;text-align:center;font-size:14px;line-height:1.4;font-weight:600;color:var(--accent)}
-.node{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 14px;border-radius:10px;background:var(--surface);border:2px solid var(--accent);text-decoration:none;color:var(--ink);line-height:1.45;min-height:84px}
-.node b{font-size:17px}.node span{font-size:14px;color:var(--ink-2)}
-.n-data{border-style:dashed;border-color:var(--ink-2);background:transparent}
-.ar{width:26px;height:26px;place-self:center;fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.k{font-size:14.5px;color:var(--accent)}
+.lead{font-size:22px;font-weight:700;line-height:1.4}.lead span{display:inline-block}
+#view-understand .lead+.muted{font-size:15px;margin-top:4px}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr;gap:0 40px}
+.goal>*{grid-column:1}.goal>.tablewrap{grid-column:2;grid-row:1/5;align-self:start}
+.verdict{margin-top:12px;font-size:16.5px;font-weight:700}
+.goal .foot{margin-top:4px;font-size:14px;color:var(--ink-2)}
+.goal .foot a,.ut a,.notyet a{color:var(--accent)}
+.ut th,.ut td{padding:7px 12px;font-size:14.5px}
+.ut thead th{background:var(--head);padding-top:5px;padding-bottom:5px;font-size:13px}
+.ut small{display:block;font-size:12.5px;line-height:1.4;font-weight:400;color:var(--ink-2)}
+.goals td{white-space:nowrap}
+.goals .gt{font-size:12px;font-weight:400;color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:6px;white-space:nowrap}
+.gv{font-size:15.5px;font-weight:500}.gv i{font-style:normal;font-weight:700}.goals td:last-child .gv{color:var(--ink-2)}
+.ug{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.plan th:first-child{width:98px;white-space:nowrap}
+.plan .has-sparks>*{border-bottom:0;padding-bottom:2px}
+.ut .sparks-td{padding-top:4px}
+.sparks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,96px);justify-content:space-between;gap:8px}
+.sparks canvas{display:block;width:96px;height:28px}
+.sparks span{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+/* 實驗的循環：一排小方塊，編號和四站一樣 */
+.steps{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.steps li{display:flex;align-items:center}
+.steps li:not(:last-child)::after{content:"→";width:20px;text-align:center;color:var(--accent);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 10px;background:var(--surface);border:1px solid var(--ink);border-radius:4px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap}
+.chip i{font:600 12px/1 var(--f-mono);color:var(--accent)}
+.chip.data{border-style:dashed;background:transparent;font-weight:400;color:var(--ink-2)}
+.steps .back{font-size:14px;font-weight:600;color:var(--accent)}.steps .back::before{content:"↺";margin-right:4px;font-size:17px}
 .story{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
-.story h2,.headline h2{font-size:17px}
 .story-big{font-size:23px;font-weight:700;line-height:1.4}
-.story-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:center}
-.story-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px;line-height:1.5}
-.story-steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 10px}
-.story-steps .dot{width:24px;height:24px;border-radius:50%;color:var(--surface);font:600 13px/24px var(--f-mono);text-align:center;grid-row:1/3}
+.story-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5}
+.story-steps li{display:grid;grid-template-columns:24px auto minmax(0,1fr);gap:0 8px;align-items:baseline}
+.story-steps .dot{width:24px;height:24px;border-radius:50%;color:var(--surface);font:600 13px/24px var(--f-mono);text-align:center}
 .story-steps .t{color:var(--ink-2);font-size:13.5px}
-.story-steps li>span:last-child{grid-column:2}
-.story-why{border-top:1px solid var(--line);padding-top:12px;font-size:15.5px}
-.headline{padding:18px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
-.headline h2,.headline .foot{grid-column:1/-1}
-.hl{display:flex;flex-direction:column;gap:2px}
-.hl .k{font-size:14px;color:var(--ink-2)}
-.hl .new{font:500 32px/1.25 var(--f-mono)}
-.hl .old{font-size:14.5px;color:var(--ink-2)}
-.hl .goal{font-size:14px;font-weight:600}
+.story-why{border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}
 .ok-t{color:var(--good-ink)}.no-t{color:var(--crit-ink)}
-.headline .foot{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px}
 
 /* ---- 玩：四個區 ---- */
 .rooms{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;gap:2px}
@@ -164,8 +169,8 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:8px;
 .subhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.6;overflow-x:auto}
 
-/* ---- 用 ---- */
-.notyet{border-left:4px solid var(--warn);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:6px;max-width:44em}
+/* ---- 試、用 ---- */
+.notyet{border-left:4px solid var(--ink);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:6px;max-width:44em}
 .usteps{margin:22px 0 0;padding:0;list-style:none;counter-reset:u;max-width:44em}
 .usteps li{counter-increment:u;position:relative;padding:0 0 20px 46px;display:flex;flex-direction:column;gap:2px}
 .usteps li::before{content:counter(u);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--surface);font:600 15px/30px var(--f-mono);text-align:center}
@@ -182,17 +187,20 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
 @media (max-width:820px){
   main{padding-top:18px}
   .view,.room{gap:28px}
-  .pg{grid-template-columns:1fr;gap:14px}.lead{font-size:20px}
-  .loop{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);grid-template-rows:auto 34px auto 58px auto;grid-template-areas:"d d d" "a1 . ." "r a2 t" "a5 m a3" "f a4 s"}
-  .a1{transform:rotate(90deg)}.a5{grid-area:a5}.ar{width:24px;height:24px}
-  .mid{grid-column:1/4;grid-row:4}
-  .node{padding:9px 11px;min-height:78px}.n-data{min-height:58px}
-  .story,.headline{padding:16px}.story-big{font-size:20px}
-  .story-grid,.headline,.how,.groups,.stages,.lab{grid-template-columns:minmax(0,1fr)}
-  .story-grid{gap:14px}
+  .lead{font-size:19px}
+  .goal,.ug{display:block}.ug>*+*{margin-top:20px}
+  .goal>.tablewrap{margin-top:10px}
+  #view-understand{gap:20px}
+  .ut th,.ut td{padding:6px 8px;font-size:14px}
+  .plan th:first-child{width:86px}
+  .goals{table-layout:fixed}.goals th:first-child{width:43%}.goals th:last-child{width:27%}
+  .goals b{display:inline-block}.goals .gt{margin-right:4px;padding:0 3px}
+  .goals td small{white-space:normal;word-break:keep-all}.goals .gv{font-size:14.5px;letter-spacing:-.03em}
+  .sparks{grid-template-columns:repeat(3,96px)}
+  .story{padding:12px 16px;gap:8px}.story-big{font-size:18px}
+  .how,.groups,.stages,.lab{grid-template-columns:minmax(0,1fr)}
   .groups{display:flex;flex-direction:column;align-items:stretch}.gcol{display:contents}
   .how div+div,.stages li+li{border-left:0;border-top:1px solid var(--line)}
-  .hl+.hl{border-top:1px solid var(--line);padding-top:12px}
   .btn.next{align-self:stretch}
   .chg{grid-template-columns:minmax(0,1fr)}
   .rooms a{font-size:14px}
@@ -231,7 +239,7 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
 .tour-focus{outline:3px solid var(--accent);outline-offset:4px;border-radius:8px;scroll-margin-top:150px}
 body.touring main{padding-bottom:56vh}
 @media (min-width:761px){.tour{left:auto;right:20px;bottom:20px;width:400px}body.touring main{padding-bottom:56px}}
-@media (max-width:760px){.next-row{flex-direction:column;align-items:stretch}}
+@media (max-width:760px){.next-row{flex-wrap:nowrap}.next-row .btn{flex:1}}
 
 /* ---------- 考題圖鑑 ---------- */
 .gal-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -316,16 +324,17 @@ body.touring main{padding-bottom:56vh}
    方格紙、儀器面板、讀數顯示器，一種樣子用在每一頁。
    一條規則管「現在在哪」：黃色 = 你在這裡，或你選的這個。 */
 body{background-color:var(--bg);background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px}
-.card,.tile,.cell,.node,.btn,select,.more.big>summary,.btn.next{border-radius:4px}
-.card,.node,.more.big>summary{border-color:var(--ink)}
+.card,.tile,.cell,.btn,select,.more.big>summary,.btn.next{border-radius:4px}
+.card,.more.big>summary{border-color:var(--ink)}
 .pill{border-radius:3px}
 .brand{border-bottom:1px solid var(--ink);padding-bottom:10px}
 .brand h1{font-size:16.5px;letter-spacing:.02em}
 .badge{border:1px dashed var(--ink);border-radius:0;background:var(--surface);padding:1px 7px;font:500 12px/1.6 var(--f-mono)}
-/* 最上面三層：現在這一層，底下一條粗黃線 */
+/* 最上面四層：現在這一層，底下一條粗黃線 */
 .layers{background:var(--surface);border-bottom:1px solid var(--ink)}
 .layers a{flex-direction:row;gap:8px;min-height:50px;border-bottom-width:5px}
 .layers b{font-size:15.5px}.layers span{font-size:12px}
+@media (max-width:820px){.layers a{flex:1 1 auto;gap:5px;padding-left:5px;padding-right:5px}.layers a[aria-current]{flex-shrink:0;max-width:60%}}
 .layers a[aria-current]{color:var(--ink);border-bottom-color:var(--pop);font-weight:600}
 /* 四站：有編號，現在這一站整格是黃的 */
 .rooms{counter-reset:st;background:var(--surface);border:2px solid var(--ink);border-radius:4px;padding:0;gap:0;overflow:hidden}
