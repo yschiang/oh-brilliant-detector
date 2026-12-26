@@ -17,16 +17,21 @@ const [a, b] = seedArg.split('-').map(Number), seeds = [];
 for (let s = a; s <= (b || a); s++) seeds.push(s);
 const rules = JSON.parse(fs.readFileSync(file, 'utf8'));
 const fmt = v => v === null ? '—' : v === -Infinity ? '漏抓' : Math.round(v) + '分';
-let all = [], out = [];
+const bad = a => [!a.passCaught && '漏抓', !a.passFa && '誤報', !a.passReset && '解除時間'].filter(Boolean); // 跟頁面同一條規則；跳高反應時間要看紅隊題
+let all = [], out = [], tags = [];
 for (const meta of E.SCENARIOS) {
   const rs = rules[meta.id]; if (!rs) continue;
   const scores = seeds.map(seed => { const sc = E.simulate(meta.id, seed, { level, profile }); const s = E.score(sc, E.evalRules(sc, rs)); s.seed = seed; return s; });
   const ag = E.aggregate(scores); all = all.concat(scores);
+  tags.push(ag); // 前七欄的順序不要動：optimize.js --check 照位置讀
   out.push({ pattern: meta.id, 事故: ag.n, 提早抓到: ag.early, 太晚: ag.late, 漏抓: ag.miss, 最慢提早: fmt(ag.minLead), 中位提早: fmt(ag.medLead),
-    '誤報/14天': ag.faPer14d.toFixed(2), 達標: ag.pass ? 'PASS' : 'FAIL(' + [!ag.passCatch && '抓到率', !ag.passFa && '誤報'].filter(Boolean).join('+') + ')' });
+    '誤報/14天': ag.faPer14d.toFixed(2), '解除(最慢一成)': fmt(ag.p90Reset), 有叫到: ag.caught + '/' + ag.n, 合格: bad(ag).length ? 'FAIL(' + bad(ag).join('+') + ')' : 'PASS' });
   if (verbose) scores.forEach(s => console.log(meta.id, 'seed', s.seed, s.incidents.map(r => r.kind + ':' + (r.caught ? Math.round(r.lead) : 'miss') + '/' + Math.round(r.runway)).join('  '), 'fa=' + s.fa));
 }
 console.table(out);
 const ag = E.aggregate(all);
 console.log(`合計 ${seeds.length} 組 × 14 天：事故 ${ag.n}，提早抓到 ${ag.early}（${(ag.early / ag.n * 100).toFixed(1)}%），太晚 ${ag.late}，漏抓 ${ag.miss}，最慢提早 ${fmt(ag.minLead)}，中位提早 ${fmt(ag.medLead)}，誤報 ${ag.fa} 次`);
-console.log('過關線：抓到率 100%、每個 pattern 誤報 <= ' + E.TARGET.faPer14d + ' 次/14 天。優化目標：越早越好，期望最慢也提早 ' + E.TARGET.minLead + ' 分鐘');
+const worst = Math.max(...tags.map(t => t.faPer14d)), inBudget = tags.every(t => t.passFa);
+const fails = [!ag.passCaught && '漏抓', !inBudget && '誤報', !ag.passReset && '解除時間'].filter(Boolean); // 誤報看最差的模式，解除時間看全部加總
+console.log(`主要分數：提早抓到率 ${(ag.recall * 100).toFixed(1)}%（95% 下限 ${(ag.recallLo * 100).toFixed(1)}%），${inBudget ? '在誤報預算內' : '超出誤報預算'}（最差的模式 ${worst.toFixed(2)} 次/14 天，預算暫定 ${E.TARGET.faPer14d} 次）`);
+console.log(`結論：${fails.length ? '不合格（' + fails.join('、') + '）' : '合格'}。底線：有叫到率 ${(ag.caughtRate * 100).toFixed(1)}%。過關線：解除時間最慢一成 ${fmt(ag.p90Reset)}（<= ${E.TARGET.resetMin} 分）；跳高反應時間不在這份資料裡，用 redteam.js 考。平手時：最慢一成提早 ${fmt(ag.p10Lead)}`);

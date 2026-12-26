@@ -526,3 +526,18 @@ table.grid thead th{background:var(--head)}
 .lg-front{width:10px;height:10px;border-radius:50%;background:var(--s1)}.lg-cloud{width:6px;height:6px;border-radius:50%;background:var(--ink-2);opacity:.45}.lg-pass{width:16px;height:11px;background:var(--good-soft);border:1px solid var(--line)}
 .plan td a{color:var(--accent)}
 @media (max-width:820px){.curve-in{grid-template-columns:minmax(0,1fr)}.curve .tabs{flex-wrap:nowrap}.curve .tabs .btn{flex:1;min-width:0;padding:6px 2px;white-space:nowrap}}
+
+/* ---------- 主要分數：看懂的說明、現況表和報告裡最大的那個數字 ---------- */
+.score-def{margin-top:8px;font-size:14.5px;line-height:1.55}.score-def p+p{margin-top:4px}
+.goal{grid-template-rows:auto auto auto auto 1fr}.goal>.tablewrap{grid-row:1/6}
+.goals .main>*{background:var(--accent-soft)}.goals .main .gv{font-size:22px;font-weight:700;line-height:1.25}
+#why-score{padding:0 12px;border-top:1px solid var(--line)}#why-score>summary{margin:0}#why-score p{font-size:14px;line-height:1.55;margin-bottom:8px}#why-score a{color:var(--accent)}
+.goals tbody tr:last-child>*{border-bottom:0}
+.mtab .mt.obj .m-v .v{font-size:22px;font-weight:700;line-height:1.2}
+.plan .plan-more{padding:0 0 0 12px}.plan-more .more[open]>summary{margin:0}.plan-more .plan th{padding-left:0}.plan-more .plan tr:last-child>*{border-bottom:0}
+#rep-how+h3{margin-top:12px}
+@media (min-width:821px){#view-understand{gap:26px}.goals tbody>tr>*{padding-top:5px;padding-bottom:5px}.mtab .mt>*{padding-top:3px;padding-bottom:3px}}
+@media (max-width:820px){#view-understand{gap:10px}#view-understand .ug>*+*{margin-top:12px}#view-understand .story{padding:8px 14px}
+  .score-def{margin-top:6px}.goal>.tablewrap{margin-top:8px}.goal .verdict{margin-top:6px}.goals tbody>tr>*{padding-top:4px;padding-bottom:4px}#view-understand .inp{gap:8px}.rep{gap:5px}
+  .goals .main .gv{font-size:20px}.rep-main{column-gap:8px}.rep-main .n{font-size:13px}
+  .mt.obj .m-v .bdg{display:block;width:fit-content;margin:0}.mtab .mt.obj .m-v .v{font-size:20px}}

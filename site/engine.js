@@ -518,6 +518,7 @@
       medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null };
     // 業界看告警的四個指標：抓到率、準確率、發現時間（這裡量「比使用者早多久」）、解除時間
     a.hits = n - miss; a.alerts = a.hits + fa; a.precision = a.alerts ? a.hits / a.alerts : null;
+    a.caught = a.hits; a.caughtRate = n ? a.hits / n : null; a.passCaught = n > 0 && miss === 0; // 底線：有叫到，晚叫的也算
     a.recall = n ? early / n : null; a.recallLo = wilsonLo(early, n);
     a.p10Lead = missLead ? -Infinity : pct(leads, 0.1); a.medReset = pct(resets, 0.5); a.p90Reset = pct(resets, 0.9); a.bins = bins;
     a.nJump = detects.length; a.medDetect = detects.length ? detects[Math.floor((detects.length - 1) / 2)] : null; a.maxDetect = detects.length ? detects[detects.length - 1] : null; // 沒叫的算 Infinity

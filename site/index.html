@@ -41,8 +41,15 @@
 
   <section class="goal">
     <h2 class="k">目標與現況</h2>
-    <p class="lead"><span>每一次異常，</span><span>都在使用者有感之前抓到，</span><span>而且不亂叫。</span></p>
-    <div class="card tablewrap"><table class="ut goals" id="goals" aria-label="過關線和優化目標的現況"></table></div>
+    <p class="lead"><span>每次異常都要叫到，</span><span>越早越好，</span><span>不亂叫。</span></p>
+    <div class="score-def">
+      <p><b>主要分數：誤報預算內的提早抓到率。</b>先訂誤報預算：每 14 天最多誤報幾次（暫定每種模式 <span data-fill="fa">1</span> 次，最差的算）。在預算內，有幾成事故在使用者有感之前就叫了。</p>
+      <p><b>怎麼讀：</b>「誤報 <span data-fill="fa">1</span> 次以內，79%」＝100 件事故裡 79 件提早叫到，其餘晚一點才叫到。</p>
+    </div>
+    <div class="goals-box card tablewrap"><table class="ut goals" id="goals" aria-label="底線、主要分數、過關線、平手時的現況"></table>
+      <details class="more" id="why-score"><summary>為什麼用這個分數，不用 F1</summary>
+        <p><b>為什麼用它：</b>誤報和抓到是兩種數字，不能直接相加。先固定一個（誤報預算，值班的人能忍受多少），再比另一個。</p>
+        <p><b>為什麼不用 F1：</b>F1 是把抓到率和準確率（叫了之後是真的有事的比例）合成一個數字。它會跟著事故多寡變，事故少的時候分數自然低；它也看不出早晚。F1、F2（更看重抓到率的 F1）只放在<a href="#play-tune" data-open-search="curve">取捨曲線</a>裡當參考。</p></details></div>
     <p class="verdict" id="goals-verdict" aria-live="polite">計算中…</p>
     <p class="foot"><span id="goals-foot"></span><a href="#play-score">完整評量報告</a></p>
   </section>
@@ -74,13 +81,17 @@
             <li class="yet"><canvas data-spark="silence" role="img" aria-label="沒聲音的走勢，流量正常起伏之後掉到 0，一直沒回來"></canvas><span>沒聲音：流量掉到 0<b class="yet-t">還沒考</b></span></li>
           </ul></td></tr>
         <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過極限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</td></tr>
-        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內<span class="nb">叫。<a class="ref" href="#ref-5" data-ref="5" aria-label="參考文獻 [5]">[5]</a></span></td></tr>
-        <tr><th scope="row"><a href="#play-score">優化目標</a></th><td>過關之後，比最慢的一成早多久。分數相同，選較簡單、參數不敏感<span class="nb">的。<a class="ref" href="#ref-4" data-ref="4" aria-label="參考文獻 [4]">[4]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-score">底線</a></th><td>每件事故都要叫到，晚叫也算。</td></tr>
+        <tr><th scope="row"><a href="#play-score">主要分數</a></th><td>誤報預算內的提早抓到<span class="nb">率。<a class="ref" href="#ref-5" data-ref="5" aria-label="參考文獻 [5]">[5]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內叫。</td></tr>
+        <tr><th scope="row"><a href="#play-score">平手時</a></th><td>比最慢的一成早多久。再相同，選較簡單、參數不敏感<span class="nb">的。<a class="ref" href="#ref-4" data-ref="4" aria-label="參考文獻 [4]">[4]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正<span class="nb">常。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組先看當時的四條過關線（含提早抓到率 100%），再比誰早。<br>結果是一條<a href="#play-tune" data-open-search="curve">取捨曲線</a>：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
+        <tr><td class="plan-more" colspan="2"><details class="more"><summary>對照組（固定門檻）、變因、驗證</summary><table class="ut plan" aria-label="對照組、變因、驗證"><tbody>
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
-        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正<span class="nb">常。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
-        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果是一條<a href="#play-tune" data-open-search="curve">取捨曲線</a>：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
         <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
+        </tbody></table></details></td></tr>
         <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。紅隊題目還沒對照常見的四種毛病檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
         </tbody>
       </table></div>
@@ -91,7 +102,6 @@
       <p class="story-big" id="hero-big" aria-live="polite">計算中…</p>
       <div class="chartbox"><canvas id="hero-chart" height="190" aria-label="一次 Latency 慢慢飄的異常，標出四個時間點"></canvas><div class="tip" id="hero-tip"></div></div>
       <ol class="story-steps" id="hero-steps"></ol>
-      <p class="story-why">固定門檻等碰線才叫；這裡先叫的規則，看的是高於平常、而且沒掉回去。</p>
     </section>
   </div>
   <section class="inp">
@@ -116,7 +126,7 @@
         <tr><th scope="row">OOC（現在的警戒線）<small>就是「現在的做法」那條固定門檻。</small></th><td>調參數用不到它。有它才能比「新規則比現在早多久」。</td></tr>
         <tr><th scope="row">過去事故的時間<small>幾點開始、幾點結束。</small></th><td>可以拿真的事故來驗收。</td></tr>
         <tr><th scope="row">正常會安靜或異常的時段<small>保養、歲修、假日。</small></th><td>避免把它學成正常，或在那時候亂叫。</td></tr>
-        <tr><th scope="row">可接受的誤報次數<small>不給就用預設：每種模式 14 天 <span data-fill="fa"></span> 次。</small></th><td>每個系統能忍受的不一樣。</td></tr>
+        <tr><th scope="row">可接受的誤報次數（誤報預算）<small>不給就用預設：每種模式 14 天 <span data-fill="fa"></span> 次。</small></th><td>每個系統能忍受的不一樣。</td></tr>
         </tbody>
       </table></details>
     </div>
@@ -237,12 +247,13 @@
       <div id="rep-main" class="rep-main" aria-live="polite">計算中…</div>
       <p class="rep-ctl" id="rep-ctl"></p>
       <div class="card rep-tab" id="report-table">
-        <table class="mtab" id="m-main" aria-label="整組規則的評量指標 M1 到 M5"></table>
+        <table class="mtab" id="m-main" aria-label="整組規則的評量指標 M0 到 M5"></table>
         <details class="more" id="m-more-d"><summary id="m-more-h">M6–M8：計算中…</summary><table class="mtab" id="m-more" aria-label="每條規則和可信度的評量指標 M6 到 M8"></table></details>
       </div>
       <div class="card rep-secs">
         <details class="more"><summary><b>1 評量範圍與資料</b><span id="rs-1"></span></summary><ul class="list" id="rep-scope"></ul></details>
-        <details class="more"><summary><b>2 計算方式</b><span id="rs-2"></span></summary><h3>怎麼算一次</h3><ol class="list" id="rep-how"></ol></details>
+        <details class="more"><summary><b>2 計算方式與出處</b><span id="rs-2"></span></summary><h3>怎麼算一次</h3><ol class="list" id="rep-how"></ol><h3>指標出處</h3>
+          <p class="note" id="four-note">Google 的 SRE（維運工程）團隊評估告警，標準是四個指標：抓到率（recall）、準確率（precision）、發現時間（detection time）、解除時間（reset time）。這裡用誤報次數（M2）代替準確率；慢慢變壞的，發現時間改量「有幾成比使用者早」（M1）和「早多久」（M5），因為目標是比使用者早。M8 的下限是 Wilson 區間：題數有限，分數會有誤差。出處：<a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook 第 5 章</a>。</p></details>
         <details class="more"><summary><b>3 限制</b><span>全部是模擬資料</span></summary><ul class="list" id="rep-limits"></ul></details>
         <details class="more"><summary><b>4 提早時間的分布</b><span id="rs-4"></span></summary>
           <p class="muted small">藍色越深，提早越多。紅色是比使用者晚或漏抓，黃色是早不到 15 分鐘。</p>
@@ -255,13 +266,11 @@
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
       <div class="tabs" id="cond-tabs" role="group" aria-label="選條件"></div>
-      <p class="muted small" id="cond-key">每一格三行：比使用者早發現幾次、最慢的一次早多久、每 14 天誤報幾次。紅字是沒過關；早多久是優化目標，不標。新做法的 Queue 規則是整組掛在同一個指標上算；其他三組是兩種模式分開算，比較寬。</p>
+      <p class="muted small" id="cond-key">每一格三行：比使用者早發現幾次、最慢的一次早多久、每 14 天誤報幾次。第一行紅字是有事故漏掉，第三行紅字是超出誤報預算；早多久只在平手時比，不標。新做法的 Queue 規則是整組掛在同一個指標上算；其他三組是兩種模式分開算，比較寬。</p>
       <div class="card tablewrap"><table class="grid cmp" id="cmp-table" aria-label="各方案比較"></table></div>
       <p class="swipe-hint">表格放不下時可以左右滑。</p>
       <ul class="list" id="committee-why"></ul>
         </details>
-        <details class="more"><summary><b>7 指標出處</b><span>Google SRE Workbook</span></summary>
-          <p class="note" id="four-note">Google 的 SRE（維運工程）團隊評估告警，標準是四個指標：抓到率（recall）、準確率（precision）、發現時間（detection time）、解除時間（reset time）。這裡用誤報次數（M2）代替準確率；慢慢變壞的，發現時間改量「比使用者早多久」（M5），因為目標是比使用者早。M8 的下限是 Wilson 區間：題數有限，分數會有誤差。出處：<a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook 第 5 章</a>。</p></details>
       </div>
     </section>
     <a class="btn next" href="#play-tune">下一站：換你調規則</a>
