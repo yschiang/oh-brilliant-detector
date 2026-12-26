@@ -57,12 +57,13 @@ window.RULESETS = {
    * 其他跟 mergedV1 差三條規則、五個參數，都是紅隊打出來之後改的：
    *   queue_zigzag：看谷底的視窗 60 → 90 分鐘（要比良性起伏的一輪還長）、抬高量 250 → 400、等待 20 → 10 分鐘
    *   cpu：加 keep_firing_for 24 小時（在門檻附近一下叫一下不叫的，併成一次）
-   *   latency：回頭看有沒有瞬跳的時間 15 → 30 分鐘 */
+   *   latency：回頭看有沒有瞬跳的時間 15 → 30 分鐘
+   * 兩種 queue 模式是同一個指標，上線時規則會掛在一起，所以這裡用同一份清單，互相誤叫的也算進去。 */
   merged: {
     label: '新做法（合併版）',
     rules: {
-      queue_steady: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
-      queue_zigzag: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 } }],
+      queue_steady: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 } }],
+      queue_zigzag: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 } }],
       memory: [{ method: 'static', params: { thr: 98, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.1, forMin: 45 } }],
       cpu: [{ method: 'static', params: { thr: 92, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 10, ratio: 1.15, forMin: 30, keepMin: 1440 } }],
       latency: [{ method: 'static', params: { thr: 30, forMin: 10 } }, { method: 'ratio_nojump', params: { base: 'med3', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 30, forMin: 2 } }]
@@ -91,8 +92,8 @@ window.METHOD_DEFAULTS = {
 /* ---------- 說明文字。數字從現場算出來的分數帶入，不寫死。 ---------- */
 window.SCORE_NOTE = function (S, fmt) {
   var L = S.by.latency.merged, k = S.kind.latency;
-  if (L.pass || !k.fast) return '';
-  return 'Latency 有一項沒過關，原因是物理上做不到。「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
-    '。要分得出它和瞬間突波，至少得看幾分鐘，所以提早不了 15 分鐘。這一類共 ' + k.fast.n + ' 次，' + (L.passCatch ? '每一次都在掉出規格之前叫' : '有幾次叫得比掉出規格晚') +
+  if (L.passLead || !k.fast) return '';
+  return 'Latency 最慢的一次早不到 ' + window.Engine.TARGET.minLead + ' 分鐘，原因是物理上做不到。「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
+    '。要分得出它和瞬間突波，至少得看幾分鐘，所以提早不了那麼多。這一類共 ' + k.fast.n + ' 次，' + (L.passCatch ? '每一次都在掉出規格之前叫' : '有幾次叫得比掉出規格晚') +
     '，最慢提早 ' + fmt(k.fast.minLead) + '、中位 ' + fmt(k.fast.medLead) + '。慢慢飄的最慢提早 ' + fmt(k.slow.minLead) + '，先跳一階的最慢提早 ' + fmt(k.step.minLead) + '。';
 };

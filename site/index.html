@@ -44,7 +44,7 @@
     <p class="lead"><span>每一次異常，</span><span>都在使用者有感之前抓到，</span><span>而且不亂叫。</span></p>
     <div class="card tablewrap"><table class="ut goals" id="goals" aria-label="過關線和優化目標的現況"></table></div>
     <p class="verdict" id="goals-verdict" aria-live="polite">計算中…</p>
-    <p class="foot"><span id="goals-foot"></span><a href="#play-score">完整成績單</a></p>
+    <p class="foot"><span id="goals-foot"></span><a href="#play-score">完整評量報告</a></p>
   </section>
 
   <div class="ug">
@@ -125,11 +125,12 @@
       </div>
       <details class="more big" id="abl"><summary id="abl-h">每條規則的功與過：計算中…</summary>
         <h3>每條規則的功與過</h3>
-        <p class="muted small">一次拿掉一條，看整組差多少。</p>
-        <div class="card tablewrap"><table class="ut abl-t" id="abl-t" aria-label="每種規則的功與過"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+        <p class="muted small">一次拿掉一條，看會多漏幾次；再看它自己誤報幾次。小字是拿掉它之後，整組誤報的增減：變多，是因為它原本把別條的好幾次告警連成一次。</p>
+        <div class="card tablewrap"><table class="ut abl-t" id="abl-t" aria-label="每條規則的功與過"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+        <p class="small" id="abl-share"></p>
         <p class="small" id="abl-ex"></p>
         <p class="muted small" id="abl-note"></p>
-        <details class="more"><summary>分指標看</summary><div class="card tablewrap"><table class="ut abl-t" id="abl-d" aria-label="每條規則在每個指標上的功與過"></table></div></details>
+        <details class="more"><summary>按規則種類看</summary><div class="card tablewrap"><table class="ut abl-t" id="abl-d" aria-label="每種規則的功與過"></table></div></details>
       </details>
     </section>
     <a class="btn next" href="#play-redteam">下一站：看紅隊怎麼考這些規則</a>
@@ -157,7 +158,7 @@
     </section>
     <section class="card pad" id="rt-gallery"></section>
     <section>
-      <div class="sec-head"><h2>五個防守隊的總分</h2><p class="muted">點一隊，下面會打開那一隊每一題的成績。</p></div>
+      <div class="sec-head"><h2>五個防守隊的總分</h2><p class="muted">點隊名看每題。Queue 只有新做法合併算。</p></div>
       <div class="card board" id="rt-board" role="group" aria-label="選防守隊"></div>
       <details class="more big" id="rt-detail"><summary id="rt-detail-h">每一題的成績</summary>
         <p class="muted small">一種指標一組規則。真的出事看「抓到幾次」，誘餌看「每 14 天亂叫幾次」。點任何一格，看規則在那一題上幾點叫。</p>
@@ -166,33 +167,43 @@
     </section>
     <section class="card pad caveat"><h3>這是考場，不是證明</h3>
       <p>紅隊和規則是同一個作者寫的，沒想到的狀況，兩邊都不會有。真正的證明有兩個：拿真的事故重播一次，還有在線上只記錄、不叫人地跑一陣子。</p></section>
-    <a class="btn next" href="#play-score">下一站：看完整成績單</a>
+    <a class="btn next" href="#play-score">下一站：看評量報告</a>
   </div>
 
   <!-- 打分數 -->
   <div class="room" id="room-score" hidden>
-    <section>
-      <div class="sec-head"><h2 data-st="3">成績單：四個指標</h2><p class="muted" id="score-lead"></p></div>
-      <div class="card four" id="four" aria-live="polite"><p class="muted four-wait">計算中…</p></div>
-      <details class="more"><summary>這四個指標哪裡來的</summary><p class="note" id="four-note"></p></details>
-    </section>
-    <section>
-      <div class="sec-head"><h2>每一次事故，各早了多久</h2><p class="muted">藍色越多、越深越好。紅色是比使用者晚，黃色是早不到 15 分鐘。</p></div>
-      <div class="card pad" id="leadbars"><p class="muted">計算中…</p></div>
-    </section>
-    <details class="more big"><summary>分五種狀況看</summary>
-      <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
-      <p class="note" id="score-note"></p>
-    </details>
-    <details class="more big" id="how-picked"><summary>這套規則怎麼選出來的，還有壓力測試</summary>
+    <section class="rep">
+      <h2 data-st="3">評量報告</h2>
+      <dl class="rep-meta" id="rep-meta"><dt>狀態</dt><dd>計算中…</dd></dl>
+      <div id="rep-main" class="rep-main" aria-live="polite">計算中…</div>
+      <p class="rep-ctl" id="rep-ctl"></p>
+      <div class="card rep-tab" id="report-table">
+        <table class="mtab" id="m-main" aria-label="整組規則的評量指標 M1 到 M5"></table>
+        <details class="more" id="m-more-d"><summary id="m-more-h">M6–M8：計算中…</summary><table class="mtab" id="m-more" aria-label="每條規則和可信度的評量指標 M6 到 M8"></table></details>
+      </div>
+      <div class="card rep-secs">
+        <details class="more"><summary><b>1 評量範圍與資料</b><span id="rs-1"></span></summary><ul class="list" id="rep-scope"></ul></details>
+        <details class="more"><summary><b>2 計算方式</b><span id="rs-2"></span></summary><h3>怎麼算一次</h3><ol class="list" id="rep-how"></ol></details>
+        <details class="more"><summary><b>3 限制</b><span>全部是模擬資料</span></summary><ul class="list" id="rep-limits"></ul></details>
+        <details class="more"><summary><b>4 提早時間的分布</b><span id="rs-4"></span></summary>
+          <p class="muted small">藍色越深，提早越多。紅色是比使用者晚或漏抓，黃色是早不到 15 分鐘。</p>
+          <div class="pad" id="leadbars"></div></details>
+        <details class="more"><summary><b>5 分五種狀況看</b><span id="rs-5"></span></summary>
+          <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+          <p class="note" id="score-note"></p></details>
+        <details class="more" id="how-picked"><summary><b>6 這套規則怎麼選出來的</b><span>兩案合併，加壓力測試</span></summary>
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
       <div class="tabs" id="cond-tabs" role="group" aria-label="選條件"></div>
-      <p class="muted small" id="cond-key">每一格三行：比使用者早發現幾次、最慢的一次早多久、每 14 天亂叫幾次。紅字是沒達到目標。</p>
+      <p class="muted small" id="cond-key">每一格三行：比使用者早發現幾次、最慢的一次早多久、每 14 天誤報幾次。紅字是沒過關；早多久是優化目標，不標。新做法的 Queue 規則是整組掛在同一個指標上算；其他三組是兩種模式分開算，比較寬。</p>
       <div class="card tablewrap"><table class="grid cmp" id="cmp-table" aria-label="各方案比較"></table></div>
       <p class="swipe-hint">表格放不下時可以左右滑。</p>
       <ul class="list" id="committee-why"></ul>
-    </details>
+        </details>
+        <details class="more"><summary><b>7 指標出處</b><span>Google SRE Workbook</span></summary>
+          <p class="note" id="four-note">Google 的 SRE（維運工程）團隊評估告警，標準是四個指標：抓到率（recall）、準確率（precision）、發現時間（detection time）、解除時間（reset time）。這裡用誤報次數（M2）代替準確率；慢慢變壞的，發現時間改量「比使用者早多久」（M5），因為目標是比使用者早。M8 的下限是 Wilson 區間：題數有限，分數會有誤差。出處：<a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook 第 5 章</a>。</p></details>
+      </div>
+    </section>
     <a class="btn next" href="#play-tune">下一站：換你調規則</a>
   </div>
 
@@ -209,7 +220,7 @@
         <div class="card pad lab-tune">
           <h3>你的規則</h3>
           <div class="switch"><label for="lab-med3"><input type="checkbox" id="lab-med3"> 取中間值</label><span class="muted" id="lab-med3-note"></span></div>
-          <div class="tabs" id="lab-rules" role="group" aria-label="規則"></div>
+          <div class="tabs scroll" id="lab-rules" role="group" aria-label="規則"></div>
           <div class="field"><label for="lab-method">手法</label><select id="lab-method"></select></div>
           <p class="idea" id="lab-idea"></p>
           <div id="lab-params"></div>
@@ -271,7 +282,7 @@
     </ol>
   </section>
   <section>
-    <div class="sec-head"><h2>三段驗證，過了才上線</h2><p class="muted">每一段都用同一張成績單、同樣的過關線。</p></div>
+    <div class="sec-head"><h2>三段驗證，過了才上線</h2><p class="muted">每一段都用同一張評量表、同樣的過關線。</p></div>
     <ol class="stages card">
       <li class="now"><span class="tag">第一階段，就是這個網站</span><b>模擬</b><span>證明規則分得出有事和沒事，算分數的方式也對。</span></li>
       <li><span class="tag">第二階段，還沒做</span><b>回測</b><span>拿過去真的資料重播，看規則當時會不會叫。</span></li>

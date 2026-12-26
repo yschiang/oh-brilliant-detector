@@ -13,7 +13,7 @@ async def main():
                     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
                     await pg.goto('http://localhost:8802/index.html#' + h); await pg.wait_for_timeout(2500)
                     if h == 'play-redteam': await pg.wait_for_function("document.body.innerText.indexOf('考完了') >= 0", timeout=120000)
-                    if h == 'play-score': await pg.wait_for_function("document.querySelectorAll('#four .fm').length === 4", timeout=120000)
+                    if h == 'play-score': await pg.wait_for_function("/結論/.test(document.getElementById('rep-main').textContent) && !/計算中/.test(document.getElementById('report-table').textContent)", timeout=120000)
                     await pg.wait_for_timeout(400); await pg.screenshot(path=f'{out}/{name}_{h}.png')
                     if name == 'phone' and h in ('play-redteam', 'play-tune'):
                         await pg.evaluate('scrollTo(0, 1100)'); await pg.wait_for_timeout(400); await pg.screenshot(path=f'{out}/{name}_{h}_mid.png'); await pg.evaluate('scrollTo(0, 0)')

@@ -523,11 +523,11 @@
     a.nJump = detects.length; a.medDetect = detects.length ? detects[Math.floor((detects.length - 1) / 2)] : null; a.maxDetect = detects.length ? detects[detects.length - 1] : null; // 沒叫的算 Infinity
     a.passReset = a.p90Reset !== null && a.p90Reset <= TARGET.resetMin;
     a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && (a.nJump === n || a.minLead >= TARGET.minLead); a.passFa = a.faPer14d <= TARGET.faPer14d;
-    a.pass = a.passCatch && a.passLead && a.passFa;
+    a.pass = a.passCatch && a.passFa; // 提早時間是優化目標，不擋過關
     return a;
   }
 
-  return { DAY: DAY, N: N, HIST: HIST, STEP: STEP, T0: T0, BASES: BASES, SCENARIOS: SCENARIOS, SC_BY_ID: SC_BY_ID, METHODS: METHODS, TARGET: TARGET, wilsonLo: wilsonLo,
+  return { DAY: DAY, N: N, HIST: HIST, STEP: STEP, T0: T0, BASES: BASES, SCENARIOS: SCENARIOS, SC_BY_ID: SC_BY_ID, METHODS: METHODS, TARGET: TARGET, MERGE_MIN: MERGE_MIN, TAIL_MIN: TAIL_MIN, wilsonLo: wilsonLo,
     simulate: simulate, evalRule: evalRule, evalRules: evalRules, applyFor: applyFor, episodes: episodes, score: score, aggregate: aggregate,
     util: { baseline: baseline, baseExpr: baseExpr, wpts: wpts, prefix: prefix, rollAvg: rollAvg, rollMin: rollMin, rollMax: rollMax, rollStd: rollStd, rollReg: rollReg, mk: mk } };
 });

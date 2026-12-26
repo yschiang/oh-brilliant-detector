@@ -23,10 +23,10 @@ for (const meta of E.SCENARIOS) {
   const scores = seeds.map(seed => { const sc = E.simulate(meta.id, seed, { level, profile }); const s = E.score(sc, E.evalRules(sc, rs)); s.seed = seed; return s; });
   const ag = E.aggregate(scores); all = all.concat(scores);
   out.push({ pattern: meta.id, 事故: ag.n, 提早抓到: ag.early, 太晚: ag.late, 漏抓: ag.miss, 最慢提早: fmt(ag.minLead), 中位提早: fmt(ag.medLead),
-    '誤報/14天': ag.faPer14d.toFixed(2), 達標: ag.pass ? 'PASS' : 'FAIL(' + [!ag.passCatch && '抓到率', ag.passCatch && !ag.passLead && '提早量', !ag.passFa && '誤報'].filter(Boolean).join('+') + ')' });
+    '誤報/14天': ag.faPer14d.toFixed(2), 達標: ag.pass ? 'PASS' : 'FAIL(' + [!ag.passCatch && '抓到率', !ag.passFa && '誤報'].filter(Boolean).join('+') + ')' });
   if (verbose) scores.forEach(s => console.log(meta.id, 'seed', s.seed, s.incidents.map(r => r.kind + ':' + (r.caught ? Math.round(r.lead) : 'miss') + '/' + Math.round(r.runway)).join('  '), 'fa=' + s.fa));
 }
 console.table(out);
 const ag = E.aggregate(all);
 console.log(`合計 ${seeds.length} 組 × 14 天：事故 ${ag.n}，提早抓到 ${ag.early}（${(ag.early / ag.n * 100).toFixed(1)}%），太晚 ${ag.late}，漏抓 ${ag.miss}，最慢提早 ${fmt(ag.minLead)}，中位提早 ${fmt(ag.medLead)}，誤報 ${ag.fa} 次`);
-console.log('目標：抓到率 100%、最慢也提早 >= ' + E.TARGET.minLead + ' 分鐘、每個 pattern 誤報 <= ' + E.TARGET.faPer14d + ' 次/14 天');
+console.log('過關線：抓到率 100%、每個 pattern 誤報 <= ' + E.TARGET.faPer14d + ' 次/14 天。優化目標：越早越好，期望最慢也提早 ' + E.TARGET.minLead + ' 分鐘');

@@ -23,6 +23,14 @@
         "perHour": 2400,
         "forMin": 10
       }
+    },
+    {
+      "method": "floor_rise",
+      "params": {
+        "winMin": 90,
+        "rise": 400,
+        "forMin": 10
+      }
     }
   ],
   "queue_zigzag": [
@@ -30,6 +38,23 @@
       "method": "static",
       "params": {
         "thr": 5000,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 1.5,
+        "forMin": 45
+      }
+    },
+    {
+      "method": "slope",
+      "params": {
+        "winMin": 5,
+        "perHour": 2400,
         "forMin": 10
       }
     },

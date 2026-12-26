@@ -67,17 +67,19 @@
       d.appendChild(ba); host.appendChild(d);
     });
   }
+  function failNames() { // 不該叫卻叫太多的是哪幾題
+    var f = R.MEMBERS.filter(function (m) { return m.type !== 'attack'; }).map(function (m) { return { m: m, n: cells.merged[m.id].filter(function (c) { return !c.pass; }).length }; }).filter(function (x) { return x.n; });
+    return f.length ? '沒過：' + f.map(function (x) { return '「' + x.m.name + '」' + x.n + ' 題'; }).join('、') + '。' : '';
+  }
   function verdict() {
     var b = R.teamScore(cells.mergedV1), a = R.teamScore(cells.merged);
-    var s1 = b.mustEarly === b.must ? '考之前，新做法就抓到每一次該抓的事故' : '考之前，新做法抓到 ' + b.mustEarly + '/' + b.must + ' 次該抓的事故';
-    var bad = b.quiet - b.quietOk;
-    var s2 = bad ? (b.mustEarly === b.must ? '，但 ' : '；') + b.quiet + ' 題不該叫的，有 ' + bad + ' 題亂叫太多。' : '，沒有亂叫太多。';
-    $('rt-verdict').textContent = s1 + s2 + (a.pass ? '改完之後，全部過關。' : '改完之後，抓到 ' + a.mustEarly + '/' + a.must + '，不該叫的過了 ' + a.quietOk + '/' + a.quiet + ' 題，還沒全過。');
+    function res(t) { return '該抓的 ' + t.mustEarly + '/' + t.must + '，不該叫的 ' + t.quietOk + '/' + t.quiet + ' 題'; }
+    $('rt-verdict').textContent = (a.pass ? '全部過關：' : '還沒全過：') + res(a) + '。' + (a.pass ? '' : failNames());
     function minLead(k) { return Math.min(cells[k].zigzag[0].minLead, cells[k].zigzag[1].minLead); }
     var sc = R.build(member('shift'), 1, SEEDS[0])[0];
     function lit(k) { return A.fmtDur(onTime(E.score(sc, E.evalRules(sc, RS[k].rules.cpu)))); }
     var o = minLead('mergedV1'), n = minLead('merged');
-    $('rt-cost').textContent = (n < o ? '代價：「忽上忽下，谷底墊高」這種事故，最慢的一次從早 ' + A.fmtLead(o) + '變成早 ' + A.fmtLead(n) + '。' : '') + 'CPU 的規則也不是變安靜，是把很多次併成一次。拿「流量永久多 20%」的第 1 組模擬資料看，警報亮著的時間從 ' + lit('mergedV1') + '變成 ' + lit('merged') + '。';
+    $('rt-cost').textContent = '考之前：' + res(b) + '。考之前的 Queue 規則是兩種模式分開算的；現在的新做法是一起掛在同一個指標上算，所以比較嚴。' + (n < o ? '代價：「忽上忽下，谷底墊高」這種事故，最慢的一次從早 ' + A.fmtLead(o) + '變成早 ' + A.fmtLead(n) + '。' : '') + 'CPU 的規則也不是變安靜，是把很多次併成一次。拿「流量永久多 20%」的第 1 組模擬資料看，警報亮著的時間從 ' + lit('mergedV1') + '變成 ' + lit('merged') + '。';
   }
 
   /* ---- 五隊總分，同時是選單 ---- */
