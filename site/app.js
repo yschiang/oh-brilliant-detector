@@ -296,8 +296,13 @@
     });
   }
 
-  /* ---------- 看懂：六種模式的小走勢 ---------- */
+  /* ---------- 看懂：六種模式的小走勢，加上還沒放進實驗的「沒聲音」 ---------- */
   var SPARK = { w: 88, h: 28, pts: 96 }; // 設計尺寸記在這裡，不從 canvas 的屬性讀回來
+  function silence() { // 只是示意圖：正常起伏，掉到 0，不回來。引擎裡沒有這種題目，也沒有上限可以畫
+    var x = [], k;
+    for (k = 0; k < SPARK.pts; k++) x.push(k < 58 ? 10 + 1.5 * Math.sin(k * 0.45) + 1.1 * Math.sin(k * 1.3 + 1) : Math.max(0, 10 - (k - 57) * 3.5));
+    return { series: { main: x }, limit: null, color: '--ink-2' };
+  }
   function drawSpark(c, sc, i0, i1) {
     var dpr = window.devicePixelRatio || 1, w = SPARK.w, h = SPARK.h, x = sc.series.main, v = [], k, i;
     c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px';
@@ -306,18 +311,21 @@
       for (i = a; i < b; i++) sum += x[i];
       v.push(sum / (b - a));
     }
-    var hi = Math.max(sc.limit, Math.max.apply(null, v)), lo = Math.min.apply(null, v);
+    var lim = sc.limit !== null, hi = Math.max(lim ? sc.limit : 0, Math.max.apply(null, v)), lo = Math.min.apply(null, v);
     function Y(q) { return h - 2 - (q - lo) / (hi - lo) * (h - 4); }
     var x2 = c.getContext('2d'); x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.clearRect(0, 0, w, h);
-    x2.globalAlpha = 0.55; x2.setLineDash([4, 3]); x2.strokeStyle = css('--ink-2'); x2.lineWidth = 1;
-    x2.beginPath(); x2.moveTo(0, Y(sc.limit)); x2.lineTo(w, Y(sc.limit)); x2.stroke(); x2.setLineDash([]); x2.globalAlpha = 1;
-    x2.strokeStyle = css('--s1'); x2.lineWidth = 1.5; x2.lineJoin = 'round'; x2.beginPath();
+    if (lim) {
+      x2.globalAlpha = 0.55; x2.setLineDash([4, 3]); x2.strokeStyle = css('--ink-2'); x2.lineWidth = 1;
+      x2.beginPath(); x2.moveTo(0, Y(sc.limit)); x2.lineTo(w, Y(sc.limit)); x2.stroke(); x2.setLineDash([]); x2.globalAlpha = 1;
+    }
+    x2.strokeStyle = css(sc.color || '--s1'); x2.lineWidth = 1.5; x2.lineJoin = 'round'; x2.beginPath();
     v.forEach(function (q, j) { var px = 1 + j / (SPARK.pts - 1) * (w - 2); if (j) x2.lineTo(px, Y(q)); else x2.moveTo(px, Y(q)); });
     x2.stroke();
   }
   function jumpMember() { return E.REDTEAM.MEMBERS.filter(function (m) { return m.id === 'jump'; })[0]; }
   function buildSparks() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-spark]'), function (c) {
+      if (c.getAttribute('data-spark') === 'silence') { var q = silence(), t = { c: c, draw: function () { drawSpark(c, q, 0, SPARK.pts); } }; t.draw(); miniCharts.push(t); return; }
       var id = c.getAttribute('data-spark'), sc = id === 'jump' ? E.REDTEAM.build(jumpMember(), 1, window.REDTEAM_SEEDS[0])[0] : getSim(id, SEEDS[0]), inc = sc.incidents[0], run = inc.impact - inc.onset;
       var i0 = Math.max(0, inc.onset - (id === 'cpu' ? 2880 : Math.round(run * 0.5))); // CPU 往前多看兩天，才看得到日夜起伏
       var i1 = Math.min(inc.end, inc.impact + Math.max(3, Math.round(run * 0.08)));

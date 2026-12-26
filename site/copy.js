@@ -14,7 +14,8 @@ window.COPY = {
     out.push('「排除瞬間跳高」是方案 A 想出來的：一下子跳高的是突波，慢慢爬上來的才是事故。');
     return out;
   },
-  caveats: [ // 前 6 條也用在評量報告的「限制」
+  caveats: [ // 前 7 條也用在評量報告的「限制」
+    '「沒聲音」這種模式（流量或 Queue 掉到 0，很久沒動）還沒有題目，也沒有規則。現在的成績只算往上的異常。',
     '全部是模擬資料。它證明的是方法和算分數的方式，不是你們的系統。',
     '紅隊和規則是同一個作者寫的，所以紅隊是考場，不是證明。',
     '過關線，還有「超過極限 10 分鐘才算事故」，都是我先訂的，可以改。「現在的做法」那條固定門檻，也是照一般習慣訂的，你們實際的線可能不同。',
@@ -29,4 +30,4 @@ window.COPY = {
     '頁面產生的 PromQL（Prometheus 的查詢語法）只檢查過語法，還沒在真的 Prometheus 上跑過。keep_firing_for 這個設定要比較新的 Prometheus 才有，上線前要確認你們的版本。'
   ]
 };
-window.COPY.limits = window.COPY.caveats.slice(0, 6);
+window.COPY.limits = window.COPY.caveats.slice(0, 7);

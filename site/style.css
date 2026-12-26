@@ -37,7 +37,8 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .lead{font-size:22px;font-weight:700;line-height:1.4}.lead span{display:inline-block}
 #view-understand .lead+.muted{font-size:15px;margin-top:4px}
 .goal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr;gap:0 40px}
-.goal>*{grid-column:1}.goal>.tablewrap{grid-column:2;grid-row:1/5;align-self:start;margin-top:-110px} /* 桌機：表格往上，跟「問題」並排 */
+.goal>*{grid-column:1}.goal>.tablewrap{grid-column:2;grid-row:1/5;align-self:start;margin-top:-135px} /* 桌機：表格往上，跟「問題」並排 */
+@media (min-width:821px){#view-understand>section:first-child{max-width:calc((100% - 40px)/2.25)}} /* 桌機：跟下面「目標」的左欄一樣寬，字才不會鑽到表格底下 */
 .verdict{margin-top:12px;font-size:16.5px;font-weight:700}
 .goal .foot{margin-top:4px;font-size:14px;color:var(--ink-2)}
 .goal .foot a,.ut a,.notyet a{color:var(--accent)}
@@ -54,6 +55,10 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .sparks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,88px);justify-content:space-between;gap:8px}
 .sparks canvas{display:block;width:88px;height:28px}
 .sparks span{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+/* 還沒放進實驗的模式：自己一排，虛線隔開，灰線加標籤 */
+.sparks .yet{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-top:1px dashed var(--ink-2);padding-top:8px}
+.sparks .yet canvas{flex:none}.sparks .yet span{margin-top:0}
+.yet-t{display:inline-block;margin-left:8px;padding:0 5px;border:1px dashed var(--ink-2);border-radius:3px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
 /* 實驗的循環：一排小方塊，編號和四站一樣 */
 .steps{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
 .steps li{display:flex;align-items:center}
@@ -468,8 +473,8 @@ table.grid thead th{background:var(--head)}
 }
 /* ---------- 參考文獻：表裡的 [n]，和「看懂」最下面的清單 ---------- */
 .nb{white-space:nowrap}
-/* 點得到的範圍 24 × 24；上下用負的外距抵掉，不會把表格撐高 */
-.ut a.ref{display:inline-block;min-width:26px;padding:6px 0;margin:-6px 0;text-align:center;font:500 12px/12px var(--f-mono);text-decoration:none}
+/* 點得到的範圍至少 24 × 24。行內元素的上下內距不佔行高，不會把表格撐高 */
+.ut a.ref{padding:6px 2px;white-space:nowrap;font:500 12px/12px var(--f-mono);text-decoration:none}
 .refs{padding:0 14px}
 .refs[open]{padding-bottom:14px}
 .refs h3{font-size:14.5px;margin:14px 0 4px}

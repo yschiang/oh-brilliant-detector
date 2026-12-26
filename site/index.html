@@ -36,7 +36,7 @@
   <section>
     <h2 class="k">問題</h2>
     <p class="lead"><span>異常常常沒抓到，</span><span>或等到變成事故才抓到。</span></p>
-    <p class="muted">慢慢變壞的指標碰不到固定門檻；碰到時，使用者已經有感。</p>
+    <p class="muted">慢慢變壞的指標碰不到固定門檻；碰到時，使用者已經有感。完全沒流量也是異常：數字往下掉，只設上限的固定門檻一樣不會叫。</p>
   </section>
 
   <section class="goal">
@@ -62,7 +62,7 @@
         <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
         <tbody>
         <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早，誤報不增加。新做法是一組規則，各管一種模式；成績看整<span class="nb">組。<a class="ref" href="#ref-7" data-ref="7" aria-label="參考文獻 [7]">[7]</a><a class="ref" href="#ref-8" data-ref="8" aria-label="參考文獻 [8]">[8]</a></span></td></tr>
-        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、6 種模式。</td></tr>
+        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、6 種模式，都往上。第 7 種「沒聲音」往下，還沒放進實驗。</td></tr>
         <tr><td class="sparks-td" colspan="2">
           <ul class="sparks">
             <li><canvas data-spark="queue_steady" role="img" aria-label="Queue 一直堆的走勢，虛線是極限"></canvas><span>Queue 一直堆</span></li>
@@ -71,6 +71,7 @@
             <li><canvas data-spark="cpu" role="img" aria-label="CPU 慢慢爬的走勢，虛線是極限"></canvas><span>CPU 慢慢爬</span></li>
             <li><canvas data-spark="latency" role="img" aria-label="Latency（P95）慢慢飄離規格的走勢，虛線是極限"></canvas><span>Latency P95 慢慢飄離規格</span></li>
             <li><canvas data-spark="jump" role="img" aria-label="直接跳起來的走勢，一分鐘內跳過極限，虛線是極限"></canvas><span>直接跳起來</span></li>
+            <li class="yet"><canvas data-spark="silence" role="img" aria-label="沒聲音的走勢，流量正常起伏之後掉到 0，一直沒回來"></canvas><span>沒聲音：流量掉到 0<b class="yet-t">還沒考</b></span></li>
           </ul></td></tr>
         <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過極限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</td></tr>
         <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內<span class="nb">叫。<a class="ref" href="#ref-5" data-ref="5" aria-label="參考文獻 [5]">[5]</a></span></td></tr>
@@ -78,7 +79,7 @@
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
         <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正<span class="nb">常。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
-        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果：<span data-search="result"></span><a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
+        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。每一組用評量報告的指標打分數，先看過關線，再比誰最早。<br>結果：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
         <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
         <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。紅隊題目還沒對照常見的四種毛病檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
         </tbody>
