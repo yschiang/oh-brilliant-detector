@@ -92,67 +92,68 @@
  "spaceSize": 101009,
  "evaluated": 101009,
  "pruned": 0,
- "feasibleOnTuning": 2079,
+ "feasibleOnTuning": 7391,
+ "sameScoreAsChosen": 384,
  "feasibleByTypes": {
   "floor_rise": {
    "evaluated": 9,
-   "feasible": 0
+   "feasible": 8
   },
   "slope": {
    "evaluated": 12,
-   "feasible": 0
+   "feasible": 3
   },
   "slope+floor_rise": {
    "evaluated": 108,
-   "feasible": 0
+   "feasible": 21
   },
   "ratio_base": {
    "evaluated": 20,
-   "feasible": 0
+   "feasible": 6
   },
   "ratio_base+floor_rise": {
    "evaluated": 180,
-   "feasible": 0
+   "feasible": 48
   },
   "ratio_base+slope": {
    "evaluated": 240,
-   "feasible": 0
+   "feasible": 18
   },
   "ratio_base+slope+floor_rise": {
    "evaluated": 2160,
-   "feasible": 0
+   "feasible": 126
   },
   "static": {
    "evaluated": 36,
-   "feasible": 9
+   "feasible": 31
   },
   "static+floor_rise": {
    "evaluated": 324,
-   "feasible": 72
+   "feasible": 248
   },
   "static+slope": {
    "evaluated": 432,
-   "feasible": 27
+   "feasible": 93
   },
   "static+slope+floor_rise": {
    "evaluated": 3888,
-   "feasible": 189
+   "feasible": 651
   },
   "static+ratio_base": {
    "evaluated": 720,
-   "feasible": 54
+   "feasible": 186
   },
   "static+ratio_base+floor_rise": {
    "evaluated": 6480,
-   "feasible": 432
+   "feasible": 1488
   },
   "static+ratio_base+slope": {
    "evaluated": 8640,
-   "feasible": 162
+   "feasible": 558
   },
   "static+ratio_base+slope+floor_rise": {
    "evaluated": 77760,
-   "feasible": 1134
+   "feasible": 3906
   }
  },
  "nonMonotone": {
@@ -161,17 +162,17 @@
  },
  "conflicts": {
   "pass": {
-   "M1": 64990,
+   "M0": 101009,
    "M2": 7391,
    "M3": 101009
   },
   "pairPass": {
-   "M1+M2": 2079,
-   "M1+M3": 64990,
+   "M0+M2": 7391,
+   "M0+M3": 101009,
    "M2+M3": 7391
   },
   "bestIfOthersPass": {
-   "M1": {
+   "M0": {
     "count": 7391,
     "best": {
      "rules": [
@@ -181,16 +182,38 @@
         "thr": 4500,
         "forMin": 0
        }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 348,
+      "M0": {
+       "caught": 348,
        "n": 348
       },
+      "M1": {
+       "early": 264,
+       "n": 348,
+       "max": 348
+      },
       "M2": {
-       "worst": 0,
-       "where": "scen|queue_steady|default"
+       "worst": 0.6666666666666666,
+       "where": "rt|swing|2"
       },
       "M3": {
        "worst": 0,
@@ -201,7 +224,7 @@
       "M5": {
        "p10": 5,
        "min": 3,
-       "med": 17
+       "med": 94
       },
       "fails": [],
       "excess": 0
@@ -209,7 +232,7 @@
     }
    },
    "M2": {
-    "count": 64990,
+    "count": 101009,
     "best": {
      "rules": [
       {
@@ -218,12 +241,34 @@
         "thr": 4500,
         "forMin": 0
        }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 1200,
+        "forMin": 10
+       }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 348,
+      "M0": {
+       "caught": 348,
        "n": 348
+      },
+      "M1": {
+       "early": 263,
+       "n": 348,
+       "max": 348
       },
       "M2": {
        "worst": 0,
@@ -238,7 +283,7 @@
       "M5": {
        "p10": 5,
        "min": 3,
-       "med": 17
+       "med": 77
       },
       "fails": [],
       "excess": 0
@@ -246,7 +291,7 @@
     }
    },
    "M3": {
-    "count": 2079,
+    "count": 7391,
     "best": {
      "rules": [
       {
@@ -255,16 +300,38 @@
         "thr": 4500,
         "forMin": 0
        }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 348,
+      "M0": {
+       "caught": 348,
        "n": 348
       },
+      "M1": {
+       "early": 264,
+       "n": 348,
+       "max": 348
+      },
       "M2": {
-       "worst": 0,
-       "where": "scen|queue_steady|default"
+       "worst": 0.6666666666666666,
+       "where": "rt|swing|2"
       },
       "M3": {
        "worst": 0,
@@ -275,7 +342,7 @@
       "M5": {
        "p10": 5,
        "min": 3,
-       "med": 17
+       "med": 94
       },
       "fails": [],
       "excess": 0
@@ -300,22 +367,90 @@
       "thr": 4600,
       "forMin": 0
      }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 4,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
+     }
     }
    ],
-   "nRules": 2,
+   "nRules": 4,
    "neighbours": {
-    "feasible": 3,
-    "total": 3
+    "feasible": 8,
+    "total": 9
    },
-   "neighbourFails": [],
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -326,19 +461,24 @@
     "M5": {
      "p10": 4,
      "min": 3,
-     "med": 12
+     "med": 91
     },
     "fails": [],
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -349,12 +489,12 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 11
+     "med": 98
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -378,12 +518,29 @@
       "thr": 4500,
       "forMin": 1
      }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 4,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
+     }
     }
    ],
-   "nRules": 2,
+   "nRules": 4,
    "neighbours": {
-    "feasible": 3,
-    "total": 4
+    "feasible": 8,
+    "total": 10
    },
    "neighbourFails": [
     {
@@ -394,30 +551,102 @@
         "thr": 4000,
         "forMin": 1
        }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
       }
      ],
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 348,
+     "M0": {
+      "caught": 348,
       "n": 348
      },
+     "M1": {
+      "early": 276,
+      "n": 348,
+      "max": 348
+     },
      "M2": {
-      "worst": 5.833333333333334,
+      "worst": 6.083333333333334,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
       "where": "rt|swing|2"
      },
      "M3": 0
     }
    ],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -428,19 +657,24 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 15
+     "med": 91
     },
     "fails": [],
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -451,12 +685,208 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 14
+     "med": 98
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 21,
+     "early": 12,
+     "n": 24
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|rush|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 5000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "static",
+     "params": {
+      "thr": 4600,
+      "forMin": 0
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 4,
+      "forMin": 90
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
+     }
+    }
+   ],
+   "nRules": 4,
+   "neighbours": {
+    "feasible": 8,
+    "total": 10
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 45
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 7.416666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 4,
+     "min": 3,
+     "med": 94
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 4,
+     "min": 2,
+     "med": 101
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -480,12 +910,29 @@
       "thr": 4500,
       "forMin": 0
      }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 4,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
+     }
     }
    ],
-   "nRules": 2,
+   "nRules": 4,
    "neighbours": {
-    "feasible": 2,
-    "total": 3
+    "feasible": 7,
+    "total": 9
    },
    "neighbourFails": [
     {
@@ -496,30 +943,102 @@
         "thr": 4000,
         "forMin": 0
        }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
       }
      ],
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 348,
+     "M0": {
+      "caught": 348,
       "n": 348
      },
+     "M1": {
+      "early": 278,
+      "n": 348,
+      "max": 348
+     },
      "M2": {
-      "worst": 7.166666666666666,
+      "worst": 7.416666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
       "where": "rt|swing|2"
      },
      "M3": 0
     }
    ],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -530,19 +1049,24 @@
     "M5": {
      "p10": 5,
      "min": 3,
-     "med": 17
+     "med": 91
     },
     "fails": [],
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -553,12 +1077,12 @@
     "M5": {
      "p10": 5,
      "min": 3,
-     "med": 16
+     "med": 98
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -581,288 +1105,135 @@
      "params": {
       "thr": 4600,
       "forMin": 0
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 3,
+      "forMin": 120
      }
     },
     {
      "method": "floor_rise",
      "params": {
       "winMin": 60,
-      "rise": 1200,
-      "forMin": 10
-     }
-    }
-   ],
-   "nRules": 3,
-   "neighbours": {
-    "feasible": 5,
-    "total": 5
-   },
-   "neighbourFails": [],
-   "tuning": {
-    "M1": {
-     "early": 348,
-     "n": 348
-    },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 3,
-     "med": 34
-    },
-    "fails": [],
-    "excess": 0
-   },
-   "acceptance": {
-    "M1": {
-     "early": 348,
-     "n": 348
-    },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 2,
-     "med": 31
-    },
-    "fails": [],
-    "excess": 0,
-    "hard": {
-     "early": 24,
-     "n": 24
-    },
-    "attackFa": {
-     "worst": 0,
-     "where": "rt|rush|0"
-    }
-   }
-  },
-  {
-   "rules": [
-    {
-     "method": "static",
-     "params": {
-      "thr": 5000,
-      "forMin": 10
-     }
-    },
-    {
-     "method": "static",
-     "params": {
-      "thr": 4600,
-      "forMin": 0
-     }
-    },
-    {
-     "method": "floor_rise",
-     "params": {
-      "winMin": 90,
       "rise": 800,
       "forMin": 10
      }
     }
    ],
-   "nRules": 3,
+   "nRules": 4,
    "neighbours": {
     "feasible": 7,
-    "total": 7
+    "total": 9
    },
-   "neighbourFails": [],
-   "tuning": {
-    "M1": {
-     "early": 348,
-     "n": 348
-    },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 3,
-     "med": 58
-    },
-    "fails": [],
-    "excess": 0
-   },
-   "acceptance": {
-    "M1": {
-     "early": 348,
-     "n": 348
-    },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 2,
-     "med": 57
-    },
-    "fails": [],
-    "excess": 0,
-    "hard": {
-     "early": 24,
-     "n": 24
-    },
-    "attackFa": {
-     "worst": 0,
-     "where": "rt|rush|0"
-    }
-   }
-  },
-  {
-   "rules": [
+   "neighbourFails": [
     {
-     "method": "static",
-     "params": {
-      "thr": 5000,
-      "forMin": 10
-     }
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 2,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 264,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 2.25,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
     },
     {
-     "method": "static",
-     "params": {
-      "thr": 4600,
-      "forMin": 0
-     }
-    },
-    {
-     "method": "floor_rise",
-     "params": {
-      "winMin": 90,
-      "rise": 1200,
-      "forMin": 10
-     }
-    }
-   ],
-   "nRules": 3,
-   "neighbours": {
-    "feasible": 6,
-    "total": 6
-   },
-   "neighbourFails": [],
-   "tuning": {
-    "M1": {
-     "early": 348,
-     "n": 348
-    },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 3,
-     "med": 20
-    },
-    "fails": [],
-    "excess": 0
-   },
-   "acceptance": {
-    "M1": {
-     "early": 348,
-     "n": 348
-    },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 2,
-     "med": 31
-    },
-    "fails": [],
-    "excess": 0,
-    "hard": {
-     "early": 24,
-     "n": 24
-    },
-    "attackFa": {
-     "worst": 0,
-     "where": "rt|rush|0"
-    }
-   }
-  },
-  {
-   "rules": [
-    {
-     "method": "static",
-     "params": {
-      "thr": 5000,
-      "forMin": 10
-     }
-    },
-    {
-     "method": "static",
-     "params": {
-      "thr": 4600,
-      "forMin": 0
-     }
-    },
-    {
-     "method": "floor_rise",
-     "params": {
-      "winMin": 120,
-      "rise": 400,
-      "forMin": 10
-     }
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
     }
    ],
-   "nRules": 3,
-   "neighbours": {
-    "feasible": 5,
-    "total": 5
-   },
-   "neighbourFails": [],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0.8333333333333333,
+     "worst": 0.5833333333333333,
      "where": "rt|swing|2"
     },
     "M3": {
@@ -874,18 +1245,23 @@
     "M5": {
      "p10": 4,
      "min": 3,
-     "med": 50
+     "med": 94
     },
     "fails": [],
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0.8333333333333333,
+     "worst": 0.6666666666666666,
      "where": "rt|swing|2"
     },
     "M3": {
@@ -897,12 +1273,12 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 48
+     "med": 101
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -923,56 +1299,183 @@
     {
      "method": "static",
      "params": {
-      "thr": 4600,
-      "forMin": 0
+      "thr": 4500,
+      "forMin": 1
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 4,
+      "forMin": 90
      }
     },
     {
      "method": "floor_rise",
      "params": {
-      "winMin": 120,
+      "winMin": 60,
       "rise": 800,
       "forMin": 10
      }
     }
    ],
-   "nRules": 3,
+   "nRules": 4,
    "neighbours": {
-    "feasible": 6,
-    "total": 6
+    "feasible": 8,
+    "total": 11
    },
-   "neighbourFails": [],
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4000,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 276,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 6.083333333333334,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 45
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 7.416666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
-    "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
-    },
-    "M3": {
-     "worst": 0,
-     "where": "default",
-     "pooled": 0
-    },
-    "M4": null,
-    "M5": {
-     "p10": 4,
-     "min": 3,
-     "med": 45
-    },
-    "fails": [],
-    "excess": 0
-   },
-   "acceptance": {
     "M1": {
-     "early": 348,
-     "n": 348
+     "early": 264,
+     "n": 348,
+     "max": 348
     },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -983,12 +1486,40 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 42
+     "med": 94
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 4,
+     "min": 2,
+     "med": 101
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -1009,33 +1540,183 @@
     {
      "method": "static",
      "params": {
-      "thr": 4600,
+      "thr": 4500,
       "forMin": 0
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 4,
+      "forMin": 90
      }
     },
     {
      "method": "floor_rise",
      "params": {
-      "winMin": 120,
-      "rise": 1200,
+      "winMin": 60,
+      "rise": 800,
       "forMin": 10
      }
     }
    ],
-   "nRules": 3,
+   "nRules": 4,
    "neighbours": {
-    "feasible": 5,
-    "total": 5
+    "feasible": 7,
+    "total": 10
    },
-   "neighbourFails": [],
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4000,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 278,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 7.416666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 45
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 7.416666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -1044,21 +1725,239 @@
     },
     "M4": null,
     "M5": {
-     "p10": 4,
+     "p10": 5,
      "min": 3,
-     "med": 16
+     "med": 94
     },
     "fails": [],
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
+    },
+    "M3": {
      "worst": 0,
-     "where": "scen|queue_steady|default"
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 5,
+     "min": 3,
+     "med": 101
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 12,
+     "n": 24
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|rush|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 5000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "static",
+     "params": {
+      "thr": 4500,
+      "forMin": 1
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 3,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
+     }
+    }
+   ],
+   "nRules": 4,
+   "neighbours": {
+    "feasible": 7,
+    "total": 10
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4000,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 276,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 6.083333333333334,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 2,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 264,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 2.25,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 1
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -1069,12 +1968,40 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 15
+     "med": 94
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 4,
+     "min": 2,
+     "med": 101
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -1100,28 +2027,178 @@
      }
     },
     {
-     "method": "slope",
+     "method": "ratio_base",
      "params": {
+      "base": "med3",
       "winMin": 5,
-      "perHour": 9600,
-      "forMin": 20
+      "ratio": 3,
+      "forMin": 90
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
      }
     }
    ],
-   "nRules": 3,
+   "nRules": 4,
    "neighbours": {
-    "feasible": 5,
-    "total": 5
+    "feasible": 7,
+    "total": 10
    },
-   "neighbourFails": [],
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 2,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 264,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 2.166666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 45
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 276,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 10.166666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4600,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 90
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.5,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
    "tuning": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -1132,19 +2209,24 @@
     "M5": {
      "p10": 4,
      "min": 3,
-     "med": 12
+     "med": 94
     },
     "fails": [],
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -1155,12 +2237,253 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 11
+     "med": 101
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
+     "n": 24
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|rush|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 5000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "static",
+     "params": {
+      "thr": 4500,
+      "forMin": 0
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 3,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "winMin": 60,
+      "rise": 800,
+      "forMin": 10
+     }
+    }
+   ],
+   "nRules": 4,
+   "neighbours": {
+    "feasible": 6,
+    "total": 9
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4000,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 278,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 7.416666666666667,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 2,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 264,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 2.25,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    },
+    {
+     "rules": [
+      {
+       "method": "static",
+       "params": {
+        "thr": 4500,
+        "forMin": 0
+       }
+      },
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 10
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 348,
+      "n": 348
+     },
+     "M1": {
+      "early": 274,
+      "n": 348,
+      "max": 348
+     },
+     "M2": {
+      "worst": 4.416666666666666,
+      "where": "rt|swing|2"
+     },
+     "M3": 0
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 5,
+     "min": 3,
+     "med": 94
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 5,
+     "min": 3,
+     "med": 101
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -1185,17 +2508,39 @@
      "thr": 4600,
      "forMin": 0
     }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 5,
+     "ratio": 4,
+     "forMin": 120
+    }
+   },
+   {
+    "method": "floor_rise",
+    "params": {
+     "winMin": 60,
+     "rise": 800,
+     "forMin": 10
+    }
    }
   ],
   "tuning": {
    "metrics": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.5833333333333333,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -1206,12 +2551,12 @@
     "M5": {
      "p10": 4,
      "min": 3,
-     "med": 12
+     "med": 91
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -1222,51 +2567,56 @@
    "detail": {
     "scen|queue_steady|default": {
      "n": 60,
-     "early": 60,
+     "early": 40,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
-     "medLead": 12,
+     "medLead": 53,
      "p10Lead": 4,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_steady|level1.15": {
      "n": 60,
-     "early": 60,
+     "early": 40,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
-     "medLead": 13,
+     "medLead": 52,
      "p10Lead": 4,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_steady|weekend": {
      "n": 60,
-     "early": 60,
+     "early": 40,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
-     "medLead": 13,
+     "medLead": 58,
      "p10Lead": 4,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|rush|0": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
-     "medLead": 7,
+     "medLead": 8,
      "p10Lead": 7,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|rush|1": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
@@ -1277,7 +2627,8 @@
     },
     "rt|rush|2": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 1,
@@ -1289,6 +2640,7 @@
     "rt|normal|0|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1300,6 +2652,7 @@
     "rt|normal|1|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1311,6 +2664,7 @@
     "rt|normal|2|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1322,72 +2676,79 @@
     "scen|queue_zigzag|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
-     "minLead": 4,
-     "medLead": 13,
-     "p10Lead": 6,
+     "minLead": 51,
+     "medLead": 185,
+     "p10Lead": 86,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_zigzag|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
-     "minLead": 4,
-     "medLead": 43,
-     "p10Lead": 6,
+     "minLead": 51,
+     "medLead": 164,
+     "p10Lead": 79,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_zigzag|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
-     "minLead": 4,
-     "medLead": 13,
-     "p10Lead": 6,
+     "minLead": 51,
+     "medLead": 187,
+     "p10Lead": 87,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|zigzag|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
-     "minLead": 4,
-     "medLead": 7,
-     "p10Lead": 5,
+     "minLead": 55,
+     "medLead": 87,
+     "p10Lead": 62,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|zigzag|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
-     "minLead": 11,
-     "medLead": 72,
-     "p10Lead": 42,
+     "minLead": 139,
+     "medLead": 328,
+     "p10Lead": 171,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|zigzag|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
-     "minLead": 3,
-     "medLead": 60,
-     "p10Lead": 3,
+     "minLead": 24,
+     "medLead": 140,
+     "p10Lead": 41,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|swing|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1399,6 +2760,7 @@
     "rt|swing|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1410,8 +2772,9 @@
     "rt|swing|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
-     "fa": 0,
+     "fa": 0.5833333333333333,
      "minLead": null,
      "medLead": null,
      "p10Lead": null,
@@ -1421,6 +2784,7 @@
     "rt|normal|0|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1432,6 +2796,7 @@
     "rt|normal|1|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1443,6 +2808,7 @@
     "rt|normal|2|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1455,13 +2821,18 @@
   },
   "acceptance": {
    "metrics": {
-    "M1": {
-     "early": 348,
+    "M0": {
+     "caught": 348,
      "n": 348
     },
+    "M1": {
+     "early": 264,
+     "n": 348,
+     "max": 348
+    },
     "M2": {
-     "worst": 0,
-     "where": "scen|queue_steady|default"
+     "worst": 0.6666666666666666,
+     "where": "rt|swing|2"
     },
     "M3": {
      "worst": 0,
@@ -1472,12 +2843,12 @@
     "M5": {
      "p10": 4,
      "min": 2,
-     "med": 11
+     "med": 98
     },
     "fails": [],
     "excess": 0,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -1488,51 +2859,56 @@
    "detail": {
     "scen|queue_steady|default": {
      "n": 60,
-     "early": 60,
+     "early": 40,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
-     "medLead": 11,
+     "medLead": 40,
      "p10Lead": 4,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_steady|level1.15": {
      "n": 60,
-     "early": 60,
+     "early": 40,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 2,
-     "medLead": 11,
+     "medLead": 40,
      "p10Lead": 4,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_steady|weekend": {
      "n": 60,
-     "early": 60,
+     "early": 40,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
-     "medLead": 11,
+     "medLead": 43,
      "p10Lead": 4,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|rush|0": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
      "medLead": 8,
-     "p10Lead": 6,
+     "p10Lead": 7,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|rush|1": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 3,
@@ -1543,7 +2919,8 @@
     },
     "rt|rush|2": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 1,
@@ -1555,6 +2932,7 @@
     "rt|normal|0|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1566,6 +2944,7 @@
     "rt|normal|1|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1577,6 +2956,7 @@
     "rt|normal|2|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1588,72 +2968,79 @@
     "scen|queue_zigzag|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
-     "minLead": 3,
-     "medLead": 15,
-     "p10Lead": 5,
+     "minLead": 59,
+     "medLead": 163,
+     "p10Lead": 75,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_zigzag|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
-     "minLead": 4,
-     "medLead": 42,
-     "p10Lead": 5,
+     "minLead": 58,
+     "medLead": 163,
+     "p10Lead": 74,
      "p90Reset": 0,
      "maxDetect": null
     },
     "scen|queue_zigzag|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
-     "minLead": 3,
-     "medLead": 13,
-     "p10Lead": 5,
+     "minLead": 60,
+     "medLead": 163,
+     "p10Lead": 77,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|zigzag|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
-     "minLead": 4,
-     "medLead": 9,
-     "p10Lead": 4,
+     "minLead": 66,
+     "medLead": 105,
+     "p10Lead": 91,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|zigzag|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
-     "minLead": 7,
-     "medLead": 56,
-     "p10Lead": 9,
+     "minLead": 144,
+     "medLead": 316,
+     "p10Lead": 227,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|zigzag|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
-     "minLead": 6,
-     "medLead": 61,
-     "p10Lead": 7,
+     "minLead": 50,
+     "medLead": 222,
+     "p10Lead": 165,
      "p90Reset": 0,
      "maxDetect": null
     },
     "rt|swing|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1665,6 +3052,7 @@
     "rt|swing|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1676,8 +3064,9 @@
     "rt|swing|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
-     "fa": 0,
+     "fa": 0.6666666666666666,
      "minLead": null,
      "medLead": null,
      "p10Lead": null,
@@ -1687,6 +3076,7 @@
     "rt|normal|0|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1698,6 +3088,7 @@
     "rt|normal|1|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1709,6 +3100,7 @@
     "rt|normal|2|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1757,9 +3149,14 @@
   ],
   "tuning": {
    "metrics": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
     "M1": {
      "early": 348,
-     "n": 348
+     "n": 348,
+     "max": 348
     },
     "M2": {
      "worst": 12.083333333333334,
@@ -1781,7 +3178,7 @@
     ],
     "excess": 11.083333333333334,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -1793,6 +3190,7 @@
     "scen|queue_steady|default": {
      "n": 60,
      "early": 60,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 24,
@@ -1804,6 +3202,7 @@
     "scen|queue_steady|level1.15": {
      "n": 60,
      "early": 60,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 23,
@@ -1815,6 +3214,7 @@
     "scen|queue_steady|weekend": {
      "n": 60,
      "early": 60,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 24,
@@ -1826,6 +3226,7 @@
     "rt|rush|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 63,
@@ -1837,6 +3238,7 @@
     "rt|rush|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 23,
@@ -1847,7 +3249,8 @@
     },
     "rt|rush|2": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 4,
@@ -1859,6 +3262,7 @@
     "rt|normal|0|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1870,6 +3274,7 @@
     "rt|normal|1|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1881,6 +3286,7 @@
     "rt|normal|2|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1892,6 +3298,7 @@
     "scen|queue_zigzag|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 10.25,
      "minLead": 115,
@@ -1903,6 +3310,7 @@
     "scen|queue_zigzag|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 10.55,
      "minLead": 115,
@@ -1914,6 +3322,7 @@
     "scen|queue_zigzag|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 10.1,
      "minLead": 115,
@@ -1925,6 +3334,7 @@
     "rt|zigzag|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 120,
@@ -1936,6 +3346,7 @@
     "rt|zigzag|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 418,
@@ -1947,6 +3358,7 @@
     "rt|zigzag|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 429,
@@ -1958,6 +3370,7 @@
     "rt|swing|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 12.083333333333334,
      "minLead": null,
@@ -1969,6 +3382,7 @@
     "rt|swing|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 3.75,
      "minLead": null,
@@ -1980,6 +3394,7 @@
     "rt|swing|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 3,
      "minLead": null,
@@ -1991,6 +3406,7 @@
     "rt|normal|0|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2002,6 +3418,7 @@
     "rt|normal|1|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2013,6 +3430,7 @@
     "rt|normal|2|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2025,9 +3443,14 @@
   },
   "acceptance": {
    "metrics": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
     "M1": {
      "early": 348,
-     "n": 348
+     "n": 348,
+     "max": 348
     },
     "M2": {
      "worst": 11.916666666666666,
@@ -2049,7 +3472,7 @@
     ],
     "excess": 10.916666666666666,
     "hard": {
-     "early": 24,
+     "early": 12,
      "n": 24
     },
     "attackFa": {
@@ -2061,6 +3484,7 @@
     "scen|queue_steady|default": {
      "n": 60,
      "early": 60,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 25,
@@ -2072,6 +3496,7 @@
     "scen|queue_steady|level1.15": {
      "n": 60,
      "early": 60,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 24,
@@ -2083,6 +3508,7 @@
     "scen|queue_steady|weekend": {
      "n": 60,
      "early": 60,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 25,
@@ -2094,6 +3520,7 @@
     "rt|rush|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 60,
@@ -2105,6 +3532,7 @@
     "rt|rush|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 22,
@@ -2115,7 +3543,8 @@
     },
     "rt|rush|2": {
      "n": 12,
-     "early": 12,
+     "early": 0,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 4,
@@ -2127,6 +3556,7 @@
     "rt|normal|0|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2138,6 +3568,7 @@
     "rt|normal|1|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2149,6 +3580,7 @@
     "rt|normal|2|queue_steady": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2160,6 +3592,7 @@
     "scen|queue_zigzag|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 11.65,
      "minLead": 113,
@@ -2171,6 +3604,7 @@
     "scen|queue_zigzag|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 11.85,
      "minLead": 112,
@@ -2182,6 +3616,7 @@
     "scen|queue_zigzag|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 11.5,
      "minLead": 115,
@@ -2193,6 +3628,7 @@
     "rt|zigzag|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 135,
@@ -2204,6 +3640,7 @@
     "rt|zigzag|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 442,
@@ -2215,6 +3652,7 @@
     "rt|zigzag|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 432,
@@ -2226,6 +3664,7 @@
     "rt|swing|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 11.916666666666666,
      "minLead": null,
@@ -2237,6 +3676,7 @@
     "rt|swing|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 4,
      "minLead": null,
@@ -2248,6 +3688,7 @@
     "rt|swing|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 3,
      "minLead": null,
@@ -2259,6 +3700,7 @@
     "rt|normal|0|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2270,6 +3712,7 @@
     "rt|normal|1|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2281,6 +3724,606 @@
     "rt|normal|2|queue_zigzag": {
      "n": 0,
      "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  }
+ },
+ "baseline": {
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 4000,
+     "forMin": 5
+    }
+   }
+  ],
+  "tuning": {
+   "metrics": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 250,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 1.4166666666666667,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 5,
+     "min": 2,
+     "med": 49
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 0.41666666666666674,
+    "hard": {
+     "early": 12,
+     "n": 24
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|rush|0"
+    }
+   },
+   "detail": {
+    "scen|queue_steady|default": {
+     "n": 60,
+     "early": 40,
+     "caught": 60,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 3,
+     "medLead": 24,
+     "p10Lead": 5,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_steady|level1.15": {
+     "n": 60,
+     "early": 40,
+     "caught": 60,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2,
+     "medLead": 24,
+     "p10Lead": 5,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_steady|weekend": {
+     "n": 60,
+     "early": 40,
+     "caught": 60,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 3,
+     "medLead": 25,
+     "p10Lead": 4,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|rush|0": {
+     "n": 12,
+     "early": 6,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 12,
+     "medLead": 14,
+     "p10Lead": 12,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|rush|1": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2,
+     "medLead": 3,
+     "p10Lead": 2,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|rush|2": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -2,
+     "medLead": -2,
+     "p10Lead": -2,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|normal|0|queue_steady": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|queue_steady": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|queue_steady": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "scen|queue_zigzag|default": {
+     "n": 40,
+     "early": 36,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 5,
+     "medLead": 75,
+     "p10Lead": 43,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_zigzag|level1.15": {
+     "n": 40,
+     "early": 36,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 6,
+     "medLead": 72,
+     "p10Lead": 16,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_zigzag|weekend": {
+     "n": 40,
+     "early": 35,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 5,
+     "medLead": 75,
+     "p10Lead": 13,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|zigzag|0": {
+     "n": 12,
+     "early": 5,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 6,
+     "medLead": 13,
+     "p10Lead": 6,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|zigzag|1": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 45,
+     "medLead": 145,
+     "p10Lead": 59,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|zigzag|2": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 54,
+     "medLead": 169,
+     "p10Lead": 70,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|swing|0": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|swing|1": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|swing|2": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 1.4166666666666667,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|queue_zigzag": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|queue_zigzag": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|queue_zigzag": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  },
+  "acceptance": {
+   "metrics": {
+    "M0": {
+     "caught": 348,
+     "n": 348
+    },
+    "M1": {
+     "early": 247,
+     "n": 348,
+     "max": 348
+    },
+    "M2": {
+     "worst": 1.4166666666666667,
+     "where": "rt|swing|2"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 4,
+     "min": 2,
+     "med": 43
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 0.41666666666666674,
+    "hard": {
+     "early": 12,
+     "n": 24
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|rush|0"
+    }
+   },
+   "detail": {
+    "scen|queue_steady|default": {
+     "n": 60,
+     "early": 40,
+     "caught": 60,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 3,
+     "medLead": 24,
+     "p10Lead": 4,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_steady|level1.15": {
+     "n": 60,
+     "early": 40,
+     "caught": 60,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2,
+     "medLead": 24,
+     "p10Lead": 4,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_steady|weekend": {
+     "n": 60,
+     "early": 40,
+     "caught": 60,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 3,
+     "medLead": 24,
+     "p10Lead": 4,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|rush|0": {
+     "n": 12,
+     "early": 4,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 13,
+     "medLead": 14,
+     "p10Lead": 13,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|rush|1": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2,
+     "medLead": 3,
+     "p10Lead": 2,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|rush|2": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -2,
+     "medLead": -2,
+     "p10Lead": -2,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|normal|0|queue_steady": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|queue_steady": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|queue_steady": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "scen|queue_zigzag|default": {
+     "n": 40,
+     "early": 33,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 5,
+     "medLead": 73,
+     "p10Lead": 9,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_zigzag|level1.15": {
+     "n": 40,
+     "early": 36,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 6,
+     "medLead": 80,
+     "p10Lead": 43,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|queue_zigzag|weekend": {
+     "n": 40,
+     "early": 33,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 5,
+     "medLead": 73,
+     "p10Lead": 9,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|zigzag|0": {
+     "n": 12,
+     "early": 9,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 7,
+     "medLead": 41,
+     "p10Lead": 10,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|zigzag|1": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 99,
+     "medLead": 122,
+     "p10Lead": 115,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|zigzag|2": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 59,
+     "medLead": 127,
+     "p10Lead": 61,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|swing|0": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|swing|1": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|swing|2": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 1.4166666666666667,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|queue_zigzag": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|queue_zigzag": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|queue_zigzag": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -2293,7 +4336,7 @@
   }
  },
  "runtimeSec": {
-  "search": 44.1,
-  "total": 53
+  "search": 44.5,
+  "total": 66.5
  }
 }

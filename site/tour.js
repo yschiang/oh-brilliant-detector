@@ -18,7 +18,7 @@
     { hash: 'play-tune', target: function () { return document.querySelector('.lab-live'); },
       enter: function () { pick('lab-sc', 'latency'); pick('lab-profile', 'daily'); press('lab-preset-new'); },
       title: '這裡是實驗室。先認得三個分數',
-      body: '框起來的三格就是成績。第一格：幾次事故裡，有幾次比使用者早發現。第二格：最慢的那一次早多久。第三格：14 天裡沒事卻亂叫幾次。我先幫你選好了「回應時間慢慢飄」這種狀況，規則用的是新做法。' },
+      body: '框起來的三格就是成績。第一格：幾次事故裡，有幾次至少比使用者早 ' + window.Engine.TARGET.minLead + ' 分鐘發現。第二格：最慢的那一次早多久。第三格：14 天裡沒事卻亂叫幾次。我先幫你選好了「回應時間慢慢飄」這種狀況，規則用的是新做法。' },
     { hash: 'play-tune', target: function () { return $('lab-preset-old'); },
       title: '換成現在的做法，看分數掉多少',
       body: '現在的做法是：回應時間超過 30 秒才叫。按下面的按鈕，把規則換成它。',

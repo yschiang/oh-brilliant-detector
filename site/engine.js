@@ -479,7 +479,7 @@
       var lead = first && inc.impact >= 0 ? (inc.impact - first.start) * mins : null;
       var detect = first ? (first.start - inc.onset) * mins : null; // 從開始到第一次叫，幾分鐘
       return { idx: idx, kind: inc.kind, caught: !!first, lead: lead, detect: detect,
-        early: isJump(inc) ? detect !== null && detect <= TARGET.jumpAlertMin : lead !== null && lead > 0,
+        early: isJump(inc) ? detect !== null && detect <= TARGET.jumpAlertMin : lead !== null && lead >= TARGET.minLead,
         runway: inc.impact >= 0 ? (inc.impact - inc.onset) * mins : null,
         reset: last ? Math.max(0, (last.end - inc.end) * mins) : null }; // 解除時間：事故結束後，告警還亮多久
     });
@@ -491,6 +491,7 @@
       minLead: missLead ? -Infinity : (leads.length ? leads[0] : null), medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null,
       fa: fa, days: (sc.n - from) * sc.step / 86400 };
   }
+  // 提早抓到：第一次叫至少早使用者有感 minLead 分鐘。這是留給值班的人反應的時間。更晚的（到事故結束後 TAIL_MIN 分鐘）算晚叫，不算漏。從開始到有感不到 minLead 分鐘的，一定不可能提早
   // 定義：超過極限 limitHoldMin 分鐘以上才算事故，不到的是尖峰，不該叫。直接跳起來的，要在 jumpAlertMin 分鐘內叫
   var TARGET = { catchAll: true, minLead: 15, faPer14d: 1, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
   function wilsonLo(k, n) { // 題數有限，分數有誤差。這是 95% 把握的下限（Wilson 區間）
@@ -498,14 +499,15 @@
     return Math.max(0, (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d);
   }
   function pct(sorted, p) { return sorted.length ? sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))] : null; }
-  var LEAD_BINS = [0, 15, 60, 240]; // 提早多久的分布：晚了或沒抓到、不到 15 分、15–60 分、1–4 小時、超過 4 小時
+  var LEAD_BINS = [0, TARGET.minLead, 60, 240]; // 提早多久的分布：晚了或沒抓到、不到 minLead、minLead–60 分、1–4 小時、超過 4 小時
   function aggregate(scores) { // 把很多組 14 天的分數加總
-    var n = 0, early = 0, late = 0, miss = 0, fa = 0, days = 0, leads = [], resets = [], bins = [0, 0, 0, 0, 0], detects = [], missLead = 0;
+    var n = 0, early = 0, late = 0, miss = 0, fa = 0, days = 0, leads = [], resets = [], bins = [0, 0, 0, 0, 0], detects = [], missLead = 0, never = 0;
     scores.forEach(function (s) {
       n += s.n; early += s.early; late += s.late; miss += s.miss; fa += s.fa; days += s.days;
       s.incidents.forEach(function (r) {
         if (r.caught && r.reset !== null && r.reset !== undefined) resets.push(r.reset);
         if (isJump(r)) { detects.push(r.caught ? r.detect : Infinity); return; } // 不算進提早量
+        if (r.runway === null || r.runway < TARGET.minLead) never++; // 從開始到有感太短，再快也不可能提早
         if (r.caught) leads.push(r.lead); else missLead++;
         var b = 0; if (r.caught && r.lead > 0) { b = 1; LEAD_BINS.forEach(function (edge, i) { if (i && r.lead >= edge) b = i + 1; }); }
         bins[b]++;
@@ -519,7 +521,7 @@
     // 業界看告警的四個指標：抓到率、準確率、發現時間（這裡量「比使用者早多久」）、解除時間
     a.hits = n - miss; a.alerts = a.hits + fa; a.precision = a.alerts ? a.hits / a.alerts : null;
     a.caught = a.hits; a.caughtRate = n ? a.hits / n : null; a.passCaught = n > 0 && miss === 0; // 底線：有叫到，晚叫的也算
-    a.recall = n ? early / n : null; a.recallLo = wilsonLo(early, n);
+    a.recall = n ? early / n : null; a.recallLo = wilsonLo(early, n); a.neverEarly = never; a.maxEarly = n - never; a.maxRecall = n ? a.maxEarly / n : null; // 這批題目最多能到多少
     a.p10Lead = missLead ? -Infinity : pct(leads, 0.1); a.medReset = pct(resets, 0.5); a.p90Reset = pct(resets, 0.9); a.bins = bins;
     a.nJump = detects.length; a.medDetect = detects.length ? detects[Math.floor((detects.length - 1) / 2)] : null; a.maxDetect = detects.length ? detects[detects.length - 1] : null; // 沒叫的算 Infinity
     a.passReset = a.p90Reset !== null && a.p90Reset <= TARGET.resetMin;

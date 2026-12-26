@@ -81,7 +81,7 @@ function attack(c, len, shape, clockAt, ok) {
   for (let j = 0; j < c.count; j++) {
     const s = place(c, len, ok || (q => busy(c, q + clockAt, q)), 6 * H); if (s < 0) continue;
     for (let q = 0; q < len; q++) c.f[s + q] = shape(q);
-    c.incs.push({ onset: s, end: s + len, clock: s + clockAt, kind: 'silence', impact: s + clockAt + DEADLINE + 1 }); // impact 這樣填，E.score 的 early 就等於「期限內有叫」
+    c.incs.push({ onset: s, end: s + len, clock: s + clockAt, kind: 'silence', impact: s + clockAt + DEADLINE + E.TARGET.minLead }); // impact 這樣填，E.score 的 early（至少早 minLead 分鐘）就等於「期限內有叫」
   }
 }
 const MEMBERS = [

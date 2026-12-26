@@ -33,6 +33,7 @@
    "tuning": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -50,6 +51,7 @@
    "acceptance": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -66,6 +68,7 @@
    }
   }
  ],
+ "resetEarly": null,
  "resetPoints": null,
  "references": {
   "hand": {
@@ -95,6 +98,7 @@
    "tuning": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -112,6 +116,7 @@
    "acceptance": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -145,6 +150,7 @@
    "tuning": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -162,6 +168,7 @@
    "acceptance": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -204,6 +211,7 @@
    "tuning": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -221,6 +229,7 @@
    "acceptance": {
     "early": 144,
     "n": 144,
+    "max": 144,
     "recall": 1,
     "caught": 144,
     "caughtShare": 1,
@@ -242,6 +251,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -261,6 +271,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -278,6 +289,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -295,6 +307,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -312,6 +325,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -331,6 +345,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -348,6 +363,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -365,6 +381,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -382,6 +399,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -399,6 +417,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -418,6 +437,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -435,6 +455,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -452,6 +473,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -469,6 +491,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -486,6 +509,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -505,6 +529,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -522,6 +547,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -539,6 +565,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,
@@ -556,6 +583,7 @@
   {
    "early": 144,
    "n": 144,
+   "max": 144,
    "recall": 1,
    "caught": 144,
    "caughtShare": 1,

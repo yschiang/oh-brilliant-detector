@@ -33,6 +33,7 @@
  "evaluated": 20,
  "pruned": 0,
  "feasibleOnTuning": 16,
+ "sameScoreAsChosen": 16,
  "feasibleByTypes": {
   "ratio_base": {
    "evaluated": 20,
@@ -45,17 +46,17 @@
  },
  "conflicts": {
   "pass": {
-   "M1": 20,
+   "M0": 20,
    "M2": 16,
    "M3": 20
   },
   "pairPass": {
-   "M1+M2": 16,
-   "M1+M3": 20,
+   "M0+M2": 16,
+   "M0+M3": 20,
    "M2+M3": 16
   },
   "bestIfOthersPass": {
-   "M1": {
+   "M0": {
     "count": 16,
     "best": {
      "rules": [
@@ -70,9 +71,14 @@
       }
      ],
      "tuning": {
+      "M0": {
+       "caught": 144,
+       "n": 144
+      },
       "M1": {
        "early": 144,
-       "n": 144
+       "n": 144,
+       "max": 144
       },
       "M2": {
        "worst": 0.3,
@@ -109,9 +115,14 @@
       }
      ],
      "tuning": {
+      "M0": {
+       "caught": 144,
+       "n": 144
+      },
       "M1": {
        "early": 144,
-       "n": 144
+       "n": 144,
+       "max": 144
       },
       "M2": {
        "worst": 0,
@@ -148,9 +159,14 @@
       }
      ],
      "tuning": {
+      "M0": {
+       "caught": 144,
+       "n": 144
+      },
       "M1": {
        "early": 144,
-       "n": 144
+       "n": 144,
+       "max": 144
       },
       "M2": {
        "worst": 0.3,
@@ -215,9 +231,14 @@
      "fails": [
       "M2"
      ],
+     "M0": {
+      "caught": 144,
+      "n": 144
+     },
      "M1": {
       "early": 144,
-      "n": 144
+      "n": 144,
+      "max": 144
      },
      "M2": {
       "worst": 6.6499999999999995,
@@ -227,9 +248,14 @@
     }
    ],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0.3,
@@ -250,9 +276,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0.25,
@@ -307,9 +338,14 @@
    },
    "neighbourFails": [],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -330,9 +366,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -401,9 +442,14 @@
      "fails": [
       "M2"
      ],
+     "M0": {
+      "caught": 144,
+      "n": 144
+     },
      "M1": {
       "early": 144,
-      "n": 144
+      "n": 144,
+      "max": 144
      },
      "M2": {
       "worst": 6.199999999999999,
@@ -413,9 +459,14 @@
     }
    ],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -436,9 +487,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -493,9 +549,14 @@
    },
    "neighbourFails": [],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -516,9 +577,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -573,9 +639,14 @@
    },
    "neighbourFails": [],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -596,9 +667,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -667,9 +743,14 @@
      "fails": [
       "M2"
      ],
+     "M0": {
+      "caught": 144,
+      "n": 144
+     },
      "M1": {
       "early": 144,
-      "n": 144
+      "n": 144,
+      "max": 144
      },
      "M2": {
       "worst": 5.95,
@@ -679,9 +760,14 @@
     }
    ],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -702,9 +788,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -759,9 +850,14 @@
    },
    "neighbourFails": [],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -782,9 +878,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -839,9 +940,14 @@
    },
    "neighbourFails": [],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -862,9 +968,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -933,9 +1044,14 @@
      "fails": [
       "M2"
      ],
+     "M0": {
+      "caught": 144,
+      "n": 144
+     },
      "M1": {
       "early": 144,
-      "n": 144
+      "n": 144,
+      "max": 144
      },
      "M2": {
       "worst": 5.35,
@@ -945,9 +1061,14 @@
     }
    ],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -968,9 +1089,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -1025,9 +1151,14 @@
    },
    "neighbourFails": [],
    "tuning": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -1048,9 +1179,14 @@
     "excess": 0
    },
    "acceptance": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -1101,9 +1237,14 @@
   ],
   "tuning": {
    "metrics": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0.3,
@@ -1135,6 +1276,7 @@
     "scen|memory|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0.3,
      "minLead": 212,
@@ -1146,6 +1288,7 @@
     "scen|memory|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0.15,
      "minLead": 149,
@@ -1157,6 +1300,7 @@
     "scen|memory|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0.3,
      "minLead": 229,
@@ -1168,6 +1312,7 @@
     "rt|leak|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 356,
@@ -1179,6 +1324,7 @@
     "rt|leak|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2269,
@@ -1190,6 +1336,7 @@
     "rt|leak|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 13567,
@@ -1201,6 +1348,7 @@
     "rt|normal|0|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1212,6 +1360,7 @@
     "rt|normal|1|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1223,6 +1372,7 @@
     "rt|normal|2|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1235,9 +1385,14 @@
   },
   "acceptance": {
    "metrics": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0.25,
@@ -1269,6 +1424,7 @@
     "scen|memory|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0.25,
      "minLead": 206,
@@ -1280,6 +1436,7 @@
     "scen|memory|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0.09999999999999999,
      "minLead": 145,
@@ -1291,6 +1448,7 @@
     "scen|memory|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0.25,
      "minLead": 206,
@@ -1302,6 +1460,7 @@
     "rt|leak|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 361,
@@ -1313,6 +1472,7 @@
     "rt|leak|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2235,
@@ -1324,6 +1484,7 @@
     "rt|leak|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 13483,
@@ -1335,6 +1496,7 @@
     "rt|normal|0|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1346,6 +1508,7 @@
     "rt|normal|1|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1357,6 +1520,7 @@
     "rt|normal|2|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1389,9 +1553,14 @@
   ],
   "tuning": {
    "metrics": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -1423,6 +1592,7 @@
     "scen|memory|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
      "minLead": 189,
@@ -1434,6 +1604,7 @@
     "scen|memory|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
      "minLead": 126,
@@ -1445,6 +1616,7 @@
     "scen|memory|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
      "minLead": 206,
@@ -1456,6 +1628,7 @@
     "rt|leak|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 306,
@@ -1467,6 +1640,7 @@
     "rt|leak|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2095,
@@ -1478,6 +1652,7 @@
     "rt|leak|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 12337,
@@ -1489,6 +1664,7 @@
     "rt|normal|0|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1500,6 +1676,7 @@
     "rt|normal|1|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1511,6 +1688,7 @@
     "rt|normal|2|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1523,9 +1701,14 @@
   },
   "acceptance": {
    "metrics": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
     "M1": {
      "early": 144,
-     "n": 144
+     "n": 144,
+     "max": 144
     },
     "M2": {
      "worst": 0,
@@ -1557,6 +1740,7 @@
     "scen|memory|default": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
      "minLead": 172,
@@ -1568,6 +1752,7 @@
     "scen|memory|level1.15": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
      "minLead": 109,
@@ -1579,6 +1764,7 @@
     "scen|memory|weekend": {
      "n": 40,
      "early": 40,
+     "caught": 40,
      "miss": 0,
      "fa": 0,
      "minLead": 172,
@@ -1590,6 +1776,7 @@
     "rt|leak|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 323,
@@ -1601,6 +1788,7 @@
     "rt|leak|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2054,
@@ -1612,6 +1800,7 @@
     "rt|leak|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 12300,
@@ -1623,6 +1812,7 @@
     "rt|normal|0|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1634,6 +1824,7 @@
     "rt|normal|1|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1645,6 +1836,314 @@
     "rt|normal|2|memory": {
      "n": 0,
      "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  }
+ },
+ "baseline": {
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 90,
+     "forMin": 5
+    }
+   }
+  ],
+  "tuning": {
+   "metrics": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
+    "M1": {
+     "early": 144,
+     "n": 144,
+     "max": 144
+    },
+    "M2": {
+     "worst": 0.39999999999999997,
+     "where": "scen|memory|level1.15"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 44,
+     "min": 29,
+     "med": 100
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|leak|0"
+    }
+   },
+   "detail": {
+    "scen|memory|default": {
+     "n": 40,
+     "early": 40,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 29,
+     "medLead": 100,
+     "p10Lead": 43,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|memory|level1.15": {
+     "n": 40,
+     "early": 40,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0.39999999999999997,
+     "minLead": 36,
+     "medLead": 93,
+     "p10Lead": 42,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|memory|weekend": {
+     "n": 40,
+     "early": 40,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 29,
+     "medLead": 100,
+     "p10Lead": 44,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|leak|0": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 57,
+     "medLead": 68,
+     "p10Lead": 60,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|leak|1": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 197,
+     "medLead": 297,
+     "p10Lead": 216,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|leak|2": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 1546,
+     "medLead": 2775,
+     "p10Lead": 2718,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|normal|0|memory": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|memory": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|memory": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  },
+  "acceptance": {
+   "metrics": {
+    "M0": {
+     "caught": 144,
+     "n": 144
+    },
+    "M1": {
+     "early": 144,
+     "n": 144,
+     "max": 144
+    },
+    "M2": {
+     "worst": 0.25,
+     "where": "scen|memory|level1.15"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": null,
+    "M5": {
+     "p10": 43,
+     "min": 25,
+     "med": 94
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|leak|0"
+    }
+   },
+   "detail": {
+    "scen|memory|default": {
+     "n": 40,
+     "early": 40,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 35,
+     "medLead": 112,
+     "p10Lead": 43,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|memory|level1.15": {
+     "n": 40,
+     "early": 40,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0.25,
+     "minLead": 25,
+     "medLead": 75,
+     "p10Lead": 40,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|memory|weekend": {
+     "n": 40,
+     "early": 40,
+     "caught": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 43,
+     "medLead": 64,
+     "p10Lead": 43,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|leak|0": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 49,
+     "medLead": 70,
+     "p10Lead": 50,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|leak|1": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 194,
+     "medLead": 240,
+     "p10Lead": 198,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|leak|2": {
+     "n": 12,
+     "early": 12,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2701,
+     "medLead": 2784,
+     "p10Lead": 2741,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|normal|0|memory": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|memory": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|memory": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1657,7 +2156,7 @@
   }
  },
  "runtimeSec": {
-  "search": 3.1,
-  "total": 5.7
+  "search": 2.7,
+  "total": 5.3
  }
 }

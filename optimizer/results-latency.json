@@ -40,11 +40,12 @@
  "spaceSize": 108,
  "evaluated": 108,
  "pruned": 0,
- "feasibleOnTuning": 2,
+ "feasibleOnTuning": 44,
+ "sameScoreAsChosen": 4,
  "feasibleByTypes": {
   "ratio_nojump": {
    "evaluated": 108,
-   "feasible": 2
+   "feasible": 44
   }
  },
  "nonMonotone": {
@@ -53,21 +54,21 @@
  },
  "conflicts": {
   "pass": {
-   "M1": 12,
+   "M0": 108,
    "M2": 44,
    "M3": 108,
    "M4": 108
   },
   "pairPass": {
-   "M1+M2": 2,
-   "M1+M3": 12,
-   "M1+M4": 12,
+   "M0+M2": 44,
+   "M0+M3": 108,
+   "M0+M4": 108,
    "M2+M3": 44,
    "M2+M4": 44,
    "M3+M4": 108
   },
   "bestIfOthersPass": {
-   "M1": {
+   "M0": {
     "count": 44,
     "best": {
      "rules": [
@@ -77,20 +78,25 @@
         "base": "med3",
         "winMin": 3,
         "ratio": 1.35,
-        "jump": 1.7,
+        "jump": 1.5,
         "lookMin": 30,
         "forMin": 2
        }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 276,
+      "M0": {
+       "caught": 276,
        "n": 276
       },
+      "M1": {
+       "early": 234,
+       "n": 276,
+       "max": 268
+      },
       "M2": {
-       "worst": 0.8333333333333333,
-       "where": "rt|spike|2"
+       "worst": 0,
+       "where": "scen|latency|default"
       },
       "M3": {
        "worst": 2,
@@ -100,7 +106,7 @@
       "M4": 10,
       "M5": {
        "p10": 10,
-       "min": 1,
+       "min": -19,
        "med": 145
       },
       "fails": [],
@@ -109,7 +115,7 @@
     }
    },
    "M2": {
-    "count": 12,
+    "count": 108,
     "best": {
      "rules": [
       {
@@ -118,20 +124,25 @@
         "base": "med3",
         "winMin": 3,
         "ratio": 1.35,
-        "jump": 1.7,
+        "jump": 1.5,
         "lookMin": 30,
         "forMin": 2
        }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 276,
+      "M0": {
+       "caught": 276,
        "n": 276
       },
+      "M1": {
+       "early": 234,
+       "n": 276,
+       "max": 268
+      },
       "M2": {
-       "worst": 0.8333333333333333,
-       "where": "rt|spike|2"
+       "worst": 0,
+       "where": "scen|latency|default"
       },
       "M3": {
        "worst": 2,
@@ -141,7 +152,7 @@
       "M4": 10,
       "M5": {
        "p10": 10,
-       "min": 1,
+       "min": -19,
        "med": 145
       },
       "fails": [],
@@ -150,7 +161,7 @@
     }
    },
    "M3": {
-    "count": 2,
+    "count": 44,
     "best": {
      "rules": [
       {
@@ -159,20 +170,25 @@
         "base": "med3",
         "winMin": 3,
         "ratio": 1.35,
-        "jump": 1.7,
+        "jump": 1.5,
         "lookMin": 30,
         "forMin": 2
        }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 276,
+      "M0": {
+       "caught": 276,
        "n": 276
       },
+      "M1": {
+       "early": 234,
+       "n": 276,
+       "max": 268
+      },
       "M2": {
-       "worst": 0.8333333333333333,
-       "where": "rt|spike|2"
+       "worst": 0,
+       "where": "scen|latency|default"
       },
       "M3": {
        "worst": 2,
@@ -182,7 +198,7 @@
       "M4": 10,
       "M5": {
        "p10": 10,
-       "min": 1,
+       "min": -19,
        "med": 145
       },
       "fails": [],
@@ -191,7 +207,7 @@
     }
    },
    "M4": {
-    "count": 2,
+    "count": 44,
     "best": {
      "rules": [
       {
@@ -200,20 +216,25 @@
         "base": "med3",
         "winMin": 3,
         "ratio": 1.35,
-        "jump": 1.7,
+        "jump": 1.5,
         "lookMin": 30,
         "forMin": 2
        }
       }
      ],
      "tuning": {
-      "M1": {
-       "early": 276,
+      "M0": {
+       "caught": 276,
        "n": 276
       },
+      "M1": {
+       "early": 234,
+       "n": 276,
+       "max": 268
+      },
       "M2": {
-       "worst": 0.8333333333333333,
-       "where": "rt|spike|2"
+       "worst": 0,
+       "where": "scen|latency|default"
       },
       "M3": {
        "worst": 2,
@@ -223,7 +244,7 @@
       "M4": 10,
       "M5": {
        "p10": 10,
-       "min": 1,
+       "min": -19,
        "med": 145
       },
       "fails": [],
@@ -249,6 +270,288 @@
       "base": "med3",
       "winMin": 3,
       "ratio": 1.35,
+      "jump": 1.5,
+      "lookMin": 60,
+      "forMin": 2
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 4,
+    "total": 5
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 60,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 238,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6.666666666666666,
+      "where": "rt|normal|2|latency"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 234,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 10,
+     "min": -49,
+     "med": 143
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 230,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 9,
+     "min": -31,
+     "med": 130
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.35,
+      "jump": 1.5,
+      "lookMin": 30,
+      "forMin": 2
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 4,
+    "total": 6
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 30,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 238,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6.666666666666666,
+      "where": "rt|normal|2|latency"
+     },
+     "M3": 2
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.35,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 234,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 234,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 10,
+     "min": -19,
+     "med": 145
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 231,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 9,
+     "min": -1,
+     "med": 130
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.35,
       "jump": 1.7,
       "lookMin": 60,
       "forMin": 2
@@ -257,7 +560,7 @@
    ],
    "nRules": 2,
    "neighbours": {
-    "feasible": 1,
+    "feasible": 4,
     "total": 6
    },
    "neighbourFails": [
@@ -278,67 +581,18 @@
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 276,
+     "M0": {
+      "caught": 276,
       "n": 276
+     },
+     "M1": {
+      "early": 238,
+      "n": 276,
+      "max": 268
      },
      "M2": {
       "worst": 6.666666666666666,
       "where": "rt|normal|2|latency"
-     },
-     "M3": 2
-    },
-    {
-     "rules": [
-      {
-       "method": "ratio_nojump",
-       "params": {
-        "base": "med3",
-        "winMin": 3,
-        "ratio": 1.5,
-        "jump": 1.7,
-        "lookMin": 60,
-        "forMin": 2
-       }
-      }
-     ],
-     "fails": [
-      "M1"
-     ],
-     "M1": {
-      "early": 275,
-      "n": 276
-     },
-     "M2": {
-      "worst": 0.8333333333333333,
-      "where": "rt|spike|2"
-     },
-     "M3": 2
-    },
-    {
-     "rules": [
-      {
-       "method": "ratio_nojump",
-       "params": {
-        "base": "med3",
-        "winMin": 3,
-        "ratio": 1.35,
-        "jump": 1.5,
-        "lookMin": 60,
-        "forMin": 2
-       }
-      }
-     ],
-     "fails": [
-      "M1"
-     ],
-     "M1": {
-      "early": 275,
-      "n": 276
-     },
-     "M2": {
-      "worst": 0,
-      "where": "scen|latency|default"
      },
      "M3": 2
     },
@@ -359,48 +613,31 @@
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 276,
+     "M0": {
+      "caught": 276,
       "n": 276
+     },
+     "M1": {
+      "early": 234,
+      "n": 276,
+      "max": 268
      },
      "M2": {
       "worst": 5.75,
       "where": "rt|spike|2"
      },
      "M3": 2
-    },
-    {
-     "rules": [
-      {
-       "method": "ratio_nojump",
-       "params": {
-        "base": "med3",
-        "winMin": 3,
-        "ratio": 1.35,
-        "jump": 1.7,
-        "lookMin": 60,
-        "forMin": 5
-       }
-      }
-     ],
-     "fails": [
-      "M1"
-     ],
-     "M1": {
-      "early": 275,
-      "n": 276
-     },
-     "M2": {
-      "worst": 0.8333333333333333,
-      "where": "rt|spike|2"
-     },
-     "M3": 2
     }
    ],
    "tuning": {
-    "M1": {
-     "early": 276,
+    "M0": {
+     "caught": 276,
      "n": 276
+    },
+    "M1": {
+     "early": 234,
+     "n": 276,
+     "max": 268
     },
     "M2": {
      "worst": 0.8333333333333333,
@@ -421,9 +658,14 @@
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 275,
+    "M0": {
+     "caught": 276,
      "n": 276
+    },
+    "M1": {
+     "early": 231,
+     "n": 276,
+     "max": 263
     },
     "M2": {
      "worst": 0.3333333333333333,
@@ -440,10 +682,8 @@
      "min": -15,
      "med": 130
     },
-    "fails": [
-     "M1"
-    ],
-    "excess": 0.0036231884057971015,
+    "fails": [],
+    "excess": 0,
     "hard": {
      "early": 48,
      "n": 48
@@ -477,7 +717,7 @@
    ],
    "nRules": 2,
    "neighbours": {
-    "feasible": 1,
+    "feasible": 4,
     "total": 7
    },
    "neighbourFails": [
@@ -498,67 +738,18 @@
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 276,
+     "M0": {
+      "caught": 276,
       "n": 276
+     },
+     "M1": {
+      "early": 238,
+      "n": 276,
+      "max": 268
      },
      "M2": {
       "worst": 6.666666666666666,
       "where": "rt|normal|2|latency"
-     },
-     "M3": 2
-    },
-    {
-     "rules": [
-      {
-       "method": "ratio_nojump",
-       "params": {
-        "base": "med3",
-        "winMin": 3,
-        "ratio": 1.5,
-        "jump": 1.7,
-        "lookMin": 30,
-        "forMin": 2
-       }
-      }
-     ],
-     "fails": [
-      "M1"
-     ],
-     "M1": {
-      "early": 275,
-      "n": 276
-     },
-     "M2": {
-      "worst": 0.8333333333333333,
-      "where": "rt|spike|2"
-     },
-     "M3": 2
-    },
-    {
-     "rules": [
-      {
-       "method": "ratio_nojump",
-       "params": {
-        "base": "med3",
-        "winMin": 3,
-        "ratio": 1.35,
-        "jump": 1.5,
-        "lookMin": 30,
-        "forMin": 2
-       }
-      }
-     ],
-     "fails": [
-      "M1"
-     ],
-     "M1": {
-      "early": 275,
-      "n": 276
-     },
-     "M2": {
-      "worst": 0,
-      "where": "scen|latency|default"
      },
      "M3": 2
     },
@@ -579,9 +770,14 @@
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 276,
+     "M0": {
+      "caught": 276,
       "n": 276
+     },
+     "M1": {
+      "early": 234,
+      "n": 276,
+      "max": 268
      },
      "M2": {
       "worst": 5.75,
@@ -606,48 +802,31 @@
      "fails": [
       "M2"
      ],
-     "M1": {
-      "early": 276,
+     "M0": {
+      "caught": 276,
       "n": 276
+     },
+     "M1": {
+      "early": 234,
+      "n": 276,
+      "max": 268
      },
      "M2": {
       "worst": 6,
       "where": "rt|spike|2"
      },
      "M3": 2
-    },
-    {
-     "rules": [
-      {
-       "method": "ratio_nojump",
-       "params": {
-        "base": "med3",
-        "winMin": 3,
-        "ratio": 1.35,
-        "jump": 1.7,
-        "lookMin": 30,
-        "forMin": 5
-       }
-      }
-     ],
-     "fails": [
-      "M1"
-     ],
-     "M1": {
-      "early": 275,
-      "n": 276
-     },
-     "M2": {
-      "worst": 0.8333333333333333,
-      "where": "rt|spike|2"
-     },
-     "M3": 2
     }
    ],
    "tuning": {
-    "M1": {
-     "early": 276,
+    "M0": {
+     "caught": 276,
      "n": 276
+    },
+    "M1": {
+     "early": 234,
+     "n": 276,
+     "max": 268
     },
     "M2": {
      "worst": 0.8333333333333333,
@@ -668,9 +847,14 @@
     "excess": 0
    },
    "acceptance": {
-    "M1": {
-     "early": 276,
+    "M0": {
+     "caught": 276,
      "n": 276
+    },
+    "M1": {
+     "early": 232,
+     "n": 276,
+     "max": 263
     },
     "M2": {
      "worst": 0.3333333333333333,
@@ -686,6 +870,855 @@
      "p10": 9,
      "min": 2,
      "med": 130
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.2,
+      "jump": 1.5,
+      "lookMin": 60,
+      "forMin": 5
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 3,
+    "total": 5
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.7,
+        "lookMin": 60,
+        "forMin": 5
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 232,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 1.1666666666666665,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 60,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 238,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6.666666666666666,
+      "where": "rt|normal|2|latency"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 232,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 1,
+     "where": "rt|normal|2|latency"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 9,
+     "min": -52,
+     "med": 156
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 229,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 1.1666666666666665,
+     "where": "rt|normal|2|latency"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 8,
+     "min": -34,
+     "med": 145
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 0.16666666666666652,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0.5,
+     "where": "rt|jump|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.2,
+      "jump": 1.5,
+      "lookMin": 30,
+      "forMin": 5
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 3,
+    "total": 6
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.7,
+        "lookMin": 30,
+        "forMin": 5
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 232,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 1.1666666666666665,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 5
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 232,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6.333333333333333,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 30,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 238,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6.666666666666666,
+      "where": "rt|normal|2|latency"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 232,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 1,
+     "where": "rt|normal|2|latency"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 9,
+     "min": -22,
+     "med": 161
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 229,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 1.1666666666666665,
+     "where": "rt|normal|2|latency"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 8,
+     "min": -4,
+     "med": 158
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 0.16666666666666652,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0.5,
+     "where": "rt|jump|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.5,
+      "jump": 1.5,
+      "lookMin": 60,
+      "forMin": 2
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 5,
+    "total": 5
+   },
+   "neighbourFails": [],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 220,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 8,
+     "min": -49,
+     "med": 114
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 224,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 7,
+     "min": -31,
+     "med": 118
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.5,
+      "jump": 1.5,
+      "lookMin": 30,
+      "forMin": 2
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 5,
+    "total": 6
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.5,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 220,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 220,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 8,
+     "min": -19,
+     "med": 114
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 225,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 0,
+     "where": "scen|latency|default"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 7,
+     "min": -1,
+     "med": 118
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.5,
+      "jump": 1.7,
+      "lookMin": 60,
+      "forMin": 2
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 5,
+    "total": 6
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.5,
+        "jump": 2,
+        "lookMin": 60,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 220,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 5.75,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 220,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 0.8333333333333333,
+     "where": "rt|spike|2"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 8,
+     "min": 0,
+     "med": 114
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 225,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 0.3333333333333333,
+     "where": "rt|spike|2"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 7,
+     "min": -15,
+     "med": 118
+    },
+    "fails": [],
+    "excess": 0,
+    "hard": {
+     "early": 48,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 30,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "ratio": 1.5,
+      "jump": 1.7,
+      "lookMin": 30,
+      "forMin": 2
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 5,
+    "total": 7
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.5,
+        "jump": 2,
+        "lookMin": 30,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 220,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 5.75,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.5,
+        "jump": 1.7,
+        "lookMin": 15,
+        "forMin": 2
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M0": {
+      "caught": 276,
+      "n": 276
+     },
+     "M1": {
+      "early": 220,
+      "n": 276,
+      "max": 268
+     },
+     "M2": {
+      "worst": 6,
+      "where": "rt|spike|2"
+     },
+     "M3": 2
+    }
+   ],
+   "tuning": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 220,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 0.8333333333333333,
+     "where": "rt|spike|2"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 8,
+     "min": 0,
+     "med": 114
+    },
+    "fails": [],
+    "excess": 0
+   },
+   "acceptance": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 226,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 0.3333333333333333,
+     "where": "rt|spike|2"
+    },
+    "M3": {
+     "worst": 2,
+     "where": "default",
+     "pooled": 2
+    },
+    "M4": 10,
+    "M5": {
+     "p10": 7,
+     "min": 1,
+     "med": 118
     },
     "fails": [],
     "excess": 0,
@@ -715,7 +1748,7 @@
      "base": "med3",
      "winMin": 3,
      "ratio": 1.35,
-     "jump": 1.7,
+     "jump": 1.5,
      "lookMin": 60,
      "forMin": 2
     }
@@ -723,13 +1756,18 @@
   ],
   "tuning": {
    "metrics": {
-    "M1": {
-     "early": 276,
+    "M0": {
+     "caught": 276,
      "n": 276
     },
+    "M1": {
+     "early": 234,
+     "n": 276,
+     "max": 268
+    },
     "M2": {
-     "worst": 0.8333333333333333,
-     "where": "rt|spike|2"
+     "worst": 0,
+     "where": "scen|latency|default"
     },
     "M3": {
      "worst": 2,
@@ -739,7 +1777,7 @@
     "M4": 10,
     "M5": {
      "p10": 10,
-     "min": 1,
+     "min": -49,
      "med": 143
     },
     "fails": [],
@@ -756,7 +1794,8 @@
    "detail": {
     "scen|latency|default": {
      "n": 60,
-     "early": 60,
+     "early": 48,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
@@ -767,10 +1806,11 @@
     },
     "scen|latency|level1.15": {
      "n": 60,
-     "early": 60,
+     "early": 39,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
-     "minLead": 1,
+     "minLead": -49,
      "medLead": 92,
      "p10Lead": 7,
      "p90Reset": 2,
@@ -778,7 +1818,8 @@
     },
     "scen|latency|weekend": {
      "n": 60,
-     "early": 60,
+     "early": 51,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
@@ -790,6 +1831,7 @@
     "rt|drift|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 90,
@@ -801,6 +1843,7 @@
     "rt|drift|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 637,
@@ -812,6 +1855,7 @@
     "rt|drift|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2694,
@@ -823,6 +1867,7 @@
     "rt|jump|0": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -834,6 +1879,7 @@
     "rt|jump|1": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -845,6 +1891,7 @@
     "rt|jump|2": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -856,6 +1903,7 @@
     "rt|spike|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -867,6 +1915,7 @@
     "rt|spike|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -878,8 +1927,9 @@
     "rt|spike|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
-     "fa": 0.8333333333333333,
+     "fa": 0,
      "minLead": null,
      "medLead": null,
      "p10Lead": null,
@@ -889,6 +1939,7 @@
     "rt|normal|0|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -900,6 +1951,7 @@
     "rt|normal|1|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -911,6 +1963,7 @@
     "rt|normal|2|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -923,13 +1976,18 @@
   },
   "acceptance": {
    "metrics": {
-    "M1": {
-     "early": 275,
+    "M0": {
+     "caught": 276,
      "n": 276
     },
+    "M1": {
+     "early": 230,
+     "n": 276,
+     "max": 263
+    },
     "M2": {
-     "worst": 0.3333333333333333,
-     "where": "rt|spike|2"
+     "worst": 0,
+     "where": "scen|latency|default"
     },
     "M3": {
      "worst": 2,
@@ -939,13 +1997,11 @@
     "M4": 10,
     "M5": {
      "p10": 9,
-     "min": -15,
+     "min": -31,
      "med": 130
     },
-    "fails": [
-     "M1"
-    ],
-    "excess": 0.0036231884057971015,
+    "fails": [],
+    "excess": 0,
     "hard": {
      "early": 48,
      "n": 48
@@ -958,7 +2014,8 @@
    "detail": {
     "scen|latency|default": {
      "n": 60,
-     "early": 60,
+     "early": 47,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 5,
@@ -969,22 +2026,24 @@
     },
     "scen|latency|level1.15": {
      "n": 60,
-     "early": 59,
+     "early": 39,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
-     "minLead": -15,
+     "minLead": -31,
      "medLead": 86,
-     "p10Lead": 6,
+     "p10Lead": 5,
      "p90Reset": 2,
      "maxDetect": null
     },
     "scen|latency|weekend": {
      "n": 60,
-     "early": 60,
+     "early": 48,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
-     "medLead": 155,
+     "medLead": 139,
      "p10Lead": 12,
      "p90Reset": 2,
      "maxDetect": null
@@ -992,6 +2051,7 @@
     "rt|drift|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 79,
@@ -1003,6 +2063,7 @@
     "rt|drift|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 474,
@@ -1014,6 +2075,7 @@
     "rt|drift|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2687,
@@ -1025,6 +2087,7 @@
     "rt|jump|0": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1036,6 +2099,7 @@
     "rt|jump|1": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1047,6 +2111,7 @@
     "rt|jump|2": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1058,6 +2123,7 @@
     "rt|spike|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1069,6 +2135,7 @@
     "rt|spike|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1080,8 +2147,9 @@
     "rt|spike|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
-     "fa": 0.3333333333333333,
+     "fa": 0,
      "minLead": null,
      "medLead": null,
      "p10Lead": null,
@@ -1091,6 +2159,7 @@
     "rt|normal|0|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1102,6 +2171,7 @@
     "rt|normal|1|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1113,6 +2183,7 @@
     "rt|normal|2|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1147,9 +2218,14 @@
   ],
   "tuning": {
    "metrics": {
-    "M1": {
-     "early": 276,
+    "M0": {
+     "caught": 276,
      "n": 276
+    },
+    "M1": {
+     "early": 234,
+     "n": 276,
+     "max": 268
     },
     "M2": {
      "worst": 0.8333333333333333,
@@ -1180,7 +2256,8 @@
    "detail": {
     "scen|latency|default": {
      "n": 60,
-     "early": 60,
+     "early": 48,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
@@ -1191,7 +2268,8 @@
     },
     "scen|latency|level1.15": {
      "n": 60,
-     "early": 60,
+     "early": 39,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 1,
@@ -1202,7 +2280,8 @@
     },
     "scen|latency|weekend": {
      "n": 60,
-     "early": 60,
+     "early": 51,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
@@ -1214,6 +2293,7 @@
     "rt|drift|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 90,
@@ -1225,6 +2305,7 @@
     "rt|drift|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 637,
@@ -1236,6 +2317,7 @@
     "rt|drift|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2694,
@@ -1247,6 +2329,7 @@
     "rt|jump|0": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1258,6 +2341,7 @@
     "rt|jump|1": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1269,6 +2353,7 @@
     "rt|jump|2": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1280,6 +2365,7 @@
     "rt|spike|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1291,6 +2377,7 @@
     "rt|spike|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1302,6 +2389,7 @@
     "rt|spike|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0.8333333333333333,
      "minLead": null,
@@ -1313,6 +2401,7 @@
     "rt|normal|0|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1324,6 +2413,7 @@
     "rt|normal|1|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1335,6 +2425,7 @@
     "rt|normal|2|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1347,9 +2438,14 @@
   },
   "acceptance": {
    "metrics": {
-    "M1": {
-     "early": 276,
+    "M0": {
+     "caught": 276,
      "n": 276
+    },
+    "M1": {
+     "early": 232,
+     "n": 276,
+     "max": 263
     },
     "M2": {
      "worst": 0.3333333333333333,
@@ -1380,7 +2476,8 @@
    "detail": {
     "scen|latency|default": {
      "n": 60,
-     "early": 60,
+     "early": 47,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 5,
@@ -1391,7 +2488,8 @@
     },
     "scen|latency|level1.15": {
      "n": 60,
-     "early": 60,
+     "early": 41,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 2,
@@ -1402,7 +2500,8 @@
     },
     "scen|latency|weekend": {
      "n": 60,
-     "early": 60,
+     "early": 48,
+     "caught": 60,
      "miss": 0,
      "fa": 0,
      "minLead": 6,
@@ -1414,6 +2513,7 @@
     "rt|drift|0": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 79,
@@ -1425,6 +2525,7 @@
     "rt|drift|1": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 474,
@@ -1436,6 +2537,7 @@
     "rt|drift|2": {
      "n": 12,
      "early": 12,
+     "caught": 12,
      "miss": 0,
      "fa": 0,
      "minLead": 2687,
@@ -1447,6 +2549,7 @@
     "rt|jump|0": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1458,6 +2561,7 @@
     "rt|jump|1": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1469,6 +2573,7 @@
     "rt|jump|2": {
      "n": 36,
      "early": 36,
+     "caught": 36,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1480,6 +2585,7 @@
     "rt|spike|0": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1491,6 +2597,7 @@
     "rt|spike|1": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1502,6 +2609,7 @@
     "rt|spike|2": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0.3333333333333333,
      "minLead": null,
@@ -1513,6 +2621,7 @@
     "rt|normal|0|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1524,6 +2633,7 @@
     "rt|normal|1|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1535,6 +2645,462 @@
     "rt|normal|2|latency": {
      "n": 0,
      "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  }
+ },
+ "baseline": {
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 30,
+     "forMin": 5
+    }
+   }
+  ],
+  "tuning": {
+   "metrics": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 72,
+     "n": 276,
+     "max": 268
+    },
+    "M2": {
+     "worst": 4.666666666666666,
+     "where": "rt|spike|1"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": 5,
+    "M5": {
+     "p10": -53,
+     "min": -295,
+     "med": -6
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 3.666666666666666,
+    "hard": {
+     "early": 36,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   },
+   "detail": {
+    "scen|latency|default": {
+     "n": 60,
+     "early": 0,
+     "caught": 60,
+     "miss": 0,
+     "fa": 3.35,
+     "minLead": -58,
+     "medLead": -5,
+     "p10Lead": -40,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|latency|level1.15": {
+     "n": 60,
+     "early": 0,
+     "caught": 60,
+     "miss": 0,
+     "fa": 4.35,
+     "minLead": -295,
+     "medLead": -5,
+     "p10Lead": -33,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|latency|weekend": {
+     "n": 60,
+     "early": 0,
+     "caught": 60,
+     "miss": 0,
+     "fa": 3.05,
+     "minLead": -72,
+     "medLead": -6,
+     "p10Lead": -44,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|drift|0": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -50,
+     "medLead": -19,
+     "p10Lead": -50,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|drift|1": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -151,
+     "medLead": -98,
+     "p10Lead": -147,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|drift|2": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -1268,
+     "medLead": -1085,
+     "p10Lead": -1238,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|jump|0": {
+     "n": 36,
+     "early": 36,
+     "caught": 36,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": 0,
+     "maxDetect": 5
+    },
+    "rt|jump|1": {
+     "n": 36,
+     "early": 36,
+     "caught": 36,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": 0,
+     "maxDetect": 5
+    },
+    "rt|jump|2": {
+     "n": 36,
+     "early": 36,
+     "caught": 36,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": 0,
+     "maxDetect": 5
+    },
+    "rt|spike|0": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|spike|1": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 4.666666666666666,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|spike|2": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|latency": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|latency": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|latency": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  },
+  "acceptance": {
+   "metrics": {
+    "M0": {
+     "caught": 276,
+     "n": 276
+    },
+    "M1": {
+     "early": 72,
+     "n": 276,
+     "max": 263
+    },
+    "M2": {
+     "worst": 5.166666666666667,
+     "where": "rt|spike|1"
+    },
+    "M3": {
+     "worst": 0,
+     "where": "default",
+     "pooled": 0
+    },
+    "M4": 5,
+    "M5": {
+     "p10": -49,
+     "min": -660,
+     "med": -5
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 4.166666666666667,
+    "hard": {
+     "early": 36,
+     "n": 48
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|drift|0"
+    }
+   },
+   "detail": {
+    "scen|latency|default": {
+     "n": 60,
+     "early": 0,
+     "caught": 60,
+     "miss": 0,
+     "fa": 3.95,
+     "minLead": -101,
+     "medLead": -5,
+     "p10Lead": -32,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|latency|level1.15": {
+     "n": 60,
+     "early": 0,
+     "caught": 60,
+     "miss": 0,
+     "fa": 4.4,
+     "minLead": -163,
+     "medLead": -6,
+     "p10Lead": -38,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "scen|latency|weekend": {
+     "n": 60,
+     "early": 0,
+     "caught": 60,
+     "miss": 0,
+     "fa": 3.55,
+     "minLead": -101,
+     "medLead": -5,
+     "p10Lead": -32,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|drift|0": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -50,
+     "medLead": -20,
+     "p10Lead": -45,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|drift|1": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -660,
+     "medLead": -110,
+     "p10Lead": -173,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|drift|2": {
+     "n": 12,
+     "early": 0,
+     "caught": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": -1313,
+     "medLead": -1225,
+     "p10Lead": -1312,
+     "p90Reset": 0,
+     "maxDetect": null
+    },
+    "rt|jump|0": {
+     "n": 36,
+     "early": 36,
+     "caught": 36,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": 0,
+     "maxDetect": 5
+    },
+    "rt|jump|1": {
+     "n": 36,
+     "early": 36,
+     "caught": 36,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": 0,
+     "maxDetect": 5
+    },
+    "rt|jump|2": {
+     "n": 36,
+     "early": 36,
+     "caught": 36,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": 0,
+     "maxDetect": 5
+    },
+    "rt|spike|0": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|spike|1": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 5.166666666666667,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|spike|2": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0.08333333333333333,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|latency": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|latency": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|latency": {
+     "n": 0,
+     "early": 0,
+     "caught": 0,
      "miss": 0,
      "fa": 0,
      "minLead": null,
@@ -1547,7 +3113,7 @@
   }
  },
  "runtimeSec": {
-  "search": 48.4,
-  "total": 54.4
+  "search": 53.2,
+  "total": 63.5
  }
 }

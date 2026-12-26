@@ -8,20 +8,11 @@
       }
     },
     {
-      "method": "ratio_base",
-      "params": {
-        "base": "med3",
-        "winMin": 5,
-        "ratio": 3,
-        "forMin": 90
-      }
-    },
-    {
       "method": "floor_rise",
       "params": {
         "winMin": 60,
-        "rise": 800,
-        "forMin": 10
+        "rise": 400,
+        "forMin": 20
       }
     }
   ],
@@ -34,20 +25,11 @@
       }
     },
     {
-      "method": "ratio_base",
-      "params": {
-        "base": "med3",
-        "winMin": 5,
-        "ratio": 3,
-        "forMin": 90
-      }
-    },
-    {
       "method": "floor_rise",
       "params": {
         "winMin": 60,
-        "rise": 800,
-        "forMin": 10
+        "rise": 400,
+        "forMin": 20
       }
     }
   ],
@@ -82,8 +64,8 @@
       "params": {
         "base": "med3",
         "winMin": 10,
-        "ratio": 1.2,
-        "forMin": 30
+        "ratio": 1.15,
+        "forMin": 120
       }
     }
   ],
@@ -101,7 +83,7 @@
         "base": "med3",
         "winMin": 3,
         "ratio": 1.35,
-        "jump": 1.7,
+        "jump": 1.5,
         "lookMin": 60,
         "forMin": 2
       }

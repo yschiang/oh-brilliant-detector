@@ -1,10 +1,10 @@
 /* 紅隊：專門出題來考規則。瀏覽器和 Node 共用。
  *
  * 每個隊員只會一招。每一招有三個兄弟姐妹：好抓、普通、刁鑽。
- *   attack  真的事故。規則要在使用者有感之前叫。
+ *   attack  真的事故。底線是一定要叫到，晚叫也算；分數看有幾次至少早 TARGET.minLead 分鐘叫。
  *   decoy   誘餌。看起來可怕，其實沒事。規則叫了就是誤報。
  *   normal  完全正常的資料。規則不該叫。
- * 直接跳起來的（jump）使用者馬上有感，沒辦法比使用者早，改看 15 分鐘內有沒有叫。
+ * 直接跳起來的（jump）使用者馬上有感，沒辦法比使用者早，改看 TARGET.jumpAlertMin 分鐘內有沒有叫。
  * 背景是乾淨的正常資料，一組資料只放一種題目，所以哪一招打穿了哪一條規則，一眼看得出來。
  */
 (function (E) {
@@ -115,7 +115,7 @@
       plan: function () { /* 什麼都不放 */ } }
   ];
   var LEVEL_NAMES = ['好抓', '普通', '刁鑽'];
-  var GOAL = { attackEarly: 1, quietFaPer14d: 1 }; // 好抓和普通的攻擊：全部及時叫（比使用者早；直接跳起來的，15 分鐘內）。誘餌和正常：每 14 天最多誤報 1 次
+  var GOAL = { quietFaPer14d: E.TARGET.faPer14d }; // 好抓和普通的攻擊：全部要叫到（晚叫也算；直接跳起來的，要在 jumpAlertMin 分鐘內）。提早抓到幾成是分數，不擋過關。誘餌和正常：在誤報預算內
 
   function build(member, lv, seed, only) { // 回傳這一題的資料。完全正常那位一次回傳五種指標；only 指定只要哪一種
     function one(id, profile) { return E.simulate(id, seed, { profile: profile, plan: function (c) { member.plan(lv, c); } }); }
@@ -142,22 +142,22 @@
     var seeds = { length: nSeeds };
     var a = E.aggregate(scores), per = member.home === 'all' ? E.SCENARIOS.length : 1;
     var fa = a.fa / seeds.length; // 每組 14 天的誤報次數（完全正常那位是五種指標加總）
-    var r = { type: member.type, n: a.n, early: a.early, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa };
-    r.pass = member.type === 'attack' ? (a.n > 0 && a.early === a.n) : fa <= GOAL.quietFaPer14d * per;
+    var r = { type: member.type, n: a.n, caught: a.caught, early: a.early, maxEarly: a.maxEarly, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa };
+    r.pass = member.type === 'attack' ? (a.passCaught && (!a.nJump || a.maxDetect <= E.TARGET.jumpAlertMin)) : fa <= GOAL.quietFaPer14d * per;
     return r;
   }
 
   /* 一個防守隊的總成績 */
   function teamScore(cells) { // cells[memberId][lv] = fight() 的結果
-    var s = { must: 0, mustEarly: 0, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0 };
+    var s = { must: 0, mustCaught: 0, mustEarly: 0, mustMax: 0, attackOk: true, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0 };
     MEMBERS.forEach(function (m) {
       for (var lv = 0; lv < 3; lv++) {
         var c = cells[m.id] && cells[m.id][lv]; if (!c) continue;
-        if (m.type === 'attack') { if (lv < 2) { s.must += c.n; s.mustEarly += c.early; } else { s.hard += c.n; s.hardEarly += c.early; } }
+        if (m.type === 'attack') { if (lv < 2) { s.must += c.n; s.mustCaught += c.caught; s.mustEarly += c.early; s.mustMax += c.maxEarly; if (!c.pass) s.attackOk = false; } else { s.hard += c.n; s.hardEarly += c.early; } }
         else { s.quiet++; if (c.pass) s.quietOk++; s.fa += c.fa; }
       }
     });
-    s.pass = s.must > 0 && s.mustEarly === s.must && s.quietOk === s.quiet;
+    s.pass = s.must > 0 && s.attackOk && s.quietOk === s.quiet;
     return s;
   }
 

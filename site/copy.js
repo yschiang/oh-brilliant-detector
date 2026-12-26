@@ -10,7 +10,7 @@ window.COPY = {
       if (noisy.length) out.push('新做法在這個條件下，誤報沒過關的有：' + noisy.map(function (m) { return m.short + '每 14 天 ' + f(L.by[m.id].merged) + ' 次'; }).join('，') + '。');
       if (weak.length) out.push('提早時間也有不如期望的：' + weak.map(function (m) { return m.short + '最慢只早 ' + fmt(L.by[m.id].merged.minLead); }).join('，') + '，期望是 ' + T.minLead + ' 分鐘。');
     }
-    if (W) out.push('週末流量變少時，只跟昨天比會出錯：' + W.total.mergedD1.n + ' 次事故只有 ' + W.total.mergedD1.early + ' 次比使用者早。因為星期一拿星期日當「平常」，整天看起來都偏高。改成昨天、上週、上上週取中間那個，就有 ' + W.total.merged.early + ' 次。');
+    if (W) out.push('週末流量變少時，只跟昨天比會出錯：' + W.total.mergedD1.n + ' 次事故只有 ' + W.total.mergedD1.early + ' 次提早抓到。因為星期一拿星期日當「平常」，整天看起來都偏高。改成昨天、上週、上上週取中間那個，就有 ' + W.total.merged.early + ' 次。');
     out.push('「排除瞬間跳高」是方案 A 想出來的：一下子跳高的是突波，慢慢爬上來的才是事故。');
     return out;
   },
