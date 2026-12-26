@@ -105,7 +105,7 @@
       <table class="ut inp-t" aria-label="必填的三樣輸入">
         <thead><tr><th scope="col">輸入</th><th scope="col">為什麼要人給</th></tr></thead>
         <tbody>
-        <tr><th scope="row"><span class="gt">必填</span>數據<small>一個指標至少 4 週。第 1、2 週當「平常」，第 3 週調規則，第 4 週只驗不調。</small></th><td>一切的來源。14 天不夠：「平常」要看兩週前。</td></tr>
+        <tr><th scope="row"><span class="gt">必填</span>數據<small>14 天可以試跑，28 天才算正式。</small></th><td>一切的來源。14 天沒有留一週來驗收，成績只能參考。</td></tr>
         <tr><th scope="row"><span class="gt">必填</span>壞的方向<small>太高、太低，或兩邊都算。</small></th><td>CPU 高才壞，交易量低才壞。程式猜不出來。</td></tr>
         <tr><th scope="row"><span class="gt">必填</span>OOS（出事線）<small>到多少算真的出事。這個網站叫它「極限」。</small></th><td>沒有它，就不能定義事故，也不能打分數。</td></tr>
         </tbody>
@@ -346,12 +346,14 @@
   <section>
     <div class="notyet"><h2>試：回測</h2>
       <p><b>回答的問題：</b>在我們的系統上有沒有用。</p>
-      <p><b>狀態：</b>還沒做，目前不能上傳資料。需要至少 4 週的真實資料。</p></div>
+      <p><b>狀態：</b>還沒做，目前不能上傳資料。需要真實資料：14 天可以試跑，28 天才算正式。</p></div>
     <ol class="usteps">
-      <li><b>匯出資料</b><span>從 Prometheus 匯出至少 4 週。</span>
-        <div class="weeks" aria-label="四週資料的用法"><span class="w2">第 1、2 週<br>當「平常」</span><span class="w1">第 3 週<br>調規則</span><span class="wv">第 4 週<br>只驗不調</span></div></li>
+      <li><b>匯出資料</b><span>從 Prometheus 匯出 14 天或 28 天。</span>
+        <div class="weeks" role="group" aria-label="28 天正式：第 1、2 週當「平常」，第 3 週調規則，第 4 週只驗不調"><b>28 天<i>正式</i></b><span class="w2">第 1、2 週<br>當「平常」</span><span class="w1">第 3 週<br>調規則</span><span class="wv">第 4 週<br>只驗不調</span></div>
+        <div class="weeks" role="group" aria-label="14 天試跑：第 1 週當「平常」，第 2 週調規則，沒有驗收"><b>14 天<i>試跑</i></b><span>第 1 週<br>當<wbr>「平常」</span><span class="w1">第 2 週<br>調規則</span><span class="w0">沒有驗收</span></div>
+        <p class="wk-n">14 天的弱點：「平常」只能跟昨天或上週比，週末和假日只看過一次，比較容易亂叫。成績會標「試跑，未驗收」。<a href="#play-score" data-open-cmp="weekend">模擬裡的對照</a></p></li>
       <li><b>標出真的事故</b><span>哪幾段時間真的出過事，使用者幾點開始有感。</span></li>
-      <li><b>讓工具自己試</b><span>工具試過每一種規則設定，留下分數最好的。再用它沒看過的那一週驗，避免只是背答案。</span></li>
+      <li><b>讓工具自己試</b><span>工具試過每一種規則設定，留下分數最好的。再用它沒看過的那一週驗（28 天才有），避免只是背答案。</span></li>
       <li><b>告訴它哪裡錯</b><span>亂叫的、沒抓到的，標成「有事」「沒事」或「差一點」，放回去再調。</span></li>
       <li><b>再讓紅隊考一次</b><span>改過的規則要重考，確定沒有修好一題、弄壞另一題。</span></li>
     </ol>

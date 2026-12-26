@@ -972,6 +972,11 @@
     redrawAll(); kick();
   }
   /* 表裡的 [n]：打開最下面的參考文獻，捲到那一筆，亮一下。不改網址的 #，所以不會換頁，也不會多一筆「上一頁」 */
+  function bindCompare() { // 換到「打分數」之後，打開第 6 段，選好那個條件
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-cmp]'), function (a) {
+      a.addEventListener('click', function () { setTimeout(function () { cond = a.getAttribute('data-open-cmp'); renderCompare(); $('how-picked').open = true; $('cond-tabs').scrollIntoView(); }, 60); });
+    });
+  }
   function bindRefs() {
     var lit = null, timer = null;
     document.querySelector('table.plan').addEventListener('click', function (e) {
@@ -1013,7 +1018,7 @@
     $('lab-trade').addEventListener('mouseleave', function () { $('trade-tip').style.display = 'none'; });
     $('caveats').innerHTML = ''; window.COPY.caveats.forEach(function (x) { $('caveats').appendChild(el('li', null, x)); });
     fillPlan(); buildSearch();
-    bindRefs();
+    bindRefs(); bindCompare();
     window.addEventListener('hashchange', route);
     route(true);
     var rt = null;
