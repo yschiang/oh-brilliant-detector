@@ -440,7 +440,7 @@ table.grid thead th{background:var(--head)}
   .mtab,.mtab tbody{display:block}.mtab thead{display:none}
   .mtab .lvl,.mtab .lvl th{display:block}.mtab .lvl th{padding:1px 12px}
   .mt{display:flex;flex-wrap:wrap;align-items:baseline;padding:3px 10px 4px 12px;border-bottom:1px solid var(--line)}
-  .mt:last-child{border-bottom:0}
+  .mt:last-child{border-bottom:0}.mt::after{content:"";order:1;flex:0 0 100%} /* 標題那一行很短時，數字也要換行 */
   .mtab .mt>*{padding:0;border:0;font-size:13px;line-height:1.32}
   .mtab .m-no{margin-right:6px}.mtab .m-name{font-size:15px;margin-right:8px}
   .mtab .m-thr{margin-left:auto;font-weight:600;text-align:right}.mtab .m-thr::before{content:"門檻 ";font-weight:400;color:var(--ink-2)}
@@ -556,6 +556,7 @@ table.grid thead th{background:var(--head)}
 #rg-t thead th{background:var(--head);color:var(--ink);font-size:12.5px;padding-top:1px;padding-bottom:1px}#rg-t thead tr:nth-child(2)>th:first-child{text-align:right;padding-left:2px}
 #rg-t .g{border-left:1px solid var(--line)}#rg-t thead tr:first-child>.g{text-align:center}
 #rg-t td.w{background:var(--crit-soft);color:var(--crit-ink);font-weight:700}
+#rg-t td.wt{font-weight:700}
 #rg-t .worst>th{box-shadow:inset 6px 0 0 var(--crit)}#rg-t .ok-t,#rg-t .no-t{font-weight:700}
 #rg-t .tot>*{border-top:2px solid var(--ink);background:var(--accent-soft);font-weight:700}#rg-t .avg>*{color:var(--ink-2);font-weight:400}
 .rep-secs h3:not(:first-of-type){margin-top:14px}.rep-secs>details:last-child:nth-child(odd){grid-column:1/-1}

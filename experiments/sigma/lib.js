@@ -87,7 +87,13 @@ const fireSet = (v, rules) => rules.map(r => fireIv(v, r)).reduce(union, []);
 /* ---------- 計分：每一種型態一列，直接用引擎的 regimeRow，總成績用引擎的 overall ---------- */
 function rowOf(regime, ds, scores) {
   const q = new Map(); ds.forEach((d, i) => { if (!d.quiet) return; const k = d.metric + d.quiet; if (!q.has(k)) q.set(k, { metric: d.metric, name: d.quiet, scores: [], over: [] }); const g = q.get(k); g.scores.push(scores[i]); g.over.push(d.over); });
-  return E.regimeRow(regime, scores.filter((_, i) => ds[i].must), scores.filter((_, i) => ds[i].jump), [...q.values()]);
+  return gate(E.regimeRow(regime, scores.filter((_, i) => ds[i].must), scores.filter((_, i) => ds[i].jump), [...q.values()]));
+}
+/* 這個實驗是用「誤報預算 2 次、照定義已經是事故的誘餌也算誤報」跑的。引擎後來不再判誤報，所以那條線釘在這裡，重跑結果才一樣 */
+const FA_BUDGET = 2;
+function gate(r) {
+  const { fails, pass, notice, ...rest } = r, passFa = r.fa.v <= FA_BUDGET, f = ['M0', 'M2', 'M3', 'M4'].filter(m => m === 'M2' ? !passFa : fails.includes(m)); // 欄位順序照當時的
+  return { ...rest, passFa, fails: f, pass: !f.length, notice };
 }
 function withNotice(page, notify) { // 和引擎的 scoreRules 一樣：一件事故只要有一層提早，就算提早通知
   return Object.assign({}, page, { notice: { n: page.n, early: page.incidents.filter((r, i) => r.early || notify.incidents[i].early).length, fa: notify.fa, days: page.days } });
@@ -120,4 +126,4 @@ function say(r) {
   const p = r.params, u = r.method === 'sigma';
   return `${p.win} 分平均比平常高 ${p.thr} ${u ? '個 sigma' : '倍'}` + (p.height ? `，而且高過 ${p.height}` : '') + `、撐 ${p.forMin} 分` + (p.clearRatio ? `、掉到平常 ${p.clearRatio} 倍以下才解除` : p.clear !== undefined ? `、掉到 ${p.clear} ${u ? '個 sigma ' : '倍'}以下才解除` : '') + (p.gate ? `、排除 ${p.gate.look} 分內瞬跳 ${p.gate.jump} 倍` : '') + (u ? `（sigma：${sayEst(p)}）` : '');
 }
-module.exports = { E, U, RT, T, HIST, SETS, SCENARIOS, NAME, MIN_PTS, buildSet, rollQuantiles, sigmaOf, view, fireDev, fireIv, fireSet, isNew, toIv, union, scoreIv, rowOf, withNotice, promql, say, sayEst, EST, dur };
+module.exports = { FA_BUDGET, gate, E, U, RT, T, HIST, SETS, SCENARIOS, NAME, MIN_PTS, buildSet, rollQuantiles, sigmaOf, view, fireDev, fireIv, fireSet, isNew, toIv, union, scoreIv, rowOf, withNotice, promql, say, sayEst, EST, dur };

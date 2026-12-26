@@ -1,12 +1,12 @@
 /* 「取捨曲線」：搜尋試過的每一組參數是一點，線上的點是同樣誤報下最好的那些。數字全部來自 search-results.js。 */
 (function () {
   'use strict';
-  var A = window.APP, $ = A.$, el = A.el, css = A.css, D = window.SEARCH.frontier, FA_LINE = A.E.TARGET.faPer14d, RESET_LINE = A.E.TARGET.resetMin;
-  var NAMES = { queue: 'Queue', memory: 'Memory', cpu: 'CPU', latency: 'Latency' }, CAPS = [0.5, 1, 2, 3, 5];
+  var A = window.APP, $ = A.$, el = A.el, css = A.css, D = window.SEARCH.frontier, RESET_LINE = A.E.TARGET.resetMin;
+  var NAMES = { queue: 'Queue', memory: 'Memory', cpu: 'CPU', latency: 'Latency' }, CAPS = [0.5, 1, 2, 3, 5], START = 2; // 誤報沒有預算。CAPS 是讓讀者自己問「最多接受幾次」，START 只是一打開先選的那一顆
   var REFS = [['hand', '人工版', '--s2', 'tri'], ['baseline', '現在的做法（固定門檻）', '--s3', 'sq'], ['search', '搜尋選中', '--ink', 'dia']];
   var XT = [0, 1, 2, 5, 10, 20, 30], RT = [[0, '0'], [10, '10 分'], [30, '30 分'], [60, '1 小時'], [360, '6 小時'], [1440, '1 天']], RMAX = 2200;
   var H = 310, HIT = 28; // H 是設計高度，不從 canvas 讀回來。HIT 是手指點得到的半徑
-  var st = { id: 'queue', view: 'main', cap: FA_LINE, sel: 0 }, cv, hits = [];
+  var st = { id: 'queue', view: 'main', cap: START, sel: 0 }, cv, hits = [];
 
   function unpack(a) { var o = {}; D.fields.forEach(function (k, i) { o[k] = Number(a[i]); }); return o; } // '-Infinity'（有漏抓）轉回數字
   function point(p, name) { return { name: name, params: p.params, rules: p.rules, t: unpack(p.tuning), a: unpack(p.acceptance) }; }
@@ -25,11 +25,11 @@
   function times(v) { return v.toFixed(2) + ' 次'; }
   function mins(v) { return Math.round(v).toLocaleString('en-US') + ' 分鐘'; }
   function lead(v) { return v === -Infinity ? '有漏抓' : v === 0 ? '剛好' : (v > 0 ? '早 ' : '晚 ') + mins(Math.abs(v)); }
-  function best(cap) { // 上限以下最好的那一組。線上的點和三個參考點一起比（參考點可能不在搜尋範圍裡）。先比主要的，平手比誰早，再比誤報少
+  function best(cap) { // 上限以下最好的那一組。線上的點和三個參考點一起比（參考點可能不在搜尋範圍裡）。先比主要的，平手比誤報少，再比誰早
     var need = cur().need, all = items(), k = -1, main = function (t) { return isReset() ? -t.reset : t.early; };
     all.forEach(function (p, i) {
       if (p.t.fa > cap || (isReset() && p.t.early < need)) return;
-      var q = k < 0 ? null : all[k].t, d = q && (main(p.t) - main(q) || p.t.lead - q.lead || q.fa - p.t.fa);
+      var q = k < 0 ? null : all[k].t, d = q && (main(p.t) - main(q) || q.fa - p.t.fa || p.t.lead - q.lead);
       if (!q || d > 0) k = i;
     });
     return k;
@@ -44,7 +44,7 @@
   function notes() { // 圖上看得到、但容易誤會的地方。由資料決定要不要寫
     var c = cur(), n = c.n.tuning, f = front(), b = c.refs[1], out = [];
     if (isReset()) {
-      if (b.t.early < c.need) out.push('圖上只畫提早抓到 ' + share(c.need, n) + ' 以上的組，也就是搜尋時的預算（' + A.searchFa + ' 次）內最多能到的。現在的做法解除快，但只提早抓到 ' + share(b.t.early, n) + '，不能直接比。');
+      if (b.t.early < c.need) out.push('圖上只畫提早抓到 ' + share(c.need, n) + ' 以上的組，也就是搜尋當時的誤報預算（' + A.searchFa + ' 次）內最多能到的。現在的做法解除快，但只提早抓到 ' + share(b.t.early, n) + '，不能直接比。');
       return out;
     }
     if (c.max.tuning < n) out.push('這批題目最多只能到 ' + share(c.max.tuning, n) + '：有 ' + (n - c.max.tuning) + ' 次從開始到有感不到 ' + A.E.TARGET.minLead + ' 分鐘，不可能提早。');
@@ -84,9 +84,8 @@
     var dpr = window.devicePixelRatio || 1, x2 = cv.getContext('2d'), c = cur(), f = front(), g = scales(w), ink = css('--ink'), ink2 = css('--ink-2'), surf = css('--surface'), body = '12px ' + css('--f-body');
     cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
     x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.clearRect(0, 0, w, H); x2.lineJoin = 'round';
-    // 綠色區：抓到率沒有及格線，所以是預算線左邊一整條；看解除時間的時候是過關的那一塊
-    var x0 = g.ml, x1 = g.X(FA_LINE), y0 = isReset() ? g.Y(RESET_LINE) : g.mt - 9, y1 = g.mt + g.ph;
-    x2.fillStyle = css('--good-soft'); x2.fillRect(x0, y0, x1 - x0, y1 - y0);
+    // 綠色區：只有解除時間有過關線，抓到率和誤報都沒有
+    var y0 = g.Y(RESET_LINE); if (isReset()) { x2.fillStyle = css('--good-soft'); x2.fillRect(g.ml, y0, g.pw, g.mt + g.ph - y0); }
     // 格線和刻度
     x2.strokeStyle = css('--line'); x2.lineWidth = 1; x2.font = body; x2.fillStyle = ink2; x2.textBaseline = 'middle'; x2.textAlign = 'right';
     var yt = RT; if (!isReset()) { yt = []; for (var v = 100, s = 100 - g.ymin > 40 ? 20 : 100 - g.ymin > 10 ? 10 : 5; v >= g.ymin; v -= s) yt.push([v, v + '%']); }
@@ -97,8 +96,6 @@
     x2.textAlign = 'left'; x2.textBaseline = 'alphabetic'; x2.fillText(isReset() ? '解除時間（最慢一成，刻度不等距）' : '提早抓到率', 2, 13);
     var out = g.cloud.filter(function (p) { return !g.inside(p); }).length; // 圖外的要講
     x2.textAlign = 'right'; if (out) x2.fillText((isReset() ? '' : '灰點 ') + out + ' 個在圖外，沒畫', w - 2, 13);
-    // 誤報預算
-    x2.strokeStyle = ink2; x2.setLineDash([4, 4]); x2.beginPath(); x2.moveTo(Math.round(x1) + 0.5, g.mt - 9); x2.lineTo(Math.round(x1) + 0.5, g.mt + g.ph); x2.stroke(); x2.setLineDash([]);
     // 其他組
     x2.fillStyle = ink2; x2.globalAlpha = 0.28;
     g.cloud.forEach(function (p) { if (!g.inside(p)) return; x2.beginPath(); x2.arc(g.X(p.fa), g.py(p), 2.5, 0, 6.3); x2.fill(); });
@@ -137,8 +134,7 @@
     }
     var tries = [[18, 0], [-18, 0], [14, 20], [-14, 20], [0, 24], [14, -20], [-14, -20]]; [40, 60, 80, 100].forEach(function (d) { tries.push([1, d], [0, d], [-1, d]); }); [40, 60, 80, 100].forEach(function (d) { tries.push([1, -d], [0, -d], [-1, -d]); });
     groups.sort(function (a, b) { return b.x - a.x; }).forEach(function (o) { place(o.x, o.y, o.names.join('、'), tries); });
-    x2.font = body; x2.fillStyle = css('--good-ink'); x2.textAlign = 'left'; // 綠色區的字
-    if (isReset()) { x2.fillText('過關區', x0 + 4, y0 + 10); } else { x2.fillText('預算內', x0 + 2, g.mt - 17); }
+    if (isReset()) { x2.font = body; x2.fillStyle = css('--good-ink'); x2.textAlign = 'left'; x2.fillText('過關區', g.ml + 4, y0 + 10); } // 綠色區的字
   }
   function near(ev) { // 最近的一點；同一個位置有好幾點時，再點一次換下一個
     var r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top, d = function (q) { return Math.hypot(q.x - mx, q.y - my); };
@@ -193,10 +189,10 @@
     if (two) buttons($('curve-view'), [['main', '看抓到率'], ['reset', '看解除時間']], st.view, function (v) { st.view = v; render(); });
     if (two) $('curve-two').textContent = NAMES[st.id] + ' 卡在誤報和解除時間，不在抓到率，所以多一張圖。';
     $('curve-how').textContent = '每一點是一組參數；' + (isReset() ? '越左下越好；線上的點是「同樣誤報下解除最快」的那些。' : '越左上越好；線上的點是「同樣誤報下抓到最多」的那些。');
-    $('curve-pass').textContent = isReset() ? '過關區' : '誤報預算內';
+    $('curve-pass').hidden = !isReset();
     cv.setAttribute('aria-label', NAMES[st.id] + (isReset() ? ' 誤報和解除時間的取捨曲線' : ' 誤報和提早抓到率的取捨曲線') + '，數字在下面的表');
     var ns = $('curve-notes'); ns.innerHTML = ''; notes().forEach(function (s) { ns.appendChild(el('p', null, s)); });
-    $('curve-tip').style.display = 'none'; renderTable(); setCap(st.cap === null ? FA_LINE : st.cap);
+    $('curve-tip').style.display = 'none'; renderTable(); setCap(st.cap === null ? START : st.cap);
   }
   function build() {
     cv = $('curve-chart'); cv.style.height = H + 'px'; A.addChart({ c: cv, draw: draw });

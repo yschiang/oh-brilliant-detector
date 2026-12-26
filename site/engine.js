@@ -466,7 +466,7 @@
     return rule.params.keepMin ? keepFiring(firing, Math.round(rule.params.keepMin * 60 / sc.step)) : firing;
   }
   /* Strategy 8 分級：規則可以寫 tier: 'notify'（通知），沒寫就是叫人（page）。
-   * evalRules 只看叫人的規則，所以底線、分數、預算、過關線都只看叫人層。通知層用 evalTier 另外算。 */
+   * evalRules 只看叫人的規則，所以底線、分數、誤報、過關線都只看叫人層。通知層用 evalTier 另外算。 */
   function tierOf(rule) { return rule.tier === 'notify' ? 'notify' : 'page'; }
   function ofTier(rules, tier) { return rules.filter(function (r) { return tierOf(r) === tier; }); }
   function orInto(o, f) { for (var i = 0; i < f.length; i++) o[i] |= f[i]; }
@@ -522,9 +522,9 @@
     return s;
   }
   // 提早抓到：第一次叫至少早使用者有感 minLead 分鐘。這是留給值班的人反應的時間。更晚的（到事故結束後 TAIL_MIN 分鐘）算晚叫，不算漏。從開始到有感不到 minLead 分鐘的，一定不可能提早
-  // 誤報預算 faPer14d：每種模式每 14 天最多幾次，最差的模式算。2026-12-26 由使用者決定是 2 次（之前暫訂 1 次；optimizer/ 和 experiments/ 是用 1 次跑的）
+  // 誤報沒有過關線，所以這裡沒有它的數字。只列次數：每 14 天幾次，最差的模式算。2026-12-26 由使用者決定：誤報的成本低，漏抓和太晚抓的成本高；線等有真實資料再定（optimizer/ 和 experiments/ 是用當時的預算 1 或 2 次跑的，各自寫死）
   // 定義：超過極限 limitHoldMin 分鐘以上才算事故，不到的是尖峰，不該叫。直接跳起來的，要在 jumpAlertMin 分鐘內叫
-  var TARGET = { catchAll: true, minLead: 15, faPer14d: 2, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
+  var TARGET = { catchAll: true, minLead: 15, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
   function wilsonLo(k, n) { // 題數有限，分數有誤差。這是 95% 把握的下限（Wilson 區間）
     if (!n) return null; var z = 1.96, p = k / n, d = 1 + z * z / n;
     return Math.max(0, (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d);
@@ -556,8 +556,7 @@
     a.p10Lead = missLead ? -Infinity : pct(leads, 0.1); a.medReset = pct(resets, 0.5); a.p90Reset = pct(resets, 0.9); a.bins = bins;
     a.nJump = detects.length; a.medDetect = detects.length ? detects[Math.floor((detects.length - 1) / 2)] : null; a.maxDetect = detects.length ? detects[detects.length - 1] : null; // 沒叫的算 Infinity
     a.passReset = a.p90Reset !== null && a.p90Reset <= TARGET.resetMin;
-    a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && (a.nJump === n || a.minLead >= TARGET.minLead); a.passFa = a.faPer14d <= TARGET.faPer14d;
-    a.pass = a.passCatch && a.passFa; // 提早時間是優化目標，不擋過關
+    a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && (a.nJump === n || a.minLead >= TARGET.minLead);
     // 通知層：另外報告，不影響上面任何一個欄位。沒有通知規則的是 null。只算有通知規則的那幾組資料
     var q = scores.filter(function (s) { return s.notice; }).map(function (s) { return s.notice; }), add = function (k) { return q.reduce(function (t, x) { return t + x[k]; }, 0); };
     a.notice = q.length ? { n: add('n'), early: add('early'), rate: add('n') ? add('early') / add('n') : null, fa: add('fa'), days: add('days'), per14d: add('fa') / add('days') * 14 } : null;
@@ -582,8 +581,9 @@
     for (var i = sc.scoreFrom || 0; i < x.length; i++) { run = x[i] > sc.limit ? run + 1 : 0; if (run > hold && !inside(i)) return true; }
     return false;
   }
-  /* 一組規則在一種資料型態的成績，照同一套順序：底線 → 主要分數和誤報預算 → 過關線 → 平手時。
-   * must：慢變事故的 score；jump：跳高題的 score；quiet：[{ metric, name, scores, over }]，每一種模式一組，誤報看最差的一組。over[i] = 第 i 組資料照定義已經是事故 */
+  /* 一組規則在一種資料型態的成績，照同一套順序：底線 → 主要分數 → 誤報（代價，不判合不合格）→ 過關線 → 平手時。
+   * must：慢變事故的 score；jump：跳高題的 score；quiet：[{ metric, name, scores, over }]，每一種模式一組，誤報看最差的一組。over[i] = 第 i 組資料照定義已經是事故。
+   * 誤報一律看 faClean：那幾組是事故，在那裡叫不算誤報，整組拿掉。fa 是連它們也算的舊數字，只留給 experiments/sigma 對帳 */
   function regimeRow(regime, must, jump, quiet) {
     function worst(get) { var w = null; quiet.forEach(function (q) { var v = get(q); if (v !== null && (!w || v > w.v)) w = { v: v, metric: q.metric, name: q.name }; }); return w; }
     function per14(l) { var a = l.length ? aggregate(l) : null; return a && a.faPer14d; }
@@ -591,10 +591,9 @@
     var r = { regime: regime, n: a.n, caught: a.caught, caughtRate: a.caughtRate, early: a.early, recall: a.recall, recallLo: a.recallLo, maxRecall: a.maxRecall, neverEarly: a.neverEarly,
       p90Reset: a.p90Reset, p10Lead: a.p10Lead, minLead: a.minLead, nJump: j ? j.n : 0, jumpOk: j ? j.early : 0, maxDetect: j ? j.maxDetect : null,
       fa: worst(function (q) { return per14(q.scores); }),
-      over: quiet.reduce(function (t, q) { return t + q.over.filter(Boolean).length; }, 0), // 幾組資料照定義已經是事故。照樣算進 fa；faClean 是拿掉它們之後的數字，只供對照
+      over: quiet.reduce(function (t, q) { return t + q.over.filter(Boolean).length; }, 0), // 幾組資料照定義已經是事故
       faClean: worst(function (q) { return per14(q.scores.filter(function (_, i) { return !q.over[i]; })); }) };
-    r.passFa = r.fa.v <= TARGET.faPer14d;
-    r.fails = [!a.passCaught && 'M0', !r.passFa && 'M2', !a.passReset && 'M3', j && !j.passCatch && 'M4'].filter(Boolean); // 編號和報告一樣。沒有跳高題就不判 M4
+    r.fails = [!a.passCaught && 'M0', !a.passReset && 'M3', j && !j.passCatch && 'M4'].filter(Boolean); // 編號和報告一樣。沒有跳高題就不判 M4；M2 誤報沒有線，不判
     r.pass = !r.fails.length;
     r.notice = a.notice && { n: a.notice.n, early: a.notice.early, rate: a.notice.rate, worst: nt.reduce(function (w, q) { return !w || q.n.per14d > w.v ? { v: q.n.per14d, metric: q.metric, name: q.name } : w; }, null) };
     return r;
@@ -608,11 +607,11 @@
     }
     function mean(get) { return rows.reduce(function (t, r) { return t + get(r); }, 0) / rows.length; }
     var nt = rows.every(function (r) { return r.notice; });
-    return { rows: rows, pass: rows.every(function (r) { return r.pass; }), nPass: rows.filter(function (r) { return r.pass; }).length, passFa: rows.every(function (r) { return r.passFa; }),
-      fails: ['M0', 'M2', 'M3', 'M4'].filter(function (m) { return rows.some(function (r) { return r.fails.indexOf(m) >= 0; }); }),
-      caught: pick(function (r) { return r.caughtRate; }, true), main: pick(function (r) { return r.recall; }, true), fa: pick(function (r) { return r.fa.v; }), reset: pick(function (r) { return r.p90Reset; }),
+    return { rows: rows, pass: rows.every(function (r) { return r.pass; }), nPass: rows.filter(function (r) { return r.pass; }).length,
+      fails: ['M0', 'M3', 'M4'].filter(function (m) { return rows.some(function (r) { return r.fails.indexOf(m) >= 0; }); }),
+      caught: pick(function (r) { return r.caughtRate; }, true), main: pick(function (r) { return r.recall; }, true), faClean: pick(function (r) { return r.faClean.v; }), reset: pick(function (r) { return r.p90Reset; }),
       jump: pick(function (r) { return r.maxDetect; }), lead: pick(function (r) { return r.p10Lead; }, true), minLead: pick(function (r) { return r.minLead; }, true),
-      mean: { recall: mean(function (r) { return r.recall; }), fa: mean(function (r) { return r.fa.v; }), reset: mean(function (r) { return r.p90Reset; }) }, // 參考用，不進結論
+      mean: { recall: mean(function (r) { return r.recall; }), faClean: mean(function (r) { return r.faClean.v; }), reset: mean(function (r) { return r.p90Reset; }) }, // 參考用，不進結論
       notice: nt ? { rate: pick(function (r) { return r.notice.rate; }, true), worst: pick(function (r) { return r.notice.worst.v; }) } : null };
   }
 

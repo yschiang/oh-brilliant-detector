@@ -1,5 +1,5 @@
 /* 由 tools/export_regime_results.js 產生，不要手改。key 是規則、種子、型態清單的指紋；對不起來，頁面就現場算 */
-window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
+window.REGIME_RESULTS = { key: "a7b6203b30598742", data: {
  "counts": {
   "queue_steady": 60,
   "queue_zigzag": 40,
@@ -36,7 +36,6 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Queue",
      "name": "忽上忽下，但有掉回來，刁鑽"
     },
-    "passFa": true,
     "fails": [],
     "pass": true,
     "notice": {
@@ -77,7 +76,6 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Queue",
      "name": "忽上忽下，但有掉回來，刁鑽"
     },
-    "passFa": true,
     "fails": [],
     "pass": true,
     "notice": {
@@ -118,11 +116,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "CPU",
      "name": "流量永久變一階，普通"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": {
      "n": 100,
      "early": 100,
@@ -161,10 +156,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Queue",
      "name": "忽上忽下，但有掉回來，刁鑽"
     },
-    "passFa": false,
     "fails": [
-     "M0",
-     "M2"
+     "M0"
     ],
     "pass": false,
     "notice": {
@@ -205,7 +198,6 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Queue",
      "name": "忽上忽下，但有掉回來，刁鑽"
     },
-    "passFa": true,
     "fails": [],
     "pass": true,
     "notice": {
@@ -246,7 +238,6 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "CPU",
      "name": "流量永久變一階，刁鑽"
     },
-    "passFa": true,
     "fails": [],
     "pass": true,
     "notice": {
@@ -287,10 +278,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "一陣子變慢，自己好，刁鑽"
     },
-    "passFa": false,
     "fails": [
      "M0",
-     "M2",
      "M4"
     ],
     "pass": false,
@@ -334,11 +323,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "一陣子變慢，自己好，普通"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": null
    },
    {
@@ -368,11 +354,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "Latency 慢慢飄（事故題的空檔）"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": null
    },
    {
@@ -402,11 +385,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "一陣子變慢，自己好，普通"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": null
    },
    {
@@ -436,11 +416,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "一陣子變慢，自己好，普通"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": null
    },
    {
@@ -470,11 +447,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "一陣子變慢，自己好，普通"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": null
    },
    {
@@ -504,11 +478,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "Latency",
      "name": "一陣子變慢，自己好，普通"
     },
-    "passFa": false,
-    "fails": [
-     "M2"
-    ],
-    "pass": false,
+    "fails": [],
+    "pass": true,
     "notice": null
    },
    {
@@ -538,10 +509,8 @@ window.REGIME_RESULTS = { key: "194f212981ad9861", data: {
      "metric": "CPU",
      "name": "流量永久變一階，刁鑽"
     },
-    "passFa": false,
     "fails": [
-     "M0",
-     "M2"
+     "M0"
     ],
     "pass": false,
     "notice": null

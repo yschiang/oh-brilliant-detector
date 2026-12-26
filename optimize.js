@@ -19,7 +19,7 @@
 const fs = require('fs'), path = require('path');
 const E = require('./site/engine.js'); require('./site/extra.js'); require('./site/redteam.js');
 const say = require('./tools/rule_text.js');
-const SEARCH_FA = 1; // 這次搜尋是用誤報預算 1 次跑的，結果都已經存檔，所以固定在這裡，不跟 Engine.TARGET.faPer14d 走（現在是 2 次）。要用新預算重搜，改這個數字再全部重跑
+const SEARCH_FA = 1; // 這次搜尋是用誤報預算 1 次跑的，結果都已經存檔，所以固定在這裡，產品現在不判誤報，也不影響這裡。要用新預算重搜，改這個數字再全部重跑
 const RT = E.REDTEAM, T = Object.assign({}, E.TARGET, { faPer14d: SEARCH_FA });
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const FRONTIER = args.includes('--frontier'), QUICK = args.includes('--quick'), PROBE = args.includes('--probe'), TAG = QUICK ? '.quick' : PROBE ? '.probe' : '', OUT = path.join(__dirname, 'optimizer');

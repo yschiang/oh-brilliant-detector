@@ -2,7 +2,7 @@
  *
  * 每個隊員只會一招。每一招有三個兄弟姐妹：好抓、普通、刁鑽。
  *   attack  真的事故。底線是一定要叫到，晚叫也算；分數看有幾次至少早 TARGET.minLead 分鐘叫。
- *   decoy   誘餌。看起來可怕，其實沒事。規則叫了就是誤報。
+ *   decoy   誘餌。看起來可怕，其實沒事。規則叫了就是誤報。誤報只列次數，不擋過關（redteam.js --budget N 才會判）。
  *   normal  完全正常的資料。規則不該叫。
  * 直接跳起來的（jump）使用者馬上有感，沒辦法比使用者早，改看 TARGET.jumpAlertMin 分鐘內有沒有叫。
  * 背景是乾淨的正常資料，一組資料只放一種題目，所以哪一招打穿了哪一條規則，一眼看得出來。
@@ -115,7 +115,7 @@
       plan: function () { /* 什麼都不放 */ } }
   ];
   var LEVEL_NAMES = ['好抓', '普通', '刁鑽'];
-  var GOAL = { quietFaPer14d: E.TARGET.faPer14d }; // 好抓和普通的攻擊：全部要叫到（晚叫也算；直接跳起來的，要在 jumpAlertMin 分鐘內）。提早抓到幾成是分數，不擋過關。誘餌和正常：在誤報預算內
+  var GOAL = { quietFaPer14d: null }; // 好抓和普通的攻擊：全部要叫到（晚叫也算；直接跳起來的，要在 jumpAlertMin 分鐘內）。提早抓到幾成是分數，不擋過關。誘餌和正常：只列誤報幾次，沒有線。給了數字（redteam.js --budget N，optimize.js 對帳用）才照它判
 
   function build(member, lv, seed, only, opt) { // 回傳這一題的資料。完全正常那位一次回傳五種指標；only 指定只要哪一種；opt：資料型態（level、profile、noise），和 E.simulate 一樣，沒給就是原本的樣子
     opt = opt || {};
@@ -129,28 +129,31 @@
 
   /* 同一題讓好幾個防守隊一起考。資料只產生一次，比一隊一隊考快很多。teams = { 隊名: 各指標的規則 }，回傳 { 隊名: 成績 } */
   function fightAll(member, lv, seeds, teams) {
-    var names = Object.keys(teams), scores = {}, out = {};
+    var names = Object.keys(teams), scores = {}, out = {}, sets = []; // sets：每組資料是哪一種模式、照定義是不是已經是事故
     names.forEach(function (t) { scores[t] = []; });
     seeds.forEach(function (seed) {
       build(member, lv, seed).forEach(function (sc) {
+        sets.push({ id: sc.id, over: E.crossed(sc) });
         names.forEach(function (t) { scores[t].push(E.scoreRules(sc, teams[t][sc.id])); });
       });
     });
-    names.forEach(function (t) { out[t] = summarize(member, scores[t], seeds.length); });
+    names.forEach(function (t) { out[t] = summarize(member, scores[t], sets); });
     return out;
   }
-  function summarize(member, scores, nSeeds) {
-    var seeds = { length: nSeeds };
+  function summarize(member, scores, sets) {
     var a = E.aggregate(scores), per = member.home === 'all' ? E.SCENARIOS.length : 1;
-    var fa = a.fa / seeds.length; // 每組 14 天的誤報次數（完全正常那位是五種指標加總）
-    var r = { type: member.type, n: a.n, caught: a.caught, early: a.early, maxEarly: a.maxEarly, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa, notice: a.notice }; // notice：通知層，另外報告，不影響過關
-    r.pass = member.type === 'attack' ? (a.passCaught && (!a.nJump || a.maxDetect <= E.TARGET.jumpAlertMin)) : fa <= GOAL.quietFaPer14d * per;
+    function rate(id) { // 每組 14 天的誤報次數。照定義已經是事故的那幾組不算；不給 id 就是全部（完全正常那位是五種指標加總）
+      var l = scores.filter(function (_, i) { return !sets[i].over && (!id || sets[i].id === id); }); return l.length ? l.reduce(function (t, s) { return t + s.fa; }, 0) / (l.length / (id ? 1 : per)) : 0;
+    }
+    var fa = rate(), faWorst = Math.max.apply(null, sets.map(function (x) { return rate(x.id); })); // faWorst：最差的模式。除了完全正常那位，兩個一樣
+    var r = { type: member.type, n: a.n, caught: a.caught, early: a.early, maxEarly: a.maxEarly, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa, faWorst: faWorst, over: sets.filter(function (x) { return x.over; }).length, notice: a.notice }; // notice：通知層，另外報告，不影響過關
+    r.pass = member.type === 'attack' ? (a.passCaught && (!a.nJump || a.maxDetect <= E.TARGET.jumpAlertMin)) : GOAL.quietFaPer14d === null ? null : fa <= GOAL.quietFaPer14d * per; // null：沒有線，不判
     return r;
   }
 
   /* 一個防守隊的總成績 */
   function teamScore(cells) { // cells[memberId][lv] = fight() 的結果
-    var s = { must: 0, mustCaught: 0, mustEarly: 0, mustMax: 0, attackOk: true, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0, notice: null }; // notice：通知層。攻擊題看提早知道幾次，誘餌和正常題看通知幾次
+    var s = { must: 0, mustCaught: 0, mustEarly: 0, mustMax: 0, attackOk: true, hard: 0, hardEarly: 0, quiet: 0, quietOk: 0, fa: 0, worst: null, over: 0, notice: null }; // worst：誤報最多的一題。 // notice：通知層。攻擊題看提早知道幾次，誘餌和正常題看通知幾次
     MEMBERS.forEach(function (m) {
       for (var lv = 0; lv < 3; lv++) {
         var c = cells[m.id] && cells[m.id][lv]; if (!c) continue;
@@ -160,10 +163,10 @@
           else if (lv < 2) { q.n += c.notice.n; q.early += c.notice.early; }
         }
         if (m.type === 'attack') { if (lv < 2) { s.must += c.n; s.mustCaught += c.caught; s.mustEarly += c.early; s.mustMax += c.maxEarly; if (!c.pass) s.attackOk = false; } else { s.hard += c.n; s.hardEarly += c.early; } }
-        else { s.quiet++; if (c.pass) s.quietOk++; s.fa += c.fa; }
+        else { s.quiet++; if (c.pass) s.quietOk++; s.fa += c.fa; s.over += c.over; if (!s.worst || c.faWorst > s.worst.v) s.worst = { v: c.faWorst, name: m.name }; }
       }
     });
-    s.pass = s.must > 0 && s.attackOk && s.quietOk === s.quiet;
+    s.pass = s.must > 0 && s.attackOk && (GOAL.quietFaPer14d === null || s.quietOk === s.quiet);
     return s;
   }
 

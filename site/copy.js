@@ -8,8 +8,8 @@ window.COPY = {
     if (L) {
       out.push('平常水位調高 15%，等於換到一個比較忙的系統。手訂的線在 latency（回應時間）上就失效了：方案 A 每 14 天亂叫 ' + f(L.by.latency.A) + ' 次，方案 B ' + f(L.by.latency.B) + ' 次，新做法 ' + f(L.by.latency.merged) + ' 次。');
       out.push('所以 Memory、Latency 改成只「跟自己平常比」，不用一個一個訂線。CPU 和 Queue 還有固定的線，換系統要重訂。');
-      var T = window.Engine.TARGET, noisy = window.Engine.SCENARIOS.filter(function (m) { return !L.by[m.id].merged.passFa; }), weak = window.Engine.SCENARIOS.filter(function (m) { return !L.by[m.id].merged.passLead; });
-      if (noisy.length) out.push('新做法在這個條件下，誤報沒過關的有：' + noisy.map(function (m) { return m.short + '每 14 天 ' + f(L.by[m.id].merged) + ' 次'; }).join('，') + '。');
+      var T = window.Engine.TARGET, most = window.Engine.SCENARIOS.reduce(function (w, m) { return L.by[m.id].merged.faPer14d > L.by[w.id].merged.faPer14d ? m : w; }), weak = window.Engine.SCENARIOS.filter(function (m) { return !L.by[m.id].merged.passLead; });
+      if (L.by[most.id].merged.fa) out.push('新做法在這個條件下，誤報最多的是 ' + most.short + '，每 14 天 ' + f(L.by[most.id].merged) + ' 次。');
       if (weak.length) out.push('提早時間也有不如期望的：' + weak.map(function (m) { return m.short + '最慢只早 ' + fmt(L.by[m.id].merged.minLead); }).join('，') + '，期望是 ' + T.minLead + ' 分鐘。');
     }
     if (W) out.push('週末流量變少時，只跟昨天比會出錯：Memory ' + W.by.memory.mergedD1.n + ' 次事故只有 ' + W.by.memory.mergedD1.early + ' 次提早抓到。因為星期一拿星期日當「平常」，整天看起來都偏高。改成昨天、上週、上上週取中間那個，就有 ' + W.by.memory.merged.early + ' 次。');

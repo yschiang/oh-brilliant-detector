@@ -102,7 +102,8 @@
       }
       return ++pos < tasks.length;
     }
-    function label(lost, fa) { return fa > lost ? '過大於功' : lost > 0 ? '有功' : '沒用到'; }
+    function onlyFa(r) { return r.lost === 0 && r.soloN > 0; }
+    function label(r) { return r.lost > 0 ? '有功' : onlyFa(r) ? '只有誤報' : '沒用到'; } // 誤報的成本低、太晚抓的成本高，所以有功就是有功，不拿次數相減
     function result() {
       var every = [], kinds = [];
       E.SCENARIOS.forEach(function (m) {
@@ -112,13 +113,13 @@
           o.lost += r.lost; o.gained += r.gained; o.faN += r.fa; o.soloN += r.solo; o.sets += acc[m.id].sets;
         });
       });
-      every.forEach(function (r) { r.fa = r.faN / r.sets; r.solo = r.soloN / r.sets; r.tag = r.notify ? '沒有預算，不判' : label(r.lost, r.soloN); r.bad = !r.notify && r.soloN > r.lost; });
+      every.forEach(function (r) { r.fa = r.faN / r.sets; r.solo = r.soloN / r.sets; r.tag = r.notify ? '只通知，不判' : label(r); r.bad = !r.notify && onlyFa(r); });
       var rows = every.filter(function (r) { return !r.notify; }), notices = every.filter(function (r) { return r.notify; }); // M6、M7 和「按種類看」只算叫人的
       KINDS.forEach(function (k) {
         var mine = rows.filter(function (r) { return r.kind === k; }); if (!mine.length) return;
         function add(f) { return mine.reduce(function (s, r) { return s + r[f]; }, 0); }
         var o = { kind: k, used: mine.length, lost: add('lost'), faN: add('faN'), soloN: add('soloN'), sets: add('sets') };
-        o.fa = o.faN / o.sets; o.solo = o.soloN / o.sets; o.tag = label(o.lost, o.soloN); o.bad = o.soloN > o.lost; kinds.push(o);
+        o.fa = o.faN / o.sets; o.solo = o.soloN / o.sets; o.tag = label(o); o.bad = onlyFa(o); kinds.push(o);
       });
       return { rows: rows, notices: notices, kinds: kinds, sum: sum, share: { fa: share.fa / share.sets, own: share.ownFa / share.sets }, ex: ex.map(function (e) { return { hold: e.hold, fa: e.fa / e.sets, n: e.n, early: e.early }; }) };
     }

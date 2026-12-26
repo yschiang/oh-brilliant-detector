@@ -41,10 +41,10 @@ function grid(t, method) {
 const fixedGrid = t => ({ dims: FIXED, cands: FIXED.share.flatMap((s, i) => FIXED.forMin.map((f, j) => { const rule = { method: 'static', params: { thr: +(NET(t.metric).params.thr * s / 100).toFixed(2), forMin: f } }; return { coord: [i, j], with: '', rule, rules: [rule] }; })) });
 
 /* ---------- 一列成績之外，多幾個參考數字 ---------- */
-const passClean = r => r.fails.every(f => f === 'M2') && r.faClean.v <= T.faPer14d; // 拿掉「其實是事故的誘餌」之後合不合格
+const passClean = r => r.fails.every(f => f === 'M2') && r.faClean.v <= S.FA_BUDGET; // 拿掉「其實是事故的誘餌」之後合不合格
 function noticeClean(ds, scores) { const g = {}; ds.forEach((d, i) => { if (d.quiet && !d.over) { const k = d.metric + d.quiet, o = g[k] = g[k] || [0, 0]; o[0] += scores[i].notice.fa; o[1] += scores[i].notice.days; } }); return Math.max(...Object.values(g).map(o => o[0] / o[1] * 14)); }
 function noticeMean(ds, scores) { let f = 0, d = 0; ds.forEach((x, i) => { if (x.quiet) { f += scores[i].notice.fa; d += scores[i].notice.days; } }); return f / d * 14; }
-function sum(rows) { const o = E.overall(rows), s = { nPass: o.nPass, nPassClean: rows.filter(passClean).length, passed: rows.filter(r => r.pass).map(r => r.regime.id), early: Math.min(...rows.map(r => r.early)), n: rows[0].n, caught: Math.min(...rows.map(r => r.caught)), lead: o.lead.v, fa: o.fa.v, faClean: Math.max(...rows.map(r => r.faClean.v)), sumEarly: rows.reduce((t, r) => t + r.early, 0) };
+function sum(rows) { const o = E.overall(rows), s = { nPass: o.nPass, nPassClean: rows.filter(passClean).length, passed: rows.filter(r => r.pass).map(r => r.regime.id), early: Math.min(...rows.map(r => r.early)), n: rows[0].n, caught: Math.min(...rows.map(r => r.caught)), lead: o.lead.v, fa: Math.max(...rows.map(r => r.fa.v)), faClean: Math.max(...rows.map(r => r.faClean.v)), sumEarly: rows.reduce((t, r) => t + r.early, 0) };
   if (o.notice) Object.assign(s, { nEarly: Math.min(...rows.map(r => r.notice.early)), nNotice: rows[0].notice.n, note: o.notice.worst.v, noteMean: rows.reduce((t, r) => t + r.noticeMean, 0) / rows.length }); return s; }
 
 /* ---------- 排名：跑之前就訂好 ----------
@@ -162,9 +162,9 @@ function check() {
   const out = {}, eq = (k, a, b, fired) => { const c = out[k] = out[k] || { comparisons: 0, mismatched: 0 }; c.comparisons++; if (fired !== undefined) c.fired = (c.fired || 0) + (fired ? 1 : 0); if (a !== b) { c.mismatched++; if (c.mismatched < 4) console.log('  不一樣：', k, String(a).slice(0, 200), String(b).slice(0, 200)); } }, A = S.SETS.acceptance;
   // 1、2：跟 judge.js 印出來的字比，也跟 regimeJob 的整列比
   const mine = fullRows({ 'merged.json': merged, 'baseline-static.json': baseline }, A.seeds, A.rt), J = { 'merged.json': merged, 'baseline-static.json': baseline }, rowsOut = [];
-  Object.keys(J).forEach(f => { const txt = execFileSync('node', ['judge.js', 'rules/' + f, '--regimes', '--seeds', '101-120', '--rt-seeds', '301-308'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  Object.keys(J).forEach(f => { const txt = execFileSync('node', ['judge.js', 'rules/' + f, '--regimes', '--fa-all', '--seeds', '101-120', '--rt-seeds', '301-308'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
     RG.forEach((g, i) => { const line = txt.find(l => l.includes(`'${g.name}'`)).split('│').map(x => x.trim().replace(/'/g, '')), r = mine[f][i], me = [`${r.caught}/${r.n}`, `${r.early}/${r.n}`, r.fa.v.toFixed(2)], jd = [line[3], line[4].split('（')[0], line[5]]; rowsOut.push({ rules: f, regime: g.id, mine: me, judge: jd }); ['有叫到', '提早抓到', '誤報'].forEach((n, k) => eq('1 跟 judge.js --regimes 印的一樣：' + n, me[k], jd[k])); });
-    const job = E.REDTEAM.regimeJob({ t: J[f] }, A.seeds, A.rt); while (job.step()); RG.forEach((g, i) => eq('2 跟 regimeJob 的整列一樣（解除、跳高、通知、拿掉誘餌都比）', JSON.stringify(mine[f][i], inf), JSON.stringify(job.rows.t[i], inf))); });
+    const job = E.REDTEAM.regimeJob({ t: J[f] }, A.seeds, A.rt); while (job.step()); RG.forEach((g, i) => eq('2 跟 regimeJob 的整列一樣（解除、跳高、通知、拿掉誘餌都比）', JSON.stringify(mine[f][i], inf), JSON.stringify(S.gate(job.rows.t[i]), inf))); });
   // 3–6：抽樣
   const R = E.util.mk(20261226), any = a => a[R.int(0, a.length - 1)], slim = z => JSON.stringify([z.n, z.early, z.miss, z.late, z.fa, z.days, z.incidents.map(i => [i.kind, i.caught, i.lead, i.detect, i.early, i.runway, i.reset])]), str = f => Buffer.from(f).toString('latin1');
   Object.keys(TASKS).forEach(name => { const t = TASKS[name], g = grid(t, 'sigma').cands, h = grid(t, 'ratio').cands; RG.forEach(regime => { const ds = S.buildSet(t.metric, [1, 2], [401], regime);
