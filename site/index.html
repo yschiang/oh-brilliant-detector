@@ -98,13 +98,14 @@
     <div class="inp-h">
       <h2 class="k">輸入：人只給三樣</h2>
       <p>程式算不出來的才由人給，其他都從數據算。</p>
+      <p class="inp-s"><b class="yet-t">還沒做</b>這是「<a href="#try">試：回測</a>」要用的輸入。現在的網站只有模擬資料。</p>
       <p class="muted">適用：會隨時間變化的數字，例如 CPU、Memory、Queue、Latency、交易量。已經考過的是 Queue、Memory、CPU、Latency。</p>
     </div>
     <div class="card">
       <table class="ut inp-t" aria-label="必填的三樣輸入">
         <thead><tr><th scope="col">輸入</th><th scope="col">為什麼要人給</th></tr></thead>
         <tbody>
-        <tr><th scope="row"><span class="gt">必填</span>數據<small>一個指標 14 天以上，最好 28 天（前 14 天當基準，後 14 天打分數）。</small></th><td>一切的來源。</td></tr>
+        <tr><th scope="row"><span class="gt">必填</span>數據<small>一個指標至少 4 週。第 1、2 週當「平常」，第 3 週調規則，第 4 週只驗不調。</small></th><td>一切的來源。14 天不夠：「平常」要看兩週前。</td></tr>
         <tr><th scope="row"><span class="gt">必填</span>壞的方向<small>太高、太低，或兩邊都算。</small></th><td>CPU 高才壞，交易量低才壞。程式猜不出來。</td></tr>
         <tr><th scope="row"><span class="gt">必填</span>OOS（出事線）<small>到多少算真的出事。這個網站叫它「極限」。</small></th><td>沒有它，就不能定義事故，也不能打分數。</td></tr>
         </tbody>
@@ -121,8 +122,7 @@
     </div>
     <div class="inp-n">
       <p><b>程式自己算：</b>平常的水位、每天和每週的起伏、噪音大小、規則的時間窗和倍數、多久沒聲音要叫。累計值（只會往上加的數字，例如交易總數）會先換成每分鐘幾筆。</p>
-      <p><b>和 SPC 同一個想法：</b>OOS 是規格，由人訂；OOC 是管制界限，由數據算。</p>
-      <p class="inp-s"><b class="yet-t">還沒做</b>這是「<a href="#try">試：回測</a>」要用的輸入。現在的網站只有模擬資料。</p>
+      <p><b>和 SPC 同一個想法：</b>OOS 是規格，由人訂；OOC 是管制界限，以後由數據算。</p>
     </div>
   </section>
   <details class="card more refs" id="refs"><summary>作法的依據：6 篇學術文獻、2 份業界文件</summary>
