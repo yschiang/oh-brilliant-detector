@@ -1,0 +1,2910 @@
+{
+ "rule": "計時 mix k1.5 下限30",
+ "limits": {
+  "ok": 0.1,
+  "no": 0.5,
+  "zero": 0.8
+ },
+ "signals": {
+  "交易量：每天差不多": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.0031746031746031746,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.00248015873015873,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.002728174603174603,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.003472222222222222,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.003968253968253968,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.0028273809523809523,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.003621031746031746,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.0035714285714285713,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    }
+   ],
+   "zeroShare": {
+    "min": 0.00248015873015873,
+    "med": 0.003472222222222222,
+    "max": 0.003968253968253968,
+    "mean": 0.0032304067460317463
+   },
+   "longest": {
+    "min": 1,
+    "med": 2,
+    "max": 2,
+    "mean": 1.5
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：每天差不多＋每週維修": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.015277777777777777,
+     "longest": 124,
+     "medD": 30,
+     "maxD": 186,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.014186507936507936,
+     "longest": 119,
+     "medD": 30,
+     "maxD": 179,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.014732142857142857,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.01572420634920635,
+     "longest": 124,
+     "medD": 30,
+     "maxD": 186,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.015575396825396826,
+     "longest": 118,
+     "medD": 30,
+     "maxD": 177,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.014732142857142857,
+     "longest": 121,
+     "medD": 30,
+     "maxD": 182,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.925,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.015773809523809523,
+     "longest": 123,
+     "medD": 30,
+     "maxD": 185,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.015426587301587302,
+     "longest": 121,
+     "medD": 30,
+     "maxD": 182,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    }
+   ],
+   "zeroShare": {
+    "min": 0.014186507936507936,
+    "med": 0.015426587301587302,
+    "max": 0.015773809523809523,
+    "mean": 0.015178571428571428
+   },
+   "longest": {
+    "min": 118,
+    "med": 123,
+    "max": 125,
+    "mean": 121.875
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0.02976190476190476,
+    "med": 0.02976190476190476,
+    "max": 0.02976190476190476,
+    "mean": 0.029761904761904764
+   },
+   "hit": {
+    "min": 0.925,
+    "med": 1,
+    "max": 1,
+    "mean": 0.9812500000000001
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 2,
+    "med": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：24 小時都在跑": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.00014880952380952382,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.0000992063492063492,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0,
+     "longest": 0,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.0000992063492063492,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.00014880952380952382,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.000248015873015873,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.000248015873015873,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.00014880952380952382,
+     "longest": 1,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    }
+   ],
+   "zeroShare": {
+    "min": 0,
+    "med": 0.00014880952380952382,
+    "max": 0.000248015873015873,
+    "mean": 0.00014260912698412697
+   },
+   "longest": {
+    "min": 0,
+    "med": 1,
+    "max": 1,
+    "mean": 0.875
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：24 小時都在跑＋每週維修": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.012053571428571429,
+     "longest": 121,
+     "medD": 30,
+     "maxD": 182,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.011904761904761904,
+     "longest": 122,
+     "medD": 30,
+     "maxD": 183,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.011607142857142858,
+     "longest": 117,
+     "medD": 30,
+     "maxD": 176,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.012053571428571429,
+     "longest": 121,
+     "medD": 30,
+     "maxD": 182,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.011954365079365079,
+     "longest": 120,
+     "medD": 30,
+     "maxD": 180,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.012103174603174604,
+     "longest": 123,
+     "medD": 30,
+     "maxD": 185,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.9,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.01259920634920635,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.011805555555555555,
+     "longest": 120,
+     "medD": 30,
+     "maxD": 180,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    }
+   ],
+   "zeroShare": {
+    "min": 0.011607142857142858,
+    "med": 0.012053571428571429,
+    "max": 0.01259920634920635,
+    "mean": 0.01201016865079365
+   },
+   "longest": {
+    "min": 117,
+    "med": 121,
+    "max": 125,
+    "mean": 121.125
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0.02976190476190476,
+    "med": 0.02976190476190476,
+    "max": 0.02976190476190476,
+    "mean": 0.029761904761904764
+   },
+   "hit": {
+    "min": 0.9,
+    "med": 1,
+    "max": 1,
+    "mean": 0.9781250000000001
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 2,
+    "med": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：週末七成": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.006845238095238095,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.007242063492063492,
+     "longest": 3,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.006349206349206349,
+     "longest": 3,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.005654761904761905,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.006001984126984127,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.006994047619047619,
+     "longest": 4,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.006795634920634921,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.005902777777777778,
+     "longest": 3,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    }
+   ],
+   "zeroShare": {
+    "min": 0.005654761904761905,
+    "med": 0.006795634920634921,
+    "max": 0.007242063492063492,
+    "mean": 0.006473214285714286
+   },
+   "longest": {
+    "min": 2,
+    "med": 3,
+    "max": 4,
+    "mean": 2.625
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：週末七成＋每週維修": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.01875,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.0185515873015873,
+     "longest": 116,
+     "medD": 30,
+     "maxD": 174,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.01800595238095238,
+     "longest": 119,
+     "medD": 30,
+     "maxD": 179,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.01721230158730159,
+     "longest": 121,
+     "medD": 30,
+     "maxD": 182,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.01755952380952381,
+     "longest": 119,
+     "medD": 30,
+     "maxD": 179,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.01875,
+     "longest": 121,
+     "medD": 30,
+     "maxD": 182,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.9,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.01840277777777778,
+     "longest": 119,
+     "medD": 30,
+     "maxD": 179,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.018253968253968255,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 2
+    }
+   ],
+   "zeroShare": {
+    "min": 0.01721230158730159,
+    "med": 0.01840277777777778,
+    "max": 0.01875,
+    "mean": 0.018185763888888887
+   },
+   "longest": {
+    "min": 116,
+    "med": 121,
+    "max": 125,
+    "mean": 120.625
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0.02976190476190476,
+    "med": 0.02976190476190476,
+    "max": 0.02976190476190476,
+    "mean": 0.029761904761904764
+   },
+   "hit": {
+    "min": 0.9,
+    "med": 1,
+    "max": 1,
+    "mean": 0.9781250000000001
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 2,
+    "med": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：半夜幾乎沒量": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.2228670634920635,
+     "longest": 30,
+     "medD": 30,
+     "maxD": 45,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 61
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.2311011904761905,
+     "longest": 40,
+     "medD": 30,
+     "maxD": 60,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 62
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.22862103174603174,
+     "longest": 40,
+     "medD": 30,
+     "maxD": 60,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 66
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.22569444444444445,
+     "longest": 35,
+     "medD": 30,
+     "maxD": 53,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 63
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.2275297619047619,
+     "longest": 37,
+     "medD": 30,
+     "maxD": 56,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 52
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.2265873015873016,
+     "longest": 33,
+     "medD": 30,
+     "maxD": 50,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 2,
+     "naiveFa": 60
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.223859126984127,
+     "longest": 52,
+     "medD": 30,
+     "maxD": 78,
+     "blind": 0.023809523809523808,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 65
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.22743055555555555,
+     "longest": 36,
+     "medD": 30,
+     "maxD": 54,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 64
+    }
+   ],
+   "zeroShare": {
+    "min": 0.2228670634920635,
+    "med": 0.22743055555555555,
+    "max": 0.2311011904761905,
+    "mean": 0.22671130952380955
+   },
+   "longest": {
+    "min": 30,
+    "med": 37,
+    "max": 52,
+    "mean": 37.875
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0.023809523809523808,
+    "mean": 0.002976190476190476
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 1,
+    "max": 2,
+    "mean": 0.625
+   },
+   "naiveFa": {
+    "min": 52,
+    "med": 63,
+    "max": 66,
+    "mean": 61.625
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：半夜幾乎沒量＋每週維修": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.23472222222222222,
+     "longest": 123,
+     "medD": 30,
+     "maxD": 185,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 63
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.24206349206349206,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.03571428571428571,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 63
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.240625,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 68
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.23740079365079364,
+     "longest": 124,
+     "medD": 30,
+     "maxD": 186,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 65
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.23913690476190477,
+     "longest": 118,
+     "medD": 30,
+     "maxD": 177,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 54
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.23720238095238094,
+     "longest": 128,
+     "medD": 30,
+     "maxD": 192,
+     "blind": 0.03571428571428571,
+     "verdict": "適合",
+     "hit": 0.9,
+     "fa": 2,
+     "naiveFa": 60
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.23581349206349206,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.05357142857142857,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 67
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.23883928571428573,
+     "longest": 115,
+     "medD": 30,
+     "maxD": 173,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 66
+    }
+   ],
+   "zeroShare": {
+    "min": 0.23472222222222222,
+    "med": 0.23883928571428573,
+    "max": 0.24206349206349206,
+    "mean": 0.2382254464285714
+   },
+   "longest": {
+    "min": 115,
+    "med": 125,
+    "max": 128,
+    "mean": 122.875
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0.02976190476190476,
+    "med": 0.02976190476190476,
+    "max": 0.05357142857142857,
+    "mean": 0.03422619047619047
+   },
+   "hit": {
+    "min": 0.9,
+    "med": 1,
+    "max": 1,
+    "mean": 0.9781250000000001
+   },
+   "fa": {
+    "min": 0,
+    "med": 1,
+    "max": 2,
+    "mean": 0.625
+   },
+   "naiveFa": {
+    "min": 54,
+    "med": 65,
+    "max": 68,
+    "mean": 63.25
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：一批一批來": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.2226686507936508,
+     "longest": 30,
+     "medD": 30,
+     "maxD": 45,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 100
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.23635912698412698,
+     "longest": 33,
+     "medD": 30,
+     "maxD": 50,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 90
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.22331349206349208,
+     "longest": 25,
+     "medD": 30,
+     "maxD": 38,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 96
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.21736111111111112,
+     "longest": 27,
+     "medD": 30,
+     "maxD": 41,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 90
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.22331349206349208,
+     "longest": 36,
+     "medD": 30,
+     "maxD": 54,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 2,
+     "naiveFa": 106
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.2210813492063492,
+     "longest": 38,
+     "medD": 30,
+     "maxD": 57,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 98
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.22162698412698412,
+     "longest": 32,
+     "medD": 30,
+     "maxD": 48,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 96
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.22931547619047618,
+     "longest": 36,
+     "medD": 30,
+     "maxD": 54,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 103
+    }
+   ],
+   "zeroShare": {
+    "min": 0.21736111111111112,
+    "med": 0.22331349206349208,
+    "max": 0.23635912698412698,
+    "mean": 0.22437996031746033
+   },
+   "longest": {
+    "min": 25,
+    "med": 33,
+    "max": 38,
+    "mean": 32.125
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 2,
+    "mean": 0.5
+   },
+   "naiveFa": {
+    "min": 90,
+    "med": 98,
+    "max": 106,
+    "mean": 97.375
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "交易量：一批一批來＋每週維修": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.23234126984126985,
+     "longest": 126,
+     "medD": 30,
+     "maxD": 189,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 99
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.2454861111111111,
+     "longest": 130,
+     "medD": 30,
+     "maxD": 195,
+     "blind": 0.03571428571428571,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 1,
+     "naiveFa": 90
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.23298611111111112,
+     "longest": 124,
+     "medD": 30,
+     "maxD": 186,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 97
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.22609126984126984,
+     "longest": 123,
+     "medD": 30,
+     "maxD": 185,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.975,
+     "fa": 1,
+     "naiveFa": 90
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.23273809523809524,
+     "longest": 116,
+     "medD": 30,
+     "maxD": 174,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 2,
+     "naiveFa": 107
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.22941468253968253,
+     "longest": 122,
+     "medD": 30,
+     "maxD": 183,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 0.925,
+     "fa": 0,
+     "naiveFa": 97
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.23000992063492062,
+     "longest": 125,
+     "medD": 30,
+     "maxD": 188,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 94
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.23893849206349208,
+     "longest": 124,
+     "medD": 30,
+     "maxD": 186,
+     "blind": 0.02976190476190476,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 103
+    }
+   ],
+   "zeroShare": {
+    "min": 0.22609126984126984,
+    "med": 0.23273809523809524,
+    "max": 0.2454861111111111,
+    "mean": 0.23350074404761906
+   },
+   "longest": {
+    "min": 116,
+    "med": 124,
+    "max": 130,
+    "mean": 123.75
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0.02976190476190476,
+    "med": 0.02976190476190476,
+    "max": 0.03571428571428571,
+    "mean": 0.030505952380952384
+   },
+   "hit": {
+    "min": 0.925,
+    "med": 1,
+    "max": 1,
+    "mean": 0.9812500000000001
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 2,
+    "mean": 0.5
+   },
+   "naiveFa": {
+    "min": 90,
+    "med": 97,
+    "max": 107,
+    "mean": 97.125
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "Queue 數量：平常是 0": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.9761904761904762,
+     "longest": 1142,
+     "medD": 1332,
+     "maxD": 1713,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.9771329365079365,
+     "longest": 1536,
+     "medD": 1211,
+     "maxD": 2304,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 1
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.9731646825396826,
+     "longest": 1738,
+     "medD": 1163,
+     "maxD": 2607,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 1,
+     "naiveFa": 1
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.9742559523809524,
+     "longest": 1184,
+     "medD": 1179,
+     "maxD": 1776,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 1
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.9741071428571428,
+     "longest": 1523,
+     "medD": 995,
+     "maxD": 2285,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 3
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.9797619047619047,
+     "longest": 1522,
+     "medD": 1161,
+     "maxD": 2283,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 1,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.9677579365079365,
+     "longest": 809,
+     "medD": 974,
+     "maxD": 1214,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 3,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.969047619047619,
+     "longest": 973,
+     "medD": 1142,
+     "maxD": 1460,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 1
+    }
+   ],
+   "zeroShare": {
+    "min": 0.9677579365079365,
+    "med": 0.9742559523809524,
+    "max": 0.9797619047619047,
+    "mean": 0.9739273313492064
+   },
+   "longest": {
+    "min": 809,
+    "med": 1522,
+    "max": 1738,
+    "mean": 1303.375
+   },
+   "medD": {
+    "min": 974,
+    "med": 1163,
+    "max": 1332,
+    "mean": 1144.625
+   },
+   "blind": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "hit": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 3,
+    "mean": 0.625
+   },
+   "naiveFa": {
+    "min": 1,
+    "med": 2,
+    "max": 3,
+    "mean": 1.625
+   },
+   "verdicts": {
+    "不適合": 8
+   }
+  },
+  "Queue 數量：平常有 4 筆在排": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.019246031746031747,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.01800595238095238,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.018253968253968255,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.018055555555555554,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.019791666666666666,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.01904761904761905,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.018452380952380953,
+     "longest": 2,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.018948412698412697,
+     "longest": 3,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    }
+   ],
+   "zeroShare": {
+    "min": 0.01800595238095238,
+    "med": 0.018948412698412697,
+    "max": 0.019791666666666666,
+    "mean": 0.01872519841269841
+   },
+   "longest": {
+    "min": 2,
+    "med": 2,
+    "max": 3,
+    "mean": 2.125
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "穩定少量：平均 每分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.3678075396825397,
+     "longest": 9,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.36433531746031744,
+     "longest": 9,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.3719246031746032,
+     "longest": 8,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.37217261904761906,
+     "longest": 8,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.36701388888888886,
+     "longest": 11,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.36220238095238094,
+     "longest": 8,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.36661706349206347,
+     "longest": 10,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 0
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.3720734126984127,
+     "longest": 8,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 1
+    }
+   ],
+   "zeroShare": {
+    "min": 0.36220238095238094,
+    "med": 0.3678075396825397,
+    "max": 0.37217261904761906,
+    "mean": 0.3680183531746032
+   },
+   "longest": {
+    "min": 8,
+    "med": 9,
+    "max": 11,
+    "mean": 8.875
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 0,
+    "med": 0,
+    "max": 1,
+    "mean": 0.125
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "穩定少量：平均 2 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.6037202380952381,
+     "longest": 18,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 29
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.6114087301587302,
+     "longest": 17,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 30
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.6060515873015873,
+     "longest": 23,
+     "medD": 30,
+     "maxD": 35,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 27
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.6079365079365079,
+     "longest": 19,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 36
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.6032242063492064,
+     "longest": 19,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 34
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.6035714285714285,
+     "longest": 18,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 22
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.6049603174603174,
+     "longest": 19,
+     "medD": 30,
+     "maxD": 30,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 26
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.6046626984126984,
+     "longest": 23,
+     "medD": 30,
+     "maxD": 35,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 36
+    }
+   ],
+   "zeroShare": {
+    "min": 0.6032242063492064,
+    "med": 0.6049603174603174,
+    "max": 0.6114087301587302,
+    "mean": 0.6056919642857144
+   },
+   "longest": {
+    "min": 17,
+    "med": 19,
+    "max": 23,
+    "mean": 19.5
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "naiveFa": {
+    "min": 22,
+    "med": 30,
+    "max": 36,
+    "mean": 30
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "穩定少量：平均 3.3 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.7358134920634921,
+     "longest": 36,
+     "medD": 30,
+     "maxD": 54,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 171
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.7381944444444445,
+     "longest": 33,
+     "medD": 30,
+     "maxD": 50,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 155
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.744890873015873,
+     "longest": 31,
+     "medD": 30,
+     "maxD": 47,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 158
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.7373015873015873,
+     "longest": 25,
+     "medD": 30,
+     "maxD": 38,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 153
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.7389880952380953,
+     "longest": 25,
+     "medD": 30,
+     "maxD": 38,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 166
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.7385912698412699,
+     "longest": 28,
+     "medD": 30,
+     "maxD": 42,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 140
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.7439980158730158,
+     "longest": 28,
+     "medD": 30,
+     "maxD": 42,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 167
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.7371031746031746,
+     "longest": 27,
+     "medD": 30,
+     "maxD": 41,
+     "blind": 0,
+     "verdict": "適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 160
+    }
+   ],
+   "zeroShare": {
+    "min": 0.7358134920634921,
+    "med": 0.7385912698412699,
+    "max": 0.744890873015873,
+    "mean": 0.7393601190476191
+   },
+   "longest": {
+    "min": 25,
+    "med": 28,
+    "max": 36,
+    "mean": 29.125
+   },
+   "medD": {
+    "min": 30,
+    "med": 30,
+    "max": 30,
+    "mean": 30
+   },
+   "blind": {
+    "min": 0,
+    "med": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "hit": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "fa": {
+    "min": 0,
+    "med": 1,
+    "max": 1,
+    "mean": 0.625
+   },
+   "naiveFa": {
+    "min": 140,
+    "med": 160,
+    "max": 171,
+    "mean": 158.75
+   },
+   "verdicts": {
+    "適合": 8
+   }
+  },
+  "穩定少量：平均 5 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.8161210317460318,
+     "longest": 42,
+     "medD": 38,
+     "maxD": 63,
+     "blind": 0.023809523809523808,
+     "verdict": "不適合",
+     "hit": 0.95,
+     "fa": 1,
+     "naiveFa": 215
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.8183531746031746,
+     "longest": 43,
+     "medD": 44,
+     "maxD": 65,
+     "blind": 0.023809523809523808,
+     "verdict": "不適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 221
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.8143353174603175,
+     "longest": 46,
+     "medD": 41,
+     "maxD": 69,
+     "blind": 0.023809523809523808,
+     "verdict": "不適合",
+     "hit": 1,
+     "fa": 3,
+     "naiveFa": 215
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.8231150793650793,
+     "longest": 41,
+     "medD": 42,
+     "maxD": 62,
+     "blind": 0.023809523809523808,
+     "verdict": "不適合",
+     "hit": 0.975,
+     "fa": 1,
+     "naiveFa": 220
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.8204365079365079,
+     "longest": 61,
+     "medD": 42,
+     "maxD": 92,
+     "blind": 0.047619047619047616,
+     "verdict": "不適合",
+     "hit": 0.95,
+     "fa": 1,
+     "naiveFa": 226
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.8158730158730159,
+     "longest": 45,
+     "medD": 39,
+     "maxD": 68,
+     "blind": 0.017857142857142856,
+     "verdict": "不適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 209
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.8187003968253969,
+     "longest": 41,
+     "medD": 38,
+     "maxD": 62,
+     "blind": 0.023809523809523808,
+     "verdict": "不適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 217
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.8199900793650794,
+     "longest": 41,
+     "medD": 42,
+     "maxD": 62,
+     "blind": 0.023809523809523808,
+     "verdict": "不適合",
+     "hit": 1,
+     "fa": 0,
+     "naiveFa": 217
+    }
+   ],
+   "zeroShare": {
+    "min": 0.8143353174603175,
+    "med": 0.8187003968253969,
+    "max": 0.8231150793650793,
+    "mean": 0.8183655753968255
+   },
+   "longest": {
+    "min": 41,
+    "med": 43,
+    "max": 61,
+    "mean": 45
+   },
+   "medD": {
+    "min": 38,
+    "med": 42,
+    "max": 44,
+    "mean": 40.75
+   },
+   "blind": {
+    "min": 0.017857142857142856,
+    "med": 0.023809523809523808,
+    "max": 0.047619047619047616,
+    "mean": 0.026041666666666664
+   },
+   "hit": {
+    "min": 0.95,
+    "med": 0.975,
+    "max": 1,
+    "mean": 0.9781249999999999
+   },
+   "fa": {
+    "min": 0,
+    "med": 1,
+    "max": 3,
+    "mean": 0.875
+   },
+   "naiveFa": {
+    "min": 209,
+    "med": 217,
+    "max": 226,
+    "mean": 217.5
+   },
+   "verdicts": {
+    "不適合": 8
+   }
+  },
+  "穩定少量：平均 6.7 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.8610119047619048,
+     "longest": 41,
+     "medD": 51,
+     "maxD": 62,
+     "blind": 0.017857142857142856,
+     "verdict": "不適合",
+     "hit": 1,
+     "fa": 1,
+     "naiveFa": 191
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.8638888888888889,
+     "longest": 60,
+     "medD": 53,
+     "maxD": 90,
+     "blind": 0.17857142857142858,
+     "verdict": "不適合",
+     "hit": 0.875,
+     "fa": 0,
+     "naiveFa": 209
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.8672123015873016,
+     "longest": 48,
+     "medD": 51,
+     "maxD": 72,
+     "blind": 0.16666666666666666,
+     "verdict": "不適合",
+     "hit": 0.825,
+     "fa": 4,
+     "naiveFa": 199
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.8583333333333333,
+     "longest": 57,
+     "medD": 50,
+     "maxD": 86,
+     "blind": 0.06547619047619048,
+     "verdict": "不適合",
+     "hit": 0.925,
+     "fa": 2,
+     "naiveFa": 195
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.8584325396825396,
+     "longest": 51,
+     "medD": 51,
+     "maxD": 77,
+     "blind": 0.047619047619047616,
+     "verdict": "不適合",
+     "hit": 0.975,
+     "fa": 0,
+     "naiveFa": 199
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.856845238095238,
+     "longest": 86,
+     "medD": 54,
+     "maxD": 129,
+     "blind": 0.2857142857142857,
+     "verdict": "不適合",
+     "hit": 0.925,
+     "fa": 2,
+     "naiveFa": 185
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.8621527777777778,
+     "longest": 59,
+     "medD": 53,
+     "maxD": 89,
+     "blind": 0.19047619047619047,
+     "verdict": "不適合",
+     "hit": 0.925,
+     "fa": 2,
+     "naiveFa": 200
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.8606150793650794,
+     "longest": 57,
+     "medD": 53,
+     "maxD": 86,
+     "blind": 0.11904761904761904,
+     "verdict": "不適合",
+     "hit": 0.95,
+     "fa": 1,
+     "naiveFa": 192
+    }
+   ],
+   "zeroShare": {
+    "min": 0.856845238095238,
+    "med": 0.8610119047619048,
+    "max": 0.8672123015873016,
+    "mean": 0.861061507936508
+   },
+   "longest": {
+    "min": 41,
+    "med": 57,
+    "max": 86,
+    "mean": 57.375
+   },
+   "medD": {
+    "min": 50,
+    "med": 53,
+    "max": 54,
+    "mean": 52
+   },
+   "blind": {
+    "min": 0.017857142857142856,
+    "med": 0.16666666666666666,
+    "max": 0.2857142857142857,
+    "mean": 0.13392857142857142
+   },
+   "hit": {
+    "min": 0.825,
+    "med": 0.925,
+    "max": 1,
+    "mean": 0.9249999999999999
+   },
+   "fa": {
+    "min": 0,
+    "med": 2,
+    "max": 4,
+    "mean": 1.5
+   },
+   "naiveFa": {
+    "min": 185,
+    "med": 199,
+    "max": 209,
+    "mean": 196.25
+   },
+   "verdicts": {
+    "不適合": 8
+   }
+  },
+  "穩定少量：平均 10 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.9045138888888888,
+     "longest": 71,
+     "medD": 72,
+     "maxD": 107,
+     "blind": 0.9404761904761905,
+     "verdict": "不適合",
+     "hit": 0.425,
+     "fa": 0,
+     "naiveFa": 103
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.9055059523809523,
+     "longest": 77,
+     "medD": 69,
+     "maxD": 116,
+     "blind": 0.8690476190476191,
+     "verdict": "不適合",
+     "hit": 0.575,
+     "fa": 1,
+     "naiveFa": 115
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.9102678571428572,
+     "longest": 93,
+     "medD": 75,
+     "maxD": 140,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.225,
+     "fa": 0,
+     "naiveFa": 104
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.9010912698412699,
+     "longest": 67,
+     "medD": 75,
+     "maxD": 101,
+     "blind": 0.9107142857142857,
+     "verdict": "不適合",
+     "hit": 0.45,
+     "fa": 2,
+     "naiveFa": 107
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.9048115079365079,
+     "longest": 69,
+     "medD": 72,
+     "maxD": 104,
+     "blind": 0.9047619047619048,
+     "verdict": "不適合",
+     "hit": 0.375,
+     "fa": 1,
+     "naiveFa": 114
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.9043650793650794,
+     "longest": 76,
+     "medD": 68,
+     "maxD": 114,
+     "blind": 0.8630952380952381,
+     "verdict": "不適合",
+     "hit": 0.425,
+     "fa": 3,
+     "naiveFa": 107
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.9070436507936508,
+     "longest": 83,
+     "medD": 83,
+     "maxD": 125,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.075,
+     "fa": 2,
+     "naiveFa": 118
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.9047123015873015,
+     "longest": 71,
+     "medD": 68,
+     "maxD": 107,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.45,
+     "fa": 2,
+     "naiveFa": 122
+    }
+   ],
+   "zeroShare": {
+    "min": 0.9010912698412699,
+    "med": 0.9048115079365079,
+    "max": 0.9102678571428572,
+    "mean": 0.9052889384920635
+   },
+   "longest": {
+    "min": 67,
+    "med": 76,
+    "max": 93,
+    "mean": 75.875
+   },
+   "medD": {
+    "min": 68,
+    "med": 72,
+    "max": 83,
+    "mean": 72.75
+   },
+   "blind": {
+    "min": 0.8630952380952381,
+    "med": 0.9404761904761905,
+    "max": 1,
+    "mean": 0.9360119047619048
+   },
+   "hit": {
+    "min": 0.075,
+    "med": 0.425,
+    "max": 0.575,
+    "mean": 0.375
+   },
+   "fa": {
+    "min": 0,
+    "med": 2,
+    "max": 3,
+    "mean": 1.375
+   },
+   "naiveFa": {
+    "min": 103,
+    "med": 114,
+    "max": 122,
+    "mean": 111.25
+   },
+   "verdicts": {
+    "不適合": 8
+   }
+  },
+  "穩定少量：平均 20 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.9481150793650793,
+     "longest": 126,
+     "medD": 122,
+     "maxD": 189,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.025,
+     "fa": 3,
+     "naiveFa": 23
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.9489583333333333,
+     "longest": 147,
+     "medD": 126,
+     "maxD": 221,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 24
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.9514384920634921,
+     "longest": 139,
+     "medD": 126,
+     "maxD": 209,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.075,
+     "fa": 4,
+     "naiveFa": 25
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.9527281746031746,
+     "longest": 164,
+     "medD": 167,
+     "maxD": 246,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 18
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.9499007936507936,
+     "longest": 156,
+     "medD": 125,
+     "maxD": 234,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.125,
+     "fa": 3,
+     "naiveFa": 33
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.9527777777777777,
+     "longest": 135,
+     "medD": 137,
+     "maxD": 203,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 1,
+     "naiveFa": 28
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.9509424603174603,
+     "longest": 136,
+     "medD": 140,
+     "maxD": 204,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 4,
+     "naiveFa": 22
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.9521825396825396,
+     "longest": 201,
+     "medD": 149,
+     "maxD": 302,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.075,
+     "fa": 3,
+     "naiveFa": 25
+    }
+   ],
+   "zeroShare": {
+    "min": 0.9481150793650793,
+    "med": 0.9514384920634921,
+    "max": 0.9527777777777777,
+    "mean": 0.9508804563492064
+   },
+   "longest": {
+    "min": 126,
+    "med": 147,
+    "max": 201,
+    "mean": 150.5
+   },
+   "medD": {
+    "min": 122,
+    "med": 137,
+    "max": 167,
+    "mean": 136.5
+   },
+   "blind": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "hit": {
+    "min": 0,
+    "med": 0.025,
+    "max": 0.125,
+    "mean": 0.0375
+   },
+   "fa": {
+    "min": 0,
+    "med": 3,
+    "max": 4,
+    "mean": 2.25
+   },
+   "naiveFa": {
+    "min": 18,
+    "med": 25,
+    "max": 33,
+    "mean": 24.75
+   },
+   "verdicts": {
+    "不適合": 8
+   }
+  },
+  "穩定少量：平均 50 分鐘 1 筆": {
+   "rows": [
+    {
+     "seed": 9101,
+     "zeroShare": 0.9797123015873016,
+     "longest": 382,
+     "medD": 294,
+     "maxD": 573,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 1,
+     "naiveFa": 3
+    },
+    {
+     "seed": 9102,
+     "zeroShare": 0.9806547619047619,
+     "longest": 243,
+     "medD": 246,
+     "maxD": 365,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 6,
+     "naiveFa": 3
+    },
+    {
+     "seed": 9103,
+     "zeroShare": 0.9801587301587301,
+     "longest": 297,
+     "medD": 251,
+     "maxD": 446,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 1,
+     "naiveFa": 5
+    },
+    {
+     "seed": 9104,
+     "zeroShare": 0.9809523809523809,
+     "longest": 304,
+     "medD": 291,
+     "maxD": 456,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 2,
+     "naiveFa": 3
+    },
+    {
+     "seed": 9105,
+     "zeroShare": 0.9786210317460318,
+     "longest": 313,
+     "medD": 308,
+     "maxD": 470,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 1,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9106,
+     "zeroShare": 0.9812996031746032,
+     "longest": 522,
+     "medD": 311,
+     "maxD": 783,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.025,
+     "fa": 1,
+     "naiveFa": 2
+    },
+    {
+     "seed": 9107,
+     "zeroShare": 0.9800099206349207,
+     "longest": 299,
+     "medD": 261,
+     "maxD": 449,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0.05,
+     "fa": 1,
+     "naiveFa": 1
+    },
+    {
+     "seed": 9108,
+     "zeroShare": 0.9807539682539682,
+     "longest": 402,
+     "medD": 327,
+     "maxD": 603,
+     "blind": 1,
+     "verdict": "不適合",
+     "hit": 0,
+     "fa": 0,
+     "naiveFa": 4
+    }
+   ],
+   "zeroShare": {
+    "min": 0.9786210317460318,
+    "med": 0.9806547619047619,
+    "max": 0.9812996031746032,
+    "mean": 0.9802703373015874
+   },
+   "longest": {
+    "min": 243,
+    "med": 313,
+    "max": 522,
+    "mean": 345.25
+   },
+   "medD": {
+    "min": 246,
+    "med": 294,
+    "max": 327,
+    "mean": 286.125
+   },
+   "blind": {
+    "min": 1,
+    "med": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "hit": {
+    "min": 0,
+    "med": 0,
+    "max": 0.05,
+    "mean": 0.009375000000000001
+   },
+   "fa": {
+    "min": 0,
+    "med": 1,
+    "max": 6,
+    "mean": 1.625
+   },
+   "naiveFa": {
+    "min": 1,
+    "med": 3,
+    "max": 5,
+    "mean": 2.875
+   },
+   "verdicts": {
+    "不適合": 8
+   }
+  }
+ }
+}

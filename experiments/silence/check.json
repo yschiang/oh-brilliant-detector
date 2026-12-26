@@ -1,0 +1,38 @@
+{
+ "profiles": {
+  "maxDiff": 1.4921397450962104e-13,
+  "same": true
+ },
+ "scorer": {
+  "datasets": 60,
+  "comparisons": 300,
+  "incidentsCompared": 300,
+  "byKind": {
+   "attack": 120,
+   "decoy": 120,
+   "normal": 30,
+   "extra": 30
+  },
+  "mismatched": 0,
+  "samples": []
+ },
+ "timer": {
+  "comparisons": 120,
+  "mismatched": 0
+ },
+ "low": {
+  "comparisons": 180,
+  "mismatched": 0
+ },
+ "aggregate": {
+  "p90Reset": [
+   0,
+   0
+  ],
+  "early": [
+   12,
+   12
+  ],
+  "same": true
+ }
+}
