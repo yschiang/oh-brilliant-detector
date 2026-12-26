@@ -1,0 +1,182 @@
+{
+ "queue_steady": [
+  {
+   "method": "static",
+   "params": {
+    "thr": 5000,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "static",
+   "params": {
+    "thr": 4600,
+    "forMin": 0
+   }
+  },
+  {
+   "method": "ratio_base",
+   "params": {
+    "base": "med3",
+    "winMin": 5,
+    "ratio": 4,
+    "forMin": 120
+   }
+  },
+  {
+   "method": "floor_rise",
+   "params": {
+    "winMin": 60,
+    "rise": 800,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "ratio_base",
+   "params": {
+    "base": "med3",
+    "winMin": 5,
+    "ratio": 1.1,
+    "forMin": 120
+   },
+   "tier": "notify"
+  },
+  {
+   "method": "slope",
+   "params": {
+    "winMin": 5,
+    "perHour": 3600,
+    "forMin": 10
+   },
+   "tier": "notify"
+  },
+  {
+   "method": "floor_rise",
+   "params": {
+    "winMin": 90,
+    "rise": 400,
+    "forMin": 10
+   },
+   "tier": "notify"
+  }
+ ],
+ "queue_zigzag": [
+  {
+   "method": "static",
+   "params": {
+    "thr": 5000,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "static",
+   "params": {
+    "thr": 4600,
+    "forMin": 0
+   }
+  },
+  {
+   "method": "ratio_base",
+   "params": {
+    "base": "med3",
+    "winMin": 5,
+    "ratio": 4,
+    "forMin": 120
+   }
+  },
+  {
+   "method": "floor_rise",
+   "params": {
+    "winMin": 60,
+    "rise": 800,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "ratio_base",
+   "params": {
+    "base": "med3",
+    "winMin": 5,
+    "ratio": 1.1,
+    "forMin": 120
+   },
+   "tier": "notify"
+  },
+  {
+   "method": "slope",
+   "params": {
+    "winMin": 5,
+    "perHour": 3600,
+    "forMin": 10
+   },
+   "tier": "notify"
+  },
+  {
+   "method": "floor_rise",
+   "params": {
+    "winMin": 90,
+    "rise": 400,
+    "forMin": 10
+   },
+   "tier": "notify"
+  }
+ ],
+ "memory": [
+  {
+   "method": "static",
+   "params": {
+    "thr": 98,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "ratio_base",
+   "params": {
+    "base": "med3",
+    "winMin": 5,
+    "ratio": 1.1,
+    "forMin": 45
+   }
+  }
+ ],
+ "cpu": [
+  {
+   "method": "static",
+   "params": {
+    "thr": 92,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "ratio_height",
+   "params": {
+    "base": "med3",
+    "winMin": 30,
+    "ratio": 1.12,
+    "height": 75,
+    "forMin": 5,
+    "clear": 1.1
+   }
+  }
+ ],
+ "latency": [
+  {
+   "method": "static",
+   "params": {
+    "thr": 30,
+    "forMin": 10
+   }
+  },
+  {
+   "method": "ratio_nojump",
+   "params": {
+    "base": "med3",
+    "winMin": 1,
+    "ratio": 1.15,
+    "jump": 1.7,
+    "lookMin": 60,
+    "forMin": 15
+   }
+  }
+ ]
+}
