@@ -1,0 +1,185 @@
+{
+ "version": "promtool, version 2.53.2 (branch: HEAD, revision: 6e971a7dc905696d4bc4ffa150bf282fcfac5fa9)",
+ "cases": [
+  {
+   "metric": "queue",
+   "strategy": "5",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 5,
+   "episodes": 1,
+   "same": true
+  },
+  {
+   "metric": "queue",
+   "strategy": "6",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 491,
+   "episodes": 53,
+   "same": true
+  },
+  {
+   "metric": "queue",
+   "strategy": "7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 175,
+   "episodes": 3,
+   "same": true
+  },
+  {
+   "metric": "queue",
+   "strategy": "5+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 120,
+   "episodes": 1,
+   "same": true
+  },
+  {
+   "metric": "queue",
+   "strategy": "6+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 728,
+   "episodes": 8,
+   "same": true
+  },
+  {
+   "metric": "cpu",
+   "strategy": "5",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 62,
+   "episodes": 3,
+   "same": true
+  },
+  {
+   "metric": "cpu",
+   "strategy": "6",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 561,
+   "episodes": 53,
+   "same": true
+  },
+  {
+   "metric": "cpu",
+   "strategy": "7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 152,
+   "episodes": 4,
+   "same": true
+  },
+  {
+   "metric": "cpu",
+   "strategy": "5+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 438,
+   "episodes": 7,
+   "same": true
+  },
+  {
+   "metric": "cpu",
+   "strategy": "6+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 710,
+   "episodes": 8,
+   "same": true
+  },
+  {
+   "metric": "memory",
+   "strategy": "5",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 53,
+   "episodes": 5,
+   "same": true
+  },
+  {
+   "metric": "memory",
+   "strategy": "6",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 139,
+   "episodes": 9,
+   "same": true
+  },
+  {
+   "metric": "memory",
+   "strategy": "7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 140,
+   "episodes": 4,
+   "same": true
+  },
+  {
+   "metric": "memory",
+   "strategy": "5+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 173,
+   "episodes": 3,
+   "same": true
+  },
+  {
+   "metric": "memory",
+   "strategy": "6+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 458,
+   "episodes": 8,
+   "same": true
+  },
+  {
+   "metric": "latency",
+   "strategy": "5",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 351,
+   "episodes": 27,
+   "same": true
+  },
+  {
+   "metric": "latency",
+   "strategy": "6",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 349,
+   "episodes": 30,
+   "same": true
+  },
+  {
+   "metric": "latency",
+   "strategy": "7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 589,
+   "episodes": 8,
+   "same": true
+  },
+  {
+   "metric": "latency",
+   "strategy": "5+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 584,
+   "episodes": 8,
+   "same": true
+  },
+  {
+   "metric": "latency",
+   "strategy": "6+7",
+   "syntax": true,
+   "minutes": 1440,
+   "firingMinutes": 656,
+   "episodes": 8,
+   "same": true
+  }
+ ]
+}
