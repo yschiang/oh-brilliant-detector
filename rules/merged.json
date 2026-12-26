@@ -1,6 +1,13 @@
 {
   "queue_steady": [
     {
+      "method": "static",
+      "params": {
+        "thr": 5000,
+        "forMin": 10
+      }
+    },
+    {
       "method": "ratio_base",
       "params": {
         "base": "med3",
@@ -20,6 +27,13 @@
   ],
   "queue_zigzag": [
     {
+      "method": "static",
+      "params": {
+        "thr": 5000,
+        "forMin": 10
+      }
+    },
+    {
       "method": "floor_rise",
       "params": {
         "winMin": 90,
@@ -29,6 +43,13 @@
     }
   ],
   "memory": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 98,
+        "forMin": 10
+      }
+    },
     {
       "method": "ratio_base",
       "params": {
@@ -41,6 +62,13 @@
   ],
   "cpu": [
     {
+      "method": "static",
+      "params": {
+        "thr": 92,
+        "forMin": 10
+      }
+    },
+    {
       "method": "ratio_base",
       "params": {
         "base": "med3",
@@ -52,6 +80,13 @@
     }
   ],
   "latency": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 30,
+        "forMin": 10
+      }
+    },
     {
       "method": "ratio_nojump",
       "params": {

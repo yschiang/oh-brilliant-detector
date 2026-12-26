@@ -37,7 +37,7 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .lead{font-size:22px;font-weight:700;line-height:1.4}.lead span{display:inline-block}
 #view-understand .lead+.muted{font-size:15px;margin-top:4px}
 .goal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr;gap:0 40px}
-.goal>*{grid-column:1}.goal>.tablewrap{grid-column:2;grid-row:1/5;align-self:start}
+.goal>*{grid-column:1}.goal>.tablewrap{grid-column:2;grid-row:1/5;align-self:start;margin-top:-110px} /* 桌機：表格往上，跟「問題」並排 */
 .verdict{margin-top:12px;font-size:16.5px;font-weight:700}
 .goal .foot{margin-top:4px;font-size:14px;color:var(--ink-2)}
 .goal .foot a,.ut a,.notyet a{color:var(--accent)}
@@ -51,8 +51,8 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .plan th:first-child{width:98px;white-space:nowrap}
 .plan .has-sparks>*{border-bottom:0;padding-bottom:2px}
 .ut .sparks-td{padding-top:4px}
-.sparks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,96px);justify-content:space-between;gap:8px}
-.sparks canvas{display:block;width:96px;height:28px}
+.sparks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,88px);justify-content:space-between;gap:8px}
+.sparks canvas{display:block;width:88px;height:28px}
 .sparks span{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
 /* 實驗的循環：一排小方塊，編號和四站一樣 */
 .steps{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
@@ -76,15 +76,18 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .rooms a{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:600;color:var(--ink-2);text-decoration:none;border-radius:7px;line-height:1.25}
 .rooms a[aria-current]{background:var(--accent-soft);color:var(--accent)}
 #view-play{gap:22px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);padding:4px 0}
-.how div{padding:12px 18px;display:flex;flex-direction:column;gap:2px}
-.how div+div{border-left:1px solid var(--line)}
-.how span{font-size:14.5px;color:var(--ink-2)}
+/* 一組規則：誰先叫，每條的功與過 */
+.cov{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cov-t th,.cov-t td{padding:3px 10px;white-space:nowrap}
+.cov-t .win{font-weight:700;background:var(--accent-soft)}
+.cov-k{list-style:none;margin:0;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:14px;line-height:1.5;border-left:1px solid var(--line)}
+.abl-t th,.abl-t td{padding:6px 10px}
+#abl{margin-top:8px}.abl-t small{white-space:nowrap}#room-rules>section+section>.sec-head{margin-bottom:10px}#abl p{margin:8px 0}
 .pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:12px}
-.pat{padding:16px;display:flex;flex-direction:column;gap:10px}
+.pat{padding:16px;display:flex;flex-direction:column;gap:9px}
 .pat p{font-size:14.5px;color:var(--ink-2)}.pat .rule{color:var(--ink)}
 .pat .res{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14.5px;align-items:baseline}
-.pat .btn{align-self:flex-start;margin-top:auto}
+.pat .btn{align-self:flex-start}.pat-act .more{margin-left:auto}.pat-act .more[open]{flex:1 1 100%;min-width:0}
 .chartbox{position:relative;width:100%}.chartbox canvas{display:block;width:100%}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.45;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink-2)}
@@ -158,6 +161,8 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:8px;
 .switch label{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
 .switch input{width:22px;height:22px;accent-color:var(--accent)}.switch span{font-size:14px;display:block}
 .idea{font-size:14px;color:var(--ink-2)}
+#lab-rules{gap:6px}#lab-rules .btn{padding:6px 9px;font-size:14px}
+#lab-promql{max-height:190px;overflow:auto} /* 規則變多，框不變高；裡面自己捲 */
 #lab-params{display:flex;flex-direction:column;gap:8px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;line-height:1.45}
@@ -190,21 +195,24 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
   .lead{font-size:19px}
   .goal,.ug{display:block}.ug>*+*{margin-top:20px}
   .goal>.tablewrap{margin-top:10px}
-  #view-understand{gap:20px}
-  .ut th,.ut td{padding:6px 8px;font-size:14px}
+  #view-understand{gap:16px}
+  .ut th,.ut td{padding:5px 8px;font-size:14px}
   .plan th:first-child{width:86px}
   .goals{table-layout:fixed}.goals th:first-child{width:43%}.goals th:last-child{width:27%}
   .goals b{display:inline-block}.goals .gt{margin-right:4px;padding:0 3px}
   .goals td small{white-space:normal;word-break:keep-all}.goals .gv{font-size:14.5px;letter-spacing:-.03em}
-  .sparks{grid-template-columns:repeat(3,96px)}
+  .sparks{grid-template-columns:repeat(3,88px)}
   .story{padding:12px 16px;gap:8px}.story-big{font-size:18px}
-  .how,.groups,.stages,.lab{grid-template-columns:minmax(0,1fr)}
+  .cov,.groups,.stages,.lab{grid-template-columns:minmax(0,1fr)}
   .groups{display:flex;flex-direction:column;align-items:stretch}.gcol{display:contents}
-  .how div+div,.stages li+li{border-left:0;border-top:1px solid var(--line)}
+  .stages li+li{border-left:0;border-top:1px solid var(--line)}
   .btn.next{align-self:stretch}
   .chg{grid-template-columns:minmax(0,1fr)}
   .rooms a{font-size:14px}
   .pats{grid-template-columns:minmax(0,1fr)}
+  .cov-t{font-size:13px}.cov-t th,.cov-t td{padding:4px 5px;font-size:13px}.cov-t th:first-child{padding-left:10px}
+  .cov-k{border-left:0;border-top:1px solid var(--line);padding:8px 10px;gap:2px;font-size:13.5px}
+  .abl-t th,.abl-t td{padding:6px;font-size:13.5px}
   .swipe-hint{display:block}
   .cmp th,.cmp td{padding:8px 4px;font-size:13px}.grid.two-col td,.grid.two-col th{padding:10px 5px}
   .cmp th:first-child{padding-left:8px}

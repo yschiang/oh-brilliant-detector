@@ -4,6 +4,7 @@
  *   attack  真的事故。規則要在使用者有感之前叫。
  *   decoy   誘餌。看起來可怕，其實沒事。規則叫了就是誤報。
  *   normal  完全正常的資料。規則不該叫。
+ * 直接跳起來的（jump）使用者馬上有感，沒辦法比使用者早，改看 15 分鐘內有沒有叫。
  * 背景是乾淨的正常資料，一組資料只放一種題目，所以哪一招打穿了哪一條規則，一眼看得出來。
  */
 (function (E) {
@@ -59,6 +60,16 @@
         for (q = 0; q < 4 && k < END; q++) c.extra[k++] = level;
         c.incs.push({ onset: onset, end: k, kind: 'leak' });
       } },
+    { id: 'jump', type: 'attack', home: 'latency', name: '直接跳起來', what: '回應時間一分鐘內跳過規格，停一陣子再回來。停得越短，越難在它結束前叫。',
+      levels: ['停 2 小時', '停 30 分鐘', '停 12 分鐘'],
+      plan: function (lv, c) {
+        var len = [120, 30, 12][lv];
+        for (var j = 0; j < 3; j++) { // 三次，落在不同天
+          var onset = HIST + j * 4 * DAY + c.R.int(DAY / 2, 4 * DAY - 300), k = onset;
+          for (var q = 0; q < len; q++) c.f[k++] = 4;
+          c.incs.push({ onset: onset, end: k, kind: 'jump' });
+        }
+      } },
 
     { id: 'spike', type: 'decoy', home: 'latency', name: '一陣子變慢，自己好', what: '回應時間突然變慢一陣子，然後自己恢復。拖得越久、幅度越小，越像真的在飄。',
       levels: ['慢 3 倍，4 分鐘', '慢 2.5 倍，9 分鐘', '慢 1.8 倍，25 分鐘'],
@@ -104,11 +115,11 @@
       plan: function () { /* 什麼都不放 */ } }
   ];
   var LEVEL_NAMES = ['好抓', '普通', '刁鑽'];
-  var GOAL = { attackEarly: 1, quietFaPer14d: 1 }; // 好抓和普通的攻擊：全部比使用者早。誘餌和正常：每 14 天最多誤報 1 次
+  var GOAL = { attackEarly: 1, quietFaPer14d: 1 }; // 好抓和普通的攻擊：全部及時叫（比使用者早；直接跳起來的，15 分鐘內）。誘餌和正常：每 14 天最多誤報 1 次
 
-  function build(member, lv, seed) { // 回傳這一題的資料。完全正常那位一次回傳五種指標
+  function build(member, lv, seed, only) { // 回傳這一題的資料。完全正常那位一次回傳五種指標；only 指定只要哪一種
     function one(id, profile) { return E.simulate(id, seed, { profile: profile, plan: function (c) { member.plan(lv, c); } }); }
-    if (member.home === 'all') return E.SCENARIOS.map(function (m) { return one(m.id, member.profiles[lv]); });
+    if (member.home === 'all') return E.SCENARIOS.filter(function (m) { return !only || m.id === only; }).map(function (m) { return one(m.id, member.profiles[lv]); });
     return [one(member.home, 'daily')];
   }
 
@@ -131,7 +142,7 @@
     var seeds = { length: nSeeds };
     var a = E.aggregate(scores), per = member.home === 'all' ? E.SCENARIOS.length : 1;
     var fa = a.fa / seeds.length; // 每組 14 天的誤報次數（完全正常那位是五種指標加總）
-    var r = { type: member.type, n: a.n, early: a.early, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, fa: fa };
+    var r = { type: member.type, n: a.n, early: a.early, late: a.late, miss: a.miss, minLead: a.minLead, medLead: a.medLead, nJump: a.nJump, medDetect: a.medDetect, maxDetect: a.maxDetect, fa: fa };
     r.pass = member.type === 'attack' ? (a.n > 0 && a.early === a.n) : fa <= GOAL.quietFaPer14d * per;
     return r;
   }

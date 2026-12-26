@@ -61,36 +61,36 @@
       <div class="card tablewrap"><table class="ut plan">
         <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
         <tbody>
-        <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早，誤報不增加。</td></tr>
-        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、5 種模式。</td></tr>
+        <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早，誤報不增加。新做法是一組規則，各管一種模式；成績看整組。</td></tr>
+        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、6 種模式。</td></tr>
         <tr><td class="sparks-td" colspan="2">
           <ul class="sparks">
             <li><canvas data-spark="queue_steady" role="img" aria-label="Queue 一直堆的走勢，虛線是極限"></canvas><span>Queue 一直堆</span></li>
             <li><canvas data-spark="queue_zigzag" role="img" aria-label="Queue 忽上忽下、谷底墊高的走勢，虛線是極限"></canvas><span>Queue 忽上忽下、谷底墊高</span></li>
             <li><canvas data-spark="memory" role="img" aria-label="Memory 慢慢爬的走勢，虛線是極限"></canvas><span>Memory 慢慢爬</span></li>
             <li><canvas data-spark="cpu" role="img" aria-label="CPU 慢慢爬的走勢，虛線是極限"></canvas><span>CPU 慢慢爬</span></li>
-            <li><canvas data-spark="latency" role="img" aria-label="Latency（P95）慢慢飄離規格的走勢，虛線是極限"></canvas><span>Latency（P95）慢慢飄離規格</span></li>
+            <li><canvas data-spark="latency" role="img" aria-label="Latency（P95）慢慢飄離規格的走勢，虛線是極限"></canvas><span>Latency P95 慢慢飄離規格</span></li>
+            <li><canvas data-spark="jump" role="img" aria-label="直接跳起來的走勢，一分鐘內跳過極限，虛線是極限"></canvas><span>直接跳起來</span></li>
           </ul></td></tr>
-        <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移。</td></tr>
-        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除。</td></tr>
+        <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過極限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</td></tr>
+        <tr><th scope="row"><a href="#play-score">過關線</a></th><td>抓到率 100%；每種模式 14 天誤報 ≤ <span data-fill="fa">1</span> 次；事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內叫。</td></tr>
         <tr><th scope="row"><a href="#play-score">優化目標</a></th><td>過關之後，比最慢的一成早多久。分數相同，選較簡單、參數不敏感的。</td></tr>
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
         <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正常。</td></tr>
         <tr><th scope="row">搜尋最佳解</th><td>目前是兩個 AI 各設計一套、人工合併再調。自動搜尋還沒做。</td></tr>
-        <tr><th scope="row">驗證</th><td>調規則和驗收用不同的資料，避免背答案。</td></tr>
-        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全部是模擬資料；出題和訂規則是同一方。真實資料要到「試：回測」。</td></tr>
+        <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
+        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。</td></tr>
         </tbody>
       </table></div>
     </section>
 
     <section class="card story">
-      <h2 class="k">例：同一次異常，兩種做法差多久</h2>
+      <h2 class="k">例：同一次 Latency 慢慢飄（模擬，規格 30 秒）</h2>
       <p class="story-big" id="hero-big" aria-live="polite">計算中…</p>
-      <p class="muted small">模擬：Latency 慢慢飄，規格 30 秒。</p>
       <div class="chartbox"><canvas id="hero-chart" height="190" aria-label="一次 Latency 慢慢飄的異常，標出四個時間點"></canvas><div class="tip" id="hero-tip"></div></div>
       <ol class="story-steps" id="hero-steps"></ol>
-      <p class="story-why">固定門檻等碰線才叫；新做法看的是高於平常、而且沒掉回去。</p>
+      <p class="story-why">固定門檻等碰線才叫；這裡先叫的規則，看的是高於平常、而且沒掉回去。</p>
     </section>
   </div>
   <div class="next-row"><a class="btn next" href="#play">進入模擬</a><button class="btn tour-start" type="button" data-tour>帶我玩一遍</button></div>
@@ -109,7 +109,7 @@
   <!-- 規則判斷 -->
   <div class="room" id="room-rules" hidden>
     <section>
-      <div class="sec-head"><h2 data-st="1">五種變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。</p></div>
+      <div class="sec-head"><h2 data-st="1">五種慢慢變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。</p></div>
       <div class="legend">
         <span><i class="lg-line"></i>監控的數字</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-imp"></i>使用者有感</span>
         <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg> 新做法叫了</span>
@@ -118,12 +118,19 @@
       <div class="pats" id="pats"></div>
     </section>
     <section>
-      <div class="sec-head"><h2>為什麼比較早：新做法只有三招</h2><p class="muted">「規則」就是一條告警條件：什麼情況要叫值班的人。</p></div>
-      <div class="how card">
-        <div><b>跟自己比</b><span>不看數字多大，看它比平常同一個時間高多少。不用每個系統各訂一條線。</span></div>
-        <div><b>看持續</b><span>衝一下就掉回來的，不叫。高上去就不下來的，才叫。</span></div>
-        <div><b>看方向</b><span>正在快速往上衝的，不用等，先叫。</span></div>
+      <div class="sec-head"><h2>一組規則，各管一種模式</h2></div>
+      <div class="cov card">
+        <div class="tablewrap"><table class="ut cov-t" id="cov" aria-label="每種模式由哪一種規則先叫"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+        <ul class="cov-k" id="cov-kinds"></ul>
       </div>
+      <details class="more big" id="abl"><summary id="abl-h">每條規則的功與過：計算中…</summary>
+        <h3>每條規則的功與過</h3>
+        <p class="muted small">一次拿掉一條，看整組差多少。</p>
+        <div class="card tablewrap"><table class="ut abl-t" id="abl-t" aria-label="每種規則的功與過"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
+        <p class="small" id="abl-ex"></p>
+        <p class="muted small" id="abl-note"></p>
+        <details class="more"><summary>分指標看</summary><div class="card tablewrap"><table class="ut abl-t" id="abl-d" aria-label="每條規則在每個指標上的功與過"></table></div></details>
+      </details>
     </section>
     <a class="btn next" href="#play-redteam">下一站：看紅隊怎麼考這些規則</a>
   </div>
@@ -142,7 +149,7 @@
       <div class="card pad rt-result">
         <h3>結論</h3>
         <p class="rt-verdict" id="rt-verdict">等全部考完，這裡會寫結論。</p>
-        <details class="more"><summary>新做法被考出毛病，改了哪三個地方</summary>
+        <details class="more"><summary id="rt-changes-h">新做法被考出毛病，改了哪些地方</summary>
           <div class="changes" id="rt-changes"></div>
           <p class="muted small" id="rt-cost"></p></details>
         <details class="more"><summary>過關的標準是什麼</summary><p class="muted small" id="rt-goal"></p></details>
@@ -153,7 +160,7 @@
       <div class="sec-head"><h2>五個防守隊的總分</h2><p class="muted">點一隊，下面會打開那一隊每一題的成績。</p></div>
       <div class="card board" id="rt-board" role="group" aria-label="選防守隊"></div>
       <details class="more big" id="rt-detail"><summary id="rt-detail-h">每一題的成績</summary>
-        <p class="muted small">一種指標一條規則。真的出事看「抓到幾次」，誘餌看「每 14 天亂叫幾次」。點任何一格，看規則在那一題上幾點叫。</p>
+        <p class="muted small">一種指標一組規則。真的出事看「抓到幾次」，誘餌看「每 14 天亂叫幾次」。點任何一格，看規則在那一題上幾點叫。</p>
         <div class="groups" id="rt-groups"></div>
       </details>
     </section>
@@ -240,7 +247,7 @@
       </div>
       <div class="card pad lab-prom">
         <div class="subhead"><h3>寫成 PromQL</h3><button class="btn" id="lab-copy" type="button">複製</button></div>
-        <p class="muted small">PromQL 是 Prometheus（收監控數字的工具）的查詢語法。會跟著參數變。指標名稱是示意，要換成你們自己的。</p>
+        <p class="muted small">會跟著參數變。指標名稱是示意，要換成你們自己的。</p>
         <pre id="lab-promql"></pre>
       </div>
     </div>
@@ -297,6 +304,7 @@
 <script src="engine.js"></script>
 <script src="extra.js"></script>
 <script src="redteam.js"></script>
+<script src="ablation.js"></script>
 <script src="rules.js"></script>
 <script src="copy.js"></script>
 <script src="app.js"></script>

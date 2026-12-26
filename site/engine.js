@@ -355,7 +355,7 @@
   /* ---------- 2) 偵測手法。每個回傳「條件成立」的 0/1 陣列，for 另外套 ---------- */
   var METHODS = {
     static: {
-      name: '固定門檻', idea: '數字超過一條線就叫。這是現在的做法。',
+      name: '固定門檻', idea: '數字超過一條線就叫。這是現在的做法；新做法只拿它保底。',
       params: [{ k: 'thr', label: '門檻', min: 0, max: 1, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 1 }],
       fn: function (sc, p, x) { var c = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) c[i] = x[i] > p.thr ? 1 : 0; return c; },
       promql: function (p, M) { return M + ' > ' + p.thr; }
@@ -466,6 +466,7 @@
     }
     return eps;
   }
+  function isJump(r) { return r.kind === 'jump'; } // 直接跳起來的：使用者馬上有感，沒有「提早」可言，改看幾分鐘內叫
   function score(sc, firing) {
     var from = sc.scoreFrom || 0, tail = wpts(sc, TAIL_MIN), mins = sc.step / 60;
     var eps = episodes(sc, firing).filter(function (e) { return e.end > from; }); // 基準期裡的告警不算分
@@ -476,18 +477,22 @@
         if (e.start >= inc.onset && e.start <= inc.end + tail) { e.kind = 'hit'; e.inc = idx; if (!first) first = e; last = e; }
       });
       var lead = first && inc.impact >= 0 ? (inc.impact - first.start) * mins : null;
-      return { idx: idx, kind: inc.kind, caught: !!first, lead: lead, early: lead !== null && lead > 0,
+      var detect = first ? (first.start - inc.onset) * mins : null; // 從開始到第一次叫，幾分鐘
+      return { idx: idx, kind: inc.kind, caught: !!first, lead: lead, detect: detect,
+        early: isJump(inc) ? detect !== null && detect <= TARGET.jumpAlertMin : lead !== null && lead > 0,
         runway: inc.impact >= 0 ? (inc.impact - inc.onset) * mins : null,
         reset: last ? Math.max(0, (last.end - inc.end) * mins) : null }; // 解除時間：事故結束後，告警還亮多久
     });
     var fa = eps.filter(function (e) { return e.kind === 'fa'; }).length;
-    var leads = res.filter(function (r) { return r.caught; }).map(function (r) { return r.lead; }).sort(function (a, b) { return a - b; });
+    var leads = res.filter(function (r) { return r.caught && !isJump(r); }).map(function (r) { return r.lead; }).sort(function (a, b) { return a - b; });
     var nEarly = res.filter(function (r) { return r.early; }).length, nMiss = res.filter(function (r) { return !r.caught; }).length;
+    var missLead = res.some(function (r) { return !r.caught && !isJump(r); });
     return { episodes: eps, incidents: res, n: res.length, early: nEarly, late: res.length - nEarly - nMiss, miss: nMiss,
-      minLead: nMiss ? -Infinity : (leads.length ? leads[0] : null), medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null,
+      minLead: missLead ? -Infinity : (leads.length ? leads[0] : null), medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null,
       fa: fa, days: (sc.n - from) * sc.step / 86400 };
   }
-  var TARGET = { catchAll: true, minLead: 15, faPer14d: 1, resetMin: 30 };
+  // 定義：超過極限 limitHoldMin 分鐘以上才算事故，不到的是尖峰，不該叫。直接跳起來的，要在 jumpAlertMin 分鐘內叫
+  var TARGET = { catchAll: true, minLead: 15, faPer14d: 1, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
   function wilsonLo(k, n) { // 題數有限，分數有誤差。這是 95% 把握的下限（Wilson 區間）
     if (!n) return null; var z = 1.96, p = k / n, d = 1 + z * z / n;
     return Math.max(0, (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d);
@@ -495,26 +500,29 @@
   function pct(sorted, p) { return sorted.length ? sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))] : null; }
   var LEAD_BINS = [0, 15, 60, 240]; // 提早多久的分布：晚了或沒抓到、不到 15 分、15–60 分、1–4 小時、超過 4 小時
   function aggregate(scores) { // 把很多組 14 天的分數加總
-    var n = 0, early = 0, late = 0, miss = 0, fa = 0, days = 0, leads = [], resets = [], bins = [0, 0, 0, 0, 0];
+    var n = 0, early = 0, late = 0, miss = 0, fa = 0, days = 0, leads = [], resets = [], bins = [0, 0, 0, 0, 0], detects = [], missLead = 0;
     scores.forEach(function (s) {
       n += s.n; early += s.early; late += s.late; miss += s.miss; fa += s.fa; days += s.days;
       s.incidents.forEach(function (r) {
-        if (r.caught) { leads.push(r.lead); if (r.reset !== null && r.reset !== undefined) resets.push(r.reset); }
+        if (r.caught && r.reset !== null && r.reset !== undefined) resets.push(r.reset);
+        if (isJump(r)) { detects.push(r.caught ? r.detect : Infinity); return; } // 不算進提早量
+        if (r.caught) leads.push(r.lead); else missLead++;
         var b = 0; if (r.caught && r.lead > 0) { b = 1; LEAD_BINS.forEach(function (edge, i) { if (i && r.lead >= edge) b = i + 1; }); }
         bins[b]++;
       });
     });
-    leads.sort(function (a, b) { return a - b; }); resets.sort(function (a, b) { return a - b; });
+    [leads, resets, detects].forEach(function (v) { v.sort(function (a, b) { return a - b; }); });
     var a = { n: n, early: early, late: late, miss: miss, fa: fa, days: days,
       faPer14d: days ? fa / days * 14 : 0,
-      minLead: miss ? -Infinity : (leads.length ? leads[0] : null),
+      minLead: missLead ? -Infinity : (leads.length ? leads[0] : null),
       medLead: leads.length ? leads[Math.floor((leads.length - 1) / 2)] : null };
     // 業界看告警的四個指標：抓到率、準確率、發現時間（這裡量「比使用者早多久」）、解除時間
     a.hits = n - miss; a.alerts = a.hits + fa; a.precision = a.alerts ? a.hits / a.alerts : null;
     a.recall = n ? early / n : null; a.recallLo = wilsonLo(early, n);
-    a.p10Lead = miss ? -Infinity : pct(leads, 0.1); a.medReset = pct(resets, 0.5); a.p90Reset = pct(resets, 0.9); a.bins = bins;
+    a.p10Lead = missLead ? -Infinity : pct(leads, 0.1); a.medReset = pct(resets, 0.5); a.p90Reset = pct(resets, 0.9); a.bins = bins;
+    a.nJump = detects.length; a.medDetect = detects.length ? detects[Math.floor((detects.length - 1) / 2)] : null; a.maxDetect = detects.length ? detects[detects.length - 1] : null; // 沒叫的算 Infinity
     a.passReset = a.p90Reset !== null && a.p90Reset <= TARGET.resetMin;
-    a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && a.minLead >= TARGET.minLead; a.passFa = a.faPer14d <= TARGET.faPer14d;
+    a.passCatch = n > 0 && early === n; a.passLead = a.passCatch && (a.nJump === n || a.minLead >= TARGET.minLead); a.passFa = a.faPer14d <= TARGET.faPer14d;
     a.pass = a.passCatch && a.passLead && a.passFa;
     return a;
   }

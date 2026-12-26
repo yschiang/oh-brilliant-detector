@@ -52,18 +52,20 @@ window.RULESETS = {
       latency: [{ method: 'ratio_nojump', params: { base: 'med3', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 15, forMin: 2 } }]
     }
   },
-  /* 現在的建議。跟 mergedV1 差三條規則、五個參數，都是紅隊打出來之後改的：
+  /* 現在的建議。是一組規則，各管一種模式，成績看整組。
+   * 每個指標的第一條是保底：超過極限撐 10 分鐘就叫（門檻 = 該指標的極限，10 = Engine.TARGET.limitHoldMin），抓直接跳起來的。
+   * 其他跟 mergedV1 差三條規則、五個參數，都是紅隊打出來之後改的：
    *   queue_zigzag：看谷底的視窗 60 → 90 分鐘（要比良性起伏的一輪還長）、抬高量 250 → 400、等待 20 → 10 分鐘
    *   cpu：加 keep_firing_for 24 小時（在門檻附近一下叫一下不叫的，併成一次）
    *   latency：回頭看有沒有瞬跳的時間 15 → 30 分鐘 */
   merged: {
     label: '新做法（合併版）',
     rules: {
-      queue_steady: [{ method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
-      queue_zigzag: [{ method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 } }],
-      memory: [{ method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.1, forMin: 45 } }],
-      cpu: [{ method: 'ratio_base', params: { base: 'med3', winMin: 10, ratio: 1.15, forMin: 30, keepMin: 1440 } }],
-      latency: [{ method: 'ratio_nojump', params: { base: 'med3', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 30, forMin: 2 } }]
+      queue_steady: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
+      queue_zigzag: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 } }],
+      memory: [{ method: 'static', params: { thr: 98, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.1, forMin: 45 } }],
+      cpu: [{ method: 'static', params: { thr: 92, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 10, ratio: 1.15, forMin: 30, keepMin: 1440 } }],
+      latency: [{ method: 'static', params: { thr: 30, forMin: 10 } }, { method: 'ratio_nojump', params: { base: 'med3', winMin: 3, ratio: 1.35, jump: 1.7, lookMin: 30, forMin: 2 } }]
     }
   }
 };

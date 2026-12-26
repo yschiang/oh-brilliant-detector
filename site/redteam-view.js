@@ -5,8 +5,8 @@
   var NAME = { merged: '新做法', mergedV1: '新做法，紅隊考之前', baseline: '現在的做法', A: '方案 A', B: '方案 B' };
   var ORDER = ['merged', 'mergedV1', 'baseline', 'A', 'B'].filter(function (k) { return TEAMS.indexOf(k) >= 0; });
   var TYPE = { attack: '真的出事', decoy: '誘餌', normal: '沒事' };
-  var CH = [ // 三個改動，各由哪一個誘餌逼出來
-    { rule: 'queue_zigzag', by: 'swing' }, { rule: 'cpu', by: 'shift' }, { rule: 'latency', by: 'spike' }
+  var CH = [ // 每個改動，各由哪一個隊員逼出來
+    { rule: 'latency', by: 'jump' }, { rule: 'queue_zigzag', by: 'swing' }, { rule: 'cpu', by: 'shift' }, { rule: 'latency', by: 'spike' }
   ];
   var cells = {}, rows = [], pos = 0, team = 'merged', peek = { id: 'shift', lv: 1 }, opened = false, els = {}, chart, peekBox, peekSeen = {};
   TEAMS.forEach(function (k) { cells[k] = {}; });
@@ -18,8 +18,8 @@
 
   function open() {
     if (opened) return; opened = true;
-    $('rt-goal').textContent = '過關的標準：好抓和普通的事故，全部要比使用者早叫。誘餌和沒事的資料，每 14 天最多亂叫 ' + R.GOAL.quietFaPer14d + ' 次。刁鑽的事故只用來找極限，不算分。';
-    var first = CH.map(function (c) { return c.by; }); // 先考跟三個改動有關的誘餌，結論早一點出來
+    $('rt-goal').textContent = '過關的標準：好抓和普通的事故，全部要比使用者早叫；直接跳起來的，要在 ' + E.TARGET.jumpAlertMin + ' 分鐘內叫。誘餌和沒事的資料，每 14 天最多亂叫 ' + R.GOAL.quietFaPer14d + ' 次。刁鑽的事故只用來找極限，不算分。';
+    var first = CH.map(function (c) { return c.by; }); // 先考跟這些改動有關的隊員，結論早一點出來
     R.MEMBERS.slice().sort(function (a, b) { return (first.indexOf(b.id) >= 0) - (first.indexOf(a.id) >= 0); }).forEach(function (m) { for (var l = 0; l < 3; l++) rows.push([m, l]); });
     peekBox = el('div', 'peek');
     peekBox.appendChild(el('b')); var box = el('div', 'chartbox'), cv = el('canvas'), tip = el('div', 'tip');
@@ -33,7 +33,7 @@
       step: function () {
         var m = rows[pos][0], lv = rows[pos][1], r = R.fightAll(m, lv, SEEDS, teams);
         TEAMS.forEach(function (k) { (cells[k][m.id] = cells[k][m.id] || [])[lv] = r[k]; });
-        pos++; progress(); paintCell(m, lv); groupScore(m.home); renderBoard(); if (m.type === 'decoy' || done()) renderChanges();
+        pos++; progress(); paintCell(m, lv); groupScore(m.home); renderBoard(); if (first.indexOf(m.id) >= 0 || done()) renderChanges();
         return !done();
       },
       done: function () { verdict(); } });
@@ -46,23 +46,24 @@
 
   /* ---- 改之前和改之後 ---- */
   function chgText(id) {
-    var o = RS.mergedV1.rules[id][0].params, n = RS.merged.rules[id][0].params;
+    var o = RS.mergedV1.rules[id][0], n = RS.merged.rules[id].filter(function (r) { return r.method === o.method; })[0].params; o = o.params; // 保底那條不算，比同一種手法的
     if (id === 'queue_zigzag') return '看谷底的時間從 ' + o.winMin + ' 分鐘拉長到 ' + n.winMin + ' 分鐘。谷底要抬高 ' + n.rise + ' 筆才叫，原本是 ' + o.rise + ' 筆。等待時間從 ' + o.forMin + ' 分鐘縮成 ' + n.forMin + ' 分鐘。';
     if (id === 'cpu') return '叫了之後至少亮 ' + n.keepMin / 60 + ' 小時。在線附近一下叫、一下停的，算成同一次，不重複吵人。';
     return '檢查「有沒有瞬間跳高」時，往回看 ' + n.lookMin + ' 分鐘，原本是 ' + o.lookMin + ' 分鐘。';
   }
   function renderChanges() {
     var host = $('rt-changes'); host.innerHTML = '';
+    $('rt-changes-h').textContent = '新做法被考出毛病，改了 ' + CH.length + ' 個地方';
     CH.forEach(function (c) {
-      var m = member(c.by), b = cells.mergedV1[c.by], a = cells.merged[c.by], lv = 0, i;
-      for (i = 1; b && i < 3; i++) if (b[i] && b[i].fa > b[lv].fa) lv = i;
+      var m = member(c.by), b = cells.mergedV1[c.by], a = cells.merged[c.by], lv = 0, i, atk = m.type === 'attack';
+      for (i = 1; b && !atk && i < 3; i++) if (b[i] && b[i].fa > b[lv].fa) lv = i;
       var ready = b && b[0] && b[1] && b[2], d = el('div', 'chg'), t = el('div', 't');
-      t.appendChild(el('b', null, E.SC_BY_ID[c.rule].short + ' 的規則'));
-      t.appendChild(el('span', null, '誘餌「' + m.name + '」' + (ready ? '（' + m.levels[lv] + '）' : '') + '讓它亂叫。'));
-      t.appendChild(el('span', null, '改法：' + chgText(c.rule))); d.appendChild(t);
+      t.appendChild(el('b', null, atk ? '每種指標加一條保底' : E.SC_BY_ID[c.rule].short + ' 的規則'));
+      t.appendChild(el('span', null, (atk ? '事故「' : '誘餌「') + m.name + '」' + (ready ? '（' + m.levels[lv] + '）' : '') + (atk ? '，' + E.TARGET.jumpAlertMin + ' 分鐘內叫不出來。' : '讓它亂叫。')));
+      t.appendChild(el('span', null, '改法：' + (atk ? '超過極限撐 ' + E.TARGET.limitHoldMin + ' 分鐘就叫。新做法從此是一組規則，各管一種模式。' : chgText(c.rule)))); d.appendChild(t);
       var ba = el('div', 'ba');
-      function side(label, r) { var s = el('div', r ? (r.pass ? 'good' : 'bad') : '', label); s.appendChild(el('span', 'v', r ? fa1(r) : '…')); ba.appendChild(s); }
-      side('考之前亂叫', ready ? b[lv] : null); ba.appendChild(el('span', null, '→')); side('考之後亂叫', ready ? a[lv] : null);
+      function side(label, r) { var s = el('div', r ? (r.pass ? 'good' : 'bad') : '', label); s.appendChild(el('span', 'v', r ? (atk ? r.early + '/' + r.n : fa1(r)) : '…')); ba.appendChild(s); }
+      side(atk ? '考之前抓到' : '考之前亂叫', ready ? b[lv] : null); ba.appendChild(el('span', null, '→')); side(atk ? '考之後抓到' : '考之後亂叫', ready ? a[lv] : null);
       d.appendChild(ba); host.appendChild(d);
     });
   }
@@ -70,7 +71,7 @@
     var b = R.teamScore(cells.mergedV1), a = R.teamScore(cells.merged);
     var s1 = b.mustEarly === b.must ? '考之前，新做法就抓到每一次該抓的事故' : '考之前，新做法抓到 ' + b.mustEarly + '/' + b.must + ' 次該抓的事故';
     var bad = b.quiet - b.quietOk;
-    var s2 = bad ? '，但 ' + b.quiet + ' 題不該叫的，有 ' + bad + ' 題亂叫太多。' : '，也沒有亂叫太多。';
+    var s2 = bad ? (b.mustEarly === b.must ? '，但 ' : '；') + b.quiet + ' 題不該叫的，有 ' + bad + ' 題亂叫太多。' : '，沒有亂叫太多。';
     $('rt-verdict').textContent = s1 + s2 + (a.pass ? '改完之後，全部過關。' : '改完之後，抓到 ' + a.mustEarly + '/' + a.must + '，不該叫的過了 ' + a.quietOk + '/' + a.quiet + ' 題，還沒全過。');
     function minLead(k) { return Math.min(cells[k].zigzag[0].minLead, cells[k].zigzag[1].minLead); }
     var sc = R.build(member('shift'), 1, SEEDS[0])[0];
@@ -106,7 +107,7 @@
     $('rt-detail-h').textContent = '「' + NAME[team] + '」每一題的成績';
     E.SCENARIOS.map(function (m) { return m.id; }).concat(['all']).forEach(function (home, gi) {
       var meta = E.SC_BY_ID[home], g = el('div', 'card grp');
-      g.appendChild(el('h3', null, meta ? meta.short : '五條規則一起考'));
+      g.appendChild(el('h3', null, meta ? meta.short : '五種指標一起考'));
       g.appendChild(el('p', 'rule', meta ? '規則：' + RS[team].rules[home].map(function (r) { return A.ruleSentence(r, { meta: meta }); }).join('；或 ') + '。' : '五種指標一起看，所以這裡的上限是 ' + R.GOAL.quietFaPer14d * E.SCENARIOS.length + ' 次。'));
       els['g-' + home] = g.appendChild(el('p', 'gs'));
       R.MEMBERS.filter(function (m) { return m.home === home; }).forEach(function (m) {
@@ -130,7 +131,7 @@
     var free = m.type === 'attack' && l === 2; // 刁鑽的事故不算分，沒抓完也不標紅
     b.className = 'cell' + (c.pass ? ' ok' : free ? '' : ' no');
     b.children[1].textContent = m.type === 'attack' ? c.early + '/' + c.n : fa1(c);
-    b.children[2].textContent = m.type === 'attack' ? (c.pass ? '✓ 都抓到' : free ? '沒抓完，不算分' : '✕ 沒抓完') : (c.pass ? '✓ 過關' : '✕ 亂叫太多');
+    b.children[2].textContent = m.type === 'attack' ? (c.nJump ? (c.pass ? '✓ ' : free ? '' : '✕ ') + E.TARGET.jumpAlertMin + (c.pass ? ' 分內叫' : c.early ? ' 分內沒叫完' : ' 分內沒叫') : c.pass ? '✓ 都抓到' : free ? '沒抓完，不算分' : '✕ 沒抓完') : (c.pass ? '✓ 過關' : '✕ 亂叫太多');
   }
   function groupScore(home) {
     var must = 0, early = 0, q = 0, ok = 0, decoys = 0, p = els['g-' + home];
@@ -174,7 +175,7 @@
     txt.appendChild(el('div', 'muted', '上面三排色塊是叫的時間，實心是叫對，空心是亂叫。' + (m.type === 'attack' ? '紅色虛線是使用者有感。' : '')));
     res.forEach(function (r) {
       var a = r.s, s;
-      if (m.type === 'attack') { var q = a.incidents[0]; s = !q.caught ? '沒叫' : q.lead > 0 ? '早 ' + A.fmtLead(q.lead) + '叫' : q.lead === 0 ? '跟使用者同時' : A.fmtLead(q.lead) + '才叫'; }
+      if (m.type === 'attack') { var q = a.incidents[0]; s = !q.caught ? '沒叫' : q.kind === 'jump' ? '跳起來之後 ' + A.fmtDur(q.detect) + '叫' : q.lead > 0 ? '早 ' + A.fmtLead(q.lead) + '叫' : q.lead === 0 ? '跟使用者同時' : A.fmtLead(q.lead) + '才叫'; }
       else s = a.fa ? '亂叫 ' + a.fa + ' 次，一共亮 ' + A.fmtDur(onTime(a)) : '沒叫';
       txt.appendChild(el('div', null, NAME[r.k] + '：' + s));
     });
@@ -196,7 +197,7 @@
       var sc = galData(m, lv), r = galRange(m, sc), cap = gal.caps[lv]; cap.innerHTML = '';
       gal.charts[lv].set({ sc: sc, i0: r[0], i1: r[1] });
       cap.appendChild(el('b', null, stars(m, lv) + lvName(m, lv))); if (m.type !== 'normal') cap.appendChild(el('span', null, '：' + m.levels[lv]));
-      if (m.type === 'attack') { var inc = sc.incidents[0]; cap.appendChild(el('div', 'muted', inc.impact > inc.onset ? '從開始到使用者有感：' + A.fmtDur((inc.impact - inc.onset) * sc.step / 60) : '這一組沒有走到使用者有感')); }
+      if (m.type === 'attack') { var inc = sc.incidents[0]; cap.appendChild(el('div', 'muted', inc.kind === 'jump' ? '使用者馬上有感，要在 ' + E.TARGET.jumpAlertMin + ' 分鐘內叫' : inc.impact > inc.onset ? '從開始到使用者有感：' + A.fmtDur((inc.impact - inc.onset) * sc.step / 60) : '這一組沒有走到使用者有感')); }
       else cap.appendChild(el('div', 'muted', m.type === 'decoy' ? '沒有事故。規則在這裡叫了，就算亂叫。' : '什麼事都沒有。'));
     }
     $('gal-seed-t').textContent = '第 ' + (gal.seed + 1) + ' 組，共 ' + SEEDS.length + ' 組';
@@ -210,7 +211,7 @@
   function buildGallery() {
     var host = $('rt-gallery'); if (!host) return;
     host.appendChild(el('h3', null, '考題長什麼樣'));
-    host.appendChild(el('p', 'small', '紅隊有十個隊員，每個只會一招，各有三個強度。選一個，看它出的題目長什麼樣。'));
+    host.appendChild(el('p', 'small', '紅隊有 ' + R.MEMBERS.length + ' 個隊員，每個只會一招，各有三個強度。選一個，看它出的題目長什麼樣。'));
     var f = el('div', 'field'), lab = el('label', null, '看哪一個隊員'), sel = el('select'); lab.setAttribute('for', 'gal-member'); sel.id = 'gal-member';
     ['attack', 'decoy', 'normal'].forEach(function (t) {
       var g = document.createElement('optgroup'); g.label = TYPE[t];

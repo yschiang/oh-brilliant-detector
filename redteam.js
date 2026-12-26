@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 紅隊對防守隊。每個紅隊隊員（一招 × 三個強度）考每一個防守隊（一份規則檔）。
  * 用法：node redteam.js [--seeds 301-308] [--teams baseline-static,plan-a-fable,plan-b-opus,merged]
- * 目標：好抓和普通的攻擊，全部比使用者早發現；誘餌和正常資料，每 14 天最多誤報 1 次；刁鑽的只量極限。
+ * 目標：好抓和普通的攻擊，全部比使用者早發現（直接跳起來的，15 分鐘內叫）；誘餌和正常資料，每 14 天最多誤報 1 次；刁鑽的只量極限。
  */
 const fs = require('fs'), path = require('path');
 const E = require('./site/engine.js'); require('./site/extra.js'); require('./site/redteam.js');
@@ -11,16 +11,17 @@ const [a, b] = opt('--seeds', '301-308').split('-').map(Number), seeds = []; for
 const teams = opt('--teams', 'baseline-static,plan-a-fable,plan-b-opus,merged').split(',');
 const RT = E.REDTEAM, rules = {}; teams.forEach(t => rules[t] = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules', t + '.json'), 'utf8')));
 const lead = v => v === null ? '—' : v === -Infinity ? '漏' : v <= 0 ? '晚' + Math.round(-v) + '分' : v >= 90 ? (v / 60).toFixed(1) + '時' : Math.round(v) + '分';
+const mins = v => v === Infinity ? '沒叫' : Math.round(v) + '分';
 const cells = {}; teams.forEach(t => cells[t] = {});
 const rows = [];
 for (const m of RT.MEMBERS) for (let lv = 0; lv < 3; lv++) {
   const row = { 類型: { attack: '攻擊', decoy: '誘餌', normal: '正常' }[m.type], 隊員: m.name, 強度: m.type === 'normal' ? m.levels[lv] : RT.LEVEL_NAMES[lv] + '（' + m.levels[lv] + '）' };
   for (const t of teams) {
     const c = RT.fight(m, lv, seeds, rules[t]); (cells[t][m.id] = cells[t][m.id] || [])[lv] = c;
-    row[t] = (c.pass ? '✓ ' : '✗ ') + (m.type === 'attack' ? c.early + '/' + c.n + ' 最慢' + lead(c.minLead) + (c.fa ? ' 誤' + c.fa.toFixed(1) : '') : '誤報 ' + c.fa.toFixed(1));
+    row[t] = (c.pass ? '✓ ' : '✗ ') + (m.type === 'attack' ? c.early + '/' + c.n + (c.nJump ? ' ' + E.TARGET.jumpAlertMin + '分內叫 中位' + mins(c.medDetect) + ' 最慢' + mins(c.maxDetect) : ' 最慢' + lead(c.minLead)) + (c.fa ? ' 誤' + c.fa.toFixed(1) : '') : '誤報 ' + c.fa.toFixed(1));
   }
   rows.push(row);
 }
 console.table(rows);
 console.log('\n防守隊總成績（' + seeds.length + ' 組資料）');
-console.table(teams.map(t => { const s = RT.teamScore(cells[t]); return { 防守隊: t, '好抓+普通 比使用者早': s.mustEarly + '/' + s.must, '刁鑽 比使用者早': s.hardEarly + '/' + s.hard, '誘餌和正常 沒亂叫': s.quietOk + '/' + s.quiet + ' 題', '誤報合計/14天': s.fa.toFixed(1), 過關: s.pass ? 'PASS' : 'FAIL' }; }));
+console.table(teams.map(t => { const s = RT.teamScore(cells[t]); return { 防守隊: t, '好抓+普通 及時叫': s.mustEarly + '/' + s.must, '刁鑽 及時叫': s.hardEarly + '/' + s.hard, '誘餌和正常 沒亂叫': s.quietOk + '/' + s.quiet + ' 題', '誤報合計/14天': s.fa.toFixed(1), 過關: s.pass ? 'PASS' : 'FAIL' }; }));
