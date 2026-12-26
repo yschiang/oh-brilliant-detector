@@ -15,6 +15,8 @@ async def main():
                     if h == 'play-redteam': await pg.wait_for_function("document.body.innerText.indexOf('考完了') >= 0", timeout=120000)
                     if h == 'play-score': await pg.wait_for_function("document.querySelectorAll('#four .fm').length === 4", timeout=120000)
                     await pg.wait_for_timeout(400); await pg.screenshot(path=f'{out}/{name}_{h}.png')
+                    if name == 'phone' and h in ('play-redteam', 'play-tune'):
+                        await pg.evaluate('scrollTo(0, 1100)'); await pg.wait_for_timeout(400); await pg.screenshot(path=f'{out}/{name}_{h}_mid.png'); await pg.evaluate('scrollTo(0, 0)')
                     res[h] = await pg.evaluate("[+(document.documentElement.scrollHeight/innerHeight).toFixed(1), document.documentElement.scrollWidth]"); await pg.close()
                 print(name, json.dumps(res), 'errors', errs); await ctx.close()
             await b.close()

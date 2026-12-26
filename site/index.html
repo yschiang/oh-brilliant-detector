@@ -9,14 +9,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--surface:#ffffff;--ink:#0f1720;--ink-2:#55606e;--line:#d3d9e0;--accent:#0b3d91;--accent-soft:#eef3fa;--head:#f5f7f9;
-  --pop:#ffcc33;--pop-ink:#251c3a;--play:#5b3df5;--play-ink:#ffffff;
-  --s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0aac23;--good-ink:#006c10;--good-soft:#e5f6e8;--warn:#fbb315;--crit:#dc3c3d;--crit-ink:#a81f22;--crit-soft:#fbe9e9;--band:rgba(23,32,42,.07);
+:root{--bg:#f3f7f5;--surface:#ffffff;--ink:#10221f;--ink-2:#51625e;--line:#c7d4cf;--accent:#0f766e;--accent-soft:#e1f0ec;--head:#e9f1ee;
+  --pop:#ffc21a;--pop-ink:#10221f;--grid:rgba(15,118,110,.055);--grid2:rgba(15,118,110,.11);--lcd:#0e1e1b;--lcd-edge:#1c3a34;--lcd-ink:#7dffb5;--lcd-dim:#8fb9ac;--lcd-bad:#ffb3a6;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0aac23;--good-ink:#006c10;--good-soft:#e5f6e8;--warn:#fbb315;--crit:#dc3c3d;--crit-ink:#a81f22;--crit-soft:#fbe9e9;--band:rgba(16,34,31,.07);
   --f-body:"IBM Plex Sans","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;--head:#1f2327;--play:#a996ff;--play-ink:#17122b;
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-ink:#ff9a96;--crit-soft:#3a1c1c;--band:rgba(236,239,242,.09)}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#111315;--surface:#191c1f;--ink:#eceff2;--ink-2:#9ba4ae;--line:#2d3339;--accent:#86b4f6;--accent-soft:#1d2a3d;--head:#1f2327;--play:#a996ff;--play-ink:#17122b;
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-ink:#ff9a96;--crit-soft:#3a1c1c;--band:rgba(236,239,242,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1513;--surface:#141d1b;--ink:#e6efec;--ink-2:#93a6a0;--line:#2a3834;--accent:#5fd4c4;--accent-soft:#12302b;--head:#19241f;
+  --grid:rgba(95,212,196,.045);--grid2:rgba(95,212,196,.09);--lcd:#060d0b;--lcd-edge:#1c3a34;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-ink:#ff9a96;--crit-soft:#3a1c1c;--band:rgba(230,239,236,.09)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1513;--surface:#141d1b;--ink:#e6efec;--ink-2:#93a6a0;--line:#2a3834;--accent:#5fd4c4;--accent-soft:#12302b;--head:#19241f;
+  --grid:rgba(95,212,196,.045);--grid2:rgba(95,212,196,.09);--lcd:#060d0b;--lcd-edge:#1c3a34;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good-ink:#4bd162;--good-soft:#14301a;--crit-ink:#ff9a96;--crit-soft:#3a1c1c;--band:rgba(230,239,236,.09)}
 </style>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,7 +29,7 @@
 <nav class="layers" aria-label="三層">
   <div class="layers-in">
     <a href="#understand" data-layer="understand"><b>看懂</b><span>一分鐘看完</span></a>
-    <a href="#play" data-layer="play"><b>玩</b><span>自己動手試</span></a>
+    <a href="#play" data-layer="play"><b>玩</b><span id="where">自己動手試</span></a>
     <a href="#use" data-layer="use"><b>用</b><span>接你的資料</span></a>
   </div>
 </nav>
@@ -94,7 +96,7 @@
   <!-- 規則判斷 -->
   <div class="room" id="room-rules" hidden>
     <section>
-      <div class="sec-head"><h2>五種變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。</p></div>
+      <div class="sec-head"><h2 data-st="1">五種變壞的方式</h2><p class="muted">每張圖是一次模擬的事故。▲ 離紅線越遠，值班的人越有時間處理。</p></div>
       <div class="legend">
         <span><i class="lg-line"></i>監控的數字</span><span><i class="lg-lim"></i>極限線</span><span><i class="lg-imp"></i>使用者有感</span>
         <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg> 新做法叫了</span>
@@ -116,7 +118,7 @@
   <!-- 紅隊 -->
   <div class="room play" id="room-redteam" hidden>
     <section>
-      <div class="sec-head"><h2>紅隊對防守隊</h2>
+      <div class="sec-head"><h2 data-st="2">紅隊對防守隊</h2>
 </div>
       <div class="vs" role="group" aria-label="紅隊對防守隊">
         <div class="vs-side vs-red"><b>紅隊</b><span>出題。有真的出事，也有誘餌：看起來可怕，其實沒事。</span></div>
@@ -150,7 +152,7 @@
   <!-- 打分數 -->
   <div class="room" id="room-score" hidden>
     <section>
-      <div class="sec-head"><h2>成績單：四個指標</h2><p class="muted" id="score-lead"></p></div>
+      <div class="sec-head"><h2 data-st="3">成績單：四個指標</h2><p class="muted" id="score-lead"></p></div>
       <div class="card four" id="four" aria-live="polite"><p class="muted four-wait">計算中…</p></div>
       <details class="more"><summary>這四個指標哪裡來的</summary><p class="note" id="four-note"></p></details>
     </section>
@@ -176,7 +178,7 @@
 
   <!-- 調規則 -->
   <div class="room play" id="room-tune" hidden>
-    <div class="sec-head"><h2>實驗室：換你調</h2>
+    <div class="sec-head"><h2 data-st="4">實驗室：換你調</h2>
       <p class="muted">拉下面的拉桿，上面的分數和圖會馬上跟著變。</p></div>
     <div class="lab">
       <div class="lab-l">

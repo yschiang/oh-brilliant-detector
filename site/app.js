@@ -745,6 +745,8 @@
     ROOMS.forEach(function (r) { $('room-' + r).hidden = r !== room; });
     function mark(attr, val) { Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (a) { if (a.getAttribute(attr) === val) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
     mark('data-layer', layer); mark('data-room', room);
+    var rl = room && document.querySelector('.rooms [data-room="' + room + '"]'); // 往下滑之後四站的列會不見，所以最上面也寫
+    $('where').textContent = rl ? (ROOMS.indexOf(room) + 1) + '/' + ROOMS.length + ' ' + rl.textContent : '自己動手試';
     if (first !== true) { // 換層或換區：從那一頁的最上面開始看，導覽列還在
       var top = document.querySelector('.layers-in').parentNode; window.scrollTo(0, Math.min(window.scrollY, top.previousElementSibling.offsetHeight));
     }
