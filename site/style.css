@@ -406,7 +406,7 @@ table.grid thead th{background:var(--head)}
 .rep-main.no{border-color:var(--crit-ink);background:var(--crit-soft)}.rep-main.ok{border-color:var(--good-ink);background:var(--good-soft)}
 .rep-big{font-size:28px;line-height:1.35;font-weight:800;color:#fff;padding:0 12px;border-radius:3px}
 .no>.rep-big{background:var(--crit-ink)}.ok>.rep-big{background:var(--good-ink)}
-.rep-ctl{font-size:14.5px}
+.rep-ctl{font-size:14.5px;color:var(--ink-2)}
 .rep-tab{overflow:hidden}
 .mtab{table-layout:fixed}
 .mtab th,.mtab td{padding:5px 8px;font-size:14px;line-height:1.4;vertical-align:middle}
@@ -424,8 +424,6 @@ table.grid thead th{background:var(--head)}
 .m-lab{display:none}
 .mt.fail>:first-child{box-shadow:inset 6px 0 0 var(--crit)}
 .mt.obj>*{background:var(--accent-soft)}
-#m-more-d{border-top:1px solid var(--line)}#m-more-d>summary{padding:0 12px;margin:0}
-#m-more thead tr{visibility:collapse}
 .rep-secs>details{padding:0 12px}.rep-secs>details+details{border-top:1px solid var(--line)}
 .rep-secs>details[open]{padding-bottom:12px}
 .rep-secs summary span{font-weight:400;font-size:13.5px;color:var(--ink-2)}
@@ -548,3 +546,37 @@ table.grid thead th{background:var(--head)}
 /* 多了通知層那一段，從留白省回來，頁面不變長 */
 @media (min-width:821px){.cov-t th,.cov-t td{padding:2px 10px}.rep{gap:7px}.rep-meta{grid-template-columns:repeat(3,auto minmax(0,auto))}.cov-k{padding-top:2px;padding-bottom:2px;gap:1px;font-size:13.5px}}
 @media (max-width:820px){.cov-t td{white-space:normal}.cov-k{padding:6px 10px;gap:1px}.rep{gap:4px}#room-score{gap:12px}#m-main .lvl{display:none}.rep-nt{padding:2px 8px;font-size:13px;letter-spacing:-.02em}.pat{gap:8px}.pats{gap:10px}}
+
+/* ---------- 分資料型態：一種型態一列。每欄最差的有底色，總成績就是抄那些格子 ---------- */
+.rep-rg{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto 1fr;gap:6px 18px}
+.rep-rg>.card{grid-column:1;grid-row:1/3}.rep-rg>.rg-say{grid-column:2;grid-row:1}.rep-rg>.rep-nt{grid-column:2;grid-row:2;align-self:end}
+.rg-say p{font-size:14px;line-height:1.55}.rg-say small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--crit-ink);background:var(--crit-soft);padding:0 5px}
+#rg-t{table-layout:fixed}#rg-t th,#rg-t td{padding:2px 8px;font-size:14px;line-height:1.45;text-align:right;vertical-align:middle;white-space:nowrap}
+#rg-t th:first-child{text-align:left}#rg-t thead tr:first-child>th:first-child{width:150px}#rg-t tbody th{font-weight:600}
+#rg-t thead th{background:var(--head);color:var(--ink);font-size:12.5px;padding-top:1px;padding-bottom:1px}#rg-t thead tr:nth-child(2)>th:first-child{text-align:right;padding-left:2px}
+#rg-t .g{border-left:1px solid var(--line)}#rg-t thead tr:first-child>.g{text-align:center}
+#rg-t td.w{background:var(--crit-soft);color:var(--crit-ink);font-weight:700}
+#rg-t .worst>th{box-shadow:inset 6px 0 0 var(--crit)}#rg-t .ok-t,#rg-t .no-t{font-weight:700}
+#rg-t .tot>*{border-top:2px solid var(--ink);background:var(--accent-soft);font-weight:700}#rg-t .avg>*{color:var(--ink-2);font-weight:400}
+.rep-secs h3:not(:first-of-type){margin-top:14px}.rep-secs>details:last-child:nth-child(odd){grid-column:1/-1}
+.rep-main .f{flex:1 1 0;min-width:240px;font-size:14.5px;line-height:1.45}
+@media (max-width:820px){
+  .rep-rg{display:flex;flex-direction:column;gap:4px}
+  .rg-say p{font-size:13px;line-height:1.4}
+  #rg-t th,#rg-t td{padding:1px 2px;font-size:12.5px;line-height:1.42;letter-spacing:-.04em}#rg-t thead tr:first-child>th:first-child{width:102px}#rg-t tr>th[scope=row],#rg-t thead tr:first-child>th:first-child{padding-left:8px}
+  #rg-t thead th{font-size:11.5px;padding:0 2px}#rg-t thead tr:nth-child(2)>th{white-space:normal;line-height:1.25;vertical-align:bottom}
+  .rep-main .f{flex:1 0 100%;font-size:13px}.rep-rg>.rep-nt{align-self:stretch;padding:1px 6px}.rep-nt .wide{display:none}
+  #m-main .m-def{display:none} /* 定義在第 1 節 */
+  .mtab .mt.obj .m-v .bdg{display:inline-block;margin-left:3px;padding:0 3px;font-size:11px;letter-spacing:-.03em;vertical-align:2px}
+}
+
+/* ---------- 存好的成績：標題旁邊寫明，最下面可以重算 ---------- */
+.src{margin-left:10px;font-size:12.5px;font-weight:400;color:var(--ink-2)}
+.rep-end{display:flex;gap:10px;align-items:stretch}.rep-end .btn{flex-direction:column;line-height:1.3}.rep-end small{font-size:12px;color:var(--ink-2)}.rep-end .btn:disabled{cursor:default}
+@media (max-width:820px){
+  .rep-end .btn{flex:1 1 0;padding:4px 6px;white-space:nowrap;font-size:14px;letter-spacing:-.02em}.rep-end .btn.next{font-size:15px;align-self:stretch}
+  /* 手機：兩種做法的名字只在最上面寫一次，資料型態接在數字後面，省下來的高度給分資料型態那張表 */
+  #m-main thead{display:block}#m-main thead tr{display:flex;padding:0 10px 0 12px;background:var(--head)}#m-main thead th{display:none}
+  #m-main thead th:nth-child(n+6){display:block;flex:0 0 50%;padding:0;font-size:12px;line-height:1.5;text-align:left;background:none;border:0}
+  #m-main .m-lab{display:none}#m-main .mt:not(.obj) .m-v .d{display:inline-block;margin-left:5px}#m-main .mt:not(.obj) .m-v{white-space:normal}
+}

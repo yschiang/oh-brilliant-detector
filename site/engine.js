@@ -17,6 +17,7 @@
   function cy(pf, i) { return pf === 'flat' ? 0.25 * cyc(i) : cyc(i); }
 
   /* ---------- 亂數（固定種子，結果可重現） ---------- */
+  var lastG = null; // 上一次的一整串亂數。同一個種子換資料型態再算一次時，不用重抽
   function mk(seed) {
     var a = seed >>> 0;
     function r() {
@@ -35,15 +36,23 @@
     }
     return {
       r: r, g: g,
+      firstG: function (n) { // 一開頭就抽 n 個 g()。只能在還沒抽過別的之前用；結果和一個一個抽完全一樣
+        if (!lastG || lastG.seed !== seed || lastG.v.length !== n) {
+          var v = new Float64Array(n); for (var i = 0; i < n; i++) v[i] = g();
+          lastG = { seed: seed, v: v, a: a, spare: spare };
+        }
+        a = lastG.a; spare = lastG.spare; return lastG.v;
+      },
       u: function (lo, hi) { return lo + (hi - lo) * r(); },
       int: function (lo, hi) { return Math.floor(lo + (hi - lo + 1) * r()); }
     };
   }
-  function cyc(i) { return Math.cos(2 * Math.PI * (((i % DAY) / 60) - 15) / 24); } // 下午 3 點最高
+  var CYC = new Float64Array(DAY); for (var ci = 0; ci < DAY; ci++) CYC[ci] = Math.cos(2 * Math.PI * ((ci / 60) - 15) / 24); // 下午 3 點最高
+  function cyc(i) { return CYC[i % DAY]; }
   function ar(R, n, phi, sigma) {
-    var e = new Float64Array(n), s = Math.sqrt(1 - phi * phi) * sigma;
-    e[0] = sigma * R.g();
-    for (var i = 1; i < n; i++) e[i] = phi * e[i - 1] + s * R.g();
+    var e = new Float64Array(n), s = Math.sqrt(1 - phi * phi) * sigma, g = R.firstG(n);
+    e[0] = sigma * g[0];
+    for (var i = 1; i < n; i++) e[i] = phi * e[i - 1] + s * g[i];
     return e;
   }
   function shuffle(R, a) {
@@ -82,9 +91,9 @@
 
   /* ---------- 1) 模擬資料：5 種 pattern，各 14 天、每分鐘一點 ---------- */
 
-  function simQueueSteady(seed, lv, pf, plan) {
+  function simQueueSteady(seed, lv, pf, plan, nz) {
     var R = mk(seed * 7919 + 11), i;
-    var e = ar(R, N, 0.9, 40), x = new Float64Array(N), extra = new Float64Array(N);
+    var e = ar(R, N, 0.9, 40 * nz), x = new Float64Array(N), extra = new Float64Array(N);
     var kinds = shuffle(R, ['slow', 'fast', 'medium']), days = pickDays(R, 3, 2, 12, 3), incs = [], benign = [];
     var mult = plan ? new Float64Array(N).fill(1) : null;
     if (plan) plan({ R: R, extra: extra, mult: mult, incs: incs, benign: benign }); else {
@@ -111,9 +120,9 @@
     return { series: { main: x }, incidents: incs, benign: benign };
   }
 
-  function simQueueZigzag(seed, lv, pf, plan) {
+  function simQueueZigzag(seed, lv, pf, plan, nz) {
     var R = mk(seed * 7919 + 23), i;
-    var e = ar(R, N, 0.9, 40), x = new Float64Array(N), extra = new Float64Array(N);
+    var e = ar(R, N, 0.9, 40 * nz), x = new Float64Array(N), extra = new Float64Array(N);
     var kinds = shuffle(R, ['slow', 'quick']), days = pickDays(R, 2, 2, 11, 4), incs = [], benign = [];
     var mult = plan ? new Float64Array(N).fill(1) : null;
     if (plan) plan({ R: R, extra: extra, mult: mult, incs: incs, benign: benign }); else {
@@ -150,9 +159,9 @@
     return { series: { main: x }, incidents: incs, benign: benign };
   }
 
-  function simMemory(seed, lv, pf, plan) {
+  function simMemory(seed, lv, pf, plan, nz) {
     var R = mk(seed * 7919 + 37), i;
-    var e = ar(R, N, 0.9, 0.6), x = new Float64Array(N), extra = new Float64Array(N);
+    var e = ar(R, N, 0.9, 0.6 * nz), x = new Float64Array(N), extra = new Float64Array(N);
     function base(k) { return (52 + 4 * cy(pf, k)) * lv * (0.5 + 0.5 * wk(pf, k)) + e[k] + 2 * (((k % 20) / 20) - 0.5); }
     var kinds = shuffle(R, ['slow', 'fast']), starts = [R.int(2, 3), R.int(8, 10)], incs = [], benign = [];
     if (plan) plan({ R: R, extra: extra, incs: incs, benign: benign, base: base }); else {
@@ -177,9 +186,9 @@
     return { series: { main: x }, incidents: incs, benign: benign };
   }
 
-  function simCpu(seed, lv, pf, plan) {
+  function simCpu(seed, lv, pf, plan, nz) {
     var R = mk(seed * 7919 + 41), i;
-    var e = ar(R, N, 0.7, 2.5), x = new Float64Array(N), extra = new Float64Array(N);
+    var e = ar(R, N, 0.7, 2.5 * nz), x = new Float64Array(N), extra = new Float64Array(N);
     var mult = plan ? new Float64Array(N).fill(1) : null;
     function base(k) { return (45 + 15 * cy(pf, k)) * lv * wk(pf, k) * (mult ? mult[k] : 1) + e[k]; }
     var kinds = shuffle(R, ['creep', 'step']), starts = [R.int(2, 3), R.int(8, 9)], incs = [], benign = [];
@@ -214,9 +223,9 @@
     return { series: { main: x }, incidents: incs, benign: benign };
   }
 
-  function simLatency(seed, lv, pf, plan) {
-    var R = mk(seed * 7919 + 53), i, SIG = 0.6, REQ = 240;
-    var e = ar(R, N, 0.9, 0.05), f = new Float64Array(N).fill(1);
+  function simLatency(seed, lv, pf, plan, nz, lite) {
+    var R = mk(seed * 7919 + 53), i, SIG = 0.6, REQ = 240, P95 = Math.exp(1.645 * SIG);
+    var e = ar(R, N, 0.9, 0.05 * nz), f = new Float64Array(N).fill(1);
     var kinds = shuffle(R, ['slow', 'step', 'fast']), days = pickDays(R, 3, 2, 12, 3), incs = [], benign = [];
     if (plan) plan({ R: R, f: f, incs: incs, benign: benign }); else {
     kinds.forEach(function (kind, j) {
@@ -243,10 +252,12 @@
       benign.push({ start: s, end: k });
     });
     }
-    var p95 = new Float64Array(N), bad15 = new Float64Array(N), bad30 = new Float64Array(N);
+    var p95 = new Float64Array(N), bad15 = new Float64Array(N), bad30 = new Float64Array(N), need = null;
+    if (lite) { need = new Uint8Array(N); incs.forEach(function (c) { need.fill(1, c.onset, c.end + 1); }); } // 只有事故期間要知道使用者有沒有感
     for (i = 0; i < N; i++) {
       var med = 5 * lv * (0.6 + 0.4 * wk(pf, i)) * (1 + 0.1 * cy(pf, i)) * f[i] * Math.exp(e[i]);
-      p95[i] = med * Math.exp(1.645 * SIG) * (1 + 0.03 * R.g());
+      p95[i] = med * P95 * (1 + 0.03 * nz * R.g());
+      if (need && !need[i]) { R.g(); R.g(); continue; } // 亂數照抽，後面的才會一樣
       var a = 1 - phi((Math.log(15) - Math.log(med)) / SIG), b = 1 - phi((Math.log(30) - Math.log(med)) / SIG);
       bad15[i] = Math.min(1, Math.max(0, a + Math.sqrt(a * (1 - a) / REQ) * R.g()));
       bad30[i] = Math.min(1, Math.max(0, b + Math.sqrt(b * (1 - b) / REQ) * R.g()));
@@ -257,7 +268,7 @@
         if ((bad30[k] + bad30[k - 1] + bad30[k - 2] + bad30[k - 3] + bad30[k - 4]) / 5 > 0.05) { c.impact = k; break; }
       }
     });
-    return { series: { main: p95, bad15: bad15, bad30: bad30 }, incidents: incs, benign: benign };
+    return { series: lite ? { main: p95 } : { main: p95, bad15: bad15, bad30: bad30 }, incidents: incs, benign: benign };
   }
 
   var SCENARIOS = [
@@ -279,10 +290,10 @@
   ];
   var SC_BY_ID = {}; SCENARIOS.forEach(function (s) { SC_BY_ID[s.id] = s; });
 
-  function simulate(id, seed, opt) { // opt.level：平常水位的倍數（1.15 = 平常就高 15%）；opt.profile：流量型態
+  function simulate(id, seed, opt) { // opt.level：平常水位的倍數（1.15 = 平常就高 15%）；opt.profile：流量型態；opt.noise：每分鐘雜訊的倍數（3 = 三倍大）。雜訊在產生資料時就放大，所以「使用者有感」的時間也跟著算對；opt.lite：不產生「壞的比例」那兩條線（只有 burn 用得到），其他完全一樣，比較快
     if (typeof opt === 'number') opt = { level: opt };
     opt = opt || {};
-    var lv = opt.level || 1, pf = opt.profile || 'daily', meta = SC_BY_ID[id], d = meta.sim(seed, lv, pf, opt.plan);
+    var lv = opt.level || 1, pf = opt.profile || 'daily', nz = opt.noise || 1, meta = SC_BY_ID[id], d = meta.sim(seed, lv, pf, opt.plan, nz, opt.lite);
     return { id: id, meta: meta, seed: seed, level: lv, profile: pf, step: STEP, t0: T0, n: N, scoreFrom: HIST, limit: meta.limit,
       series: d.series, incidents: d.incidents, benign: d.benign, simulated: true };
   }
@@ -336,6 +347,12 @@
     }
     return { slope: slope, now: now };
   }
+
+  /* 同一條線、同樣的算法，連著算時只算一次（一組規則裡常有兩條用同一個平均）。只記最後一條線；拿到的陣列不可以改 */
+  var memoX = null, memoV = {};
+  function once(x, key, fn) { if (memoX !== x) { memoX = x; memoV = {}; } return memoV[key] || (memoV[key] = fn()); }
+  function avgOf(x, w) { return once(x, 'avg' + w, function () { return rollAvg(x, w); }); }
+  function normalOf(sc, x, w, base) { return once(x, 'base' + w + base + sc.step, function () { return baseline(sc, avgOf(x, w), base); }); }
 
   var BASES = [['d1', '昨天同時段'], ['w1', '上週同一天'], ['med3', '昨天、上週、上上週，取中間值']];
   function baseline(sc, a, base) { // a 是滾動平均。回傳「平常」那條線；歷史不夠的地方是 NaN
@@ -396,7 +413,7 @@
       name: 'Strategy 2 偏離常態', idea: '拿這一刻的數字，跟平常同一個時間比。比平常高出一個倍數、而且撐住，就叫。「平常」可以是昨天、上週同一天，或三次取中間值。取中間值最穩：其中一次怪怪的，不會把基準帶歪。',
       params: [{ k: 'base', label: '跟誰比', options: BASES }, { k: 'winMin', label: '平均幾分鐘', min: 5, max: 120, step: 5 }, { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 180, step: 5 }, { k: 'keepMin', label: '叫了之後至少維持幾分鐘', min: 0, max: 1440, step: 60 }],
       fn: function (sc, p, x) {
-        var a = rollAvg(x, wpts(sc, p.winMin)), b = baseline(sc, a, p.base), c = new Uint8Array(x.length);
+        var w = wpts(sc, p.winMin), a = avgOf(x, w), b = normalOf(sc, x, w, p.base), c = new Uint8Array(x.length);
         for (var i = 0; i < x.length; i++) c[i] = (b[i] > 0 && a[i] / b[i] > p.ratio) ? 1 : 0; return c;
       },
       promql: function (p, M) { return 'avg_over_time(' + M + '[' + p.winMin + 'm])\n  / ' + baseExpr(M, p.winMin, p.base) + '\n  > ' + p.ratio; }
@@ -424,7 +441,7 @@
       name: 'Strategy 4 看谷底', idea: '忽上忽下的時候不看峰，看谷。這一段的最低點比上一段的最低點高出一截，就是真的在堆。',
       params: [{ k: 'winMin', label: '每段幾分鐘', min: 30, max: 360, step: 10 }, { k: 'rise', label: '谷底高出多少', min: 0, max: 0.5, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 5 }],
       fn: function (sc, p, x) {
-        var w = wpts(sc, p.winMin), m = rollMin(x, w), c = new Uint8Array(x.length);
+        var w = wpts(sc, p.winMin), m = once(x, 'min' + w, function () { return rollMin(x, w); }), c = new Uint8Array(x.length);
         for (var i = 2 * w - 1; i < x.length; i++) c[i] = m[i] - m[i - w] > p.rise ? 1 : 0; return c;
       },
       promql: function (p, M) { return 'min_over_time(' + M + '[' + p.winMin + 'm])\n  - min_over_time(' + M + '[' + p.winMin + 'm] offset ' + p.winMin + 'm) > ' + p.rise; }
@@ -452,9 +469,10 @@
    * evalRules 只看叫人的規則，所以底線、分數、預算、過關線都只看叫人層。通知層用 evalTier 另外算。 */
   function tierOf(rule) { return rule.tier === 'notify' ? 'notify' : 'page'; }
   function ofTier(rules, tier) { return rules.filter(function (r) { return tierOf(r) === tier; }); }
+  function orInto(o, f) { for (var i = 0; i < f.length; i++) o[i] |= f[i]; }
   function evalTier(sc, rules, tier) { // 同一層的多條規則：任一條叫就算叫
-    var o = new Uint8Array(sc.n);
-    ofTier(rules, tier).forEach(function (r) { var f = evalRule(sc, r); for (var i = 0; i < f.length; i++) if (f[i]) o[i] = 1; });
+    var list = ofTier(rules, tier), o = list.length ? evalRule(sc, list[0]) : new Uint8Array(sc.n);
+    for (var k = 1; k < list.length; k++) orInto(o, evalRule(sc, list[k]));
     return o;
   }
   function evalRules(sc, rules) { return evalTier(sc, rules, 'page'); }
@@ -504,8 +522,9 @@
     return s;
   }
   // 提早抓到：第一次叫至少早使用者有感 minLead 分鐘。這是留給值班的人反應的時間。更晚的（到事故結束後 TAIL_MIN 分鐘）算晚叫，不算漏。從開始到有感不到 minLead 分鐘的，一定不可能提早
+  // 誤報預算 faPer14d：每種模式每 14 天最多幾次，最差的模式算。2026-12-26 由使用者決定是 2 次（之前暫訂 1 次；optimizer/ 和 experiments/ 是用 1 次跑的）
   // 定義：超過極限 limitHoldMin 分鐘以上才算事故，不到的是尖峰，不該叫。直接跳起來的，要在 jumpAlertMin 分鐘內叫
-  var TARGET = { catchAll: true, minLead: 15, faPer14d: 1, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
+  var TARGET = { catchAll: true, minLead: 15, faPer14d: 2, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
   function wilsonLo(k, n) { // 題數有限，分數有誤差。這是 95% 把握的下限（Wilson 區間）
     if (!n) return null; var z = 1.96, p = k / n, d = 1 + z * z / n;
     return Math.max(0, (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d);
@@ -545,7 +564,59 @@
     return a;
   }
 
-  return { DAY: DAY, N: N, HIST: HIST, STEP: STEP, T0: T0, BASES: BASES, SCENARIOS: SCENARIOS, SC_BY_ID: SC_BY_ID, METHODS: METHODS, TARGET: TARGET, MERGE_MIN: MERGE_MIN, TAIL_MIN: TAIL_MIN, wilsonLo: wilsonLo,
+  /* ---------- 4) 分資料型態，再給一個總成績 ----------
+   * 七種資料型態：從基準出發，一次只改一件事。頁面、judge.js --regimes 都用這一份。opt 就是 simulate 的 opt。
+   * 要加一種型態，加一列就好；要換總成績的算法，改 overall 就好。 */
+  var REGIMES = [
+    { id: 'base', name: '基準', what: '平常水位 1 倍，白天高、晚上低，一般雜訊', opt: { profile: 'daily' } },
+    { id: 'level085', name: '平常水位低 15%', what: '平常水位 0.85 倍', opt: { profile: 'daily', level: 0.85 } },
+    { id: 'level115', name: '平常水位高 15%', what: '平常水位 1.15 倍', opt: { profile: 'daily', level: 1.15 } },
+    { id: 'level130', name: '平常水位高 30%', what: '平常水位 1.3 倍', opt: { profile: 'daily', level: 1.3 } },
+    { id: 'flat', name: '流量很平', what: '24 小時都在跑，日夜差很小', opt: { profile: 'flat' } },
+    { id: 'weekend', name: '週末流量少', what: '週末流量只有平日七成', opt: { profile: 'weekend' } },
+    { id: 'noisy', name: '雜訊 3 倍', what: '每分鐘的上下跳動放大 3 倍', opt: { profile: 'daily', noise: 3 } }
+  ];
+  function crossed(sc) { // 不在事故裡，數字卻超過極限撐了 limitHoldMin 分鐘：照定義這已經是事故，不再是誘餌
+    var x = sc.series.main, hold = wpts(sc, TARGET.limitHoldMin), tail = wpts(sc, TAIL_MIN), run = 0;
+    function inside(i) { return sc.incidents.some(function (c) { return i >= c.onset && i <= c.end + tail; }); }
+    for (var i = sc.scoreFrom || 0; i < x.length; i++) { run = x[i] > sc.limit ? run + 1 : 0; if (run > hold && !inside(i)) return true; }
+    return false;
+  }
+  /* 一組規則在一種資料型態的成績，照同一套順序：底線 → 主要分數和誤報預算 → 過關線 → 平手時。
+   * must：慢變事故的 score；jump：跳高題的 score；quiet：[{ metric, name, scores, over }]，每一種模式一組，誤報看最差的一組。over[i] = 第 i 組資料照定義已經是事故 */
+  function regimeRow(regime, must, jump, quiet) {
+    function worst(get) { var w = null; quiet.forEach(function (q) { var v = get(q); if (v !== null && (!w || v > w.v)) w = { v: v, metric: q.metric, name: q.name }; }); return w; }
+    function per14(l) { var a = l.length ? aggregate(l) : null; return a && a.faPer14d; }
+    var a = aggregate(must), j = jump.length ? aggregate(jump) : null, nt = quiet.map(function (q) { return { metric: q.metric, name: q.name, n: aggregate(q.scores).notice }; }).filter(function (q) { return q.n; });
+    var r = { regime: regime, n: a.n, caught: a.caught, caughtRate: a.caughtRate, early: a.early, recall: a.recall, recallLo: a.recallLo, maxRecall: a.maxRecall, neverEarly: a.neverEarly,
+      p90Reset: a.p90Reset, p10Lead: a.p10Lead, minLead: a.minLead, nJump: j ? j.n : 0, jumpOk: j ? j.early : 0, maxDetect: j ? j.maxDetect : null,
+      fa: worst(function (q) { return per14(q.scores); }),
+      over: quiet.reduce(function (t, q) { return t + q.over.filter(Boolean).length; }, 0), // 幾組資料照定義已經是事故。照樣算進 fa；faClean 是拿掉它們之後的數字，只供對照
+      faClean: worst(function (q) { return per14(q.scores.filter(function (_, i) { return !q.over[i]; })); }) };
+    r.passFa = r.fa.v <= TARGET.faPer14d;
+    r.fails = [!a.passCaught && 'M0', !r.passFa && 'M2', !a.passReset && 'M3', j && !j.passCatch && 'M4'].filter(Boolean); // 編號和報告一樣。沒有跳高題就不判 M4
+    r.pass = !r.fails.length;
+    r.notice = a.notice && { n: a.notice.n, early: a.notice.early, rate: a.notice.rate, worst: nt.reduce(function (w, q) { return !w || q.n.per14d > w.v ? { v: q.n.per14d, metric: q.metric, name: q.name } : w; }, null) };
+    return r;
+  }
+  /* 總成績 = 每一條線都取最差的資料型態；全部合格才合格。平均只當參考。規則只寫在這裡 */
+  function overall(rows) {
+    function pick(get, low) { // low：越低越差。一樣差的，取排在前面的
+      var w = null, same = true;
+      rows.forEach(function (r) { var v = get(r); if (v === null || v === undefined) return; if (!w) w = { v: v, row: r }; else if (v !== w.v) { same = false; if (low ? v < w.v : v > w.v) w = { v: v, row: r }; } });
+      if (w) w.same = same; return w;
+    }
+    function mean(get) { return rows.reduce(function (t, r) { return t + get(r); }, 0) / rows.length; }
+    var nt = rows.every(function (r) { return r.notice; });
+    return { rows: rows, pass: rows.every(function (r) { return r.pass; }), nPass: rows.filter(function (r) { return r.pass; }).length, passFa: rows.every(function (r) { return r.passFa; }),
+      fails: ['M0', 'M2', 'M3', 'M4'].filter(function (m) { return rows.some(function (r) { return r.fails.indexOf(m) >= 0; }); }),
+      caught: pick(function (r) { return r.caughtRate; }, true), main: pick(function (r) { return r.recall; }, true), fa: pick(function (r) { return r.fa.v; }), reset: pick(function (r) { return r.p90Reset; }),
+      jump: pick(function (r) { return r.maxDetect; }), lead: pick(function (r) { return r.p10Lead; }, true), minLead: pick(function (r) { return r.minLead; }, true),
+      mean: { recall: mean(function (r) { return r.recall; }), fa: mean(function (r) { return r.fa.v; }), reset: mean(function (r) { return r.p90Reset; }) }, // 參考用，不進結論
+      notice: nt ? { rate: pick(function (r) { return r.notice.rate; }, true), worst: pick(function (r) { return r.notice.worst.v; }) } : null };
+  }
+
+  return { REGIMES: REGIMES, crossed: crossed, regimeRow: regimeRow, overall: overall, DAY: DAY, N: N, HIST: HIST, STEP: STEP, T0: T0, BASES: BASES, SCENARIOS: SCENARIOS, SC_BY_ID: SC_BY_ID, METHODS: METHODS, TARGET: TARGET, MERGE_MIN: MERGE_MIN, TAIL_MIN: TAIL_MIN, wilsonLo: wilsonLo,
     simulate: simulate, evalRule: evalRule, evalRules: evalRules, evalTier: evalTier, tierOf: tierOf, ofTier: ofTier, scoreRules: scoreRules, applyFor: applyFor, episodes: episodes, score: score, aggregate: aggregate,
     util: { baseline: baseline, baseExpr: baseExpr, wpts: wpts, prefix: prefix, rollAvg: rollAvg, rollMin: rollMin, rollMax: rollMax, rollStd: rollStd, rollReg: rollReg, mk: mk } };
 });

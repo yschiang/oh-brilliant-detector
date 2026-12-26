@@ -80,7 +80,7 @@ function choose(metric) { // 只碰調參資料
   const R = out.references, ref = rules => ({ rules, tuning: readout(ds, L, rules) });
   R.merged = ref(merged[id]); R['baseline-static'] = ref(baseline[id]); R['現在搜尋選中'] = ref(json(`optimizer/results-${metric}.json`).chosen.rules);
   if (fs.existsSync(path.join(ROOT, `optimizer/results-${metric}.probe.json`))) R['補充試算選中'] = ref(json(`optimizer/results-${metric}.probe.json`).chosen.rules);
-  const F = evalGrid(fixedGrid(metric), false), inB = F.cands.filter(c => c.m.fa <= T.faPer14d); R['最好的單一固定門檻'] = pickBest(inB.length ? inB : F.cands, F); R['最好的單一固定門檻'].inBudget = inB.length; R['最好的單一固定門檻'].tried = F.cands.length;
+  const F = evalGrid(fixedGrid(metric), false), inB = F.cands.filter(c => c.m.fa <= 1 /* 實驗當時的誤報預算，釘住 */); R['最好的單一固定門檻'] = pickBest(inB.length ? inB : F.cands, F); R['最好的單一固定門檻'].inBudget = inB.length; R['最好的單一固定門檻'].tried = F.cands.length;
   // 今天最好的合格選項
   const as = o => Object.entries(o).map(([name, x]) => ({ name, rules: x.rules, m: x.tuning })), best = l => l.filter(c => !c.m.fails.length).sort(order)[0] || null;
   const today = best(as(R)); out.today = today && today.name;

@@ -40,10 +40,10 @@
   </section>
 
   <section class="goal">
-    <h2 class="k">目標與現況</h2>
+    <h2 class="k">目標與現況<small class="src" id="goals-src"></small></h2>
     <p class="lead"><span>每次異常都要叫到，</span><span>越早越好，</span><span>不亂叫。</span></p>
     <div class="score-def">
-      <p><b>主要分數：誤報預算內的提早抓到率。</b>先訂預算：每 14 天最多誤報幾次（暫定每種模式 <span data-fill="fa">1</span> 次，最差的算）。再看有幾成事故在使用者有感的至少 <span data-fill="lead">15</span> 分鐘前就叫了。</p>
+      <p><b>主要分數：誤報預算內的提早抓到率。</b>先訂預算：每 14 天最多誤報幾次（每種模式 <span data-fill="fa">1</span> 次，最差的算）。再看有幾成事故在使用者有感的至少 <span data-fill="lead">15</span> 分鐘前就叫了。</p>
       <p><b>怎麼讀：</b>「誤報 <span data-fill="fa">1</span> 次以內，<span data-search="example">…</span>%」＝100 件事故裡 <span data-search="example">…</span> 件提早叫到，其餘晚一點才叫到。</p>
     </div>
     <div class="goals-box card tablewrap"><table class="ut goals" id="goals" aria-label="底線、主要分數、過關線、平手時的現況"></table>
@@ -86,7 +86,7 @@
         <tr><th scope="row"><a href="#play-score">過關線</a></th><td>事故結束後 <span data-fill="reset">30</span> 分鐘內解除；直接跳起來的 <span data-fill="jump">15</span> 分鐘內叫。</td></tr>
         <tr><th scope="row"><a href="#play-score">平手時</a></th><td>比最慢的一成早多久。再相同，選較簡單、參數不敏感<span class="nb">的。<a class="ref" href="#ref-4" data-ref="4" aria-label="參考文獻 [4]">[4]</a></span></td></tr>
         <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>紅隊 <span data-fill="members">…</span> 個隊員 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：真的出事、誘餌、正<span class="nb">常。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
-        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。先看合不合格（底線、預算、過關線），再比提早抓到率。<br>結果是一條<a href="#play-tune" data-open-search="curve">取捨曲線</a>：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
+        <tr><th scope="row"><a href="#play-tune" data-open-search>搜尋最佳解</a></th><td>程式把參數組合全部試過：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。先看合不合格（底線、預算 <span data-search="fa"></span> 次、過關線），再比提早抓到率。<br>結果是一條<a href="#play-tune" data-open-search="curve">取捨曲線</a>：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
         <tr><td class="plan-more" colspan="2"><details class="more"><summary>對照組（固定門檻）、變因、驗證</summary><table class="ut plan" aria-label="對照組、變因、驗證"><tbody>
         <tr><th scope="row">對照組</th><td>現在的做法：固定門檻（照慣例訂）。</td></tr>
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
@@ -243,28 +243,32 @@
   <!-- 打分數 -->
   <div class="room" id="room-score" hidden>
     <section class="rep">
-      <h2 data-st="3">評量報告</h2>
+      <h2 data-st="3">評量報告<small class="src" id="rep-src"></small></h2>
       <dl class="rep-meta" id="rep-meta"><dt>狀態</dt><dd>計算中…</dd></dl>
       <div id="rep-main" class="rep-main" aria-live="polite">計算中…</div>
       <p class="rep-ctl" id="rep-ctl"></p>
       <div class="card rep-tab" id="report-table">
         <table class="mtab" id="m-main" aria-label="整組規則的評量指標 M0 到 M5"></table>
-        <details class="more" id="m-more-d"><summary id="m-more-h">M6–M8：計算中…</summary><table class="mtab" id="m-more" aria-label="每條規則和可信度的評量指標 M6 到 M8"></table></details>
       </div>
-      <p class="rep-nt" id="rep-nt" hidden></p>
+      <div class="rep-rg" id="rep-rg">
+        <div class="rg-say"><h3>分資料型態<small>紅底：那一欄最差的</small></h3><p>總成績取最差的資料型態，平均只當參考。這七種都是模擬出來的；真的資料可能是別的樣子。<span id="rg-over"></span></p></div>
+        <div class="card tablewrap"><table id="rg-t" aria-label="七種資料型態的成績，最後是總成績和平均"></table></div>
+        <p class="rep-nt" id="rep-nt" hidden></p>
+      </div>
       <div class="card rep-secs">
-        <details class="more"><summary><b>1 評量範圍與資料</b><span id="rs-1"></span></summary><ul class="list" id="rep-scope"></ul></details>
-        <details class="more"><summary><b>2 計算方式與出處</b><span id="rs-2"></span></summary><h3>怎麼算一次</h3><ol class="list" id="rep-how"></ol><h3>指標出處</h3>
-          <p class="note" id="four-note">Google 的 SRE（維運工程）團隊評估告警，標準是四個指標：抓到率（recall）、準確率（precision）、發現時間（detection time）、解除時間（reset time）。這裡用誤報次數（M2）代替準確率；慢慢變壞的，發現時間改量「有幾成至少早使用者 <span data-fill="lead">15</span> 分鐘」（M1）和「早多久」（M5），因為目標是比使用者早。M8 的下限是 Wilson 區間：題數有限，分數會有誤差。出處：<a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook 第 5 章</a>。</p></details>
-        <details class="more"><summary><b>3 限制</b><span>全部是模擬資料</span></summary><ul class="list" id="rep-limits"></ul></details>
-        <details class="more"><summary><b>4 提早時間的分布</b><span id="rs-4"></span></summary>
+        <details class="more"><summary><b>1 題目、算法與限制</b><span>全部是模擬資料</span></summary><h3>七種資料型態</h3><ul class="list" id="rep-regimes"></ul><p class="note" id="rep-noisy"></p><p class="note" id="rep-over" hidden></p><h3>題目</h3><ul class="list" id="rep-scope"></ul><h3>指標定義</h3><ul class="list" id="rep-defs"></ul><h3>怎麼算</h3><ol class="list" id="rep-how"></ol><h3>指標出處</h3>
+          <p class="note" id="four-note">Google 的 SRE（維運工程）團隊評估告警，標準是四個指標：抓到率（recall）、準確率（precision）、發現時間（detection time）、解除時間（reset time）。這裡用誤報次數（M2）代替準確率；慢慢變壞的，發現時間改量「有幾成至少早使用者 <span data-fill="lead">15</span> 分鐘」（M1）和「早多久」（M5），因為目標是比使用者早。M8 的下限是 Wilson 區間：題數有限，分數會有誤差。出處：<a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook 第 5 章</a>。</p><h3>限制</h3><ul class="list" id="rep-limits"></ul></details>
+        <details class="more" id="rep-base"><summary><b>2 基準型態細看</b><span id="rs-5">五種狀況、每條規則</span></summary>
+          <p class="note">這一節只看「基準」這一種資料型態，而且不含誘餌。</p>
+          <h3 id="rs-4">提早時間的分布：計算中…</h3>
           <p class="muted small">藍色越深，提早越多。紅色是比使用者晚或漏抓，黃色是早不到 <span data-fill="lead">15</span> 分鐘，不算提早抓到。</p>
-          <div class="pad" id="leadbars"></div></details>
-        <details class="more"><summary><b>5 分五種狀況看</b><span id="rs-5"></span></summary>
+          <div class="pad" id="leadbars"></div>
+          <h3>分五種狀況看</h3>
           <div class="card tablewrap"><table class="grid two-col" id="score-table" aria-label="新做法和現在的做法的成績"><tbody><tr><td class="muted">計算中…</td></tr></tbody></table></div>
           <p class="note" id="score-note"></p>
-          <p class="note"><b>CPU 這條規則，還要知道兩件事：</b></p><ul class="list" id="cpu-note"></ul></details>
-        <details class="more" id="how-picked"><summary><b>6 這套規則怎麼選出來的</b><span>Strategy 實驗後換過</span></summary>
+          <p class="note"><b>CPU 這條規則，還要知道兩件事：</b></p><ul class="list" id="cpu-note"></ul>
+          <h3 id="m-more-h">M6–M8</h3><table class="mtab" id="m-more" aria-label="每條規則和可信度的評量指標 M6 到 M8"></table></details>
+        <details class="more" id="how-picked"><summary><b>3 這套規則怎麼選出來的</b><span>Strategy 實驗後換過</span></summary>
       <p class="picked"><b>兩案合併 → 紅隊考完修正 → 自動搜尋（實驗）→ Strategy 5–8 實驗後換過</b><br><span id="how-changed"></span><br>搜尋：程式試了 <span data-search="total"></span> 組。<span data-search="result"></span><a href="#play-tune" data-open-search>看程式怎麼調</a></p>
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互相看不到。用同一批模擬資料打分數，再把好的地方合成新做法。壓力測試就是換一種條件，再考一次。</p></div>
@@ -276,7 +280,8 @@
         </details>
       </div>
     </section>
-    <a class="btn next" href="#play-tune">下一站：換你調規則</a>
+    <div class="rep-end"><a class="btn next" href="#play-tune">下一站：換你調規則</a>
+      <button class="btn" type="button" id="rep-run">在這台裝置上重算<small id="rep-run-s" role="status">約 20 秒到 1 分半</small></button></div>
   </div>
 
   <!-- 調規則 -->
@@ -340,7 +345,7 @@
             <li>每個旋鈕訂幾個候選值，組合全部試過。</li>
             <li>先看合不合格：全部叫到（晚叫也算）、誤報在預算內、解除和跳高過關。</li>
             <li>合格的比提早抓到幾次：至少早使用者有感 <span data-fill="lead">15</span> 分鐘才算。一樣多，再比最慢的一成早多久；差不多就選規則少的。</li></ol></div>
-          <div><h3>資料</h3><p id="search-data"></p></div>
+          <div><h3>資料</h3><p id="search-data"></p><p>搜尋的時候，誤報預算是 <span data-search="fa"></span> 次：合格幾組、做不做得到、選中哪一組，都照 <span data-search="fa"></span> 次算。現在的預算是 <span data-fill="fa"></span> 次，還沒重新搜尋；下面曲線的「預算內」照 <span data-fill="fa"></span> 次畫。</p></div>
           <div class="tablewrap"><table class="ut search-t" id="search-t" aria-label="每個指標的搜尋結果"></table></div>
           <p class="muted small">每一組都有保底（超過極限 <span data-fill="hold"></span> 分鐘就叫），表裡不寫。合格幾組，看的是調參資料。</p>
           <div><h3>做不到、勉強的原因</h3><ul class="list" id="search-why"></ul></div>
@@ -434,6 +439,7 @@
 <script src="rules.js"></script>
 <script src="copy.js"></script>
 <script src="search-results.js"></script>
+<script src="regime-results.js"></script>
 <script src="app.js"></script>
 <script src="redteam-view.js"></script>
 <script src="curve.js"></script>

@@ -19,7 +19,8 @@
 const fs = require('fs'), path = require('path');
 const E = require('./site/engine.js'); require('./site/extra.js'); require('./site/redteam.js');
 const say = require('./tools/rule_text.js');
-const RT = E.REDTEAM, T = E.TARGET;
+const SEARCH_FA = 1; // 這次搜尋是用誤報預算 1 次跑的，結果都已經存檔，所以固定在這裡，不跟 Engine.TARGET.faPer14d 走（現在是 2 次）。要用新預算重搜，改這個數字再全部重跑
+const RT = E.REDTEAM, T = Object.assign({}, E.TARGET, { faPer14d: SEARCH_FA });
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const FRONTIER = args.includes('--frontier'), QUICK = args.includes('--quick'), PROBE = args.includes('--probe'), TAG = QUICK ? '.quick' : PROBE ? '.probe' : '', OUT = path.join(__dirname, 'optimizer');
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -269,10 +270,10 @@ function check() {
   const flags = { default: [], 'level1.15': ['--level', '1.15'], weekend: ['--profile', 'weekend'] };
   CONDS.forEach(([c]) => table('judge.js', ['rules/hand-v1.json', '--seeds', '101-120'].concat(flags[c])).slice(1).forEach(r => {
     const d = cells['scen|' + r[1] + '|' + c]; cmp(c + ' ' + r[1], [d.n, d.early, d.n - d.early - d.miss, d.miss, fmt(d.minLead), fmt(d.medLead), d.fa.toFixed(2), fmt(d.p90Reset), d.caught + '/' + d.n].join(' '), r.slice(2, 11).join(' ')); }));
-  const rt = table('redteam.js', ['--seeds', '301-312', '--teams', 'hand-v1']).filter(r => r.length === 5 && r[0] !== '(index)'); let q = 0, quietOk = 0, quiet = 0;
+  const rt = table('redteam.js', ['--seeds', '301-312', '--teams', 'hand-v1', '--budget', String(SEARCH_FA)]).filter(r => r.length === 5 && r[0] !== '(index)'); let q = 0, quietOk = 0, quiet = 0;
   RT.MEMBERS.forEach(m => { for (let lv = 0; lv < 3; lv++) {
     const ks = Object.keys(cells).filter(k => k.startsWith('rt|' + m.id + '|' + lv)), n = ks.reduce((s, k) => s + cells[k].n, 0), early = ks.reduce((s, k) => s + cells[k].early, 0), caught = ks.reduce((s, k) => s + cells[k].caught, 0), fa = ks.reduce((s, k) => s + cells[k].fa, 0), txt = rt[q++][4];
-    const ok = m.type === 'attack' ? caught === n && (m.id !== 'jump' || early === n) : fa <= RT.GOAL.quietFaPer14d * ks.length; if (m.type !== 'attack') { quiet++; if (ok) quietOk++; }
+    const ok = m.type === 'attack' ? caught === n && (m.id !== 'jump' || early === n) : fa <= T.faPer14d * ks.length; if (m.type !== 'attack') { quiet++; if (ok) quietOk++; }
     cmp('redteam ' + m.id + ' ' + lv, (ok ? '✓' : '✗') + ' ' + (m.type === 'attack' ? caught + '/' + n + ' ' + early + '/' + n : '') + ' 誤 ' + fa.toFixed(1), txt[0] + ' ' + (m.type === 'attack' ? txt.match(/\d+\/\d+/g).join(' ') : '') + ' 誤 ' + (/誤/.test(txt) ? txt.match(/誤報? ?([\d.]+)/)[1] : '0.0'));
   } });
   const def = Object.keys(cells).filter(k => /^scen\|.*\|default$/.test(k)).map(k => cells[k]), sum = f => def.reduce((s, d) => s + d[f], 0);

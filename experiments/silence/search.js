@@ -1,7 +1,7 @@
 /* 搜尋和量測。規則 = 一條靜音計時（或沒有）+ 一條比平常低（或沒有）。格子全部算完，不剪枝。 */
 'use strict';
 const L = require('./lib.js'), { E, PROFILES, MEMBERS } = L;
-const PASS = { fa: E.TARGET.faPer14d, reset: E.TARGET.resetMin };
+const PASS = { fa: 1, reset: E.TARGET.resetMin }; // fa：這個實驗是用「誤報預算 1 次」跑的。產品後來改成 2 次，這裡釘住
 const GRID = { bucket: ['global', 'hod', 'how', 'mix'], k: [1, 1.25, 1.5, 2, 3], dMin: [10, 15, 20, 30], base: ['d1', 'w1', 'med3'], W: [15, 30, 45, 60, 90], r: [0.3, 0.4, 0.5, 0.55, 0.6, 0.65, 0.7], F: [5, 10, 15, 20, 30] };
 const cross = (g, keys) => keys.reduce((a, k) => a.flatMap(o => g[k].map(v => Object.assign({}, o, { [k]: v }))), [{}]);
 const TIMERS = g => cross(g, ['bucket', 'k', 'dMin']), LOWS = g => cross(g, ['base', 'W', 'r', 'F']);

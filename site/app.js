@@ -353,6 +353,7 @@
 
   /* ---------- 自動搜尋的結果：數字全部來自 search-results.js（由 optimizer 的結果檔產生） ---------- */
   var SR = window.SEARCH, VERDICT = { yes: ['✓', '做得到', 'ok-t'], barely: ['△', '勉強', ''], no: ['✕', '做不到', 'no-t'] };
+  var SEARCH_FA = 1; // 搜尋是用誤報預算 1 次跑的（和 optimize.js 的 SEARCH_FA 一樣）。現在的預算在 Engine.TARGET
   function int(v) { return v.toLocaleString('en-US'); }
   var SEARCH_LINE = { M0: '有叫到', M2: '誤報', M3: '解除時間', M4: '跳高反應時間' }; // 合不合格看的四條線，和 optimize.js 的 gate 一樣。M1 是分數，不在裡面
   function lineName(no) { return SEARCH_LINE[no]; }
@@ -373,7 +374,7 @@
   }
   function m5(v) { return !isFinite(v) ? '有漏抓' : (v > 0 ? '早 ' : '晚 ') + Math.abs(v) + ' 分鐘'; }
   function buildSearch() {
-    var fill = { total: int(SR.totals.evaluated), minutes: (SR.totals.seconds / 60).toFixed(1), result: searchResult(), example: Math.round(queueInBudget() * 100) };
+    var fill = { total: int(SR.totals.evaluated), minutes: (SR.totals.seconds / 60).toFixed(1), result: searchResult(), fa: SEARCH_FA, example: Math.round(queueInBudget() * 100) };
     Array.prototype.forEach.call(document.querySelectorAll('[data-search]'), function (s) { s.textContent = fill[s.getAttribute('data-search')]; });
     $('search-h').textContent = '程式怎麼調：試了 ' + fill.total + ' 組，' + Object.keys(VERDICT).filter(function (v) { return byVerdict(v).length; })
       .map(function (v, i) { return byVerdict(v).length + ' 個' + (i ? '' : '指標') + VERDICT[v][1]; }).join('、');
@@ -463,7 +464,7 @@
   function addJob(j) { jobs.push(j); kick(); }
   function kick() {
     if (running) return;
-    var j = jobs.filter(function (q) { return q.wanted(); })[0]; if (!j) return;
+    var ready = jobs.filter(function (q) { return q.wanted(); }), j = ready.filter(function (q) { return !q.low; })[0] || ready[0]; if (!j) return; // low：整份重算，讓別的先做
     running = true;
     setTimeout(function () {
       var t0 = performance.now(), more = true;
@@ -475,34 +476,33 @@
   }
 
   /* ---------- 成績 ---------- */
-  function scoreJob(opt, keys, wantKinds, wanted, done, progress) { // 20 組資料 × 5 種狀況，一次一組，資料用完就丟
-    var out = { by: {}, kind: {}, total: {} }, raw = {}, all = {}, list = [], pos = 0;
-    keys.forEach(function (k) { all[k] = []; });
-    E.SCENARIOS.forEach(function (m) { raw[m.id] = {}; out.kind[m.id] = {}; keys.forEach(function (k) { raw[m.id][k] = []; }); SEEDS.forEach(function (s) { list.push([m.id, s]); }); });
+  function tally(raw, keys) { // raw[k][模式] = 逐組分數 → 各模式、各類事故、合計
+    var out = { by: {}, kind: {}, total: {} };
+    E.SCENARIOS.forEach(function (m) {
+      out.by[m.id] = {}; out.kind[m.id] = {}; keys.forEach(function (k) { out.by[m.id][k] = E.aggregate(raw[k][m.id]); });
+      if (raw.merged) raw.merged[m.id].forEach(function (s) { s.incidents.forEach(function (r) {
+        var o = out.kind[m.id][r.kind] || (out.kind[m.id][r.kind] = { leads: [], runways: [] });
+        o.leads.push(r.caught ? r.lead : -Infinity); o.runways.push(r.runway);
+      }); });
+      Object.keys(out.kind[m.id]).forEach(function (kd) {
+        var o = out.kind[m.id][kd], up = function (a, b) { return a - b; }; o.leads.sort(up); o.runways.sort(up);
+        o.minLead = o.leads[0]; o.medLead = o.leads[Math.floor((o.leads.length - 1) / 2)]; o.minRunway = o.runways[0]; o.n = o.leads.length;
+      });
+    });
+    keys.forEach(function (k) { out.total[k] = E.aggregate(E.SCENARIOS.reduce(function (l, m) { return l.concat(raw[k][m.id]); }, [])); });
+    return out;
+  }
+  function scoreJob(opt, keys, wanted, done) { // 20 組資料 × 5 種狀況，一次一組，資料用完就丟
+    var raw = {}, list = [], pos = 0;
+    keys.forEach(function (k) { raw[k] = {}; E.SCENARIOS.forEach(function (m) { raw[k][m.id] = []; }); });
+    E.SCENARIOS.forEach(function (m) { SEEDS.forEach(function (s) { list.push([m.id, s]); }); });
     addJob({ wanted: wanted,
       step: function () {
         var id = list[pos][0], sc = E.simulate(id, list[pos][1], opt);
-        keys.forEach(function (k) {
-          var s1 = scoreRules(sc, RS[k].rules[id]); raw[id][k].push(s1); all[k].push(s1);
-          if (wantKinds && k === 'merged') s1.incidents.forEach(function (r) {
-            var o = out.kind[id][r.kind] || (out.kind[id][r.kind] = { leads: [], runways: [] });
-            o.leads.push(r.caught ? r.lead : -Infinity); o.runways.push(r.runway);
-          });
-        });
-        pos++; if (progress) progress(pos / list.length);
-        return pos < list.length;
+        keys.forEach(function (k) { raw[k][id].push(scoreRules(sc, RS[k].rules[id])); });
+        return ++pos < list.length;
       },
-      done: function () {
-        E.SCENARIOS.forEach(function (m) {
-          out.by[m.id] = {}; keys.forEach(function (k) { out.by[m.id][k] = E.aggregate(raw[m.id][k]); });
-          Object.keys(out.kind[m.id]).forEach(function (kd) {
-            var o = out.kind[m.id][kd], up = function (a, b) { return a - b; }; o.leads.sort(up); o.runways.sort(up);
-            o.minLead = o.leads[0]; o.medLead = o.leads[Math.floor((o.leads.length - 1) / 2)]; o.minRunway = o.runways[0]; o.n = o.leads.length;
-          });
-        });
-        keys.forEach(function (k) { out.total[k] = E.aggregate(all[k]); });
-        done(out);
-      } });
+      done: function () { done(tally(raw, keys)); } });
   }
   /* ---------- 規則判斷：誰先叫、每條規則的功與過。打開這一區才算，圖先畫好，表後補 ---------- */
   var abl = null;
@@ -560,85 +560,94 @@
     $('abl-note').textContent = '整組在評量報告那 ' + a.sum.holdSets + ' 組資料上誤報 ' + a.sum.holdFa + ' 次，在紅隊的誘餌和正常題上 ' + a.sum.quietFa + ' 次。' +
       (idle.length ? '「沒用到」：在這批題上，拿掉也沒差。直接跳起來的題目只出在 Latency，其他指標的 Strategy 1 保底門檻還沒考到。' : '');
   }
-  var S = null, mainAsked = false, cmpAsked = false, cond = 'normal', CMP = ['merged', 'mergedD1', 'A', 'B'];
-  /* 直接跳起來：紅隊那一題的前兩個強度，新做法和現在的做法各幾分鐘內叫 */
-  var J = null;
-  function jumpJob() {
-    var lv = 0, got = { merged: [], baseline: [] }, m = jumpMember(), seeds = window.REDTEAM_SEEDS, i = 0;
-    addJob({ wanted: function () { return layer === 'understand' || room === 'score'; },
-      step: function () {
-        var sc = E.REDTEAM.build(m, lv, seeds[i])[0];
-        Object.keys(got).forEach(function (k) { got[k].push(scoreRules(sc, RS[k].rules[sc.id])); });
-        if (++i >= seeds.length) { i = 0; lv++; }
-        return lv < 2;
-      },
-      done: function () { J = {}; Object.keys(got).forEach(function (k) { J[k] = E.aggregate(got[k]); }); renderGoals(); renderReport(); } });
-  }
-  function ensureMain() { // 看懂那一層的現況表和評量報告：只算新做法和現在的做法
+  var S = null, mainAsked = false, baseAsked = false, cmpAsked = false, cond = 'normal', CMP = ['merged', 'mergedD1', 'A', 'B'];
+  /* 總成績：先用存好的（site/regime-results.js），一打開就有。存的和頁面上的規則、種子、型態對不起來，才現場算 */
+  var O = null, R = null, RG = null, fresh = ''; // O：總成績 { merged, baseline }；R：每種型態的成績 { counts, rows }；RG：正在跑的工作；fresh：'stored' 存好的、'live' 這台裝置算的
+  function use(data, from) { R = data; fresh = from; O = {}; KEYS.forEach(function (k) { O[k] = E.overall(R.rows[k]); }); renderGoals(); renderReport(); }
+  function ensureMain() {
     if (mainAsked) return; mainAsked = true;
-    jumpJob();
-    scoreJob({}, ['merged', 'baseline'], true, function () { return layer === 'understand' || room === 'score'; }, function (r) {
-      S = r; S.cond = {}; renderGoals(); renderScore();
-    }, function (p) { $('goals-foot').textContent = '計算中… ' + Math.round(p * 100) + '%'; });
+    var q = window.REGIME_RESULTS, key = E.REDTEAM.regimeKey({ merged: RS.merged.rules, baseline: RS.baseline.rules }, SEEDS, window.REDTEAM_SEEDS);
+    if (q && q.key === key) use(E.REDTEAM.regimeUnpack(JSON.stringify(q.data)), 'stored'); else compute();
+  }
+  function compute() { // 在這台裝置上算。有存好的就拿來比
+    if (RG) return;
+    var had = fresh === 'stored' ? JSON.stringify(window.REGIME_RESULTS.data) : '', nDone = 0;
+    RG = E.REDTEAM.regimeJob({ merged: RS.merged.rules, baseline: RS.baseline.rules }, SEEDS, window.REDTEAM_SEEDS);
+    $('rep-run').disabled = true;
+    addJob({ low: true, wanted: function () { return layer === 'understand' || room === 'score'; },
+      step: function () {
+        var more = RG.step(), n = RG.rows.merged.length; progress(RG.done() / RG.total);
+        if (!R && more && n > nDone) { nDone = n; renderRegimes(); } // 沒有存好的可看：做完一種，先填一列
+        return more;
+      },
+      done: function () {
+        var text = E.REDTEAM.regimePack(RG), same = had && JSON.stringify(JSON.parse(text)) === had; RG = null;
+        $('rep-run').disabled = false; $('rep-run-s').textContent = !had ? '算完了' : same ? '算完：和存好的一樣 ✓' : '和存好的不一樣，已換新';
+        if (!same) use(E.REDTEAM.regimeUnpack(text), 'live');
+      } });
+  }
+  function progress(p) {
+    var pc0 = Math.floor(p * 100) + '%', t = '計算中… ' + pc0 + '（' + E.REGIMES.length + ' 種資料型態，做完 ' + RG.rows.merged.length + ' 種）';
+    function put(id, x) { if ($(id).textContent !== x) $(id).textContent = x; }
+    put('rep-run-s', '計算中 ' + pc0); if (!R) { put('goals-foot', t); put('rep-ctl', t); }
+  }
+  function ensureBase() { // 第 2、3 節要用的基準型態明細：打開那一節才算
+    if (baseAsked) return; baseAsked = true;
+    scoreJob({}, KEYS, function () { return room === 'score'; }, function (r) { S = r; S.cond = {}; renderScore(); renderCompare(); });
   }
   function ensureCompare() { // 委員會比較和壓力測試：打開「打分數」才算
     if (cmpAsked) return; cmpAsked = true;
     var want = function () { return room === 'score' && !!S; };
-    scoreJob({}, ['mergedD1', 'A', 'B'], false, want, function (r) {
+    scoreJob({}, ['mergedD1', 'A', 'B'], want, function (r) {
       E.SCENARIOS.forEach(function (m) { Object.keys(r.by[m.id]).forEach(function (k) { S.by[m.id][k] = r.by[m.id][k]; }); });
       Object.keys(r.total).forEach(function (k) { S.total[k] = r.total[k]; });
       S.cmp = true; renderCompare();
     });
-    (window.CONDITIONS || []).forEach(function (c) { scoreJob(c.opt, CMP, false, want, function (r) { S.cond[c.key] = r; renderCompare(); }); });
+    (window.CONDITIONS || []).forEach(function (c) { scoreJob(c.opt, CMP, want, function (r) { S.cond[c.key] = r; renderCompare(); }); });
   }
   /* ---------- 評量指標：看懂的現況表和評量報告都從這一份清單畫，數字和過不過關只算一次 ---------- */
   var KEYS = ['merged', 'baseline'], WHO = { merged: '新做法', baseline: '現在的做法' }, AR = null; // AR：功與過那張表的結果
   function nb(s) { return s.replace(/ /g, '\u00a0'); }
-  function worstFa(k) { // 每種模式分開算，看最差的
-    var w = null; E.SCENARIOS.forEach(function (q) { var v = S.by[q.id][k].faPer14d; if (!w || v > w.v) w = { v: v, q: q }; }); return w;
-  }
   function ruleCount(k) { // 同一個指標上的同一條規則只算一條
     var seen = {}; E.SCENARIOS.forEach(function (m) { RS[k].rules[m.id].forEach(function (r) { seen[m.metric + JSON.stringify(r)] = 1; }); }); return Object.keys(seen).length;
   }
   function tierCount(k, tier) { // 某一層有幾條，同樣只算一次
     var seen = {}; E.SCENARIOS.forEach(function (m) { E.ofTier(RS[k].rules[m.id], tier).forEach(function (r) { seen[m.metric + JSON.stringify(r)] = 1; }); }); return Object.keys(seen).length;
   }
-  function noticeWorst(k) { // 通知層：沒事時的通知次數，最差的模式
-    var w = null; E.SCENARIOS.forEach(function (q) { var x = S.by[q.id][k].notice; if (x && (!w || x.per14d > w.v)) w = { v: x.per14d, q: q }; }); return w;
-  }
   function badRules() { return AR.rows.filter(function (r) { return r.bad; }).length; }
-  function sum(k) { return S && S.total[k]; }
+  /* 看懂的現況表和報告的 M0–M5 都是總成績：每一項取最差的資料型態（E.overall） */
+  function sum(k) { return O && O[k]; }
+  function at(w) { return w.same ? '每種都一樣' : w.row.regime.name; } // 最差的是哪一種資料型態
   var T = E.TARGET, METRICS = [ // get 回傳 { v 結果, d 樣本數或補充, ok 要判合不合格的才有, budget 主要分數才有 }；還沒算完回傳 null。M1–M5 的編號和 optimize.js 一樣，M0 是後來加的底線
     { no: 'M0', name: '有叫到率', role: '底線', def: '事故期間到結束後 ' + E.TAIL_MIN + ' 分鐘內有告警，晚叫也算', thr: '100%', short: '100%，晚叫也算',
-      get: function (k) { var t = sum(k); return t && { v: pc(t.caughtRate), d: t.caught + '/' + t.n, ok: t.passCaught }; } },
+      get: function (k) { var t = sum(k); return t && { v: pc(t.caught.v), d: at(t.caught), ok: t.fails.indexOf('M0') < 0 }; } },
     { no: 'M1', name: '提早抓到率', role: '主要分數', def: '至少早使用者有感 ' + T.minLead + ' 分鐘就叫的比例', thr: '越高越好', short: '越高越好；超出預算不拿來比',
-      cap: function () { var t = sum('merged'); return t && t.neverEarly ? '最多 ' + pc(t.maxRecall) : ''; }, // 有些事故從開始到有感太短，不可能提早
-      get: function (k) { var t = sum(k); return t && { v: pc(t.recall), d: t.early + '/' + t.n + '，下限 ' + pc(t.recallLo), low: '下限 ' + pc(t.recallLo), budget: faPass(k) }; } },
-    { no: 'M2', name: '誤報', role: '誤報預算', def: '每 14 天，不在事故期間的告警；最差的模式算', thr: '≤ ' + T.faPer14d + ' 次（暫定）', short: '14 天 ≤ ' + T.faPer14d + ' 次（暫定）',
-      get: function (k) { if (!S) return null; var w = worstFa(k); return { v: w.v.toFixed(1) + ' 次', d: w.v ? '最差：' + w.q.short : '各模式皆同', ok: faPass(k) }; } },
+      cap: function () { var t = sum('merged'); return t && t.main.row.neverEarly ? '最多 ' + pc(t.main.row.maxRecall) : ''; }, // 有些事故從開始到有感太短，不可能提早
+      get: function (k) { var t = sum(k); return t && { v: pc(t.main.v), d: at(t.main), low: '下限 ' + pc(t.main.row.recallLo), budget: t.passFa }; } },
+    { no: 'M2', name: '誤報', role: '誤報預算', def: '每 14 天，不在事故期間的告警；最差的模式算', thr: '≤ ' + T.faPer14d + ' 次', short: '14 天 ≤ ' + T.faPer14d + ' 次',
+      get: function (k) { var t = sum(k); return t && { v: faNum(t.fa.v) + ' 次', d: t.fa.v ? at(t.fa) + '，' + t.fa.row.fa.metric : '每種都一樣', ok: t.passFa }; } },
     { no: 'M3', name: '解除時間', role: '過關線', def: '事故結束到告警關閉；看最慢的一成', thr: '≤ ' + T.resetMin + ' 分鐘', short: '最慢的一成 ≤ ' + T.resetMin + ' 分鐘',
-      get: function (k) { var t = sum(k); return t && { v: fmtDur(t.p90Reset), ok: t.passReset }; } },
+      get: function (k) { var t = sum(k); return t && { v: fmtDur(t.reset.v), d: at(t.reset), ok: t.fails.indexOf('M3') < 0 }; } },
     { no: 'M4', name: '跳高反應時間', role: '過關線', def: '直接跳過極限時，從開始到叫；看最慢的一次', thr: '≤ ' + T.jumpAlertMin + ' 分鐘', short: '≤ ' + T.jumpAlertMin + ' 分鐘',
-      get: function (k) { var t = J && J[k]; return t && { v: t.maxDetect === Infinity ? '沒叫' : fmtDur(t.maxDetect), d: t.early + '/' + t.n + ' 及時', ok: t.passCatch }; } },
+      get: function (k) { var t = sum(k); return t && { v: t.jump.v === Infinity ? '沒叫' : fmtDur(t.jump.v), d: at(t.jump), ok: t.fails.indexOf('M4') < 0 }; } },
     { no: 'M5', name: '提早時間', role: '平手時', def: '最慢的一成早多久；期望最慢一次早 ' + T.minLead + ' 分鐘', thr: '越早越好', short: '看最慢的一成',
-      get: function (k) { var t = sum(k); return t && { v: leadWord(t.p10Lead), d: '最慢一次' + leadWord(t.minLead) }; } },
+      get: function (k) { var t = sum(k); return t && { v: leadWord(t.lead.v), d: at(t.lead) }; } },
     { no: 'M6', name: '功', role: '取捨', def: '拿掉這條，會多漏幾次', thr: '> 0', abl: true,
       get: function (k) { return k !== 'merged' ? { v: '—' } : AR && { v: AR.rows.filter(function (r) { return r.lost > 0; }).length + '/' + AR.rows.length + ' 條', d: '功 > 0' }; } },
     { no: 'M7', name: '過', role: '取捨', def: '這條帶來幾次誤報', thr: '越少越好', abl: true,
       get: function (k) { return k !== 'merged' ? { v: '—' } : AR && { v: badRules() + '/' + AR.rows.length + ' 條', d: '過大於功' }; } },
     { no: 'M8', name: '誤差範圍', role: '參考', def: '提早抓到率有 95% 把握的最低值', thr: '與 M1 一起列出',
-      get: function (k) { var t = sum(k); return t && { v: pc(t.recallLo), d: 'n = ' + t.n }; } }
+      get: function (k) { var t = sum(k); return t && { v: pc(t.main.row.recallLo), d: 'n = ' + t.main.row.n }; } }
   ];
-  function faPass(k) { return E.SCENARIOS.every(function (q) { return S.by[q.id][k].passFa; }); }
+  function faNum(v) { return v >= 100 ? '' + Math.round(v) : v.toFixed(1); }
   function verdictOf(k) { // 合格 = 底線守住、誤報在預算內、兩條過關線都過；主要分數沒有及格線，不在這裡判
     var bad = METRICS.filter(function (m) { var r = m.get(k); return r && r.ok === false; });
     return { pass: !bad.length, word: bad.length ? '不合格' : '合格', bad: bad };
   }
-  function budgetText(k) { return faPass(k) ? '在誤報預算內' : '超出誤報預算'; }
   function badge(ok) { return el('span', 'bdg ' + (ok ? 'ok' : 'no'), ok ? '✓ 通過' : '✕ 未通過'); }
   function budgetBadge(ok) { return el('span', 'bdg ' + (ok ? 'ok' : 'no'), ok ? '在誤報預算內' : '超出誤報預算'); }
   function renderGoals() { // 還沒算完時先把列畫出來
-    var tb = $('goals'), ready = S && J;
+    var tb = $('goals');
     tb.innerHTML = '';
     var th = el('thead'), hr = el('tr'), bd = el('tbody');
     ['項目', WHO.merged, WHO.baseline].forEach(function (x) { var c = el('th', null, x); c.scope = 'col'; hr.appendChild(c); }); th.appendChild(hr); tb.appendChild(th); tb.appendChild(bd);
@@ -653,10 +662,11 @@
       });
       bd.appendChild(tr);
     });
-    if (!ready) return;
+    if (!O) return;
     var v = verdictOf('merged');
-    $('goals-verdict').textContent = '結論：' + v.word + '。' + (v.pass ? '' : '未通過：' + v.bad.map(function (m) { return m.name; }).join('、') + '。');
-    $('goals-foot').textContent = S.total.merged.n + ' 次模擬事故，未用於設計規則。';
+    $('goals-src').textContent = fresh === 'stored' ? '存好的成績' : '這台裝置剛算的';
+    $('goals-verdict').textContent = '結論：' + v.word + '。七種資料型態裡最差的。';
+    $('goals-foot').textContent = v.pass ? '都是模擬資料。' : '未通過：' + v.bad.map(function (m) { return m.name; }).join('、') + '。';
   }
   function pill(a) { // 單一狀況：只看有叫到、誤報預算、解除時間
     var why = []; if (!a.passCaught) why.push('漏抓'); if (!a.passFa) why.push('誤報'); if (!a.passReset) why.push('解除時間');
@@ -676,7 +686,7 @@
     ['編號', '指標', '角色', '定義', '門檻', WHO.merged, WHO.baseline].forEach(function (x, i) { var c = el('th', i > 4 ? 'r' : null, x); c.scope = 'col'; hr.appendChild(c); });
     hd.appendChild(hr); table.appendChild(hd); table.appendChild(bd);
     list.forEach(function (m) {
-      var level = m.abl ? '每條規則' : m.no === 'M8' ? '可信度' : '整組規則';
+      var level = m.abl ? '每條規則（只用基準型態算）' : m.no === 'M8' ? '可信度' : '整組規則';
       if (level !== lv) { lv = level; var g = el('tr', 'lvl'), gc = el('th', null, level); gc.colSpan = 7; gc.scope = 'rowgroup'; g.appendChild(gc); bd.appendChild(g); }
       var n = m.get('merged'), tr = el('tr', 'mt' + (n && n.ok === false ? ' fail' : '') + (m.role === '主要分數' ? ' obj' : '')), nm = el('th', 'm-name', m.name); nm.scope = 'row';
       tr.appendChild(el('td', 'm-no num', m.no)); tr.appendChild(nm);
@@ -695,46 +705,83 @@
       bd.appendChild(tr);
     });
   }
-  function renderReport() {
-    if (!built.rep) { built.rep = 1; $('m-more-d').open = window.innerWidth > 820; } // 桌機放得下，先打開
-    metricRows($('m-main'), METRICS.slice(0, 6)); metricRows($('m-more'), METRICS.slice(6));
-    if (!S || !J) return;
-    var t = S.total.merged, sets = E.SCENARIOS.length * SEEDS.length, days = (E.N - E.HIST) / E.DAY, dl = $('rep-meta'); dl.innerHTML = '';
-    [['受評對象', '新做法：規則組，' + (t.notice ? '叫人 ' + tierCount('merged', 'page') + ' 條、通知 ' + tierCount('merged', 'notify') + ' 條' : '共 ' + ruleCount('merged') + ' 條')], ['對照組', '現在的做法：固定門檻，共 ' + ruleCount('baseline') + ' 條'],
-      ['資料', sets + ' 組 ' + t.n + ' 次事故＋' + J.merged.n + ' 次跳高題，設計時未用']]
-      .forEach(function (x) { dl.appendChild(el('dt', null, x[0])); dl.appendChild(el('dd', null, x[1])); });
-    KEYS.forEach(function (k) {
-      var v = verdictOf(k), host = $(k === 'merged' ? 'rep-main' : 'rep-ctl'), score = '主要分數 ' + METRICS[1].get(k).v + '，' + budgetText(k), fails = v.pass ? '' : '未通過：' + v.bad.map(function (m) { return nb(m.no + ' ' + m.name); }).join('、') + '。'; host.innerHTML = '';
-      if (k === 'merged') {
-        host.classList.toggle('ok', v.pass); host.classList.toggle('no', !v.pass); // 不整個蓋掉：導覽的框也掛在這個 class 上
-        host.appendChild(el('b', 'rep-big', '結論：' + v.word));
-        host.appendChild(el('span', 'n', score.replace('誤報預算', '預算'))); if (fails) host.appendChild(el('span', 'f', fails));
-      } else host.textContent = '對照組：' + v.word + (v.pass ? '' : '（' + v.bad.map(function (m) { return nb(m.no + ' ' + m.name); }).join('、') + '）') + '。' + score + '。';
-    });
-    var nt = $('rep-nt'), nw = noticeWorst('merged'); nt.hidden = !t.notice; nt.innerHTML = '';
-    if (t.notice) { // 通知層：另外報告，不進結論
-      nt.appendChild(el('b', null, '通知層')); nt.appendChild(document.createTextNode('（只有 Queue，不影響結論）：提早通知率 ')); nt.appendChild(el('b', 'num', pc(t.notice.rate))); nt.appendChild(document.createTextNode('（' + t.notice.early + '/' + t.notice.n + '）；沒事時的通知，14 天最差 ')); nt.appendChild(el('b', 'num', nw.v.toFixed(1) + ' 次'));
-      nt.appendChild(document.createTextNode('，平均 ' + t.notice.per14d.toFixed(1) + ' 次。通知層還沒有訂預算。'));
+  /* 分資料型態那張表：一種型態一列，最後兩列是總成績和平均。每一欄最差的格子有底色，總成績就是把那些格子抄下來 */
+  function renderRegimes() {
+    var t = $('rg-t'), hd = el('thead'), h1 = el('tr'), h2 = el('tr'), bd = el('tbody'), rows = (R || RG || { rows: { merged: [], baseline: [] } }).rows; t.innerHTML = '';
+    var c0 = el('th', null, '資料型態'); c0.rowSpan = 2; c0.scope = 'col'; h1.appendChild(c0);
+    KEYS.forEach(function (k) { var c = el('th', 'g ' + k, WHO[k]); c.colSpan = 4; c.scope = 'colgroup'; h1.appendChild(c); ['提早抓到', '誤報', '解除（分）', '合格'].forEach(function (x, i) { var q = el('th', i ? '' : 'g', x); q.scope = 'col'; h2.appendChild(q); }); });
+    hd.appendChild(h1); hd.appendChild(h2); t.appendChild(hd); t.appendChild(bd);
+    function mins(v) { return v === null ? '—' : '' + Math.round(v); }
+    function line(cls, name, cells) { // cells(k) 回傳 [提早抓到, 誤報, 解除, 合格]，每格 { t, bad 這欄最差的, ok }
+      var tr = el('tr', cls), th = el('th', null, name); th.scope = 'row'; tr.appendChild(th);
+      KEYS.forEach(function (k) { (cells(k) || [{ t: '…' }, { t: '…' }, { t: '…' }, { t: '…' }]).forEach(function (c, i) {
+        var td = el('td', 'num' + (i ? '' : ' g') + (c.bad ? ' w' : ''), c.t); if (c.ok !== undefined) { td.className = c.ok ? 'ok-t' : 'no-t'; td.setAttribute('aria-label', c.ok ? '合格' : '不合格'); } tr.appendChild(td);
+      }); }); bd.appendChild(tr);
     }
-    $('m-more-h').textContent = 'M6–M8：' + (AR ? badRules() + '/' + AR.rows.length + ' 條規則過大於功；' : '逐條計算中；') + 'M1 下限 ' + pc(t.recallLo);
-    // 以下是各節的標題和內容
-    $('rs-1').textContent = E.SCENARIOS.length + ' 種慢變模式，加直接跳起來';
-    var R1 = window.REDTEAM_SEEDS, ul = $('rep-scope'); ul.innerHTML = '';
-    ['慢變：' + E.SCENARIOS.map(function (m) { return m.short + ' ' + S.by[m.id].merged.n + ' 次'; }).join('、') + '。每種 ' + SEEDS.length + ' 組資料，每組 ' + days + ' 天，設計規則時沒用過（種子 ' + SEEDS[0] + '–' + SEEDS[SEEDS.length - 1] + '）。',
-      '直接跳起來：' + J.merged.n + ' 次，只出在 Latency（紅隊題，' + E.REDTEAM.LEVEL_NAMES[0] + '和' + E.REDTEAM.LEVEL_NAMES[1] + '，種子 ' + R1[0] + '–' + R1[R1.length - 1] + '）。只用來算 M4。',
-      '同一個指標上的規則一起評量。兩種 Queue 模式是同一個指標，共用同一份規則。',
-      '紅隊的誘餌題另外在第 2 站評量，沒有併進這張表。'].forEach(function (x) { ul.appendChild(el('li', null, x)); });
-    $('rs-2').textContent = '間隔 ' + E.MERGE_MIN + ' 分鐘內算同一次';
+    function worst(w, r) { return !!w && !w.same && w.row === r; }
+    E.REGIMES.forEach(function (g, i) {
+      line(O && worst(O.merged.main, rows.merged[i]) ? 'worst' : null, g.name, function (k) {
+        var r = rows[k][i], o = O && O[k]; return r && [{ t: pc(r.recall), bad: o && worst(o.main, r) }, { t: faNum(r.fa.v), bad: o && worst(o.fa, r) }, { t: mins(r.p90Reset), bad: o && worst(o.reset, r) }, { t: r.pass ? '✓' : '✕', ok: r.pass }];
+      });
+    });
+    line('tot', '總成績（最差）', function (k) { var o = O && O[k]; return o && [{ t: pc(o.main.v) }, { t: faNum(o.fa.v) }, { t: mins(o.reset.v) }, { t: o.pass ? '✓' : '✕', ok: o.pass }]; });
+    line('avg', '平均（參考）', function (k) { var o = O && O[k]; return o && [{ t: pc(o.mean.recall) }, { t: faNum(o.mean.fa) }, { t: mins(o.mean.reset) }, { t: o.nPass + '/' + E.REGIMES.length }]; });
+  }
+  function noisyNote() { // 一直亂叫的型態，提早抓到率會被灌水
+    return R.rows.merged.filter(function (r) { return r.fa.v >= 20; }).map(function (r) { return '「' + r.regime.name + '」的提早抓到率 ' + pc(r.recall) + '，不是好消息：' + r.fa.metric + ' 的規則在那裡一直亂叫，14 天約 ' + Math.round(r.fa.v) + ' 次，有些只是碰巧叫在事故前面。'; }).join('');
+  }
+  function overNote(brief) { // 有些「沒事」的資料，在這種型態下真的超過極限。照樣算誤報，但要說出來。brief：表旁邊那一句
+    var odd = R.rows.merged.filter(function (r) { return r.over; }); if (!odd.length) return '';
+    var same = KEYS.every(function (k) { return R.rows[k].every(function (r) { return r.pass === (r.faClean.v <= T.faPer14d && !r.fails.some(function (f) { return f !== 'M2'; })); }); }); // 拿掉之後，合不合格有沒有變
+    if (brief) return '高水位和雜訊那幾種裡，有些「沒事」的題目其實超過極限 ' + T.limitHoldMin + ' 分鐘以上。照算誤報；' + (same ? '拿掉也不改變合不合格。' : '拿掉的話，有的型態合不合格會變。');
+    return '有些「沒事」的題目，在' + odd.map(function (r) { return '「' + r.regime.name + '」'; }).join('') + '裡真的超過極限 ' + T.limitHoldMin + ' 分鐘以上，照定義該算事故。這裡還是算誤報，沒有拿掉。拿掉的話，新做法的誤報是 ' +
+      odd.map(function (r) { return faNum(r.fa.v) + ' → ' + faNum(r.faClean.v) + ' 次'; }).join('、') + '；' + (same ? '每一種合不合格都不變。' : '有的型態合不合格會變。');
+  }
+  function renderReport() {
+    metricRows($('m-main'), METRICS.slice(0, 6)); metricRows($('m-more'), METRICS.slice(6)); renderRegimes();
+    if (!O) return;
+    renderNotes(); $('rep-src').textContent = fresh === 'stored' ? '存好的成績，最下面可以重算' : '這台裝置剛算的';
+    var v = verdictOf('merged'), host = $('rep-main'), m = O.merged.main; host.innerHTML = ''; $('rep-ctl').hidden = true; // 那一行只用來寫進度。對照組的結論在最上面和表裡
+    host.classList.toggle('ok', v.pass); host.classList.toggle('no', !v.pass); // 不整個蓋掉：導覽的框也掛在這個 class 上
+    host.appendChild(el('b', 'rep-big', '結論：' + v.word));
+    host.appendChild(el('span', 'n', '主要分數 ' + pc(m.v) + '，' + (O.merged.passFa ? '在預算內' : '超出預算')));
+    host.appendChild(el('span', 'f', '七種資料型態裡最差的' + (m.same ? '。' : '（' + m.row.regime.name + '）。') + (v.pass ? '' : '未通過：' + v.bad.map(function (x) { return nb(x.no + ' ' + x.name); }).join('、') + '。')));
+    var nt = $('rep-nt'), q = O.merged.notice; nt.hidden = !q; nt.innerHTML = '';
+    if (q) { // 通知層：另外報告，不進結論
+      nt.appendChild(el('b', null, '通知層')); nt.appendChild(document.createTextNode('（另計')); nt.appendChild(el('span', 'wide', '，只有 Queue，不影響結論，還沒有訂預算')); nt.appendChild(document.createTextNode('）：提早通知 ')); nt.appendChild(el('b', 'num', pc(q.rate.v))); nt.appendChild(document.createTextNode('；沒事時每 14 天 ')); nt.appendChild(el('b', 'num', q.worst.v.toFixed(1) + ' 次'));
+    }
+    $('m-more-h').textContent = 'M6–M8' + (AR ? '：' + badRules() + '/' + AR.rows.length + ' 條規則過大於功' : '：逐條計算中');
+    var on = overNote(); $('rep-over').hidden = !on; $('rep-over').textContent = on; $('rg-over').textContent = overNote(true); $('rep-noisy').textContent = noisyNote();
+  }
+  function renderNotes() { // 最上面三行，和第 1 節
+    var t = R.rows.merged[0], days = (E.N - E.HIST) / E.DAY, dl = $('rep-meta'); dl.innerHTML = '';
+    [['新做法', '一組規則，' + (t.notice ? '叫人 ' + tierCount('merged', 'page') + ' 條、通知 ' + tierCount('merged', 'notify') + ' 條' : '共 ' + ruleCount('merged') + ' 條')], ['現在的做法', '固定門檻 ' + ruleCount('baseline') + ' 條，對照組' + (O ? '：' + verdictOf('baseline').word : '')],
+      ['資料', E.REGIMES.length + ' 種資料型態，每種 ' + t.n + ' 次事故＋' + t.nJump + ' 次跳高題']]
+      .forEach(function (x) { dl.appendChild(el('dt', null, x[0])); dl.appendChild(el('dd', null, x[1])); });
+    var R1 = window.REDTEAM_SEEDS, ul = $('rep-regimes'); ul.innerHTML = '';
+    E.REGIMES.forEach(function (g) { var li = el('li'); li.appendChild(el('b', null, g.name)); li.appendChild(document.createTextNode('：' + g.what + '。')); ul.appendChild(li); });
+    ul = $('rep-scope'); ul.innerHTML = '';
+    ['每種型態都考一樣的題目，一次只改一件事。以下是每一種的題目。',
+      '慢變：' + E.SCENARIOS.map(function (m) { return m.short + ' ' + R.counts[m.id] + ' 次'; }).join('、') + '。每種模式 ' + SEEDS.length + ' 組資料，每組 ' + days + ' 天，設計規則時沒用過（種子 ' + SEEDS[0] + '–' + SEEDS[SEEDS.length - 1] + '）。',
+      '直接跳起來：' + t.nJump + ' 次，只出在 Latency（紅隊題，' + E.REDTEAM.LEVEL_NAMES[0] + '和' + E.REDTEAM.LEVEL_NAMES[1] + '，種子 ' + R1[0] + '–' + R1[R1.length - 1] + '）。只用來算 M4。',
+      '誤報看三種「沒事」：事故題的空檔、紅隊的誘餌（三個強度）、完全正常的資料。取最差的一種。',
+      '同一個指標上的規則一起評量。兩種 Queue 模式是同一個指標，共用同一份規則。'].forEach(function (x) { ul.appendChild(el('li', null, x)); });
+    ul = $('rep-defs'); ul.innerHTML = ''; // 手機的表放不下定義，放在這裡
+    METRICS.slice(0, 6).forEach(function (m) { var li = el('li'); li.appendChild(el('b', null, m.no + ' ' + m.name)); li.appendChild(document.createTextNode('：' + m.def + '。' + (m.cap && m.cap() ? m.cap() + '，因為有些事故從開始到有感太短。' : ''))); ul.appendChild(li); });
     ul = $('rep-how'); ul.innerHTML = '';
     ['兩次告警間隔 ' + E.MERGE_MIN + ' 分鐘內，算同一次。',
-      '告警在事故開始之後、結束後 ' + E.TAIL_MIN + ' 分鐘之內出現，算有叫到這次事故；其他都算誤報。至少早使用者有感 ' + T.minLead + ' 分鐘叫的，才計入提早抓到率；更晚的算晚叫。' + (t.neverEarly ? '有 ' + t.neverEarly + ' 次從開始到有感不到 ' + T.minLead + ' 分鐘，不可能提早。' : ''),
-      '合格 = 有叫到率 100%、誤報在預算內、兩條過關線都過。合格的才比提早抓到率；一樣高，再比提早時間。',
-      t.notice ? '以上只看叫人的規則。通知層另外算：叫人或通知，有一個至少早 ' + T.minLead + ' 分鐘，就算提早通知。' : '',
+      '告警在事故開始之後、結束後 ' + E.TAIL_MIN + ' 分鐘之內出現，算有叫到這次事故；其他都算誤報。事故開始前就一直在叫的，不算叫到。至少早使用者有感 ' + T.minLead + ' 分鐘叫的，才計入提早抓到率；更晚的算晚叫。' + (t.neverEarly ? '基準型態有 ' + t.neverEarly + ' 次從開始到有感不到 ' + T.minLead + ' 分鐘，不可能提早。' : ''),
+      '一種型態合格 = 有叫到率 100%、誤報在預算內、兩條過關線都過。合格的才比提早抓到率；一樣高，再比提早時間。',
+      '總成績 = 每一項都取最差的資料型態。七種都合格，才算合格。',
+      t.notice ? '以上只看叫人的規則。通知層只有 Queue 有，另外算，不影響結論，也還沒有訂預算。叫人或通知，有一個至少早 ' + T.minLead + ' 分鐘，就算提早通知。數字也是取最差的資料型態。' : '',
       '只算後 ' + days + ' 天；前 ' + E.HIST / E.DAY + ' 天給規則學「平常」。',
       '調規則和驗收用不同的資料。例外：第 4 站讓你試調，分數用的就是驗收資料。'].filter(Boolean).forEach(function (x) { ul.appendChild(el('li', null, x)); });
     ul = $('rep-limits'); ul.innerHTML = ''; window.COPY.limits.forEach(function (x) { ul.appendChild(el('li', null, x)); });
-    $('rs-4').textContent = (t.bins[3] + t.bins[4]) + '/' + t.n + ' 次早 1 小時以上';
-    $('rs-5').textContent = '新做法 ' + E.SCENARIOS.filter(function (m) { return pill(S.by[m.id].merged).classList.contains('ok'); }).length + '/' + E.SCENARIOS.length + ' 種通過';
+  }
+  function renderDetail() { // 第 2 節：基準型態
+    var t = S.total.merged;
+    $('rs-4').textContent = '提早時間的分布：' + (t.bins[3] + t.bins[4]) + '/' + t.n + ' 次早 1 小時以上';
+    $('rs-5').textContent = '五種狀況，新做法 ' + E.SCENARIOS.filter(function (m) { return pill(S.by[m.id].merged).classList.contains('ok'); }).length + '/' + E.SCENARIOS.length + ' 種通過';
     renderLeadBars(KEYS, WHO);
   }
   function renderLeadBars(keys, names) {
@@ -757,7 +804,7 @@
     var dt = el('details', 'more'); dt.appendChild(el('summary', null, '看每一段各有幾次')); dt.appendChild(tw); lb.appendChild(dt);
   }
   function renderScore() {
-    renderReport();
+    renderDetail();
     var tb = gridHead($('score-table'), ['新做法', '現在的做法']);
     E.SCENARIOS.forEach(function (m) {
       var tr = el('tr'); tr.appendChild(el('th', null, m.short));
@@ -942,7 +989,7 @@
     function X(v) { return ml + tx(v) / x1 * pw; }
     function Y(v) { return mt + ph - (ty(Math.max(-150, Math.min(3200, v))) - y0) / (y1 - y0) * ph; }
     var ink2 = css('--ink-2'), line = css('--line'), meta = E.SC_BY_ID[st.sc];
-    x2.fillStyle = css('--good-soft'); x2.fillRect(X(0), Y(3200), X(1) - X(0), Y(0) - Y(3200));
+    x2.fillStyle = css('--good-soft'); x2.fillRect(X(0), Y(3200), X(T.faPer14d) - X(0), Y(0) - Y(3200));
     x2.font = '11px ' + css('--f-body'); x2.fillStyle = css('--good-ink'); x2.textAlign = 'left'; x2.textBaseline = 'top'; x2.fillText('過關區', X(0) + 4, Y(3200) + 4);
     x2.strokeStyle = line; x2.lineWidth = 1; x2.fillStyle = ink2;
     x2.textAlign = 'right'; x2.textBaseline = 'middle';
@@ -995,10 +1042,11 @@
   /* ---------- 四層和四個區：全部由網址的 # 決定 ---------- */
   var LAYERS = ['understand', 'play', 'try', 'use'], ROOMS = ['rules', 'redteam', 'score', 'tune'], built = {}, labDirty = false;
   var OPEN = {
-    understand: function () { if (!built.hero) { built.hero = 1; renderGoals(); buildSparks(); buildHero(); } ensureMain(); },
+    understand: function () { // 成績先出來；圖分兩次畫，不會卡一整段
+      if (!built.hero) { built.hero = 1; renderGoals(); setTimeout(buildSparks, 0); setTimeout(buildHero, 30); } ensureMain(); },
     rules: function () { if (!built.rules) { built.rules = 1; buildPatterns(); buildBenignCard(); } ensureAblation(); },
     redteam: function () { window.RedteamView.open(); },
-    score: function () { ensureMain(); renderReport(); ensureAblation(); renderCompare(); ensureCompare(); },
+    score: function () { ensureMain(); renderReport(); renderCompare(); },
     tune: function () { if (!built.tune) { built.tune = 1; labChart = new Chart($('lab-chart'), $('lab-tip'), false); labChart.h = labH(); buildLabControls(); recompute(); } else if (labDirty) recompute(); }
   };
   function route(first) {
@@ -1063,6 +1111,9 @@
     $('lab-trade').addEventListener('mousemove', tradeHover);
     $('lab-trade').addEventListener('mouseleave', function () { $('trade-tip').style.display = 'none'; });
     $('caveats').innerHTML = ''; window.COPY.caveats.forEach(function (x) { $('caveats').appendChild(el('li', null, x)); });
+    $('rep-run').addEventListener('click', compute);
+    $('rep-base').addEventListener('toggle', function () { if (this.open) { ensureBase(); ensureAblation(); } }); // 打開才算
+    $('how-picked').addEventListener('toggle', function () { if (this.open) { ensureBase(); ensureCompare(); } });
     fillPlan(); buildSearch(); $('how-changed').textContent = window.COPY.changed;
     bindRefs(); bindCompare();
     window.addEventListener('hashchange', route);
@@ -1074,7 +1125,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
     snapshot();
   }
-  window.APP = { E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtLead: fmtLead, ruleSentence: ruleSentence, namedRule: namedRule, addJob: addJob,
+  window.APP = { searchFa: SEARCH_FA, E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtLead: fmtLead, ruleSentence: ruleSentence, namedRule: namedRule, addJob: addJob,
     addChart: function (c) { miniCharts.push(c); }, redraw: function () { redrawAll(); }, inRoom: function (r) { return room === r; } };
   window.APP_BOOT = function () {
     if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);

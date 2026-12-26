@@ -117,8 +117,9 @@
   var LEVEL_NAMES = ['好抓', '普通', '刁鑽'];
   var GOAL = { quietFaPer14d: E.TARGET.faPer14d }; // 好抓和普通的攻擊：全部要叫到（晚叫也算；直接跳起來的，要在 jumpAlertMin 分鐘內）。提早抓到幾成是分數，不擋過關。誘餌和正常：在誤報預算內
 
-  function build(member, lv, seed, only) { // 回傳這一題的資料。完全正常那位一次回傳五種指標；only 指定只要哪一種
-    function one(id, profile) { return E.simulate(id, seed, { profile: profile, plan: function (c) { member.plan(lv, c); } }); }
+  function build(member, lv, seed, only, opt) { // 回傳這一題的資料。完全正常那位一次回傳五種指標；only 指定只要哪一種；opt：資料型態（level、profile、noise），和 E.simulate 一樣，沒給就是原本的樣子
+    opt = opt || {};
+    function one(id, profile) { return E.simulate(id, seed, { level: opt.level, noise: opt.noise, lite: opt.lite, profile: opt.profile || profile, plan: function (c) { member.plan(lv, c); } }); }
     if (member.home === 'all') return E.SCENARIOS.filter(function (m) { return !only || m.id === only; }).map(function (m) { return one(m.id, member.profiles[lv]); });
     return [one(member.home, 'daily')];
   }
@@ -166,5 +167,69 @@
     return s;
   }
 
-  E.REDTEAM = { MEMBERS: MEMBERS, LEVEL_NAMES: LEVEL_NAMES, GOAL: GOAL, build: build, fight: fight, fightAll: fightAll, teamScore: teamScore };
+  /* 分資料型態評量：每一種型態都考一樣的題目。step() 一次做一組資料，回傳還有沒有剩；做完一種型態，那一列就算好。
+   *   事故：五種模式 × seeds；跳高：直接跳起來的，好抓和普通 × rtSeeds；沒事的時候：事故題的空檔、誘餌（三個強度）、完全正常
+   * teams = { 名字: 各指標的規則 }。rows[名字][i] 是第 i 種型態的成績，raw[i][名字][模式] 是事故題的逐組分數 */
+  function regimeJob(teams, seeds, rtSeeds, regimes) {
+    var names = Object.keys(teams), tasks = [], pos = 0, rows = {}, raw = [], jumps = [], quiet = [];
+    regimes = regimes || E.REGIMES;
+    names.forEach(function (t) { rows[t] = []; });
+    regimes.forEach(function (g, i) {
+      raw[i] = {}; jumps[i] = {}; quiet[i] = [];
+      names.forEach(function (t) { raw[i][t] = {}; jumps[i][t] = []; E.SCENARIOS.forEach(function (m) { raw[i][t][m.id] = []; }); });
+      function group(id, name) { var q = { id: id, name: name, over: [], scores: {} }; names.forEach(function (t) { q.scores[t] = []; }); quiet[i].push(q); return q; }
+      E.SCENARIOS.forEach(function (m) { var q = group(m.id, m.short + '（事故題的空檔）'); seeds.forEach(function (s) { tasks.push({ i: i, id: m.id, seed: s, q: q, must: true }); }); });
+      MEMBERS.forEach(function (m) {
+        if (m.type === 'attack' && m.id !== 'jump') return;
+        (m.home === 'all' ? E.SCENARIOS.map(function (x) { return x.id; }) : [m.home]).forEach(function (id) {
+          for (var lv = 0; lv < (m.type === 'normal' ? 1 : m.type === 'attack' ? 2 : 3); lv++) { // 完全正常那位的三個強度就是三種流量型態，這裡由資料型態決定，所以只考一次
+            var q = m.type === 'attack' ? null : group(id, m.name + (m.type === 'normal' ? '' : '，' + LEVEL_NAMES[lv]));
+            rtSeeds.forEach(function (s) { tasks.push({ i: i, id: id, seed: s, q: q, m: m, lv: lv }); });
+          }
+        });
+      });
+    });
+    var per = tasks.length / regimes.length, order = tasks.slice(0, per); // 第一種（基準）先做完，畫面先有東西看；其他的，同一題連著考每一種型態，亂數只要抽一次
+    for (var n = 0; n < per; n++) for (var gi = 1; gi < regimes.length; gi++) order.push(tasks[gi * per + n]);
+    order[per - 1].last = true; for (var b = 1; b < regimes.length; b++) order[order.length - b].last = true;
+    tasks = order;
+    var lite = names.every(function (t) { return E.SCENARIOS.every(function (m) { return teams[t][m.id].every(function (r) { return !r.series && !E.METHODS[r.method].ratio; }); }); }); // 沒有規則要看「壞的比例」，就不用產生
+    var opts = regimes.map(function (g) { return Object.assign({ lite: lite }, g.opt); });
+    function step() {
+      var t = tasks[pos], opt = opts[t.i], sc = t.m ? build(t.m, t.lv, t.seed, t.id, opt)[0] : E.simulate(t.id, t.seed, opt);
+      if (t.q) t.q.over.push(E.crossed(sc));
+      names.forEach(function (n) {
+        var s = E.scoreRules(sc, teams[n][t.id]); s.episodes = null; if (s.notice) s.notice.episodes = null; // 算完就丟，省記憶體
+        if (t.must) raw[t.i][n][t.id].push(s);
+        if (t.q) t.q.scores[n].push(s); else jumps[t.i][n].push(s);
+      });
+      if (t.last) names.forEach(function (n) {
+        var must = []; E.SCENARIOS.forEach(function (m) { must = must.concat(raw[t.i][n][m.id]); });
+        rows[n].push(E.regimeRow(regimes[t.i], must, jumps[t.i][n], quiet[t.i].map(function (q) { return { metric: E.SC_BY_ID[q.id].short.split(' ')[0], name: q.name, scores: q.scores[n], over: q.over }; })));
+      });
+      return ++pos < tasks.length;
+    }
+    return { total: tasks.length, step: step, done: function () { return pos; }, rows: rows, raw: raw, jumps: jumps };
+  }
+
+  /* 存好的成績（site/regime-results.js，由 tools/export_regime_results.js 產生）。
+   * regimeKey：規則、種子、型態清單、目標線、紅隊題目的指紋。頁面上的對不起來，就不用存好的，改成現場算 */
+  function regimeKey(teams, seeds, rtSeeds) {
+    function sorted(v) { return Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.keys(v).sort().reduce(function (o, k) { o[k] = sorted(v[k]); return o; }, {}) : v; }
+    var t = JSON.stringify(sorted({ teams: teams, seeds: seeds, rtSeeds: rtSeeds, regimes: E.REGIMES, target: E.TARGET, merge: E.MERGE_MIN, tail: E.TAIL_MIN, members: MEMBERS.map(function (m) { return [m.id, m.type, m.home, m.levels]; }) }));
+    var a = 0xdeadbeef, b = 0x41c6ce57; // cyrb53：不是密碼用的，只是看有沒有變
+    for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return ('0000000' + (b >>> 0).toString(16)).slice(-8) + ('0000000' + (a >>> 0).toString(16)).slice(-8);
+  }
+  function regimePack(job) { // 算完的工作 → 可以存、可以逐字比的 JSON。總成績不存：由 E.overall 從每一列現算，規則才只有一份
+    var t = Object.keys(job.rows)[0], counts = {};
+    E.SCENARIOS.forEach(function (m) { counts[m.id] = job.raw[0][t][m.id].reduce(function (n, s) { return n + s.n; }, 0); });
+    return JSON.stringify({ counts: counts, rows: job.rows }, function (k, v) { return k === 'regime' ? v.id : v === Infinity ? 'Infinity' : v === -Infinity ? '-Infinity' : v; }, 1);
+  }
+  function regimeUnpack(text) { // 反過來
+    return JSON.parse(text, function (k, v) { return k === 'regime' ? E.REGIMES.filter(function (g) { return g.id === v; })[0] : v === 'Infinity' ? Infinity : v === '-Infinity' ? -Infinity : v; });
+  }
+
+  E.REDTEAM = { regimeJob: regimeJob, regimeKey: regimeKey, regimePack: regimePack, regimeUnpack: regimeUnpack, MEMBERS: MEMBERS, LEVEL_NAMES: LEVEL_NAMES, GOAL: GOAL, build: build, fight: fight, fightAll: fightAll, teamScore: teamScore };
 })(typeof module === 'object' && module.exports ? require('./engine.js') : self.Engine);

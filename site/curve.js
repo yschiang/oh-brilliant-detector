@@ -44,7 +44,7 @@
   function notes() { // 圖上看得到、但容易誤會的地方。由資料決定要不要寫
     var c = cur(), n = c.n.tuning, f = front(), b = c.refs[1], out = [];
     if (isReset()) {
-      if (b.t.early < c.need) out.push('圖上只畫提早抓到 ' + share(c.need, n) + ' 以上的組，也就是誤報預算內最多能到的。現在的做法解除快，但只提早抓到 ' + share(b.t.early, n) + '，不能直接比。');
+      if (b.t.early < c.need) out.push('圖上只畫提早抓到 ' + share(c.need, n) + ' 以上的組，也就是搜尋時的預算（' + A.searchFa + ' 次）內最多能到的。現在的做法解除快，但只提早抓到 ' + share(b.t.early, n) + '，不能直接比。');
       return out;
     }
     if (c.max.tuning < n) out.push('這批題目最多只能到 ' + share(c.max.tuning, n) + '：有 ' + (n - c.max.tuning) + ' 次從開始到有感不到 ' + A.E.TARGET.minLead + ' 分鐘，不可能提早。');

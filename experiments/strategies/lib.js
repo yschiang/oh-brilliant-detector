@@ -122,9 +122,10 @@ function measure(scores, L) { // M0–M5，和 optimize.js 的 measure 同一套
   L.quiet.forEach(([g, ix]) => { let f = 0, d = 0; ix.forEach(i => { f += scores[i].fa; d += scores[i].days; }); F += f; D += d; f = f / d * 14; if (f > w) { w = f; where = g; } });
   L.cond.forEach(([, ix]) => { const v = E.aggregate(pick(ix)).p90Reset, x = v === null ? Infinity : v; if (x > resetW) resetW = x; });
   const m = { caught: all.caught, n: all.n, early: all.early, max: all.maxEarly, fa: w, faWhere: where, faMean: F / D * 14, reset: resetW, jump: L.jump.length ? E.aggregate(pick(L.jump)).maxDetect : null, lead: all.p10Lead, medLead: all.medLead };
-  const gate = { M0: all.passCaught, M2: w <= T.faPer14d, M3: resetW <= T.resetMin }; if (m.jump !== null) gate.M4 = m.jump <= T.jumpAlertMin;
+  const FA_BUDGET = 1; // 這個實驗是用「誤報預算 1 次」跑的。產品後來改成 2 次（Engine.TARGEFA_BUDGET），這裡釘住不跟著變，重跑才會得到同樣的結果
+  const gate = { M0: all.passCaught, M2: w <= FA_BUDGET, M3: resetW <= T.resetMin }; if (m.jump !== null) gate.M4 = m.jump <= T.jumpAlertMin;
   m.fails = Object.keys(gate).filter(k => !gate[k]);
-  const over = { M0: all.miss / all.n, M2: (w - T.faPer14d) / T.faPer14d, M3: (resetW - T.resetMin) / T.resetMin, M4: (m.jump - T.jumpAlertMin) / T.jumpAlertMin };
+  const over = { M0: all.miss / all.n, M2: (w - FA_BUDGET) / FA_BUDGET, M3: (resetW - T.resetMin) / T.resetMin, M4: (m.jump - T.jumpAlertMin) / T.jumpAlertMin };
   m.excess = m.fails.reduce((s, k) => s + over[k], 0);
   return m;
 }

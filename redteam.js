@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 紅隊對防守隊。每個紅隊隊員（一招 × 三個強度）考每一個防守隊（一份規則檔）。
  * 用法：node redteam.js [--seeds 301-308] [--teams baseline-static,plan-a-fable,plan-b-opus,merged]
+ *       --budget 1：換一個誤報預算（每 14 天幾次）。預設是 TARGET.faPer14d；optimize.js 對帳時用它
  * 過關：好抓和普通的攻擊全部叫到，晚叫也算（直接跳起來的，要在 TARGET.jumpAlertMin 分鐘內）；誘餌和正常資料在誤報預算內。
  * 規則檔有分兩層的，表和過關只看叫人層；通知層最後另外印一行。
  * 分數：提早抓到幾次，也就是至少早 TARGET.minLead 分鐘叫（直接跳起來的，看有沒有及時）。不擋過關。刁鑽的只量極限。
@@ -11,7 +12,7 @@ const args = process.argv.slice(2);
 function opt(k, d) { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }
 const [a, b] = opt('--seeds', '301-308').split('-').map(Number), seeds = []; for (let s = a; s <= (b || a); s++) seeds.push(s);
 const teams = opt('--teams', 'baseline-static,plan-a-fable,plan-b-opus,merged').split(',');
-const RT = E.REDTEAM, rules = {}; teams.forEach(t => rules[t] = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules', t + '.json'), 'utf8')));
+const RT = E.REDTEAM, rules = {}; RT.GOAL.quietFaPer14d = +opt('--budget', RT.GOAL.quietFaPer14d); teams.forEach(t => rules[t] = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules', t + '.json'), 'utf8')));
 const lead = v => v === null ? '—' : v === -Infinity ? '漏' : v <= 0 ? '晚' + Math.round(-v) + '分' : v >= 90 ? (v / 60).toFixed(1) + '時' : Math.round(v) + '分';
 const mins = v => v === Infinity ? '沒叫' : Math.round(v) + '分';
 const cells = {}; teams.forEach(t => cells[t] = {});

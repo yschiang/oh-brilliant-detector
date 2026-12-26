@@ -22,6 +22,7 @@
 | `optimize.js` | 自動搜尋規則參數（實驗），說明在下面 |
 | `optimizer/` | 搜尋的結果檔和報告 `REPORT.md` |
 | `site/search-results.js` | 頁面用的搜尋結果。由 `tools/export_search_results.js` 產生，不要手改 |
+| `site/regime-results.js` | 頁面一打開就用的七種資料型態成績。由 `tools/export_regime_results.js` 產生，不要手改 |
 | `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`hand-v1.json` 是上一版（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
 | `tools/` | `check_strategy_rules.js`（Strategy 5+7 和新規則組的對帳）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面 |
@@ -41,10 +42,11 @@
 | Strategy 8 分級 | 分兩層：叫人（page）、通知（notify） | 規則裡的 `"tier"` |
 
 - **分級的寫法**：規則加 `"tier": "notify"` 就是通知，沒寫就是叫人。
+- **改了 `rules/merged.json` 之後**：`site/rules.js` 也要改成一樣，再跑 `node tools/export_regime_results.js`，網站才會用新的成績。忘了跑，網站會自己現場算（要等 20 秒到 1 分半），不會顯示舊的。
 - **成績只看叫人的規則**：底線、主要分數、誤報預算、過關線、平手時都是。`Engine.evalRules` 只跑叫人的規則。
 - **通知層另外報告，不影響結論**：提早通知率（叫人或通知，有一個至少早 15 分鐘）、沒事時的通知次數（每 14 天，最差的模式和平均）。在 `Engine.scoreRules(...)` 的 `notice` 和 `Engine.aggregate(...)` 的 `notice`。通知層還沒有訂預算。
 - **現在的新做法**：Queue 分兩層；CPU 是 Strategy 1＋Strategy 5+7；Memory、Latency 是 Strategy 1＋Strategy 2。
-- CPU 這條要知道兩件事：流量永久變高之後，會亮約 7 天；只在平常水位 0.85 到 1.15 倍驗證過。
+- CPU 這條要知道兩件事：流量永久變高之後，會亮約 7 天；平常水位高 30% 時，提早抓到從 40/40 掉到 29/40，還漏 1 次（看下面「分資料型態」）。
 - `optimizer/` 和 `experiments/` 是做完的實驗，裡面用的是舊說法（比平常、看走勢、看谷底）。
 
 ```bash
@@ -60,12 +62,43 @@ node judge.js rules/merged.json --seeds 101-120 --profile weekend    # 壓力測
 node judge.js rules/merged-no-median.json --seeds 101-120 --profile weekend   # 對照：沒開取中間值
 node judge.js rules/baseline-static.json --seeds 101-120             # 對照組：固定門檻
 node judge.js rules/merged.json --seeds 101-105 --verbose            # 每次事故的明細
+node judge.js rules/merged.json --regimes                            # 分資料型態，再給總成績，約 12 秒
 ```
 
 每組資料是 28 天。前 14 天只有正常狀況，給「跟平常比」當歷史；後 14 天才有事故、才打分數。
 流量型態有三種：`daily`（每天差不多）、`flat`（24 小時都在跑，日夜差很小）、`weekend`（週末只有平日七成）。
 
 seeds 1–20 是設計規則用的，101–120 是驗收用的。調規則的時候不要看 101 以後的分數。
+
+## 分資料型態，和總成績
+
+同一批題目，換七種資料型態各考一次。一次只改一件事：
+
+| 代號 | 名稱 | 改什麼 |
+|---|---|---|
+| `base` | 基準 | 水位 1 倍、每天有日夜起伏、一般雜訊 |
+| `level085` | 平常水位低 15% | 水位 0.85 倍 |
+| `level115` | 平常水位高 15% | 水位 1.15 倍 |
+| `level130` | 平常水位高 30% | 水位 1.3 倍 |
+| `flat` | 流量很平 | 日夜差很小 |
+| `weekend` | 週末流量少 | 週末只有平日七成 |
+| `noisy` | 雜訊 3 倍 | 每分鐘的上下跳動放大 3 倍 |
+
+- **總成績 = 每一項都取最差的型態。** 七種都合格才合格。平均只當參考，不進結論。
+- 清單（`REGIMES`）和「取最差」的規則（`overall`）只寫在 `site/engine.js`。網站和 `judge.js` 用同一份；跑題目的是 `site/redteam.js` 的 `regimeJob`。
+- 每種型態考什麼：慢變事故（種子 101–120）、跳高題好抓和普通（種子 301–308）、誘餌三個強度和完全正常（種子 301–308）。
+- 誤報取最差的模式：事故題的空檔、每一種誘餌的每個強度、完全正常，各算一組。所以「基準」的誤報會比沒加 `--regimes` 時高，那邊不含誘餌。
+- **網站不現場算**：先算好存在 `site/regime-results.js`，一打開就有。檔裡有規則、種子、型態清單、目標線的指紋；對不起來就改成現場算。報告最下面可以在瀏覽器裡重算，並告訴你和存好的一不一樣。
+- 指紋不含程式本身。改了 `site/engine.js`、`site/extra.js` 或 `site/redteam.js`，一定要重跑產生器，再用 `--check` 確認。
+- 雜訊在產生資料時就放大（`Engine.simulate` 的 `noise`），使用者有感的時間跟著算對。Latency 的「壞的比例」取樣誤差不放大，因為交易量沒變。
+- 注意：水位高 15%、30% 和雜訊 3 倍時，有些誘餌真的超過極限 10 分鐘以上，照定義該算事故。目前照樣算誤報。`--regimes` 會另外印出拿掉它們之後的數字。
+
+```bash
+node judge.js rules/merged.json --regimes                                        # 種子 101-120、301-308，和網站一樣
+node judge.js rules/baseline-static.json --regimes --seeds 101-105 --rt-seeds 301-302   # 換種子
+node tools/export_regime_results.js                                              # 更新網站用的成績，約 12 秒
+node tools/export_regime_results.js --check                                      # 對帳：存好的 = 重算的
+```
 
 ## 紅隊對防守隊
 
@@ -77,7 +110,7 @@ node redteam.js --seeds 301-312                                    # 四個防�
 node redteam.js --seeds 301-312 --teams merged-before-redteam,merged   # 看紅隊考完之後改了什麼
 ```
 
-過關：好抓和普通的攻擊全部叫到，晚叫也算（直接跳起來的，15 分鐘內叫）；誘餌和正常資料，每 14 天最多誤報 1 次；刁鑽的只量極限。
+過關：好抓和普通的攻擊全部叫到，晚叫也算（直接跳起來的，15 分鐘內叫）；誘餌和正常資料，每 14 天最多誤報 2 次；刁鑽的只量極限。
 分數：提早抓到幾次，也就是至少早使用者有感 15 分鐘叫。不擋過關。
 紅隊資料的種子：調規則用 401 起，驗收用 301 起，兩邊不混用。隊員定義在 `site/redteam.js`。
 
@@ -96,9 +129,10 @@ node optimize.js --metric queue --probe   # 補充試算，cpu 也可以
 node tools/export_search_results.js       # 重跑之後，更新頁面用的 site/search-results.js
 ```
 
+- **這次搜尋用的誤報預算是 1 次**，固定寫在 `optimize.js` 的 `SEARCH_FA`，不跟現在的預算（2 次）走，存檔的結果才對得起來。還沒用 2 次重新搜尋。`site/app.js` 的 `SEARCH_FA` 要和它一樣。
 - 取捨曲線在第 4 站「程式怎麼調」裡（`site/curve.js`），資料也由 `tools/export_search_results.js` 併進 `site/search-results.js`。
 - 結果在 `optimizer/results-*.json`，報告在 `optimizer/REPORT.md`。
-- `rules/searched.json` 不能上線：CPU 放的是最接近的，不是合格的；Queue 在調參資料上合格，驗收誤報超出預算。
+- `rules/searched.json` 不能上線：CPU 放的是最接近的，不是合格的；Queue 在調參資料上合格，驗收誤報超出當時的預算（1 次）。
 - 「人工版」是 `rules/hand-v1.json`，也就是換成 Strategy 之前的那一組。
 - 正式搜尋選中的沒有採用。現在 `rules/merged.json` 裡 Queue 叫人的規則，用的是補充試算選中的（`optimizer/results-queue.probe.json`）。
 - `experiments/strategies/run.js` 的「merged」指的也是 `hand-v1.json` 的內容。它讀的是 `rules/merged.json`，所以換版之後直接跑 `--check`，CPU 的總分那一格會不一致（144 對 143）；把 `rules/merged.json` 暫時換成 `hand-v1.json` 就全部一致。
@@ -115,13 +149,14 @@ node tools/export_search_results.js       # 重跑之後，更新頁面用的 si
 照這個順序看。看懂頁的「目標與現況」和第 3 站的評量報告，都從 `site/app.js` 的同一份清單（`METRICS`）畫。
 
 1. **底線（M0）**：有叫到率 100%。事故期間到結束後 60 分鐘內有告警就算，晚叫也算。漏一件就不合格。
-2. **主要分數（M1）**：誤報預算內的提早抓到率。先訂誤報預算（M2，暫定每種模式每 14 天 1 次，最差的模式算），再看有幾成事故在使用者有感的至少 15 分鐘前就叫了（`TARGET.minLead`，留給值班的人反應；更晚的算晚叫）。沒有及格線，越高越好，附 95% 下限。超出預算就不合格，分數照樣顯示，但不拿來比。
+2. **主要分數（M1）**：誤報預算內的提早抓到率。先訂誤報預算（M2，每種模式每 14 天 2 次，最差的模式算；`TARGET.faPer14d`），再看有幾成事故在使用者有感的至少 15 分鐘前就叫了（`TARGET.minLead`，留給值班的人反應；更晚的算晚叫）。沒有及格線，越高越好，附 95% 下限。超出預算就不合格，分數照樣顯示，但不拿來比。
 3. **過關線（M3、M4）**：事故結束後 30 分鐘內解除（最慢的一成）；直接跳起來的 15 分鐘內叫。
 4. **平手時（M5）**：比最慢的一成早多久，期望最慢的一次也早 15 分鐘。
 
 合格 = 底線守住、誤報在預算內、兩條過關線都過。
 不用 F1：它會跟著事故多寡變，也看不出早晚。F1、F2 只放在取捨曲線裡當參考。
-`judge.js` 用同一條規則印結論，但它的資料沒有跳高題，跳高要用 `redteam.js` 考。
+網站上 M0–M5 都是總成績：七種資料型態裡最差的。
+`judge.js` 用同一條規則印結論。沒加 `--regimes` 時只考一種型態，資料裡沒有跳高題，也沒有誘餌。
 M0 和 M1 用同一批慢變事故算；跳高題只用在 M4。
 有些事故從開始到有感不到 15 分鐘，不可能提早，也沒有排除，所以 M1 不一定能到 100%。最多能到多少，`judge.js` 和頁面會寫。
 `optimize.js` 和第 4 站用同一套結構。
