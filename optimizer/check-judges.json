@@ -1,0 +1,319 @@
+{
+ "cells": 48,
+ "mismatched": 0,
+ "caught": "240/240",
+ "zigzagFaDefault": 11.65,
+ "quietOk": "12/15",
+ "intervalVsEngine": {
+  "queue": {
+   "candidates": 20,
+   "datasets": 300,
+   "mismatched": 0
+  },
+  "memory": {
+   "candidates": 20,
+   "datasets": 132,
+   "mismatched": 0
+  },
+  "cpu": {
+   "candidates": 20,
+   "datasets": 204,
+   "mismatched": 0
+  },
+  "latency": {
+   "candidates": 20,
+   "datasets": 204,
+   "mismatched": 0
+  }
+ },
+ "rows": [
+  {
+   "what": "default queue_steady",
+   "mine": "60 60 0 0 25分 81分 0.00",
+   "judge": "60 60 0 0 25分 81分 0.00",
+   "same": true
+  },
+  {
+   "what": "default queue_zigzag",
+   "mine": "40 40 0 0 113分 245分 11.65",
+   "judge": "40 40 0 0 113分 245分 11.65",
+   "same": true
+  },
+  {
+   "what": "default memory",
+   "mine": "40 40 0 0 172分 397分 0.00",
+   "judge": "40 40 0 0 172分 397分 0.00",
+   "same": true
+  },
+  {
+   "what": "default cpu",
+   "mine": "40 40 0 0 612分 1303分 0.00",
+   "judge": "40 40 0 0 612分 1303分 0.00",
+   "same": true
+  },
+  {
+   "what": "default latency",
+   "mine": "60 60 0 0 5分 130分 0.00",
+   "judge": "60 60 0 0 5分 130分 0.00",
+   "same": true
+  },
+  {
+   "what": "level1.15 queue_steady",
+   "mine": "60 60 0 0 24分 80分 0.00",
+   "judge": "60 60 0 0 24分 80分 0.00",
+   "same": true
+  },
+  {
+   "what": "level1.15 queue_zigzag",
+   "mine": "40 40 0 0 112分 244分 11.85",
+   "judge": "40 40 0 0 112分 244分 11.85",
+   "same": true
+  },
+  {
+   "what": "level1.15 memory",
+   "mine": "40 40 0 0 109分 280分 0.00",
+   "judge": "40 40 0 0 109分 280分 0.00",
+   "same": true
+  },
+  {
+   "what": "level1.15 cpu",
+   "mine": "40 40 0 0 9分 642分 0.00",
+   "judge": "40 40 0 0 9分 642分 0.00",
+   "same": true
+  },
+  {
+   "what": "level1.15 latency",
+   "mine": "60 60 0 0 2分 86分 0.00",
+   "judge": "60 60 0 0 2分 86分 0.00",
+   "same": true
+  },
+  {
+   "what": "weekend queue_steady",
+   "mine": "60 60 0 0 25分 81分 0.00",
+   "judge": "60 60 0 0 25分 81分 0.00",
+   "same": true
+  },
+  {
+   "what": "weekend queue_zigzag",
+   "mine": "40 40 0 0 115分 245分 11.50",
+   "judge": "40 40 0 0 115分 245分 11.50",
+   "same": true
+  },
+  {
+   "what": "weekend memory",
+   "mine": "40 40 0 0 172分 418分 0.00",
+   "judge": "40 40 0 0 172分 418分 0.00",
+   "same": true
+  },
+  {
+   "what": "weekend cpu",
+   "mine": "40 40 0 0 693分 1469分 0.00",
+   "judge": "40 40 0 0 693分 1469分 0.00",
+   "same": true
+  },
+  {
+   "what": "weekend latency",
+   "mine": "60 60 0 0 6分 155分 0.00",
+   "judge": "60 60 0 0 6分 155分 0.00",
+   "same": true
+  },
+  {
+   "what": "redteam drift 0",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam drift 1",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam drift 2",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam zigzag 0",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam zigzag 1",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam zigzag 2",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam rush 0",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam rush 1",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam rush 2",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam step 0",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam step 1",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam step 2",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam leak 0",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam leak 1",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam leak 2",
+   "mine": "✓ 12/12 誤 0.0",
+   "judge": "✓ 12/12 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam jump 0",
+   "mine": "✓ 36/36 誤 0.0",
+   "judge": "✓ 36/36 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam jump 1",
+   "mine": "✓ 36/36 誤 0.0",
+   "judge": "✓ 36/36 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam jump 2",
+   "mine": "✓ 36/36 誤 0.0",
+   "judge": "✓ 36/36 誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam spike 0",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam spike 1",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam spike 2",
+   "mine": "✓  誤 0.3",
+   "judge": "✓  誤 0.3",
+   "same": true
+  },
+  {
+   "what": "redteam swing 0",
+   "mine": "✗  誤 11.9",
+   "judge": "✗  誤 11.9",
+   "same": true
+  },
+  {
+   "what": "redteam swing 1",
+   "mine": "✗  誤 4.0",
+   "judge": "✗  誤 4.0",
+   "same": true
+  },
+  {
+   "what": "redteam swing 2",
+   "mine": "✗  誤 3.0",
+   "judge": "✗  誤 3.0",
+   "same": true
+  },
+  {
+   "what": "redteam holiday 0",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam holiday 1",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam holiday 2",
+   "mine": "✓  誤 1.0",
+   "judge": "✓  誤 1.0",
+   "same": true
+  },
+  {
+   "what": "redteam shift 0",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam shift 1",
+   "mine": "✓  誤 1.0",
+   "judge": "✓  誤 1.0",
+   "same": true
+  },
+  {
+   "what": "redteam shift 2",
+   "mine": "✓  誤 1.0",
+   "judge": "✓  誤 1.0",
+   "same": true
+  },
+  {
+   "what": "redteam normal 0",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam normal 1",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  },
+  {
+   "what": "redteam normal 2",
+   "mine": "✓  誤 0.0",
+   "judge": "✓  誤 0.0",
+   "same": true
+  }
+ ]
+}

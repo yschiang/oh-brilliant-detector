@@ -1,0 +1,2042 @@
+{
+ "metric": "cpu",
+ "quick": false,
+ "datasets": {
+  "tuning": 204,
+  "acceptance": 204
+ },
+ "grid": [
+  {
+   "method": "ratio_base",
+   "fixed": {
+    "base": "med3",
+    "winMin": 10
+   },
+   "grid": {
+    "ratio": [
+     1.1,
+     1.15,
+     1.2,
+     1.25,
+     1.3,
+     1.4
+    ],
+    "forMin": [
+     15,
+     30,
+     45,
+     60,
+     90,
+     120
+    ],
+    "keepMin": [
+     0,
+     30,
+     60,
+     120,
+     360,
+     720,
+     1440
+    ]
+   }
+  }
+ ],
+ "spaceSize": 252,
+ "evaluated": 252,
+ "pruned": 0,
+ "feasibleOnTuning": 0,
+ "feasibleByTypes": {
+  "ratio_base": {
+   "evaluated": 252,
+   "feasible": 0
+  }
+ },
+ "nonMonotone": {
+  "subsetFailsM2ButSupersetPasses": 0,
+  "supersetCatchesFewer": 0
+ },
+ "conflicts": {
+  "pass": {
+   "M1": 26,
+   "M2": 54,
+   "M3": 36
+  },
+  "pairPass": {
+   "M1+M2": 1,
+   "M1+M3": 4,
+   "M2+M3": 0
+  },
+  "bestIfOthersPass": {
+   "M1": {
+    "count": 0,
+    "best": null
+   },
+   "M2": {
+    "count": 4,
+    "best": {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 30
+       }
+      }
+     ],
+     "tuning": {
+      "M1": {
+       "early": 144,
+       "n": 144
+      },
+      "M2": {
+       "worst": 12.083333333333334,
+       "where": "rt|shift|1"
+      },
+      "M3": {
+       "worst": 8,
+       "where": "redteam",
+       "pooled": 7
+      },
+      "M4": null,
+      "M5": {
+       "p10": 485,
+       "min": 1,
+       "med": 1109
+      },
+      "fails": [
+       "M2"
+      ],
+      "excess": 11.083333333333334
+     }
+    }
+   },
+   "M3": {
+    "count": 1,
+    "best": {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 30,
+        "keepMin": 1440
+       }
+      }
+     ],
+     "tuning": {
+      "M1": {
+       "early": 144,
+       "n": 144
+      },
+      "M2": {
+       "worst": 1,
+       "where": "rt|holiday|2"
+      },
+      "M3": {
+       "worst": 1449,
+       "where": "redteam",
+       "pooled": 1448
+      },
+      "M4": null,
+      "M5": {
+       "p10": 488,
+       "min": 3,
+       "med": 1168
+      },
+      "fails": [
+       "M3"
+      ],
+      "excess": 47.3
+     }
+    }
+   }
+  }
+ },
+ "top": [
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 10,
+      "ratio": 1.2,
+      "forMin": 30
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 0,
+    "total": 5
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 78.58333333333333,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.25,
+        "forMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 28.666666666666664,
+      "where": "rt|shift|2"
+     },
+     "M3": 8
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 15
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 56.41666666666667,
+      "where": "rt|shift|1"
+     },
+     "M3": 8
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 45
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 7.083333333333333,
+      "where": "rt|shift|2"
+     },
+     "M3": 8
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 30,
+        "keepMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 11.666666666666668,
+      "where": "rt|shift|1"
+     },
+     "M3": 38
+    }
+   ],
+   "tuning": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 12.083333333333334,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 8,
+     "where": "redteam",
+     "pooled": 7
+    },
+    "M4": null,
+    "M5": {
+     "p10": 485,
+     "min": 1,
+     "med": 1109
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 11.083333333333334
+   },
+   "acceptance": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 10.5,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 8,
+     "where": "redteam",
+     "pooled": 7
+    },
+    "M4": null,
+    "M5": {
+     "p10": 452,
+     "min": 7,
+     "med": 1157
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 9.5,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 10,
+      "ratio": 1.15,
+      "forMin": 30,
+      "keepMin": 1440
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 0,
+    "total": 5
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.1,
+        "forMin": 30,
+        "keepMin": 1440
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 1.916666666666667,
+      "where": "rt|shift|0"
+     },
+     "M3": 1449
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 30,
+        "keepMin": 1440
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 2.166666666666667,
+      "where": "rt|shift|1"
+     },
+     "M3": 1448
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 15,
+        "keepMin": 1440
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 127,
+      "n": 144
+     },
+     "M2": {
+      "worst": 1.8333333333333335,
+      "where": "rt|shift|0"
+     },
+     "M3": 1449
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 45,
+        "keepMin": 1440
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M3"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 1,
+      "where": "rt|holiday|2"
+     },
+     "M3": 1449
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 30,
+        "keepMin": 720
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 1.0833333333333335,
+      "where": "rt|shift|1"
+     },
+     "M3": 729
+    }
+   ],
+   "tuning": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 1,
+     "where": "rt|holiday|2"
+    },
+    "M3": {
+     "worst": 1449,
+     "where": "redteam",
+     "pooled": 1448
+    },
+    "M4": null,
+    "M5": {
+     "p10": 488,
+     "min": 3,
+     "med": 1168
+    },
+    "fails": [
+     "M3"
+    ],
+    "excess": 47.3
+   },
+   "acceptance": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 1,
+     "where": "rt|holiday|2"
+    },
+    "M3": {
+     "worst": 1449,
+     "where": "redteam",
+     "pooled": 1448
+    },
+    "M4": null,
+    "M5": {
+     "p10": 453,
+     "min": 9,
+     "med": 1280
+    },
+    "fails": [
+     "M3"
+    ],
+    "excess": 47.3,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 10,
+      "ratio": 1.2,
+      "forMin": 15
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 0,
+    "total": 4
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 15
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 75.16666666666666,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.25,
+        "forMin": 15
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 4.75,
+      "where": "rt|shift|1"
+     },
+     "M3": 8
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 12.083333333333334,
+      "where": "rt|shift|1"
+     },
+     "M3": 8
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 15,
+        "keepMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 44.5,
+      "where": "rt|shift|1"
+     },
+     "M3": 38
+    }
+   ],
+   "tuning": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 56.41666666666667,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 8,
+     "where": "redteam",
+     "pooled": 7
+    },
+    "M4": null,
+    "M5": {
+     "p10": 502,
+     "min": 16,
+     "med": 1159
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 55.41666666666667
+   },
+   "acceptance": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 57.083333333333336,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 8,
+     "where": "redteam",
+     "pooled": 7
+    },
+    "M4": null,
+    "M5": {
+     "p10": 467,
+     "min": 22,
+     "med": 1194
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 56.083333333333336,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 10,
+      "ratio": 1.1,
+      "forMin": 30
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 0,
+    "total": 4
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 78.58333333333333,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.1,
+        "forMin": 15
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 141,
+      "n": 144
+     },
+     "M2": {
+      "worst": 31.25,
+      "where": "rt|shift|0"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.1,
+        "forMin": 45
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 48.41666666666667,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.1,
+        "forMin": 30,
+        "keepMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 15.833333333333332,
+      "where": "rt|shift|1"
+     },
+     "M3": 39
+    }
+   ],
+   "tuning": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 61.16666666666666,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 9,
+     "where": "redteam",
+     "pooled": 8
+    },
+    "M4": null,
+    "M5": {
+     "p10": 577,
+     "min": 5,
+     "med": 1269
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 60.16666666666666
+   },
+   "acceptance": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 62.833333333333336,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 9,
+     "where": "default",
+     "pooled": 9
+    },
+    "M4": null,
+    "M5": {
+     "p10": 541,
+     "min": 10,
+     "med": 1346
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 61.833333333333336,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   }
+  },
+  {
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 10,
+      "ratio": 1.15,
+      "forMin": 30
+     }
+    }
+   ],
+   "nRules": 2,
+   "neighbours": {
+    "feasible": 0,
+    "total": 5
+   },
+   "neighbourFails": [
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.1,
+        "forMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 61.16666666666666,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.2,
+        "forMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 12.083333333333334,
+      "where": "rt|shift|1"
+     },
+     "M3": 8
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 15
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 75.16666666666666,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 45
+       }
+      }
+     ],
+     "fails": [
+      "M1",
+      "M2"
+     ],
+     "M1": {
+      "early": 143,
+      "n": 144
+     },
+     "M2": {
+      "worst": 42.25,
+      "where": "rt|shift|1"
+     },
+     "M3": 9
+    },
+    {
+     "rules": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 30,
+        "keepMin": 30
+       }
+      }
+     ],
+     "fails": [
+      "M2",
+      "M3"
+     ],
+     "M1": {
+      "early": 144,
+      "n": 144
+     },
+     "M2": {
+      "worst": 44.416666666666664,
+      "where": "rt|shift|1"
+     },
+     "M3": 39
+    }
+   ],
+   "tuning": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 78.58333333333333,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 9,
+     "where": "redteam",
+     "pooled": 8
+    },
+    "M4": null,
+    "M5": {
+     "p10": 488,
+     "min": 3,
+     "med": 1168
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 77.58333333333333
+   },
+   "acceptance": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 79.66666666666667,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 9,
+     "where": "redteam",
+     "pooled": 8
+    },
+    "M4": null,
+    "M5": {
+     "p10": 453,
+     "min": 9,
+     "med": 1280
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 78.66666666666667,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   }
+  }
+ ],
+ "chosen": {
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 92,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 10,
+     "ratio": 1.2,
+     "forMin": 30
+    }
+   }
+  ],
+  "tuning": {
+   "metrics": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 12.083333333333334,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 8,
+     "where": "redteam",
+     "pooled": 7
+    },
+    "M4": null,
+    "M5": {
+     "p10": 485,
+     "min": 1,
+     "med": 1109
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 11.083333333333334,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   },
+   "detail": {
+    "scen|cpu|default": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 678,
+     "medLead": 1166,
+     "p10Lead": 883,
+     "p90Reset": 7,
+     "maxDetect": null
+    },
+    "scen|cpu|level1.15": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 1,
+     "medLead": 560,
+     "p10Lead": 245,
+     "p90Reset": 6,
+     "maxDetect": null
+    },
+    "scen|cpu|weekend": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 678,
+     "medLead": 1382,
+     "p10Lead": 932,
+     "p90Reset": 7,
+     "maxDetect": null
+    },
+    "rt|step|0": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 509,
+     "medLead": 1210,
+     "p10Lead": 894,
+     "p90Reset": 8,
+     "maxDetect": null
+    },
+    "rt|step|1": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 1486,
+     "medLead": 1975,
+     "p10Lead": 1637,
+     "p90Reset": 9,
+     "maxDetect": null
+    },
+    "rt|step|2": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2089,
+     "medLead": 2346,
+     "p10Lead": 2242,
+     "p90Reset": 8,
+     "maxDetect": null
+    },
+    "rt|holiday|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1.0833333333333335,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 12.083333333333334,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 7.333333333333334,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  },
+  "acceptance": {
+   "metrics": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 10.5,
+     "where": "rt|shift|1"
+    },
+    "M3": {
+     "worst": 8,
+     "where": "redteam",
+     "pooled": 7
+    },
+    "M4": null,
+    "M5": {
+     "p10": 452,
+     "min": 7,
+     "med": 1157
+    },
+    "fails": [
+     "M2"
+    ],
+    "excess": 9.5,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   },
+   "detail": {
+    "scen|cpu|default": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 606,
+     "medLead": 1228,
+     "p10Lead": 850,
+     "p90Reset": 7,
+     "maxDetect": null
+    },
+    "scen|cpu|level1.15": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 7,
+     "medLead": 641,
+     "p10Lead": 115,
+     "p90Reset": 6,
+     "maxDetect": null
+    },
+    "scen|cpu|weekend": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 610,
+     "medLead": 1410,
+     "p10Lead": 894,
+     "p90Reset": 7,
+     "maxDetect": null
+    },
+    "rt|step|0": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 765,
+     "medLead": 1070,
+     "p10Lead": 811,
+     "p90Reset": 8,
+     "maxDetect": null
+    },
+    "rt|step|1": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 1623,
+     "medLead": 2092,
+     "p10Lead": 1688,
+     "p90Reset": 8,
+     "maxDetect": null
+    },
+    "rt|step|2": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2014,
+     "medLead": 2246,
+     "p10Lead": 2163,
+     "p90Reset": 9,
+     "maxDetect": null
+    },
+    "rt|holiday|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1.0833333333333335,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 10.5,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 7.416666666666667,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  }
+ },
+ "handTuned": {
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 92,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 10,
+     "ratio": 1.15,
+     "forMin": 30,
+     "keepMin": 1440
+    }
+   }
+  ],
+  "tuning": {
+   "metrics": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 1,
+     "where": "rt|holiday|2"
+    },
+    "M3": {
+     "worst": 1449,
+     "where": "redteam",
+     "pooled": 1448
+    },
+    "M4": null,
+    "M5": {
+     "p10": 488,
+     "min": 3,
+     "med": 1168
+    },
+    "fails": [
+     "M3"
+    ],
+    "excess": 47.3,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   },
+   "detail": {
+    "scen|cpu|default": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 689,
+     "medLead": 1267,
+     "p10Lead": 887,
+     "p90Reset": 1447,
+     "maxDetect": null
+    },
+    "scen|cpu|level1.15": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 3,
+     "medLead": 592,
+     "p10Lead": 279,
+     "p90Reset": 1447,
+     "maxDetect": null
+    },
+    "scen|cpu|weekend": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 692,
+     "medLead": 1419,
+     "p10Lead": 986,
+     "p90Reset": 1448,
+     "maxDetect": null
+    },
+    "rt|step|0": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 510,
+     "medLead": 1211,
+     "p10Lead": 895,
+     "p90Reset": 1449,
+     "maxDetect": null
+    },
+    "rt|step|1": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 1542,
+     "medLead": 1977,
+     "p10Lead": 1639,
+     "p90Reset": 1449,
+     "maxDetect": null
+    },
+    "rt|step|2": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2173,
+     "medLead": 2391,
+     "p10Lead": 2269,
+     "p90Reset": 1448,
+     "maxDetect": null
+    },
+    "rt|holiday|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0.08333333333333333,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  },
+  "acceptance": {
+   "metrics": {
+    "M1": {
+     "early": 144,
+     "n": 144
+    },
+    "M2": {
+     "worst": 1,
+     "where": "rt|holiday|2"
+    },
+    "M3": {
+     "worst": 1449,
+     "where": "redteam",
+     "pooled": 1448
+    },
+    "M4": null,
+    "M5": {
+     "p10": 453,
+     "min": 9,
+     "med": 1280
+    },
+    "fails": [
+     "M3"
+    ],
+    "excess": 47.3,
+    "hard": {
+     "early": 12,
+     "n": 12
+    },
+    "attackFa": {
+     "worst": 0,
+     "where": "rt|step|0"
+    }
+   },
+   "detail": {
+    "scen|cpu|default": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 612,
+     "medLead": 1303,
+     "p10Lead": 855,
+     "p90Reset": 1448,
+     "maxDetect": null
+    },
+    "scen|cpu|level1.15": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 9,
+     "medLead": 642,
+     "p10Lead": 150,
+     "p90Reset": 1447,
+     "maxDetect": null
+    },
+    "scen|cpu|weekend": {
+     "n": 40,
+     "early": 40,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 693,
+     "medLead": 1469,
+     "p10Lead": 935,
+     "p90Reset": 1448,
+     "maxDetect": null
+    },
+    "rt|step|0": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 766,
+     "medLead": 1071,
+     "p10Lead": 812,
+     "p90Reset": 1448,
+     "maxDetect": null
+    },
+    "rt|step|1": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 1625,
+     "medLead": 2093,
+     "p10Lead": 1692,
+     "p90Reset": 1449,
+     "maxDetect": null
+    },
+    "rt|step|2": {
+     "n": 12,
+     "early": 12,
+     "miss": 0,
+     "fa": 0,
+     "minLead": 2139,
+     "medLead": 2363,
+     "p10Lead": 2250,
+     "p90Reset": 1449,
+     "maxDetect": null
+    },
+    "rt|holiday|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|holiday|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|0": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|1": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|shift|2": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 1,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|0|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|1|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    },
+    "rt|normal|2|cpu": {
+     "n": 0,
+     "early": 0,
+     "miss": 0,
+     "fa": 0,
+     "minLead": null,
+     "medLead": null,
+     "p10Lead": null,
+     "p90Reset": null,
+     "maxDetect": null
+    }
+   }
+  }
+ },
+ "runtimeSec": {
+  "search": 51.6,
+  "total": 55.5
+ }
+}
