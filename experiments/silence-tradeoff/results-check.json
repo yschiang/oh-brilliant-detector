@@ -1,0 +1,39 @@
+{
+ "資料和上次一樣": {
+  "compared": 3121,
+  "mismatched": 0
+ },
+ "(a) 上次選的設定，調參和驗收，對 results-main.json": {
+  "compared": 1755,
+  "mismatched": 0
+ },
+ "(a) 上次加驗的四組，對 results-confirm.json": {
+  "compared": 416,
+  "mismatched": 0
+ },
+ "(a) 上次沒存的組合，叫上次的程式重算": {
+  "compared": 3201,
+  "mismatched": 0
+ },
+ "(b) 快的計分對引擎，1,500 組隨機": {
+  "compared": 6728,
+  "mismatched": 0
+ },
+ "(b) 快的計分對引擎，報告每一列 × 40 組資料": {
+  "compared": 11548,
+  "mismatched": 0
+ },
+ "(b) 線上每一點，叫上次的程式重算（調參）": {
+  "compared": 840,
+  "mismatched": 0
+ },
+ "(b) 隨機 60 個候選，叫上次的程式重算": {
+  "compared": 240,
+  "mismatched": 0
+ },
+ "(c) 上次的 --check 和 git 狀態": {
+  "compared": 3,
+  "mismatched": 0
+ },
+ "samples": []
+}
