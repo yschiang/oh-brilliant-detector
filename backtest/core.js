@@ -1,0 +1,579 @@
+/* 真實資料回測 — 核心。Node 和瀏覽器共用同一份，沒有相依套件。
+ *
+ * 這個檔案不連網路、不讀檔案。文字和引擎都由外面傳進來：
+ *   Node：const B = require('./core.js'), E = require('../site/engine.js'); require('../site/extra.js');
+ *   瀏覽器：<script src="engine.js"></script><script src="extra.js"></script><script src="core.js"></script>，然後用 window.Backtest、window.Engine
+ *
+ * 規則的條件一律呼叫 E.METHODS[...].fn，計分一律呼叫 E.score，這裡不重寫。自己寫的只有三樣：
+ *   1. 「撐幾分鐘」：引擎沒有「缺資料」的概念，這裡的 walk() 多了暫停。沒有缺資料時，結果和 E.evalRule 一樣（selftest 對帳）
+ *   2. 菜單用的快速計分 fast()：和 E.score 一樣（selftest 對帳）
+ *   3. 貼地的兩種規則：experiments/silence/lib.js 只能在 Node 跑、長度寫死 28 天，所以照它重寫成能處理缺資料的版本（selftest 對帳）
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Backtest = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const DAY = 1440, WEEK = 7 * DAY;
+  const DEFAULTS = {
+    tz: '+08:00',
+    gapMin: 5,        // 缺 5 分鐘以內，沿用上一個值。和 Prometheus 查詢時最多回頭看 5 分鐘一樣
+    pauseMax: 30,     // 規則最多暫停 30 分鐘，再久就從頭數。和引擎把 30 分鐘內的告警併成一次同一個數字
+    realMenuMin: 10,  // 事故有 10 件以上，才自動多印「照真實事故排」的那張表
+    minScoreDays: 7,  // 選「跟誰比」時，至少留 7 天可以打分數（一週每一天都看到一次）
+    incidentLenMin: 60 // 事故沒寫結束時間，當成 60 分鐘
+  };
+  // 往回看多久內的告警算這件事故的：約等於模擬裡九成的事故提早多久叫（Queue 374、Latency 315、CPU 1417、Memory 2375 分），最多一天
+  const LOOKBACK = { queue: 360, latency: 360, cpu: 1440, memory: 1440, volume: 240 };
+  const LAG = { d1: DAY, w1: WEEK, med3: 2 * WEEK }, REFS = { d1: [DAY], w1: [WEEK], med3: [DAY, WEEK, 2 * WEEK] };
+  const BASE_NAME = { d1: '昨天同一時間', w1: '上週同一時間', med3: '昨天、上週、上上週同一時間，取中間值' };
+  const KIND_NAME = { queue: 'Queue', memory: 'Memory', cpu: 'CPU', latency: 'Latency', volume: '交易量（貼地）' };
+  const SCENARIO = { queue: 'queue_steady', memory: 'memory', cpu: 'cpu', latency: 'latency' };
+
+  class BacktestError extends Error { constructor(m) { super(m); this.name = 'BacktestError'; this.friendly = true; } }
+  const fail = m => { throw new BacktestError(m); };
+  const median = a => { if (!a.length) return null; const s = Float64Array.from(a).sort(), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  const nice = v => Number.isInteger(v) ? v : +v.toPrecision(4);
+  const r2 = v => v === null || v === undefined || !isFinite(v) ? null : Math.round(v * 100) / 100;
+
+  /* ================= 1. 讀進來 ================= */
+  function tzMinutes(tz) { // '+08:00'、'Z'、或直接給分鐘數
+    if (typeof tz === 'number' && isFinite(tz) && Math.abs(tz) <= 14 * 60) return tz;
+    if (tz === undefined || tz === null || tz === '') return 480;
+    if (tz === 'Z' || tz === 'UTC') return 0;
+    const m = /^([+-])(\d{1,2}):?(\d{2})?$/.exec(String(tz)); if (!m || +m[2] > 14 || +(m[3] || 0) > 59) fail(`看不懂時區「${tz}」。請寫成 +08:00 這種格式。`);
+    return (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +(m[3] || 0));
+  }
+  /* 時間 → epoch 秒。純數字看大小分秒和毫秒；ISO 沒寫時區的，用 tz 那個時區 */
+  function parseTime(v, tz) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number' || /^\s*-?\d+(\.\d+)?([eE]\+?\d+)?\s*$/.test(v)) { const n = Number(v); if (n >= 1e8 && n < 1e11) return n; if (n >= 1e11 && n < 1e14) return n / 1000; return null; }
+    const m = /^\s*(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?\s*$/i.exec(String(v)); if (!m) return null;
+    const [mo, d, h, mi, s] = [+m[2], +m[3], +(m[4] || 0), +m[5] || 0, +m[6] || 0]; if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 24 || mi > 59 || s > 60) return null;
+    const utc = Date.UTC(+m[1], mo - 1, d, h, mi, s); if (new Date(Date.UTC(+m[1], mo - 1, d)).getUTCDate() !== d) return null; // 2 月 30 日這種
+    return utc / 1000 + (m[7] ? +m[7] : 0) - (m[8] ? tzMinutes(m[8].toUpperCase()) : tzMinutes(tz)) * 60;
+  }
+  const isNum = s => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s), isBlank = s => s === '' || /^([+-]?(nan|inf|infinity)|null|none|-|undefined)$/i.test(s);
+  const showLabels = m => '{' + Object.keys(m || {}).map(k => k + '="' + m[k] + '"').join(', ') + '}';
+
+  /* 讀一份 Prometheus JSON 或 CSV。opts：format 'json' | 'csv'（不寫就看內容）、index（第幾條，從 0 開始）、match（{ 標籤: 值 }）、timeCol、valueCol（欄名，或從 0 開始的編號）、tz */
+  function parse(text, opts) {
+    opts = opts || {};
+    if (text && typeof text === 'object') return parseProm(text, opts);
+    const s = String(text === undefined || text === null ? '' : text).replace(/^\uFEFF/, ''); if (!s.trim()) fail('檔案是空的。');
+    const f = opts.format || (/^\s*[{[]/.test(s) ? 'json' : 'csv'); if (f === 'csv') return parseCsv(s, opts); if (f !== 'json') fail(`不認得的格式「${f}」。只收 json（Prometheus 匯出）和 csv。`);
+    let o; try { o = JSON.parse(s); } catch (e) { fail('這份 JSON 讀不懂，可能沒下載完整，或中間被改過。請重新匯出一次。'); }
+    return parseProm(o, opts);
+  }
+  function seriesOf(o) {
+    if (o && o.status === 'error') fail('Prometheus 回的是錯誤，不是資料：' + (o.error || o.errorType || '沒有說明') + '。請先把查詢修好再匯出。');
+    const d = o && o.data ? o.data : o, list = Array.isArray(d) ? d : d && d.result;
+    if (d && d.resultType && d.resultType !== 'matrix') fail(`這份資料是「${d.resultType}」，只有一個時間點。請改用 /api/v1/query_range 匯出一段時間。`);
+    if (!Array.isArray(list)) fail('JSON 裡找不到 data.result。請用 Prometheus 的 /api/v1/query_range 匯出，整份存檔，不要剪。');
+    if (!list.length) fail('Prometheus 回了 0 條線。查詢沒查到東西：請檢查指標名稱、標籤、時間範圍。'); return list;
+  }
+  function parseProm(o, opts) {
+    const list = seriesOf(o); let k;
+    if (opts.match) {
+      const want = opts.match, hit = list.map((r, i) => i).filter(i => Object.keys(want).every(q => list[i].metric && list[i].metric[q] === String(want[q])));
+      if (hit.length !== 1) fail(`標籤條件 ${showLabels(want)} 對到 ${hit.length} 條線，要剛好 1 條。` + menuOf(list)); k = hit[0];
+    } else if (opts.index !== undefined && opts.index !== null) { k = +opts.index; if (!(k >= 0 && k < list.length && k % 1 === 0)) fail(`沒有第 ${opts.index} 條線。從 0 開始數，這份有 ${list.length} 條。` + menuOf(list)); }
+    else if (list.length > 1) fail(`這份資料有 ${list.length} 條線，請指定要哪一條（編號或標籤）。` + menuOf(list)); else k = 0;
+    const row = list[k], v = row && row.values; if (!Array.isArray(v)) fail('這條線沒有 values。' + (row && row.value ? '它是單一時間點的查詢結果，請改用 query_range。' : ''));
+    if (!v.length) fail('這條線一個點都沒有。');
+    const t = [], x = [];
+    v.forEach((p, i) => { const ts = Array.isArray(p) ? parseTime(p[0], 0) : null, raw = Array.isArray(p) ? String(p[1]).trim() : ''; if (ts === null) fail(`第 ${i + 1} 個點的時間讀不懂。每個點要長這樣：[1700000000, "12.3"]。`); if (isNum(raw)) { t.push(ts); x.push(+raw); } else if (!isBlank(raw)) fail(`第 ${i + 1} 個點的數值不是數字。`); });
+    if (!t.length) fail('這條線全部是 NaN，沒有可用的數字。');
+    return { t, v: x, labels: row.metric || {}, lines: list.length, index: k, source: 'json' };
+  }
+  /* 檔案裡有哪幾條線，給頁面做選單。label 只能顯示在畫面上，不要放進摘要。CSV 有好幾欄時，每一欄算一條，parse 時把 valueCol 帶回來 */
+  function listSeries(text) {
+    const s = typeof text === 'string' ? text.replace(/^\uFEFF/, '') : text;
+    if (typeof s === 'string' && s.trim() && !/^\s*[{[]/.test(s)) { const rows = csvRows(s), h = rows.length ? rows[0].c : [], head = h.length > 0 && h.every(c => parseTime(c) === null && !isNum(c)), body = head ? rows.slice(1) : rows; if (h.length < 2) fail('CSV 每一行要有兩欄：時間、數值，中間用逗號分開。'); return h.slice(1).map((c, i) => ({ index: i, samples: body.filter(r => isNum(r.c[i + 1] || '')).length, label: head ? c : '', valueCol: i + 1 })); }
+    let o = s; if (typeof s === 'string') { if (!s.trim()) fail('檔案是空的。'); try { o = JSON.parse(s); } catch (e) { fail('這份 JSON 讀不懂，可能沒下載完整，或中間被改過。請重新匯出一次。'); } }
+    return seriesOf(o).map((r, i) => ({ index: i, samples: r && Array.isArray(r.values) ? r.values.length : 0, label: showLabels(r && r.metric) }));
+  }
+  const menuOf = list => '\n' + list.slice(0, 12).map((r, i) => `  #${i} ${showLabels(r.metric)}`).join('\n') + (list.length > 12 ? `\n  …還有 ${list.length - 12} 條` : '');
+  function splitRow(line, sep) { const o = []; let c = '', q = false; for (let i = 0; i < line.length; i++) { const h = line[i]; if (q) { if (h === '"') { if (line[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += h; } else if (h === '"') q = true; else if (h === sep) { o.push(c.trim()); c = ''; } else c += h; } o.push(c.trim()); return o; }
+  function csvRows(text) { // 收 Windows、Excel 存的檔：BOM、CRLF、引號（引號裡可以換行）、最後的空行
+    const s = text.replace(/^\uFEFF/, ''), rows = [], L = []; if (s.includes('\u0000')) fail('這個檔不是 UTF-8。請在 Excel 另存成「CSV UTF-8（逗號分隔）」。');
+    if (s.includes('"')) { let c = '', q = false, no = 1, at = 1; for (let i = 0; i < s.length; i++) { const h = s[i]; if (h === '"') q = !q; if (!q && (h === '\n' || h === '\r')) { L.push([at, c]); c = ''; if (h === '\r' && s[i + 1] === '\n') i++; at = ++no; continue; } if (h === '\n') no++; c += h; } if (q) fail(`CSV 第 ${at} 行開始的引號沒有關起來。`); L.push([at, c]); }
+    else s.split(/\r\n|\n|\r/).forEach((l, i) => L.push([i + 1, l]));
+    const first = (L.find(l => l[1].trim()) || [0, ''])[1], sep = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0]; L.forEach(([line, l]) => { if (!l.trim() || /^\s*#/.test(l)) return; const c = splitRow(l, sep); if (c.some(v => v !== '')) rows.push({ line, c }); }); return rows;
+  }
+  function parseCsv(s, opts) {
+    const rows = csvRows(s); if (!rows.length) fail('CSV 裡沒有資料。');
+    const tz = opts.tz, head = rows[0].c, given = opts.timeCol !== undefined || opts.valueCol !== undefined, isHead = head.every(c => parseTime(c, tz) === null && !isNum(c)), body = isHead ? rows.slice(1) : rows;
+    if (head.length < 2) fail('CSV 每一行要有兩欄：時間、數值，中間用逗號分開。');
+    if (head.length > 2 && !given) fail(`CSV 有 ${head.length} 欄，不知道要用哪一欄。請指定時間欄和數值欄（${isHead ? '欄名是：' + head.join('、') : '從 0 開始數。如果小數點寫成逗號，請改成「.」'}）。`);
+    const col = (w, def, what) => { if (w === undefined || w === null) return def; const i = head.indexOf(String(w)); if (isHead && i >= 0) return i; if (/^\d+$/.test(String(w)) && +w < head.length) return +w; return fail(`找不到${what}「${w}」。`); };
+    const a = col(opts.timeCol, 0, '時間欄'), b = col(opts.valueCol, a === 1 ? 0 : 1, '數值欄'), t = [], v = []; if (!body.length) fail('CSV 只有標題，沒有資料。');
+    body.forEach(r => { if (r.c.slice(head.length).some(c => c !== '')) fail(`CSV 第 ${r.line} 行有 ${r.c.length} 欄，比第一行多。如果小數點寫成逗號（3,5），請改成 3.5。`); const ts = parseTime(r.c[a], tz), raw = r.c[b]; if (ts === null) fail(`CSV 第 ${r.line} 行的時間讀不懂：「${String(r.c[a]).slice(0, 40)}」。可以用 epoch 秒、epoch 毫秒，或 2026-11-27T00:00:00+08:00。`); if (raw === undefined) fail(`CSV 第 ${r.line} 行少了數值。`); if (isNum(raw)) { t.push(ts); v.push(+raw); } else if (/^[+-]?\d[\d.]*(,\d+)+(\.\d+)?$/.test(raw)) fail(`CSV 第 ${r.line} 行的數值「${raw.slice(0, 40)}」裡有逗號。小數點請用「.」，也不要有千分位逗號。`); else if (!isBlank(raw)) fail(`CSV 第 ${r.line} 行的數值不是數字：「${raw.slice(0, 40)}」。不要寫單位。`); });
+    if (!t.length) fail('CSV 裡沒有一個可用的數字。');
+    return { t, v, labels: {}, lines: 1, index: 0, source: 'csv' };
+  }
+  /* 分段匯出的好幾份（query_range 一次最多 11,000 點），接成一條 */
+  function parseMany(texts, opts) {
+    const list = Array.isArray(texts) ? texts : [texts], first = parse(list[0], opts); if (list.length === 1) return first;
+    const same = Object.keys(first.labels).length ? { match: undefined, exact: first.labels } : {};
+    const t = first.t.slice(), v = first.v.slice();
+    list.slice(1).forEach((x, i) => {
+      let o = opts || {}; if (same.exact) { let j; try { j = typeof x === 'string' ? JSON.parse(x.replace(/^\uFEFF/, '')) : x; } catch (e) { fail(`第 ${i + 2} 份 JSON 讀不懂。`); } const l = j && j.data && j.data.result, k = JSON.stringify(Object.entries(same.exact).sort()); if (Array.isArray(l)) { const at = l.findIndex(r => JSON.stringify(Object.entries(r.metric || {}).sort()) === k); if (at < 0) fail(`第 ${i + 2} 份裡找不到同一條線 ${showLabels(same.exact)}。可能是標籤中途換過（例如 pod 重建）。請先用 sum 或 max 併成一條再匯出。`); o = Object.assign({}, o, { index: at, match: undefined }); } x = j; }
+      const p = parse(x, o); for (let q = 0; q < p.t.length; q++) { t.push(p.t[q]); v.push(p.v[q]); }
+    });
+    return Object.assign({}, first, { t, v });
+  }
+
+  /* ================= 2. 每分鐘一個數字 ================= */
+  /* opts：type 'gauge'（量表：當下的數字）| 'counter'（累計值：只會往上，重開會歸零）、tz、gapMin、missingIsZero（沒有資料 = 0 筆，只給筆數用） */
+  function normalise(p, opts) {
+    opts = opts || {}; const G = opts.gapMin === undefined ? DEFAULTS.gapMin : +opts.gapMin, tz = tzMinutes(opts.tz), type = opts.type || 'gauge';
+    if (type !== 'gauge' && type !== 'counter') fail(`資料種類只有 gauge（當下的數字）和 counter（累計值），沒有「${type}」。`); if (!(G >= 0 && G <= 60)) fail('短缺口的分鐘數要在 0 到 60 之間。');
+    const ix = p.t.map((_, i) => i).sort((a, b) => p.t[a] - p.t[b] || a - b), t = ix.map(i => p.t[i]), v = ix.map(i => p.v[i]);
+    if (t.length < 2) fail('只有一個點，沒辦法回測。');
+    const df = []; for (let i = 1; i < t.length; i++) if (t[i] > t[i - 1]) df.push(t[i] - t[i - 1]); const interval = median(df); if (!interval) fail('所有點都是同一個時間。');
+    if (interval > (G + 1) * 60) fail(`每 ${Math.round(interval)} 秒才一個點，太稀了。請用 step=60（每分鐘一點）重新匯出。`);
+    const m0 = Math.floor(t[0] / 60), n0 = Math.floor(t[t.length - 1] / 60) - m0 + 1; if (n0 > 400 * DAY) fail(`第一點和最後一點差 ${Math.round(n0 / DAY)} 天，太長了。時間欄可能混了秒和毫秒。`);
+    const sum = new Float64Array(n0), w = new Float64Array(n0); let resets = 0;
+    if (type === 'gauge') { for (let i = 0; i < t.length; i++) { const m = Math.floor(t[i] / 60) - m0; sum[m] += v[i]; w[m]++; } for (let m = 0; m < n0; m++) if (w[m]) sum[m] /= w[m]; }
+    else { // 每一段增加量，按時間攤給它蓋到的分鐘。變小 = 重開過，增加量就是重開後的數字（和 Prometheus 的 increase 一樣，重開前最後一小段會少算）
+      for (let i = 1; i < t.length; i++) { const a = t[i - 1], b = t[i], dt = b - a; if (dt <= 0) continue; if (v[i] < 0) fail('累計值不會是負的。這條線可能是 gauge。'); let d = v[i] - v[i - 1]; if (d < 0) { d = v[i]; resets++; } if (dt > (G + 1) * 60) continue;
+        for (let m = Math.floor(a / 60); m * 60 < b; m++) { const o = Math.min(b, m * 60 + 60) - Math.max(a, m * 60); if (o > 0) { sum[m - m0] += d * o / dt; w[m - m0] += o; } } }
+      if (resets > df.length * 0.05 && resets > 20) fail(`這條線變小了 ${resets} 次，不像累計值。請改用 gauge。`);
+      for (let m = 0; m < n0; m++) if (w[m] < 59.9) w[m] = 0; // 沒有蓋滿的分鐘不算
+    }
+    let lo = 0, hi = n0; while (lo < hi && !w[lo]) lo++; while (hi > lo && !w[hi - 1]) hi--; if (hi - lo < 2) fail('換成每分鐘之後，沒有剩下可用的資料。');
+    const n = hi - lo, x = new Float64Array(n), miss = new Uint8Array(n), gaps = []; let filled = 0, missing = 0, zeroed = 0;
+    for (let i = 0; i < n; i++) x[i] = sum[lo + i];
+    for (let i = 0; i < n;) {
+      if (w[lo + i]) { i++; continue; } const s = i; while (!w[lo + i]) i++; const len = i - s; // 頭尾都修掉了，缺口兩邊一定有資料
+      if (opts.missingIsZero) { x.fill(0, s, i); zeroed += len; gaps.push({ start: s, len, how: 'zero' }); }
+      else if (len <= G) { x.fill(x[s - 1], s, i); filled += len; gaps.push({ start: s, len, how: 'filled' }); }
+      else { miss.fill(1, s, i); missing += len; gaps.push({ start: s, len, how: 'missing' }); for (let k = s; k < i; k++) x[k] = x[s - 1] + (x[i] - x[s - 1]) * (k - s + 1) / (len + 1); } // 拉一條直線，只是讓平均算得下去。缺的那幾分鐘規則不判斷，所以不會偷看未來
+    }
+    return { t0: (m0 + lo) * 60, n, x, miss, tz, type, stats: { days: n / DAY, intervalSec: interval, points: t.length, filled, missing, zeroed, gaps, resets, gapMin: G } };
+  }
+  function slice(s, from) { // 從第 from 分鐘開始切
+    const q = Object.assign({}, s, { t0: s.t0 + from * 60, n: s.n - from, x: s.x.slice(from), miss: s.miss.slice(from), stats: Object.assign({}, s.stats, { days: (s.n - from) / DAY, dropped: from }) }); q.stats.gaps = s.stats.gaps.filter(g => g.start >= from).map(g => Object.assign({}, g, { start: g.start - from }));
+    ['filled', 'missing', 'zeroed'].forEach((k, i) => { q.stats[k] = q.stats.gaps.reduce((a, g) => a + (g.how === (k === 'zeroed' ? 'zero' : k) ? g.len : 0), 0); }); return q;
+  }
+  const localMin = s => ((s.t0 / 60 + s.tz) % WEEK + WEEK + 4 * DAY) % WEEK; // 第 0 分鐘是當地「一週裡的第幾分鐘」，0 = 週日 00:00（1970-01-01 是週四）
+
+  /* ================= 3. 跟誰比、哪幾天可以打分數 ================= */
+  function basisOf(n, want) {
+    const days = n / DAY, left = b => (n - LAG[b]) / DAY, slack = 1 / 24; let base; // 差一小時以內當作夠
+    if (want) { if (!LAG[want]) fail(`「跟誰比」只有 med3、w1、d1，沒有「${want}」。`); if (left(want) < 1 - slack) fail(`資料只有 ${days.toFixed(1)} 天，不夠跟「${BASE_NAME[want]}」比。`); base = want; }
+    else { base = ['med3', 'w1', 'd1'].find(b => left(b) >= DEFAULTS.minScoreDays - slack) || 'd1'; if (left('d1') < 1 - slack) fail(`資料只有 ${days.toFixed(1)} 天。最少要 2 天，建議 28 天。`); }
+    const from = LAG[base], d = left(base);
+    return { base, scoreFrom: from, days, scoreDays: d, fallback: base !== 'med3', note: `資料有 ${days.toFixed(1)} 天。「平常」是${BASE_NAME[base]}。前 ${from / DAY} 天只當對照，後 ${d.toFixed(1)} 天打分數。` + (base === 'med3' ? '' : `（要 21 天以上才能取三次的中間值。${base === 'd1' ? '只跟昨天比，週一會拿週日來比，容易亂叫。' : '只跟一週前比，那天剛好怪怪的，今天就會判錯。'}）`) };
+  }
+
+  /* ================= 4. 事故紀錄和標記 ================= */
+  function tableOf(src, what, names) { // JSON 陣列、CSV 文字、或已經是陣列。回傳 [{ 欄名: 值 }]
+    if (src === undefined || src === null || src === '') return []; if (Array.isArray(src)) return src;
+    if (typeof src === 'object') { const a = src.incidents || src.labels; if (Array.isArray(a)) return a; return fail(`${what}要是一個陣列。`); }
+    const s = String(src).replace(/^\uFEFF/, ''); if (!s.trim()) return []; if (/^\s*[[{]/.test(s)) { let o; try { o = JSON.parse(s); } catch (e) { fail(`${what}的 JSON 讀不懂，請檢查逗號和引號。`); } return tableOf(o, what, names); }
+    const rows = csvRows(s), h = rows.length ? rows[0].c.map(c => c.toLowerCase()) : []; if (!rows.length) return []; const hasHead = h.some(c => names.includes(c)), keys = hasHead ? h : names;
+    return rows.slice(hasHead ? 1 : 0).map(r => { const o = { _line: r.line }; keys.forEach((k, i) => { o[k] = r.c[i]; }); return o; });
+  }
+  const timeOf = (o, k, tz, what, i) => { const v = o[k]; if (v === undefined || v === null || v === '') return null; const t = parseTime(v, tz); if (t === null) fail(`${what}第 ${i + 1} 筆的 ${k} 讀不懂：「${String(v).slice(0, 40)}」。請寫成 2026-11-27T14:30+08:00。`); return t; };
+  function parseIncidents(src, tz) { // noticed：發現或回報的時間；start：真正開始的時間（知道才寫）；end：恢復的時間（知道才寫）
+    return tableOf(src, '事故檔', ['noticed', 'end', 'start', 'note']).map((o, i) => {
+      const a = { noticed: timeOf(o, 'noticed', tz, '事故檔', i), start: timeOf(o, 'start', tz, '事故檔', i), end: timeOf(o, 'end', tz, '事故檔', i), kind: o.kind, note: o.note || '' };
+      if (a.noticed === null && a.start === null) fail(`事故檔第 ${i + 1} 筆沒有 noticed（發現的時間）。`); if (a.end !== null && a.end < (a.noticed === null ? a.start : a.noticed)) fail(`事故檔第 ${i + 1} 筆的結束時間比發現時間還早。`); if (a.start !== null && a.noticed !== null && a.start > a.noticed) fail(`事故檔第 ${i + 1} 筆的開始時間比發現時間還晚。`); return a;
+    });
+  }
+  const LABEL = { fine: 'fine', ok: 'fine', 真的沒事: 'fine', 沒事: 'fine', problem: 'problem', bad: 'problem', 真的有問題: 'problem', 有問題: 'problem' };
+  function parseLabels(src, tz) { return tableOf(src, '標記檔', ['start', 'end', 'label', 'note']).map((o, i) => { const a = { start: timeOf(o, 'start', tz, '標記檔', i), end: timeOf(o, 'end', tz, '標記檔', i), label: LABEL[String(o.label || '').trim().toLowerCase()] }; if (a.start === null || a.end === null) fail(`標記檔第 ${i + 1} 筆要有 start 和 end。`); if (a.end < a.start) fail(`標記檔第 ${i + 1} 筆的 end 比 start 早。`); if (!a.label) fail(`標記檔第 ${i + 1} 筆的 label 只能寫 fine（真的沒事）或 problem（真的有問題）。`); return a; }); }
+
+  /* ================= 5. 轉成引擎認得的樣子 ================= */
+  function checkEngine(E) { if (!E || !E.METHODS || !E.score) fail('沒有傳進引擎。要先載入 site/engine.js。'); if (!E.METHODS.ratio_height || !E.METHODS.ratio_nojump) fail('引擎少了 site/extra.js 的手法。請在 engine.js 之後載入它。'); }
+  /* opts：limit、direction 'high' | 'low'、kind、incidents（parseIncidents 的結果）、labels、base、lookbackMin、noHistory（規則不跟平常比，全部的天數都能打分數） */
+  function adapt(E, series, opts) {
+    checkEngine(E); opts = opts || {}; const low = opts.direction === 'low'; let s = series;
+    if (low) { const into = localMin(s) % DAY; if (into) { if (s.n < 2 * DAY) fail('資料太短。'); s = slice(s, DAY - into); } } // 貼地的表是「一週的每個小時」一格，要從當地半夜 0 點開始
+    const basis = opts.noHistory ? { base: null, scoreFrom: 0, days: s.n / DAY, scoreDays: s.n / DAY, fallback: false, note: `資料有 ${(s.n / DAY).toFixed(1)} 天，這條規則不跟平常比，全部都打分數。` } : basisOf(s.n, opts.base);
+    const from = basis.scoreFrom, n = s.n, at = t => Math.floor((t - s.t0) / 60), look = opts.lookbackMin || LOOKBACK[low ? 'volume' : opts.kind] || 360, T = E.TARGET; if (!(look >= 1)) fail('往回看的分鐘數要大於 0。');
+    const skipped = [], inc = [];
+    (opts.incidents || []).map((a, i) => Object.assign({ no: i + 1 }, a)).sort((a, b) => (a.noticed === null ? a.start : a.noticed) - (b.noticed === null ? b.start : b.noticed)).forEach(a => {
+      const im = a.noticed === null ? -1 : at(a.noticed), key = im < 0 && a.noticed === null ? at(a.start) : im; if (key < from || key >= n) { skipped.push({ no: a.no, reason: key < 0 || key >= n ? '不在資料的時間裡' : '在前面只當對照的那幾天，沒有「平常」可以比', minute: key }); return; }
+      let onset = a.start !== null ? at(a.start) : im - look; const prev = inc[inc.length - 1]; if (a.start === null && prev && onset <= prev.end + E.TAIL_MIN) onset = Math.min(im, prev.end + E.TAIL_MIN + 1); // 上一件的尾巴不算這一件的提早
+      const end = a.end !== null ? Math.max(at(a.end), im, onset) : Math.min(n - 1, (im < 0 ? onset : im) + DEFAULTS.incidentLenMin);
+      const q = { no: a.no, onset, end, impact: im, kind: a.kind || 'real', guessed: a.start === null }; let m = 0; for (let i = Math.max(0, onset); i <= (im < 0 ? end : im); i++) m += s.miss[i]; q.missingMin = m; inc.push(q);
+    });
+    inc.sort((a, b) => a.onset - b.onset);
+    const lags = basis.base ? REFS[basis.base] : [], ok = new Uint8Array(n); let scoreMin = 0, noRef = 0, missIn = 0;
+    for (let i = from; i < n; i++) { if (s.miss[i]) { missIn++; continue; } if (lags.some(l => s.miss[i - l])) { noRef++; continue; } ok[i] = 1; scoreMin++; }
+    const labels = (opts.labels || []).map(l => ({ start: at(l.start), end: at(l.end), label: l.label })), problem = new Uint8Array(n + 1); labels.forEach(l => { if (l.label === 'problem') problem.fill(1, Math.max(0, l.start), Math.max(0, Math.min(n, l.end + 1))); });
+    const near = new Uint8Array(n); inc.forEach(c => near.fill(1, Math.max(0, c.onset), Math.min(n, c.end + E.TAIL_MIN + 1))); let outMin = 0; for (let i = from; i < n; i++) if (ok[i] && !near[i]) outMin++;
+    const limit = opts.limit === undefined || opts.limit === null || opts.limit === '' ? null : +opts.limit; if (limit !== null && !isFinite(limit)) fail('極限要是一個數字。');
+    const sc = { id: 'real', meta: { id: 'real', unit: '', limit }, seed: 0, step: 60, t0: s.t0, n, scoreFrom: from, limit, series: { main: s.x }, incidents: inc, benign: [], simulated: false };
+    if (!scoreMin) fail('沒有一分鐘可以打分數：缺的資料太多，或缺在對照的那幾天。');
+    return { E, sc, s, x: s.x, n, from, basis, lookback: look, incidents: inc, skipped, labels, problem, scorable: ok, scoreMin, scoreDays: scoreMin / DAY, noRef, missingInScore: missIn, outMin, near, low, kind: opts.kind, limit, hasMiss: s.stats.missing > 0, minLead: T.minLead, memo: {}, cum: null, ivs: opts.ivs || new Map() };
+  }
+
+  /* ================= 6. 規則 → 告警區間 ================= */
+  /* 缺資料的規矩（README 也寫了）
+   *   缺 gapMin 分鐘以內：沿用上一個值，照常判斷。
+   *   缺更久：那幾分鐘規則「暫停」：不會開始叫，已經數到的分鐘也不歸零；正在叫的繼續亮。
+   *   暫停連續超過 30 分鐘：數到的分鐘歸零，正在叫的熄掉。
+   *   補回來之後，規則要看的那一段（平均的那幾分鐘、還有平常的那幾分鐘）至少一半是真的資料，才恢復判斷。 */
+  function windows(rule) { // 這條規則在第 i 分鐘要看哪幾段：[往回幾分鐘, 多長]
+    const p = rule.params, w = p.winMin || p.W, refs = b => (REFS[b] || []).map(l => [l, w]);
+    switch (rule.method) {
+      case 'static': case 'gradual': case 'silence_timer': case 'floor_line': return [];
+      case 'slope': case 'predict': return [[0, w]];
+      case 'floor_rise': return [[0, w], [w, w]];
+      case 'spc': return [[0, p.pointMin * p.nPoints], [p.offsetMin || DAY, p.pointMin * p.nPoints]];
+      default: return p.base ? [[0, w]].concat(refs(p.base)) : w ? [[0, w]] : [];
+    }
+  }
+  function judgeable(cx, rule) { // 每分鐘能不能判斷。沒有缺資料就回 null（全部能）
+    if (!cx.hasMiss) return null; const win = windows(rule), key = 'ok' + JSON.stringify(win); if (cx.memo[key]) return cx.memo[key];
+    if (!cx.cum) { cx.cum = new Int32Array(cx.n + 1); for (let i = 0; i < cx.n; i++) cx.cum[i + 1] = cx.cum[i] + cx.s.miss[i]; }
+    const c = cx.cum, m = cx.s.miss, o = new Uint8Array(cx.n); for (let i = 0; i < cx.n; i++) { if (m[i]) continue; let ok = 1; for (let q = 0; q < win.length; q++) { const e = i - win[q][0] + 1, b = e - win[q][1]; if (b < 0 || (c[e] - c[b]) * 2 > win[q][1]) { ok = 0; break; } } o[i] = ok; } return (cx.memo[key] = o);
+  }
+  /* 條件 → 告警。f：撐幾分鐘（和 E.applyFor 一樣，要連續 f + 1 分鐘）。hold：正在叫的時候，用哪個比較鬆的條件決定要不要繼續 */
+  function walk(cond, ok, f, hold, from) {
+    const n = cond.length, o = []; let run = 0, st = -1, pause = 0;
+    for (let i = from || 0; i < n; i++) {
+      if (ok && !ok[i]) { if (++pause > DEFAULTS.pauseMax) { if (st >= 0) { o.push(st, i); st = -1; } run = 0; } continue; }
+      pause = 0; if (cond[i] || (hold && run > f && hold[i])) { if (++run === f + 1) st = i; } else { if (st >= 0) { o.push(st, i); st = -1; } run = 0; }
+    }
+    if (st >= 0) o.push(st, n); return o;
+  }
+  function mergeIv(iv, gap, keep, n) { const o = []; for (let q = 0; q < iv.length; q += 2) { const e = keep ? Math.min(n, iv[q + 1] + keep) : iv[q + 1], k = o.length; if (k && iv[q] - o[k - 1] <= gap) { if (e > o[k - 1]) o[k - 1] = e; } else o.push(iv[q], e); } return o; }
+  function union(a, b, gap) { if (!a.length) return b; if (!b.length) return a; const o = []; let i = 0, j = 0; while (i < a.length || j < b.length) { let s, e; if (j >= b.length || (i < a.length && a[i] <= b[j])) { s = a[i]; e = a[i + 1]; i += 2; } else { s = b[j]; e = b[j + 1]; j += 2; } const k = o.length; if (k && s - o[k - 1] <= gap) { if (e > o[k - 1]) o[k - 1] = e; } else o.push(s, e); } return o; }
+
+  function condOf(cx, rule) { // 條件由引擎的手法算。forMin 不影響條件，所以同一個條件只算一次
+    const p = Object.assign({}, rule.params), m = cx.E.METHODS[rule.method]; if (!m) fail(`沒有「${rule.method}」這種規則。`); if (m.ratio) fail(`「${rule.method}」要用「壞的比例」那種資料，這個工具還不支援。`);
+    delete p.forMin; delete p.keepMin; let clear = null; if (rule.method === 'ratio_height') { clear = p.clear; p.clear = Infinity; }
+    const once = q => { const k = 'c' + rule.method + JSON.stringify(q, (_, v) => v === Infinity ? 'inf' : v === -Infinity ? '-inf' : v); return cx.memo[k] || (cx.memo[k] = m.fn(cx.sc, Object.assign({ forMin: 0 }, q), cx.x)); };
+    return { c: once(p), hold: clear === null ? null : once(Object.assign({}, p, { ratio: clear, height: -Infinity })) }; // 撐住的條件 = 只看倍數有沒有高過解除的線，不看高度
+  }
+  function intervals(cx, rule) { const k = ruleKey(rule); let v = cx.ivs.get(k); if (!v) cx.ivs.set(k, v = freshIv(cx, rule)); return v; } // 算過的留著，重新標記時不用再算
+  function freshIv(cx, rule) { // 一條規則 → [開始, 結束, 開始, 結束…]，中間斷 30 分鐘以內的已經併起來
+    const p = rule.params, gap = cx.E.MERGE_MIN, f = p.forMin || 0;
+    if (rule.method === 'silence_timer') return mergeIv(timerRaw(cx, dTable(quiet(cx), p)), gap);
+    if (rule.method === 'low_ratio') return mergeIv(walk(lowCond(cx, p), judgeable(cx, rule), p.F, null, cx.from), gap);
+    if (rule.method === 'floor_line') { const c = new Uint8Array(cx.n); for (let i = 0; i < cx.n; i++) c[i] = cx.x[i] < p.thr ? 1 : 0; return mergeIv(walk(c, judgeable(cx, rule), f), gap); }
+    const { c, hold } = condOf(cx, rule); return mergeIv(walk(c, judgeable(cx, rule), f, hold), gap, p.keepMin, cx.n);
+  }
+  const firingOf = (iv, n) => { const o = new Uint8Array(n); for (let q = 0; q < iv.length; q += 2) o.fill(1, iv[q], iv[q + 1]); return o; };
+
+  /* ---------- 貼地的兩種規則（照 experiments/silence/lib.js，多了缺資料的處理） ---------- */
+  const MIN_COUNT = 30; // 平常那一段不到 30 筆就不比，太少了
+  function quietRuns(cx, from, to, skip) { const o = [], m = cx.s.miss, x = cx.x; let s = -1, len = 0, last = -1, pause = 0; const end = () => { if (s >= 0) o.push([s, last + 1, len]); s = -1; len = 0; }; for (let i = from; i < to; i++) { if (skip && skip[i]) { end(); continue; } if (m[i]) { if (++pause > DEFAULTS.pauseMax) end(); continue; } pause = 0; if (x[i] === 0) { if (s < 0) s = i; len++; last = i; } else end(); } end(); return o; }
+  function quiet(cx) { // 從對照的那幾天，學「每個時段正常最久安靜幾分鐘」。有紀錄的事故先拿掉
+    if (cx.memo.quiet) return cx.memo.quiet; const to = cx.from, skip = new Uint8Array(to); let skipped = 0; (cx.histIncidents || []).forEach(([a, b]) => { for (let i = Math.max(0, a); i <= b && i < to; i++) { if (!skip[i]) skipped++; skip[i] = 1; } });
+    const nH = to / 60, M = new Float64Array(nH); let longest = 0, zeros = 0, seen = 0; for (let i = 0; i < to; i++) if (!cx.s.miss[i] && !skip[i]) seen++;
+    quietRuns(cx, 0, to, skip).forEach(([s, e, len]) => { zeros += len; if (len > longest) longest = len; for (let h = Math.floor(s / 60); h <= Math.floor((e - 1) / 60); h++) if (len > M[h]) M[h] = len; });
+    const Md = M.map((v, h) => Math.max(v, h ? M[h - 1] : 0, h < nH - 1 ? M[h + 1] : 0)), weeks = Math.round(nH / 168), how = new Float64Array(168), hod = Array.from({ length: 24 }, () => []); // 前後多看一小時，維修早一點開始也不會誤叫
+    for (let h = 0; h < nH; h++) { if (Md[h] > how[h % 168]) how[h % 168] = Md[h]; hod[h % 24].push(Md[h]); } hod.forEach(a => a.sort((p, q) => q - p));
+    const L = { global: new Float64Array(168).fill(longest), hod: how.map((_, b) => hod[b % 24][0]), how, mix: how.map((v, b) => Math.max(v, hod[b % 24][Math.min(weeks, hod[b % 24].length - 1)])) };
+    return (cx.memo.quiet = { L, longest, zeroShare: seen ? zeros / seen : 1, skipped, historyDays: to / DAY });
+  }
+  const dTable = (st, p) => p.D ? new Float64Array(168).fill(p.D) : st.L[p.bucket].map(v => Math.max(p.dMin, Math.ceil(p.k * v)));
+  function timerRaw(cx, D) { // 連續 0 筆超過 D 分鐘就叫。D 看現在是一週的哪個小時
+    const o = [], m = cx.s.miss, x = cx.x; let len = 0, st = -1, pause = 0; const off = i => { if (st >= 0) o.push(st, i); st = -1; };
+    for (let i = cx.from; i < cx.n; i++) { if (m[i]) { if (++pause > DEFAULTS.pauseMax) { off(i); len = 0; } continue; } pause = 0; if (x[i] !== 0) { off(i); len = 0; continue; } len++; if (len > D[Math.floor(i / 60) % 168]) { if (st < 0) st = i; } else off(i); }
+    off(cx.n); return o;
+  }
+  function lowCond(cx, p) { // 最近 W 分鐘的筆數，不到平常的 r 倍，而且平常至少 30 筆
+    const k = 'q' + p.W + p.base, q = cx.memo[k] || (cx.memo[k] = (() => { const P = cx.memo.P || (cx.memo.P = cx.E.util.prefix(cx.x)), W = p.W, S = i => P[i + 1] - P[i + 1 - W], lags = REFS[p.base], o = new Float64Array(cx.n).fill(9); for (let i = cx.from; i < cx.n; i++) { if (i + 1 - W - lags[lags.length - 1] < 0) continue; let b; if (lags.length === 3) { const u = S(i - lags[0]), v = S(i - lags[1]), w = S(i - lags[2]); b = Math.max(Math.min(u, v), Math.min(Math.max(u, v), w)); } else b = S(i - lags[0]); if (b >= MIN_COUNT) o[i] = S(i) / b; } return o; })());
+    const key = 'l' + k + p.r; return cx.memo[key] || (cx.memo[key] = Uint8Array.from(q, v => v < p.r ? 1 : 0));
+  }
+  const SUIT = { ok: 0.1, no: 0.5, zero: 0.8, rule: { bucket: 'mix', k: 1.5, dMin: 30 } }; // 同 experiments/silence/run.js 的「適不適合」
+  function suitability(cx) {
+    const st = quiet(cx), D = dTable(st, SUIT.rule), blind = D.filter(v => v > 60).length / 168, no = blind > SUIT.no || st.zeroShare > SUIT.zero;
+    return { ok: !no, partial: !no && blind > SUIT.ok, zeroShare: st.zeroShare, blindShare: blind, longestQuiet: st.longest, reason: no ? `這條線平常有 ${(st.zeroShare * 100).toFixed(0)}% 的時間是 0，一週有 ${(blind * 100).toFixed(0)}% 的時間要安靜超過 60 分鐘才看得出不對。平常就常常是 0，「掉到 0」不代表出事，所以不算。` : blind > SUIT.ok ? `一週有 ${(blind * 100).toFixed(0)}% 的時間，要安靜超過 60 分鐘才會叫。那些時段等於沒有人看著。` : '平常一直有量，適合看「掉到 0」。', instead: no ? '請改給一條平常一直有量的線，例如「每分鐘處理完幾筆交易」，或把好幾台加起來（sum）。' : '' };
+  }
+
+  /* ================= 7. 計分 ================= */
+  function fast(cx, iv) { // 同 E.score，另外：缺對照的時間、標成「真的有問題」的，不算誤報
+    const inc = cx.incidents, m = inc.length, tail = cx.E.TAIL_MIN, first = new Array(m).fill(-1), lit = new Array(m).fill(false); let fa = 0;
+    for (let q = 0; q < iv.length; q += 2) { const s = iv[q], e = iv[q + 1]; if (e <= cx.from) continue; let hit = false; for (let k = 0; k < m; k++) if (s >= inc[k].onset && s <= inc[k].end + tail) { hit = true; if (first[k] < 0) first[k] = s; } else if (litThrough(inc[k], s, e)) lit[k] = true; if (!hit && counts(cx, s, e)) fa++; }
+    let early = 0, caught = 0, alerted = 0; for (let k = 0; k < m; k++) if (first[k] < 0) { if (lit[k]) alerted++; } else { alerted++; caught++; if (inc[k].impact >= 0 && inc[k].impact - first[k] >= cx.minLead) early++; } return { fa, early, caught, alerted, first, lit };
+  }
+  // 開始往回看之前就亮了，而且一直亮到發現的時候。照 E.score 不算「有叫到」（可能只是一直亮），但也不是「沒叫」，所以分開寫；挑菜單時當作有叫
+  const litThrough = (c, s, e) => s < c.onset && e > (c.impact >= 0 ? c.impact : c.onset);
+  const leadsOf = (cx, first, lit) => cx.incidents.map((c, k) => ({ no: c.no, caught: first[k] >= 0, lit: first[k] < 0 && lit[k], lead: first[k] >= 0 && c.impact >= 0 ? c.impact - first[k] : null })).sort((a, b) => a.no - b.no);
+  function counts(cx, s, e) { if (s >= cx.from && !cx.scorable[s]) return false; if (cx.labels.length) for (let i = Math.max(0, s); i < e; i++) if (cx.problem[i]) return false; return true; }
+  /* 碰巧：假設這條規則在沒有紀錄的時間，每分鐘叫的機率固定。那麼在「算提早」的那段時間裡，它隨便叫也會中的機率 = 1 − e^(−每分鐘幾次 × 幾分鐘) */
+  function chanceOf(cx, nOut, c) { if (c.impact < 0) return null; const len = Math.max(0, c.impact - cx.minLead - c.onset + 1), per = cx.outMin ? nOut / cx.outMin : 0; return { p: 1 - Math.exp(-per * len), windowMin: len, elsewherePerDay: per * DAY, elsewhere: nOut }; }
+  const outside = (cx, iv) => { let k = 0; for (let q = 0; q < iv.length; q += 2) { const s = iv[q]; if (s >= cx.from && !cx.near[s] && counts(cx, s, iv[q + 1])) k++; } return k; };
+  function when(cx, i) { return { minute: i, day: Math.floor(i / DAY) + 1, clock: hhmm(i % DAY), local: local(cx.s, i) }; } // clock：資料開始後的第幾天第幾時幾分；local：當地時間
+  const pad = v => String(v).padStart(2, '0'), hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  function local(s, i) { const d = new Date((s.t0 + i * 60 + s.tz * 60) * 1000); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+
+  /* 一組規則的完整成績 */
+  function evaluate(cx, rules, tier, given) { // given：已經算好的區間（成功率規則用）
+    const E = cx.E, list = rules.filter(r => E.tierOf(r) === (tier || 'page')).map((r, i) => ({ rule: r, iv: given ? given[i] : intervals(cx, r) })), iv = list.reduce((a, r) => union(a, r.iv, E.MERGE_MIN), []), firing = firingOf(iv, cx.n), z = E.score(cx.sc, firing);
+    const whoAt = i => { const a = list.map((r, k) => k).filter(k => { const v = list[k].iv; for (let q = 0; q < v.length; q += 2) if (v[q] === i) return true; return false; }); return a.length ? a : list.map((r, k) => k).filter(k => { const v = list[k].iv; for (let q = 0; q < v.length; q += 2) if (v[q] <= i && i < v[q + 1]) return true; return false; }); };
+    const nOut = list.map(r => outside(cx, r.iv));
+    const inc = z.incidents.map((r, k) => { const c = cx.incidents[k], o = { no: c.no, caught: r.caught, early: r.early, lead: r.lead, detect: r.detect, reset: r.reset, missingMin: c.missingMin, noticed: c.impact >= 0 ? when(cx, c.impact) : null, windowMin: c.impact >= 0 ? c.impact - c.onset : null, firstAlert: null, rules: [], chance: null, openBefore: null, lit: false };
+      if (r.caught) { const s = c.onset + r.detect; o.firstAlert = when(cx, s); o.rules = whoAt(s); if (r.early) { const t = o.rules.map(q => chanceOf(cx, nOut[q], c)); o.chance = t.reduce((a, b) => !a || b.p < a.p ? b : a, null); } }
+      z.episodes.forEach(e => { if (e.start < c.onset && e.end > c.onset && o.openBefore === null) o.openBefore = c.onset - e.start; if (!r.caught && litThrough(c, e.start, e.end)) o.lit = true; }); return o; });
+    const alerts = z.episodes.filter(e => e.kind === 'fa').map(e => { const lb = cx.labels.filter(l => l.start < e.end && l.end >= e.start).map(l => l.label), label = lb.includes('problem') ? 'problem' : lb.length ? 'fine' : null, into = cx.incidents.findIndex(c => e.start < c.onset && e.end > c.onset); return { start: when(cx, e.start), durationMin: e.end - e.start, rules: whoAt(e.start), label, counted: counts(cx, e.start, e.end), overLimit: over(cx, e.start, e.end), intoIncident: into >= 0 ? cx.incidents[into].no : null }; });
+    const fa = alerts.filter(a => a.counted).length, per = fa / cx.scoreDays * 14;
+    inc.sort((a, b) => a.no - b.no);
+    return hide({ rules: list.map(r => r.rule), n: inc.length, caught: inc.filter(i => i.caught).length, early: inc.filter(i => i.early).length, fa, faRaw: z.fa, per14d: per, confirmedFine: alerts.filter(a => a.label === 'fine').length, foundProblem: alerts.filter(a => a.label === 'problem').length, unlabelled: alerts.filter(a => !a.label).length, incidents: inc, alerts, luck: luckOf(cx, outside(cx, iv)) }, { engine: z, firing, iv });
+  }
+  function hide(o, extra) { Object.keys(extra).forEach(k => Object.defineProperty(o, k, { value: extra[k], enumerable: false })); return o; } // 大陣列不進 result.json
+  const luckOf = (cx, nOut) => cx.incidents.length ? cx.incidents.reduce((a, c) => a + (chanceOf(cx, nOut, c) || { p: 0 }).p, 0) : null; // 只靠碰巧，平均會「提早抓到」幾件
+  function over(cx, a, b) { if (cx.limit === null || cx.low) return false; let run = 0; for (let i = a; i < Math.min(cx.n, b + 60); i++) { if (cx.s.miss[i]) continue; run = cx.x[i] > cx.limit ? run + 1 : 0; if (run > cx.E.TARGET.limitHoldMin) return true; } return false; }
+
+  /* ================= 8. 菜單 ================= */
+  // 格子照 experiments/tradeoff/lib.js 的 GROUPS（selftest 對帳）。順序也一樣，才查得到模擬成績
+  const GRID = {
+    latency: [{ method: 'ratio_nojump', fixed: { base: 'med3' }, dims: { winMin: [1, 3, 5, 10], ratio: [1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6, 1.75, 2, 2.5, 3], jump: [1.2, 1.3, 1.4, 1.5, 1.7, 2, 2.5], lookMin: [15, 30, 60], forMin: [0, 2, 5, 10, 15, 20, 30] } }],
+    cpu: [{ method: 'ratio_height', fixed: { base: 'med3' }, dims: { winMin: [5, 10, 20, 30], ratio: [1.05, 1.08, 1.1, 1.12, 1.15, 1.2, 1.25, 1.3], height: [60, 65, 70, 75, 80, 85], forMin: [0, 5, 10, 15, 20, 30, 45, 60], clear: [1.01, 1.02, 1.04, 1.06, 1.1] } }],
+    memory: [{ method: 'ratio_base', fixed: { base: 'med3' }, dims: { winMin: [1, 5, 15, 30], ratio: [1.03, 1.05, 1.075, 1.1, 1.125, 1.15, 1.2, 1.25, 1.3, 1.4, 1.5, 1.7], forMin: [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180] } }],
+    queue: [{ method: 'static', fixed: {}, dims: { thr: [3000, 3500, 4000, 4300, 4600, 4800], forMin: [0, 5] } }, { method: 'ratio_base', fixed: { base: 'med3', winMin: 5 }, dims: { ratio: [1.5, 2, 3, 4, 6], forMin: [45, 90, 120, 180] } }, { method: 'floor_rise', fixed: {}, dims: { winMin: [45, 60, 90, 120], rise: [250, 400, 600, 800, 1200], forMin: [0, 10, 20] } }]
+  };
+  const SIM_N = { latency: 60, cpu: 40, memory: 40, queue: 100 }; // 模擬裡一種型態幾件事故（調參的 20 組種子）
+  const LOW_GRID = { bucket: ['global', 'hod', 'how', 'mix'], k: [1, 1.25, 1.5, 2, 3], dMin: [10, 15, 20, 30], base: ['d1', 'w1', 'med3'], W: [15, 30, 45, 60, 90], r: [0.3, 0.4, 0.5, 0.55, 0.6, 0.65, 0.7], F: [5, 10, 15, 20, 30] }; // 照 experiments/silence/search.js
+  /* 規則裡「跟極限有關」的數字（引擎標了 rel: 'limit'），照這個系統的極限等比例換算；「跟誰比」照能用的天數換 */
+  function fitRules(E, rules, kind, limit, base) {
+    const sim = E.SC_BY_ID[SCENARIO[kind]].limit, k = limit / sim;
+    return rules.map(r => { const p = Object.assign({}, r.params); if (k !== 1) (E.METHODS[r.method].params || []).forEach(d => { if (d.rel === 'limit' && typeof p[d.k] === 'number') p[d.k] = nice(p[d.k] * k); }); if (p.base && LAG[p.base] > LAG[base]) p.base = base; return Object.assign({}, r, { params: p }); });
+  }
+  const netRule = (E, limit) => ({ method: 'static', params: { thr: limit, forMin: E.TARGET.limitHoldMin } });
+  const ruleKey = r => r.method + JSON.stringify(Object.keys(r.params).sort().map(k => [k, r.params[k]]));
+  const combosOf = parts => { let all = [[]]; parts.forEach(p => { const ks = Object.keys(p.dims); let l = [[]]; ks.forEach(q => { l = [].concat(...l.map(c => p.dims[q].map(v => c.concat(v)))); }); l = l.filter(v => { const o = {}; ks.forEach((q, i) => { o[q] = v[i]; }); return !(o.clear >= o.ratio); }); all = [].concat(...all.map(c => l.map(v => c.concat([v])))); }); return all; }; // 解除的線要比叫的線低
+  /* sim-table.js 的內容 → 查表。沒有就回 null。表的順序 = 表裡寫的格子展開的順序 */
+  function simTable(kind, t) { const q = t && t.kinds && t.kinds[kind]; if (!q) return null; if (!q.index) Object.defineProperty(q, 'index', { value: new Map(combosOf(q.parts).map((c, i) => [JSON.stringify(c), i])), enumerable: false }); return { n: q.n, of: (sv, reg) => { const i = q.index.get(JSON.stringify(sv)); return i === undefined || !q.early[reg] ? null : { early: q.early[reg][i], fa: q.fa[reg][i] }; } }; }
+
+  function frontier(cands, tie) { // 誤報由少到多；提早的要嚴格變多
+    const s = cands.slice().sort((a, b) => a.fa - b.fa || b.gain - a.gain || tie(a, b)), line = []; s.forEach(c => { const l = line[line.length - 1]; if (!l || c.gain > l.gain) line.push(Object.assign({ tied: 0 }, c)); }); line.forEach(l => { l.tied = s.filter(c => c.fa === l.fa && c.gain === l.gain).length; }); return line;
+  }
+  function thin(line, most) { // 兩頭一定留，再一個一個加「離已選的最遠」的。同 experiments/tradeoff/run.js
+    if (line.length <= most) return line; const X = c => Math.log1p(c.fa), xs = line.map(X), ys = line.map(c => c.gain), sx = Math.max(...xs) - Math.min(...xs) || 1, sy = Math.max(...ys) - Math.min(...ys) || 1, d = (a, b) => Math.hypot((X(a) - X(b)) / sx, (a.gain - b.gain) / sy), pick = [line[0], line[line.length - 1]];
+    while (pick.length < most) { let best = null, bd = -1; line.forEach(c => { if (pick.includes(c)) return; const v = Math.min(...pick.map(p => d(p, c))); if (v > bd) { bd = v; best = c; } }); pick.push(best); } return line.filter(c => pick.includes(c));
+  }
+  /* 兩張菜單共用同一批候選，每個候選只算一次：
+   *   main：這份資料上叫幾次（量得準）對上模擬裡提早幾成。只收「每一件有紀錄的事故都有叫到」的。真實事故只列出來當證據，不拿來排
+   *   real：照真實事故提早幾件排。事故少的時候幾乎是運氣，所以 10 件以上才自動給，不然要自己要（menu: 'real'）
+   * 沒有模擬表時，main 退回照真實事故排 */
+  const wantReal = (cx, ask) => cx.incidents.length > 0 && (ask === 'real' || cx.incidents.length >= DEFAULTS.realMenuMin);
+  function buildMenu(cx, o) { // o：{ kind, axis, cands, tie, rulesOf, unionOf, cur, scale }
+    const gainOf = c => o.axis === 'sim' ? c.sim : o.axis === 'real' ? c.early : 0, all = o.cands.map(c => Object.assign({}, c, { gain: gainOf(c) })).filter(c => c.gain !== null), most = all.reduce((a, c) => Math.max(a, c.alerted), 0), pool = all.filter(c => c.alerted === most), line = frontier(pool, o.tie), cur = o.cur ? all.find(c => c.id === o.cur.id) : null, better = cur ? all.filter(c => c.fa <= cur.fa && c.gain >= cur.gain && c.alerted >= cur.alerted && (c.fa < cur.fa || c.gain > cur.gain)).length : null;
+    const simOf = c => c.sim === null || c.sim === undefined ? null : { early: c.sim, n: o.simN, per14d: c.simFa, approx: !!cx.basis.fallback };
+    return { kind: o.kind, axis: o.axis, tried: o.cands.length, pool: pool.length, lineCount: line.length, maxCaught: most, scale: o.scale, rows: thin(line, 8).map((c, i) => ({ tag: o.own ? 'R' + (i + 1) : 'ABCDEFGH'[i], rules: o.rulesOf(c), fa: c.fa, per14d: c.fa / cx.scoreDays * 14, early: c.early, caught: c.caught, leads: leadsOf(cx, c.first, c.lit), tied: c.tied, sim: simOf(c), luck: luckOf(cx, outside(cx, o.unionOf(c))), isCurrent: !!cur && c.id === cur.id })), current: cur ? { fa: cur.fa, early: cur.early, caught: cur.caught, sim: simOf(cur), betterCount: better, onLine: better === 0 && cur.alerted === most } : null };
+  }
+  /* 寫成 generator（可以中途停一下的函式）：一次做完或切小段做，走的是同一份程式。每次 yield [階段, 做了幾個, 全部幾個] */
+  function* menuGen(cx, kind, opts) { // opts：current 現在的規則（已換算）、table（sim-table.js）、regime 最像的型態、ask
+    const E = cx.E, simLimit = E.SC_BY_ID[SCENARIO[kind]].limit, k = cx.limit / simLimit, net = intervals(cx, netRule(E, cx.limit)), sim = simTable(kind, opts.table), gap = E.MERGE_MIN, parts = [], total = GRID[kind].reduce((a, p) => a + combosOf([p]).length, 0); let done = 0;
+    for (const part of GRID[kind]) { const ks = Object.keys(part.dims), rel = (E.METHODS[part.method].params || []).filter(d => d.rel === 'limit').map(d => d.k), l = [];
+      for (const [sv] of combosOf([part])) { const p = Object.assign({}, part.fixed); ks.forEach((q, i) => { p[q] = k !== 1 && rel.includes(q) ? nice(sv[i] * k) : sv[i]; }); if (p.base) p.base = cx.basis.base; const rule = { method: part.method, params: p }; l.push({ sv, rule, at: ks.map((q, i) => part.dims[q].indexOf(sv[i])), iv: intervals(cx, rule) }); yield ['try', ++done, total]; } parts.push(l); }
+    const net1 = ruleKey(netRule(E, cx.limit)), curKeys = (opts.current || []).filter(r => E.tierOf(r) === 'page' && ruleKey(r) !== net1).map(ruleKey), curAt = curKeys.length === parts.length ? parts.map((l, i) => { const o = l.find(q => ruleKey(q.rule) === curKeys[i]); return o ? o.at : null; }) : [], known = curAt.length > 0 && curAt.every(Boolean), cands = [];
+    const go = (i, iv, ch) => { if (i < parts.length) { parts[i].forEach(o => go(i + 1, union(iv, o.iv, gap), ch.concat(o))); return; } const z = fast(cx, iv), s = sim ? sim.of(ch.map(o => o.sv), opts.regime) : null; cands.push({ id: cands.length, ch, fa: z.fa, early: z.early, caught: z.caught, alerted: z.alerted, first: z.first, lit: z.lit, sim: s ? s.early : null, simFa: s ? s.fa : null, steps: known ? ch.reduce((a, o, q) => a + o.at.reduce((b, v, d) => b + Math.abs(v - curAt[q][d]), 0), 0) : 0 }); };
+    for (let i = 0; i < parts[0].length; i++) { go(1, union(net, parts[0][i].iv, gap), [parts[0][i]]); yield ['sort', i + 1, parts[0].length + 2]; }
+    const near = (a, b) => a.steps - b.steps || a.id - b.id, base = { kind, cands, simN: sim && sim.n, scale: k, cur: known ? cands.find(c => c.steps === 0) : null, rulesOf: c => [netRule(E, cx.limit)].concat(c.ch.map(o => o.rule)), unionOf: c => c.ch.reduce((a, o) => union(a, o.iv, gap), net) }, tieReal = (a, b) => (b.sim || 0) - (a.sim || 0) || (a.simFa || 0) - (b.simFa || 0) || near(a, b), axis = sim ? 'sim' : cx.incidents.length ? 'real' : 'none';
+    const main = buildMenu(cx, Object.assign({ axis, tie: axis === 'sim' ? (a, b) => a.simFa - b.simFa || near(a, b) : tieReal }, base)); yield ['sort', parts[0].length + 1, parts[0].length + 2];
+    return { main, real: axis !== 'real' && wantReal(cx, opts.ask) ? buildMenu(cx, Object.assign({ axis: 'real', own: true, tie: tieReal }, base)) : null };
+  }
+  /* 貼地的菜單。main 的候選 = 貼地實驗取捨線上的那幾組（只有它們有模擬成績）；real 是整個格子：靜音計時 × 比平常低，兩條可以各自沒有 */
+  function* lowMenuGen(cx, opts) {
+    const E = cx.E, gap = E.MERGE_MIN, V = opts.table && opts.table.volume, out = { main: null, real: null }, fit = p => p.base && LAG[p.base] > LAG[cx.basis.base] ? Object.assign({}, p, { base: cx.basis.base }) : p, okBucket = b => b !== 'how' || cx.from >= WEEK, un = l => l.reduce((a, r) => union(a, intervals(cx, r), gap), []);
+    if (V) { const cands = []; for (const [t, l, ok, fa] of V.rows) { if (t && t.bucket && !okBucket(t.bucket)) continue; const rules = lowFrom({ t, l: l && fit(l) }), z = fast(cx, un(rules)); cands.push({ id: cands.length, rules, fa: z.fa, early: z.early, caught: z.caught, alerted: z.alerted, first: z.first, lit: z.lit, sim: ok, simFa: fa }); yield ['try', cands.length, V.rows.length * 40]; }
+      out.main = buildMenu(cx, { kind: 'volume', axis: 'sim', cands, simN: V.n, tie: (a, b) => a.simFa - b.simFa || a.id - b.id, rulesOf: c => c.rules, unionOf: c => un(c.rules) }); }
+    if (out.main ? !wantReal(cx, opts.ask) : !cx.incidents.length) return out.main ? out : { main: { kind: 'volume', axis: 'none', tried: 0, rows: [], note: '沒有事故紀錄，也沒有模擬成績表（sim-table.js），排不出菜單。' }, real: null };
+    const g = LOW_GRID, bases = g.base.filter(b => LAG[b] <= LAG[cx.basis.base]), T = [null], W = [null], cands = [];
+    g.bucket.filter(okBucket).forEach(bucket => g.k.forEach(k => g.dMin.forEach(dMin => T.push({ method: 'silence_timer', params: { bucket, k, dMin } })))); bases.forEach(base => g.W.forEach(w => g.r.forEach(r => g.F.forEach(F => W.push({ method: 'low_ratio', params: { base, W: w, r, F } })))));
+    const ti = [], wi = [], total = T.length + W.length; for (const r of T) { ti.push(r ? intervals(cx, r) : []); yield ['try', ti.length, total]; } for (const r of W) { wi.push(r ? intervals(cx, r) : []); yield ['try', ti.length + wi.length, total]; }
+    for (let a = 0; a < T.length; a++) { for (let b = 0; b < W.length; b++) { if (!a && !b) continue; const z = fast(cx, union(ti[a], wi[b], gap)); cands.push({ id: cands.length, a, b, fa: z.fa, early: z.early, caught: z.caught, alerted: z.alerted, first: z.first, lit: z.lit }); } yield ['sort', a + 1, T.length + 1]; }
+    // 一樣好的：規則少的在前；再來靠近貼地實驗的建議（24 格 + 每週例外、2 倍、最少 10 分；平常的 0.5 倍、撐 30 分）
+    const far = c => (c.a ? (T[c.a].params.bucket === 'mix' ? 0 : 1) + Math.abs(g.k.indexOf(T[c.a].params.k) - 3) + Math.abs(g.dMin.indexOf(T[c.a].params.dMin)) : 0) + (c.b ? (LAG[cx.basis.base] - LAG[W[c.b].params.base]) / WEEK + Math.abs(g.r.indexOf(W[c.b].params.r) - 2) + Math.abs(g.F.indexOf(W[c.b].params.F) - 4) + Math.abs(g.W.indexOf(W[c.b].params.W)) : 0);
+    const real = buildMenu(cx, { kind: 'volume', axis: 'real', own: !!out.main, cands, tie: (p, q) => (!!p.a + !!p.b) - (!!q.a + !!q.b) || far(p) - far(q) || p.id - q.id, rulesOf: c => [T[c.a], W[c.b]].filter(Boolean), unionOf: c => union(ti[c.a], wi[c.b], gap) }); if (out.main) out.real = real; else out.main = real; return out;
+  }
+  const lowFrom = r => [r.t && { method: 'silence_timer', params: r.t }, r.l && { method: 'low_ratio', params: r.l }].filter(Boolean);
+
+  /* ================= 9. 像哪一種模擬資料 ================= */
+  function traits(s, limit) {
+    const n = s.n, x = s.x, v = [], d = [], wd = [], we = [], H = Array.from({ length: 24 }, () => []), w0 = localMin(s); let zero = 0;
+    for (let i = 0; i < n; i++) { if (s.miss[i]) continue; const q = (w0 + i) % WEEK, day = Math.floor(q / DAY); v.push(x[i]); if (!x[i]) zero++; (day === 0 || day === 6 ? we : wd).push(x[i]); if (day !== 0 && day !== 6) H[Math.floor(q % DAY / 60)].push(x[i]); if (i && !s.miss[i - 1]) d.push(Math.abs(x[i] - x[i - 1])); }
+    const med = median(v), h = H.map(median).filter(q => q !== null);
+    return { median: med, zeroShare: zero / v.length, level: limit ? med / limit : null, noise: med > 0 ? 1.4826 * median(d) / Math.SQRT2 / med : null, weekend: we.length >= DAY && wd.length >= DAY && median(wd) > 0 ? median(we) / median(wd) : null, swing: h.length === 24 && med > 0 ? (Math.max(...h) - Math.min(...h)) / med : null };
+  }
+  const simTraits = {};
+  function* simRefGen(E, kind) { // 同一把尺量模擬資料。現場產生，不存數字
+    if (simTraits[kind]) return simTraits[kind]; const id = SCENARIO[kind], rows = []; for (const r of E.REGIMES) { const a = []; for (const seed of [1, 2]) { const sc = E.simulate(id, seed, Object.assign({ lite: true, plan: () => {} }, r.opt)); a.push(traits({ n: sc.n, x: sc.series.main, miss: new Uint8Array(sc.n), t0: sc.t0, tz: 480 }, sc.limit)); yield ['look', rows.length * 2 + a.length, 15]; } const o = {}; ['level', 'noise', 'weekend', 'swing'].forEach(k => { o[k] = (a[0][k] + a[1][k]) / 2; }); rows.push({ id: r.id, name: r.name, t: o }); }
+    const by = q => rows.find(r => r.id === q).t, b = by('base'); return (simTraits[kind] = { rows, unit: { level: Math.log(by('level115').level / b.level), noise: Math.log(by('noisy').noise / b.noise), weekend: Math.abs(by('weekend').weekend - b.weekend), swing: Math.abs(by('flat').swing - b.swing) } });
+  }
+  /* 每一項差幾「格」。1 格 = 模擬裡一次改一件事的那一步（水位高 15%、雜訊 3 倍、週末七成、流量變平） */
+  const regime = (E, s, kind, limit) => drain(regimeGen(E, s, kind, limit));
+  function* regimeGen(E, s, kind, limit) {
+    const t = traits(s, limit), ref = yield* simRefGen(E, kind), rows = ref.rows.map(r => { const g = {}; let sum = 0; ['level', 'noise', 'weekend', 'swing'].forEach(k => { const a = t[k], b = r.t[k]; if (a === null) { g[k] = null; return; } g[k] = k === 'level' || k === 'noise' ? (a > 0 && b > 0 ? Math.log(a / b) / ref.unit[k] : 99) : (a - b) / ref.unit[k]; sum += g[k] * g[k]; }); return { id: r.id, name: r.name, traits: r.t, gaps: g, distance: Math.sqrt(sum) }; }).sort((a, b) => a.distance - b.distance);
+    const c = rows[0], pc = v => v === null ? '量不出來' : (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%', worst = Object.keys(c.gaps).filter(k => c.gaps[k] !== null).sort((a, b) => Math.abs(c.gaps[b]) - Math.abs(c.gaps[a]))[0], N = { level: '平常水位', noise: '雜訊', weekend: '週末', swing: '日夜起伏' };
+    return { kind, traits: t, closest: { id: c.id, name: c.name, distance: c.distance, gaps: c.gaps, traits: c.traits }, all: rows.map(r => ({ id: r.id, name: r.name, distance: r.distance })), like: c.distance <= 1,
+      lines: [['平常水位是極限的幾成', pc(t.level), pc(c.traits.level), c.gaps.level, '一半的時間低於這個數。越靠近 100%，離出事越近'], ['雜訊', pc(t.noise), pc(c.traits.noise), c.gaps.noise, '前後兩分鐘的跳動，是平常水位的幾成。越大越容易亂叫'], ['週末是平日的幾成', pc(t.weekend), pc(c.traits.weekend), c.gaps.weekend, '100% 就是週末和平日一樣'], ['日夜起伏', pc(t.swing), pc(c.traits.swing), c.gaps.swing, '一天最高和最低的差，是平常水位的幾成。0% 就是整天很平']],
+      note: `最像「${c.name}」，差 ${c.distance.toFixed(1)} 格。` + (c.distance <= 1 ? '差不到一格，模擬成績可以拿來參考。' : `差超過一格（主要差在${N[worst]}），等於七種都不太像。模擬成績只能當粗略的參考。`) };
+  }
+  const suggestKind = (E, s, limit) => drain(suggestGen(E, s, limit));
+  function* suggestGen(E, s, limit) { const max = s.x.reduce((a, b) => Math.max(a, b), 0), pct = limit <= 100 && max <= 100, l = []; for (const k of ['queue', 'memory', 'cpu', 'latency']) { if (!pct && (k === 'memory' || k === 'cpu')) continue; const r = yield* regimeGen(E, s, k, limit); l.push({ kind: k, distance: r.closest.distance, regime: r.closest.name }); } l.sort((a, b) => a.distance - b.distance); return { kind: l[0].kind, all: l, note: `沒有指定種類。照水位、雜訊、週末、日夜起伏量，最像 ${KIND_NAME[l[0].kind]}（差 ${l[0].distance.toFixed(1)} 格），其次 ${KIND_NAME[l[1].kind]}（差 ${l[1].distance.toFixed(1)} 格）。這只是建議，請人確認。` }; }
+
+  /* ================= 10. 規則的中文 ================= */
+  const BUCKET = { global: '全週一個數字', hod: '分 24 小時', how: '分一週 168 小時', mix: '分 24 小時，每週固定的例外另外算' };
+  const sayRule = (r, o) => rawSay(r, o).replace(/ +([，；（])/g, '$1').trim();
+  function rawSay(r, o) { // o.pctOf：給了極限，就把跟極限有關的數字寫成「極限的幾成」，不露出原本的數字
+    const p = r.params, L = o && o.pctOf, q = v => L === 'hide' ? '一條固定的線' : L ? `極限的 ${+(v / L * 100).toFixed(1)}% ` : ` ${v} `, hold = (p.forMin ? `，撐 ${p.forMin} 分鐘就叫` : '，一碰到就叫') + (p.keepMin ? `，至少亮 ${p.keepMin} 分鐘` : ''), B = { d1: '昨天', w1: '上週', med3: '平常' }[p.base], up = v => `${v} 倍`;
+    switch (r.method) {
+      case 'static': return `超過${q(p.thr)}${hold}`;
+      case 'ratio_base': return `到${B}的 ${up(p.ratio)}（${p.winMin} 分鐘平均）${hold}`;
+      case 'ratio_nojump': return `到${B}的 ${up(p.ratio)}（${p.winMin} 分鐘平均）${hold}；${p.lookMin} 分鐘內有一分鐘就跳 ${p.jump} 倍的不算`;
+      case 'ratio_height': return `到${B}的 ${up(p.ratio)}、而且高過${q(p.height)}（${p.winMin} 分鐘平均）${hold}；掉到 ${p.clear} 倍以下才解除`;
+      case 'slope': return `最近 ${p.winMin} 分鐘，每小時漲超過${q(p.perHour)}${hold}`;
+      case 'floor_rise': return `${p.winMin} 分鐘內的最低點，比前 ${p.winMin} 分鐘高${q(p.rise)}${hold}`;
+      case 'silence_timer': return p.D ? `連續超過 ${p.D} 分鐘一筆都沒有就叫` : `安靜超過平常最久的 ${p.k} 倍就叫，最少等 ${p.dMin} 分鐘（${BUCKET[p.bucket]}）`;
+      case 'low_ratio': return `最近 ${p.W} 分鐘的量，不到${B}的 ${Math.round(p.r * 100)}%，撐 ${p.F} 分鐘就叫`;
+      case 'floor_line': return `低於${q(p.thr)}${hold}`;
+      case 'success_rate': return `成功率低於 ${+(p.r * 100).toFixed(2)}%，而且${L ? '筆數夠多' : `每分鐘至少 ${p.m} 筆`}，撐 ${p.F} 分鐘就叫`;
+      case 'gradual': return `超過${q(p.thr)}，而且最近 ${p.lookMin} 分鐘沒有一分鐘就跳 ${p.jump} 倍${hold}`;
+      case 'predict': return `照最近 ${p.winMin} 分鐘的走勢，${p.aheadMin} 分鐘後會超過${q(p.limit)}${hold}`;
+      case 'spc': return `每 ${p.pointMin} 分鐘一點，連續 ${p.nPoints} 點都比昨天同一時間高 ${p.k} 個標準差（平常上下跳的幅度）就叫`;
+      default: return r.method + (L ? '' : ' ' + JSON.stringify(p));
+    }
+  }
+  const orJoin = l => !l.length ? '沒有規則' : l.reduce((a, b) => a + '；或' + (/^[0-9]/.test(b) ? ' ' : '') + b), sayAll = (rules, o) => orJoin(rules.map(r => sayRule(r, o)));
+
+  /* ================= 11. 一次做完 ================= */
+  /* opts：limit、warn（警戒線）、direction、kind、incidents、labels、base、lookbackMin、
+   *       merged（rules/merged.json 的內容）、baseline（rules/baseline-static.json 的內容）、rules（自己的一組規則，照原樣用）、currentAlert（你們線上真的設定：{ thr, forMin }）、sim（sim-table.js 的內容）、menu：false 不搜尋，'real' 多給一張照真實事故排的 */
+  const drain = g => { for (;;) { const r = g.next(); if (r.done) return r.value; } };
+  const analyse = (E, series, opts) => drain(analyseGen(E, series, opts));
+  /* 和 analyse 一樣，但是切成小段，中間讓瀏覽器喘口氣。回傳 Promise。onProgress({ fraction 0–1, text })。opts.sliceMs：一段最多做幾毫秒（預設 25） */
+  const STAGE = { look: [0, 0.08, '看資料像哪一種'], rules: [0.08, 0.1, '算現在的規則'], try: [0.1, 0.85, '一組一組試規則'], sort: [0.85, 1, '排菜單'] };
+  function analyseAsync(E, series, opts, onProgress) {
+    const later = opts && opts.defer || (typeof setTimeout === 'function' ? f => setTimeout(f, 0) : null), ms = opts && opts.sliceMs || 25; let at = 0;
+    return new Promise((ok, no) => { if (!later) fail('這個環境沒有 setTimeout，請用 analyse。'); const g = analyseGen(E, series, opts), tell = (f, text) => { at = Math.max(at, f); if (onProgress) onProgress({ fraction: at, text }); };
+      const step = () => { try { const t = Date.now(); let r; do { r = g.next(); if (r.done) { tell(1, '好了'); ok(r.value); return; } } while (Date.now() - t < ms); const [k, d, n] = r.value, q = STAGE[k]; tell(q[0] + (q[1] - q[0]) * Math.min(1, d / n), q[2]); later(step); } catch (e) { no(e); } }; step(); });
+  }
+  /* 換標記重算。告警區間都留著，所以不用重跑規則，只重新數誤報、重新排菜單。labels：parseLabels 的結果，要給全部的標記，不是只給新的 */
+  const relabel = (res, labels) => res.redo(labels);
+  const given = v => v !== undefined && v !== null && v !== '';
+  function currentSet(cx, opts, low) { const a = opts.currentAlert; if (!a) return null; if (!given(a.thr) || !isFinite(+a.thr)) fail('你們現在的告警要給門檻（current-thr），是一個數字。'); if (!given(a.forMin) || !(+a.forMin >= 0)) fail('你們現在的告警要給撐幾分鐘（current-for）。一碰到就叫請寫 0。'); return { id: 'baseline', name: '你們現在的告警', real: true, ev: evaluate(cx, [{ method: low ? 'floor_line' : 'static', params: { thr: +a.thr, forMin: +a.forMin } }]) }; }
+  function* analyseGen(E, series, opts, cache) {
+    checkEngine(E); opts = Object.assign({}, opts); const dir = opts.direction || 'high'; if (dir !== 'high' && dir !== 'low') fail(`壞的方向只有 high（太高）和 low（太低），沒有「${dir}」。`); if (opts.kind && dir === 'high' && !SCENARIO[opts.kind]) fail(`種類只有 queue、memory、cpu、latency，沒有「${opts.kind}」。`);
+    if (dir === 'high' && !(+opts.limit > 0)) fail('請給極限（超過這條線就是真的不正常），要大於 0。'); if (dir === 'low') return yield* analyseLow(E, series, opts, cache); cache = cache || { ivs: new Map() };
+    const limit = +opts.limit, notes = []; let kind = opts.kind, sug = null; if (!kind) { sug = cache.sug || (cache.sug = yield* suggestGen(E, series, limit)); kind = sug.kind; notes.push(sug.note); }
+    const cx = adapt(E, series, Object.assign({}, opts, { kind, limit, ivs: cache.ivs })), reg = cache.reg || (cache.reg = yield* regimeGen(E, series, kind, limit)), base = cx.basis.base;
+    const own = opts.rules ? (Array.isArray(opts.rules) ? opts.rules : opts.rules[SCENARIO[kind]]) : null; if (opts.rules && !Array.isArray(own)) fail(`規則檔裡沒有 ${SCENARIO[kind]} 這一組。`);
+    const inUse = own ? own.map(r => Object.assign({}, r, { params: r.params.base && LAG[r.params.base] > LAG[base] ? Object.assign({}, r.params, { base }) : r.params })) : fitRules(E, (opts.merged || fail('沒有給現在的規則（rules/merged.json）。'))[SCENARIO[kind]], kind, limit, base);
+    if (reg.traits.median === 0) notes.push('這條線平常是 0。「比平常高幾倍」算不出來，那類規則永遠不會叫，只剩固定的線有用。');
+    if (series.type === 'gauge' && series.stats.missing > cx.n * 0.1) notes.push(`缺了 ${(series.stats.missing / cx.n * 100).toFixed(0)}% 的資料，成績會偏。`);
+    const sets = [{ id: 'current', name: own ? '你給的規則' : '現在的規則', ev: evaluate(cx, inUse) }], nt = E.ofTier(inUse, 'notify');
+    yield ['rules', 1, 2]; const real = currentSet(cx, opts); if (real) sets.push(real); else if (opts.baseline) sets.push({ id: 'baseline', name: '今天的固定門檻', ev: evaluate(cx, fitRules(E, opts.baseline[SCENARIO[kind]], kind, limit, base)) });
+    if (given(opts.warn)) { if (!(+opts.warn > 0)) fail('警戒線要是大於 0 的數字。'); if (+opts.warn > limit) fail('警戒線比極限還高。太高才是壞的話，警戒線要比極限低。'); sets.push({ id: 'warn', name: '警戒線（OOC）撐 5 分鐘', ev: evaluate(cx, [{ method: 'static', params: { thr: +opts.warn, forMin: 5 } }]) }); }
+    yield ['rules', 2, 2]; const m = opts.menu === false ? {} : yield* menuGen(cx, kind, { table: opts.sim, regime: reg.closest.id, current: inUse, ask: opts.menu });
+    return finish(cx, { redo: l => drain(analyseGen(E, series, Object.assign({}, opts, { labels: l }), cache)), direction: 'high', kind, suggested: sug, limit, warn: opts.warn || null, regime: reg, sets, notify: nt.length ? evaluate(cx, nt, 'notify') : null, menu: m.main || null, menuReal: m.real || null, simGiven: !!opts.sim, notes, inUse });
+  }
+  function* analyseLow(E, series, opts, cache) {
+    cache = cache || { ivs: new Map() }; const redo = l => drain(analyseGen(E, series, Object.assign({}, opts, { labels: l }), cache)), o = Object.assign({}, opts, { kind: 'volume', ivs: cache.ivs }), cx = adapt(E, series, o), at = t => Math.floor((t - cx.s.t0) / 60); if (cx.from < DAY) fail('歷史不到一天。');
+    cx.histIncidents = (opts.incidents || []).map(a => [at(a.start !== null ? a.start : a.noticed) - (a.start !== null ? 0 : cx.lookback), a.end !== null ? at(a.end) : at(a.noticed !== null ? a.noticed : a.start) + DEFAULTS.incidentLenMin]).filter(a => a[1] >= 0 && a[0] < cx.from); // 對照期裡有紀錄的事故，不拿來學
+    if (series.x.some(v => v < 0)) fail('筆數不會是負的。貼地要給「每分鐘幾筆」。');
+    const suit = suitability(cx), notes = ['「太低」這條路比較少測過：規則只在模擬的交易量上試過，請當參考。']; if (cx.s.stats.missing) notes.push(`有 ${cx.s.stats.missing} 分鐘沒有資料。這裡當成「不知道」，不是 0 筆。如果你們沒有交易時整條線會不見，請打開「沒有資料當 0 筆」再算一次，不然真正的斷線會被漏掉。`); if (suit.partial) notes.push(suit.reason);
+    if (!suit.ok && !opts.force) return finish(cx, { redo, direction: 'low', kind: 'volume', refused: true, suitability: suit, sets: [], menu: null, notes, limit: cx.limit });
+    const sets = []; if (opts.rules) sets.push({ id: 'current', name: '你給的規則', ev: evaluate(cx, opts.rules) }); const real = currentSet(cx, opts, true); if (real) sets.push(real); if (cx.limit > 0) sets.push({ id: 'line', name: '固定下限', ev: evaluate(cx, [{ method: 'floor_line', params: { thr: cx.limit, forMin: E.TARGET.limitHoldMin } }]) });
+    sets.push({ id: 'suggest', name: '貼地實驗的建議', ev: evaluate(cx, [{ method: 'silence_timer', params: { bucket: 'mix', k: 2, dMin: 10 } }]) }); yield ['rules', 1, 1]; const m = opts.menu === false ? {} : yield* lowMenuGen(cx, { table: opts.sim, ask: opts.menu });
+    return finish(cx, { redo, direction: 'low', kind: 'volume', limit: cx.limit, suitability: suit, sets, menu: m.main || null, menuReal: m.real || null, notes, simGiven: !!opts.sim });
+  }
+  /* 成功率（還沒驗證）。req、suc：兩條每分鐘筆數。p：{ r 成功率, F 撐幾分鐘, m 每分鐘至少幾筆 } */
+  function analyseSuccess(E, req, suc, p, opts) {
+    ['r', 'F', 'm'].forEach(k => { if (typeof p[k] !== 'number' || !isFinite(p[k])) fail('成功率規則要三個數字：成功率 r（0 到 1）、撐幾分鐘 F、每分鐘至少幾筆 m。'); }); if (!(p.r > 0 && p.r <= 1)) fail('成功率 r 要在 0 到 1 之間，例如 0.95。'); if (!(p.m >= 1)) fail('每分鐘至少幾筆 m 要是 1 以上。'); if (!(p.F >= 0)) fail('撐幾分鐘 F 不能是負的。');
+    const t0 = Math.max(req.t0, suc.t0), n = Math.min(req.t0 + req.n * 60, suc.t0 + suc.n * 60) / 60 - t0 / 60; if (n < DAY) fail('兩條線重疊的時間不到一天。'); const a = (t0 - req.t0) / 60, b = (t0 - suc.t0) / 60, x = new Float64Array(n), miss = new Uint8Array(n), c = new Uint8Array(n); let miN = 0, above = 0;
+    for (let i = 0; i < n; i++) { miss[i] = req.miss[a + i] | suc.miss[b + i]; miN += miss[i]; const q = req.x[a + i], s = suc.x[b + i]; if (s > q * 1.001 + 1) above++; x[i] = q > 0 ? s / q : 1; c[i] = q >= p.m && s / q < p.r ? 1 : 0; }
+    const s = { t0, n, x, miss, tz: req.tz, type: 'ratio', stats: Object.assign({}, req.stats, { days: n / DAY, missing: miN, filled: req.stats.filled + suc.stats.filled, gaps: [] }) }, cx = adapt(E, s, Object.assign({}, opts, { limit: null, kind: 'volume', noHistory: true })), rule = { method: 'success_rate', params: { r: p.r, F: p.F, m: p.m } };
+    const iv = mergeIv(walk(c, cx.hasMiss ? miss.map(v => 1 - v) : null, p.F), E.MERGE_MIN), ev = evaluate(cx, [rule], 'page', [iv]), notes = ['成功率規則還沒驗證：沒有在模擬資料上考過，只把它叫的時間列出來。']; if (above > n * 0.01) notes.push(`有 ${above} 分鐘成功比總數還多。兩條線可能給反了，或算的不是同一件事。`);
+    return finish(cx, { redo: l => analyseSuccess(E, req, suc, p, Object.assign({}, opts, { labels: l })), direction: 'low', kind: 'success', unverified: true, limit: null, sets: [{ id: 'success', name: '成功率（還沒驗證）', ev }], menu: null, notes });
+  }
+  function finish(cx, o) {
+    const redo = o.redo; delete o.redo; cx.memo = {}; // 大的暫存丟掉，只留告警區間
+    return Object.assign(hide(o, { cx, redo }), { basis: cx.basis, data: { days: cx.n / DAY, scoreDays: cx.scoreDays, filled: cx.s.stats.filled, missing: cx.s.stats.missing, zeroed: cx.s.stats.zeroed || 0, resets: cx.s.stats.resets || 0, intervalSec: cx.s.stats.intervalSec, noRef: cx.noRef, missingInScore: cx.missingInScore, gapMin: cx.s.stats.gapMin }, lookbackMin: cx.lookback, incidentCount: cx.incidents.length, skipped: cx.skipped, evidence: evidence(cx) });
+  }
+  function evidence(cx) { const n = cx.incidents.length; if (!n) return '沒有事故紀錄，所以不知道抓不抓得到，只看得到會叫幾次。'; const lo = cx.E.wilsonLo; return (n < DEFAULTS.realMenuMin ? `只有 ${n} 件事故，「提早幾件」是很弱的證據。` : `有 ${n} 件事故。`) + `就算 ${n} 件全部提早，也只能說真正的提早率大概在 ${Math.round(lo(n, n) * 100)}% 以上；一組規則贏另一組一件，可能只是運氣。`; }
+
+  /* ================= 12. 印成表、可以帶出公司的摘要 ================= */
+  const table = (h, rows) => ['| ' + h.join(' | ') + ' |', '|' + h.map(() => '---|').join(''), ...rows.map(r => '| ' + r.join(' | ') + ' |')].join('\n');
+  const f1 = v => v === null || v === undefined || !isFinite(v) ? '—' : (Math.round(v * 10) / 10).toFixed(1), pct0 = v => v === null || v === undefined ? '—' : v > 0 && v < 0.01 ? '不到 1%' : Math.round(v * 100) + '%';
+  /* 選一組規則：'current'、'baseline'、'warn'、'line'、'suggest'、'success'，或菜單的 A–H。回傳 { id, name, rules, ev } */
+  function pick(res, id) {
+    const own = res.sets.find(s => s.id === id); if (own) return { id, name: own.name, rules: id === 'current' && res.inUse ? res.inUse : own.ev.rules, ev: own.ev };
+    const all = [].concat(res.menu ? res.menu.rows : [], res.menuReal ? res.menuReal.rows : []), row = all.find(r => r.tag === String(id).toUpperCase()); if (row) return { id: row.tag, name: '菜單 ' + row.tag, rules: row.rules, ev: evaluate(res.cx, row.rules) };
+    return fail(`沒有「${id}」這個選項。可以選：${res.sets.map(s => s.id).concat(all.map(r => r.tag)).join('、')}。`);
+  }
+  const defaultPick = res => res.sets.length ? pick(res, res.sets.some(s => s.id === 'current') ? 'current' : res.sets.some(s => s.id === 'suggest') ? 'suggest' : res.sets[0].id) : null;
+  const leadWord = l => !l.caught ? l.lit ? '更早就亮著' : '沒叫' : l.lead === null ? '有叫' : l.lead > 0 ? '早 ' + l.lead : l.lead === 0 ? '同時' : '晚 ' + -l.lead;
+  /* 把結果拿掉所有不能帶出去的東西：沒有名稱、標籤、原始數字、日期。時間只剩「第幾天幾點幾分」，從資料的第一分鐘算起；線只寫成「極限的百分之幾」 */
+  function strip(res, name, chosen) {
+    const say = r => sayRule(r, { pctOf: res.limit || 'hide' }), at = w => w && { day: w.day, clock: w.clock }, set = (id, nm, ev) => ({ id, name: nm, rules: ev.rules.map(say), alerts: ev.fa, per14d: r2(ev.per14d), caught: ev.caught, early: ev.early, n: ev.n, luck: r2(ev.luck), unlabelled: ev.unlabelled, confirmedFine: ev.confirmedFine, foundProblem: ev.foundProblem });
+    const g = res.regime, c = chosen, menuOut = m => m ? { tried: m.tried, pool: m.pool, maxCaught: m.maxCaught, axis: m.axis, note: m.note, current: m.current, rows: m.rows.map(r => ({ tag: r.tag, rules: r.rules.map(say), alerts: r.fa, per14d: r2(r.per14d), caught: r.caught, early: r.early, leads: r.leads, tied: r.tied, sim: r.sim, luck: r2(r.luck), isCurrent: !!r.isCurrent })) } : null;
+    return { series: name, kind: res.kind, direction: res.direction, refused: res.refused ? res.suitability.reason : undefined, basis: { base: res.basis.base, note: res.basis.note }, data: Object.assign({}, res.data, { days: r2(res.data.days), scoreDays: r2(res.data.scoreDays), intervalSec: r2(res.data.intervalSec) }), lookbackMin: res.lookbackMin, incidentCount: res.incidentCount, incidentsNotScored: res.skipped.map(s => ({ no: s.no, reason: s.reason })), evidence: res.evidence,
+      regime: g ? { closest: g.closest.id, closestName: g.closest.name, distance: r2(g.closest.distance), level: r2(g.traits.level), noise: g.traits.noise === null ? null : +g.traits.noise.toFixed(4), weekend: r2(g.traits.weekend), swing: r2(g.traits.swing), note: g.note, lines: g.lines.map(l => [l[0], l[1], l[2], r2(l[3]), l[4]]) } : null,
+      suitability: res.suitability ? { ok: res.suitability.ok, zeroShare: r2(res.suitability.zeroShare), blindShare: r2(res.suitability.blindShare) } : undefined, sets: res.sets.map(s => set(s.id, s.name, s.ev)), notify: res.notify ? set('notify', '通知層', res.notify) : null,
+      menu: menuOut(res.menu), menuReal: menuOut(res.menuReal),
+      picked: c ? { id: c.id, name: c.name, incidents: c.ev.incidents.map(i => ({ no: i.no, caught: i.caught, lit: i.lit, early: i.early, lead: i.lead, noticed: at(i.noticed), firstAlert: at(i.firstAlert), rules: i.rules.map(q => say(c.ev.rules[q])), missingMin: i.missingMin, openBefore: i.openBefore, chance: i.chance ? { p: r2(i.chance.p), windowMin: i.chance.windowMin, elsewhere: i.chance.elsewhere } : null })), alerts: c.ev.alerts.map(a => ({ at: at(a.start), durationMin: a.durationMin, rules: a.rules.map(q => say(c.ev.rules[q])), label: a.label, counted: a.counted, overLimit: a.overLimit, intoIncident: a.intoIncident })) } : null, notes: res.notes };
+  }
+  /* 一條線的報告（Markdown）。o.inside：給公司裡的人看，有當地時間、有原本的數字。不寫就是可以帶出去的版本 */
+  function render(res, o) {
+    o = o || {}; const inside = !!o.inside, c = o.pick ? pick(res, o.pick) : defaultPick(res), d = strip(res, o.name || 'A', c), out = [], P = (...a) => a.forEach(v => out.push(v, '')), say = inside ? rs => sayAll(rs) : null, time = w => !w ? '—' : inside ? w.local : `第 ${w.day} 天 ${w.clock}`;
+    P(`## 線 ${d.series}：${res.kind === 'success' ? '成功率（還沒驗證）' : KIND_NAME[res.kind]}，${res.direction === 'low' ? '太低是壞的' : '太高是壞的'}`);
+    P([d.basis.note, `短缺口（${d.data.gapMin} 分鐘以內）補了 ${d.data.filled} 分鐘。缺太久、當成不知道的有 ${d.data.missing} 分鐘。` + (d.data.zeroed ? `當成 0 筆的有 ${d.data.zeroed} 分鐘。` : '') + (d.data.resets ? `累計值歸零過 ${d.data.resets} 次。` : ''), `能打分數的有 ${f1(res.data.scoreDays)} 天。` + (d.data.noRef ? `另外 ${d.data.noRef} 分鐘，因為對照的那天缺資料，沒有「平常」可比，不打分數。` : ''), ...d.notes, ...d.incidentsNotScored.map(s => `事故 #${s.no} 沒算：${s.reason}。`)].map(l => '- ' + l).join('\n'));
+    if (res.refused) { P('### 這條線不適合', res.suitability.reason, res.suitability.instead); return out.join('\n'); }
+    if (d.regime) P('### 像哪一種模擬資料', d.regime.note + '（1 格 = 模擬裡一次改一件事的那一步，例如水位高 15%。）', table(['量什麼', '這條線', '模擬的「' + d.regime.closestName + '」', '差幾格', '意思'], d.regime.lines.map(l => [l[0], l[1], l[2], l[3] === null ? '—' : f1(l[3]), l[4]])));
+    const inc = res.incidentCount > 0, cnt = (a, n) => inc ? `${a}/${n}` : '—';
+    P(res.direction === 'low' ? '### 先拿來比的規則，在這份資料上' : '### 現在的做法，在這份資料上', table(['做法', '規則', '沒有紀錄卻叫了，每 14 天', '有叫到', '提早 15 分鐘以上', '只靠碰巧，大約會提早幾件'], res.sets.concat(res.notify ? [{ name: '通知層（另外算）', ev: res.notify }] : []).map((s, i) => [s.name, inside ? say(s.ev.rules) : d.sets[i] ? orJoin(d.sets[i].rules) : orJoin(d.notify.rules), f1(s.ev.per14d), cnt(s.ev.caught, s.ev.n), cnt(s.ev.early, s.ev.n), f1(s.ev.luck)])));
+    if (res.sets.some(s => s.id === 'baseline' && !s.real)) P('「今天的固定門檻」是模擬用的假設，照你的極限等比例換算，不是你們線上真的設定。想比真的設定，請給 --current-thr 和 --current-for。');
+    const simCell = q => q ? `${q.approx ? '約 ' : ''}${Math.round(q.early / q.n * 100)}%（${q.early}/${q.n}）` : '', simFa = q => q ? f1(q.per14d) : '', leadsCell = l => !l.length ? '—' : l.slice(0, 12).map(q => `#${q.no} ${leadWord(q)}`).join('、') + (l.length > 12 ? `…（共 ${l.length} 件）` : ''), rulesCell = (m, dm, i) => inside ? say(m.rows[i].rules) : orJoin(dm.rows[i].rules), low = res.kind === 'volume';
+    const others = m => res.sets.filter(q => !(q.id === 'current' && m.rows.some(r => r.isCurrent))).map(q => ({ tag: '**' + q.name + '**', rules: '（見上表）', per: q.ev.per14d, caught: q.ev.caught, early: q.ev.early, leads: q.ev.incidents, luck: q.ev.luck, sim: q.id === 'current' && m.current ? m.current.sim : null }));
+    const showMenu = (m, dm, title) => { P(title); if (m.note) P(m.note); if (!m.rows.length) return; const list = m.rows.map((r, i) => ({ tag: r.tag + (r.isCurrent ? '（現在）' : ''), rules: rulesCell(m, dm, i), per: r.per14d, caught: r.caught, early: r.early, leads: r.leads, luck: r.luck, sim: r.sim })).concat(others(m)), A = '沒有紀錄卻叫了，每 14 天', S = low ? '模擬裡 60 分鐘內叫到' : '模擬裡提早', simCols = m.axis === 'sim';
+      P(simCols ? table(['點', '規則', A, S, '模擬裡誤報，每 14 天', '真實事故：有叫到', '真實：提早', '真實：每件早幾分鐘', '真實：只靠碰巧會提早幾件'], list.map(r => [r.tag, r.rules, f1(r.per), simCell(r.sim), simFa(r.sim), cnt(r.caught, res.incidentCount), cnt(r.early, res.incidentCount), leadsCell(r.leads), f1(r.luck)])) : table(['點', '規則', A, '有叫到', '提早', '每件早幾分鐘', '只靠碰巧會提早幾件'].concat(low || !res.simGiven ? [] : [S]), list.map(r => [r.tag, r.rules, f1(r.per), cnt(r.caught, res.incidentCount), cnt(r.early, res.incidentCount), leadsCell(r.leads), f1(r.luck)].concat(low || !res.simGiven ? [] : [simCell(r.sim)]))));
+      P('**這張表是在同一份資料上挑、同一份資料上算的，會偏樂觀。**'); if (simCols && res.regime && !res.regime.like) P('**這條線和七種模擬資料都不太像，「模擬裡」那兩欄只能當粗略的參考。**');
+      const who = !inc ? '' : m.maxCaught === res.incidentCount ? `只留每一件有紀錄的事故都有叫的（剩 ${m.pool} 組）。` : `沒有一組叫得到全部，最多 ${m.maxCaught}/${res.incidentCount} 件，只留這些（剩 ${m.pool} 組）。`, litNote = list.some(r => r.leads.some(l => l.lit)) ? `「更早就亮著」：開始往回看（發現前 ${res.lookbackMin} 分鐘）之前就在叫，一直叫到發現。不算進「有叫到」和「提早」，但也不是漏掉。把 --lookback 調長再跑，就會算進來。` : '', tied = m.rows.some(r => r.tied > 1) ? '同一列常常有好幾組一樣好（' + m.rows.map(r => `${r.tag} 有 ${r.tied} 組`).join('、') + '）。表上只放一組：' + (simCols ? '模擬裡誤報少的在前' + (low ? '。' : '，再來是離現在的設定近的。') : low ? '規則少的、離貼地實驗建議近的在前。' : res.simGiven ? '模擬裡提早多的在前，再來是模擬裡誤報少的。' : '離現在的設定近的在前。') : '';
+      P([`試了 ${m.tried} 組。` + who, simCols ? '怎麼排：越往下，這份資料上叫得越多，模擬裡也提早得越多。真實事故只列出來給你看，不拿來排，因為件數少，多半是運氣。' : m.axis === 'real' ? '怎麼排：每多提早一件真實事故，列出叫最少的那一組。' + (res.incidentCount < DEFAULTS.realMenuMin ? `只有 ${res.incidentCount} 件，順序多半是運氣。` : '') : '沒有事故紀錄，也沒有模擬成績可對照，只列得出叫最少的那一組。',
+        litNote, m.current ? m.current.onLine ? '現在的規則在線上：沒有一組兩樣都不比它差、又有一樣更好。' : m.current.betterCount ? `現在的規則不在線上：有 ${m.current.betterCount} 組不比它差、而且有一樣更好。` : '現在的規則不在線上：它叫到的事故比別組少。' : '', tied, m.scale && m.scale !== 1 ? '跟極限有關的線，已經照這條線的極限等比例換算。' : '',
+        simCols ? low ? '「模擬裡」是五種流量型態合起來，沒有分哪一種最像。' : `「模擬裡」用的是「${d.regime.closestName}」。誤報算最差的一種狀況（紅隊故意出的誘餌也在內），所以通常比真實資料多。` : !res.simGiven ? '沒有模擬成績表（sim-table.js），所以沒有「模擬裡」那幾欄，欄位留空。' : '', res.simGiven && res.basis.fallback && !(low && !simCols) ? '模擬是跟三次的中間值比，這裡天數不夠、比法不同，所以寫「約」。' : ''].filter(Boolean).map(l => '- ' + l).join('\n')); };
+    if (res.menu) showMenu(res.menu, d.menu, '### 菜單：多接受幾次誤報，可以多提早幾件');
+    if (res.menuReal) showMenu(res.menuReal, d.menuReal, '### 第二張表：照真實事故排');
+    P('**' + d.evidence + '**');
+    if (c) { const rl = i => inside ? sayRule(c.ev.rules[i]) : sayRule(c.ev.rules[i], { pctOf: res.limit || 'hide' });
+      if (c.ev.incidents.length) P(`### 每一件事故（${c.name}）`, table(['事故', '發現的時間', '第一次叫', '早幾分鐘', '哪條規則先叫', '碰巧的機會'], c.ev.incidents.map(i => ['#' + i.no, time(i.noticed), time(i.firstAlert), leadWord(i) + (i.early ? '' : i.caught && i.lead !== null ? '（不算提早）' : '') + (i.openBefore ? `；開始看之前 ${i.openBefore} 分鐘就亮著` : '') + (i.missingMin ? `；中間缺 ${i.missingMin} 分鐘` : ''), i.rules.map(rl).join('；') || '—', i.chance ? `${pct0(i.chance.p)}（別的時間叫了 ${i.chance.elsewhere} 次）` : '—'])), [`往回看 ${res.lookbackMin} 分鐘，到事故結束後 60 分鐘，中間開始叫的都算這件事故的。`, '碰巧的機會：看這條規則在沒有紀錄的時間多常叫，算它在同樣長的時間裡隨便叫也會中的機率。越高越可能是運氣。0 次不代表不會誤叫，只是這段資料沒看到。', c.ev.incidents.some(i => i.openBefore) ? '有告警更早就亮著。它可能真的更早抓到，也可能是一直亮。想把它算進來，把往回看的時間調長再跑。' : ''].filter(Boolean).map(l => '- ' + l).join('\n'));
+      const L = { fine: '真的沒事', problem: '真的有問題（不算誤報）' }, a = c.ev.alerts, most = o.maxAlerts || 40; P(`### 叫了，但沒有事故紀錄（${c.name}）`); if (!a.length) P('一次都沒有。'); else P(`共 ${a.length} 次。請人看過，標「真的沒事」或「真的有問題」，再跑一次。`, table(['#', '開始', '亮多久（分）', '哪條規則', '標記', '備註'], a.slice(0, most).map((x, i) => [i + 1, time(x.start), x.durationMin, x.rules.map(rl).join('；'), L[x.label] || '還沒標', [x.overLimit ? '這段真的超過極限 10 分鐘以上，照定義是事故' : '', x.intoIncident ? `一直亮到事故 #${x.intoIncident}` : '', !x.counted && x.label !== 'problem' ? '沒有「平常」可比，不算次數' : ''].filter(Boolean).join('；')]))); if (a.length > most) P(`還有 ${a.length - most} 次沒列，全部在 result.json。`); }
+    return out.join('\n');
+  }
+  /* 畫圖用。每一格留最低、最高、平均，尖峰不會不見。整格都缺的是 null。告警的 kind：hit 對到事故、fa 沒有紀錄 */
+  function chartSeries(res, maxPoints, id) {
+    const cx = res.cx, n = cx.n, k = Math.max(1, Math.ceil(n / Math.max(2, maxPoints || 1000))), points = [], tm = i => cx.s.t0 + i * 60, c = id ? pick(res, id) : defaultPick(res);
+    for (let a = 0; a < n; a += k) { let lo = Infinity, hi = -Infinity, sum = 0, m = 0; const b = Math.min(n, a + k); for (let i = a; i < b; i++) if (!cx.s.miss[i]) { const v = cx.x[i]; if (v < lo) lo = v; if (v > hi) hi = v; sum += v; m++; } points.push({ minute: a, time: tm(a), min: m ? lo : null, max: m ? hi : null, mean: m ? sum / m : null }); }
+    return { bucketMin: k, minutes: n, t0: cx.s.t0, tzMin: cx.s.tz, points, limit: cx.limit, warn: res.warn ? +res.warn : null, scoreFrom: cx.from, ruleSet: c ? { id: c.id, name: c.name } : null, alerts: c ? c.ev.engine.episodes.map(e => ({ start: e.start, end: e.end, startTime: tm(e.start), endTime: tm(e.end), kind: e.kind })) : [], incidents: cx.incidents.map(q => ({ no: q.no, lookFrom: q.onset, noticed: q.impact >= 0 ? q.impact : null, end: q.end })), gaps: cx.s.stats.gaps.filter(g => g.how === 'missing').map(g => ({ start: g.start, end: g.start + g.len })) };
+  }
+  /* 可以帶出公司的摘要。list：一條或好幾條線的結果；picks：每條選哪一組（可以不給）。回傳 { data, markdown } */
+  function summary(list, picks) {
+    const l = Array.isArray(list) ? list : [list], nm = i => i < 26 ? String.fromCharCode(65 + i) : 'S' + (i + 1), who = i => picks && picks[i] ? pick(l[i], picks[i]) : defaultPick(l[i]);
+    return { data: { note: '只有數字和規則。沒有指標名稱、標籤、原始資料、日期。', series: l.map((r, i) => strip(r, nm(i), who(i))) }, markdown: ['# 真實資料回測摘要', '', '只有數字和規則，沒有指標名稱、標籤、原始資料、日期。「第幾天幾點」從資料的第一分鐘算起，不是真的時刻。線都寫成極限的百分之幾。', ''].concat(l.map((r, i) => render(r, { name: nm(i), pick: picks && picks[i] }))).join('\n').trimEnd() + '\n' };
+  }
+
+  /* ================= 13. PromQL ================= */
+  /* rules：選好的一組。expr：你們自己的查詢，原封不動放進去。寫法用引擎每個手法自己的 promql()。貼地的照 experiments/silence/REPORT.md */
+  function promql(res, rules, expr, opts) {
+    const E = res.cx.E, s = res.cx.s, X = String(expr || '').trim(), notes = []; if (!X) fail('請給你們的 PromQL，例如 sum(queue_depth{app="x"})。'); if (res.kind === 'success') return successQl(res, rules, X, opts);
+    const plain = /^[a-zA-Z_:][a-zA-Z0-9_:]*$/.test(X), sel = plain || /^[a-zA-Z_:][a-zA-Z0-9_:]*\s*\{[^{}]*\}$/.test(X), recs = [], alerts = []; let M = X;
+    const rec = (record, e) => { if (!recs.some(r => r.record === record)) recs.push({ record, expr: e }); };
+    if (s.type === 'counter' && sel) { M = 'backtest:input:1m'; const w = s.stats.intervalSec <= 30 ? 1 : 2; rec(M, `increase(${X}[${w}m])` + (w > 1 ? ' / ' + w : '')); notes.push('你給的是累計值，先換成每分鐘增加多少。有好幾條線的話，請自己包 sum(...)，再把整段給進來。'); }
+    else if (!plain || res.direction === 'low') { M = 'backtest:input:1m'; rec(M, sel && s.type === 'gauge' && s.stats.intervalSec < 60 && res.direction !== 'low' ? `avg_over_time(${X}[1m])` : X); }
+    else if (s.stats.intervalSec < 60) notes.push('回測先把一分鐘內的點平均。線上的固定門檻看的是單一個點，會稍微敏感一點。');
+    if (M !== X) notes.push('先用 backtest:input:1m 存成一條線（recording rule），規則才能往回看昨天和上週。剛上線時沒有歷史：「比平常」的規則要等 ' + (res.basis.scoreFrom / DAY) + ' 天才準，或請平台的人回填。'); if (!sel || s.type === 'counter') notes.push('查詢的結果要剛好一條線。');
+    const add = (e, r, i, more) => { const a = { alert: `Backtest${i + 1}${more || ''}`, expr: e, for: r.params.forMin || r.params.F || 0, keep: r.params.keepMin || 0, tier: E.tierOf(r), say: sayRule(r) }; alerts.push(a); };
+    rules.forEach((r, i) => { const p = r.params, m = E.METHODS[r.method];
+      if (r.method === 'floor_line') return add(`${M} < ${p.thr}`, r, i); if (r.method === 'low_ratio') { const b = E.util.baseExpr(M, p.W, p.base); return add(`avg_over_time(${M}[${p.W}m])\n  < ${p.r} * ${b}\n  and\n${b} >= ${nice(MIN_COUNT / p.W)}`, r, i); }
+      if (r.method === 'silence_timer') { const D = dTable(quiet(res.cx), p), start = localMin(s) / 60, by = new Map(); if (s.tz % 60) notes.push('時區不是整點，時段會差半小時，請自己調。'); D.forEach((d, b) => { const u = ((b + start - Math.round(s.tz / 60)) % 168 + 168) % 168; if (!by.has(d)) by.set(d, []); by.get(d).push(u); }); [...by.keys()].sort((a, b) => a - b).forEach((d, k) => { const h = by.get(d).sort((a, b) => a - b), rs = []; h.forEach(u => { const l = rs[rs.length - 1]; if (l && l[1] === u) l[1] = u + 1; else rs.push([u, u + 1]); }); add(`max_over_time(${M}[${d + 1}m]) == 0` + (h.length === 168 ? '' : '\n  and on ()\n(' + rs.map(q => `(day_of_week() * 24 + hour()) >= ${q[0]} < ${q[1]}`).join('\n  or ') + ')'), r, i, by.size > 1 ? 'Slot' + (k + 1) : ''); }); notes.push('時段是 UTC：day_of_week() × 24 + hour()，0 = 週日 00:00 UTC。整條線消失時，這條不會叫，要另外加 absent_over_time。'); return undefined; }
+      if (!m) fail(`沒有「${r.method}」的 PromQL。`); if (m.records) m.records(p, M).forEach(q => rec(q.record, q.expr)); return add(m.promql(p, M, { alert: `Backtest${i + 1}` }), r, i); });
+    return { yaml: yamlOf(recs, alerts), records: recs, alerts, notes: notes.filter((v, i) => notes.indexOf(v) === i) };
+  }
+  function successQl(res, rules, X, opts) { const Y = String(opts && opts.success || '').trim(), p = rules[0].params; if (!Y) fail('成功率要兩段 PromQL：總數和成功數。'); const recs = [{ record: 'backtest:requests:1m', expr: X }, { record: 'backtest:successes:1m', expr: Y }], alerts = [{ alert: 'Backtest1', expr: `backtest:successes:1m / backtest:requests:1m < ${p.r}\n  and\nbacktest:requests:1m >= ${p.m}`, for: p.F, keep: 0, tier: 'page', say: sayRule(rules[0]) }]; return { yaml: yamlOf(recs, alerts), records: recs, alerts, notes: ['還沒驗證。兩段查詢的標籤要一樣，不然對不起來。'] }; }
+  function yamlOf(recs, alerts) { const block = (e, n) => '|-\n' + e.split('\n').map(l => ' '.repeat(n) + l).join('\n'); return ['groups:', '- name: backtest', '  interval: 1m', '  rules:'].concat(recs.map(r => `  - record: ${r.record}\n    expr: ${block(r.expr, 6)}`), alerts.map(a => `  # ${a.say}\n  - alert: ${a.alert}\n    expr: ${block(a.expr, 6)}\n` + (a.for ? `    for: ${a.for}m\n` : '') + (a.keep ? `    keep_firing_for: ${a.keep}m\n` : '') + `    labels:\n      severity: ${a.tier}`)).join('\n') + '\n'; }
+
+
+  return { DEFAULTS, LOOKBACK, GRID, LOW_GRID, SIM_N, SCENARIO, KIND_NAME, BASE_NAME, SUIT, BacktestError, listSeries, parse, parseMany, parseTime, tzMinutes, parseIncidents, parseLabels, normalise, basisOf, adapt, intervals, judgeable, evaluate, fast, combosOf, traits, regime, suggestKind, suitability, quiet, dTable, fitRules, simTable, sayRule, sayAll, analyse, analyseAsync, analyseSuccess, relabel, pick, render, summary, chartSeries, promql, firingOf, union, local };
+});
