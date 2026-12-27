@@ -1,0 +1,483 @@
+{
+ "version": "promtool, version 2.53.2 (branch: HEAD, revision: 6e971a7dc905696d4bc4ffa150bf282fcfac5fa9)",
+ "checked": [
+  {
+   "tag": "B1",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "B2",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "B3",
+   "ok": true,
+   "rules": 6,
+   "recorded": 3,
+   "alerts": 3
+  },
+  {
+   "tag": "B4",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "B5",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "B6",
+   "ok": true,
+   "rules": 6,
+   "recorded": 3,
+   "alerts": 3
+  },
+  {
+   "tag": "B7",
+   "ok": true,
+   "rules": 6,
+   "recorded": 3,
+   "alerts": 3
+  },
+  {
+   "tag": "B8",
+   "ok": true,
+   "rules": 6,
+   "recorded": 3,
+   "alerts": 3
+  },
+  {
+   "tag": "G1",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "G2",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "G3",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "G4",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "G5",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "G6",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "W2",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "W3",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "W4",
+   "ok": true,
+   "rules": 7,
+   "recorded": 4,
+   "alerts": 3
+  },
+  {
+   "tag": "Q",
+   "ok": true,
+   "rules": 6,
+   "recorded": 3,
+   "alerts": 3
+  }
+ ],
+ "tests": [
+  {
+   "tag": "B2_slow",
+   "what": "慢慢高一成多、停住：只有倍數那一條叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 0,
+    "slow": 156,
+    "fast": 0
+   },
+   "mismatched": 0,
+   "seconds": 88
+  },
+  {
+   "tag": "B2_fast",
+   "what": "20 分鐘衝到 2 倍、15 分鐘後回來：只有 sigma 那一條叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 0,
+    "slow": 0,
+    "fast": 23
+   },
+   "mismatched": 0,
+   "seconds": 86
+  },
+  {
+   "tag": "B2_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 462,
+    "fast": 460
+   },
+   "mismatched": 0,
+   "seconds": 89
+  },
+  {
+   "tag": "B2_spike",
+   "what": "突然慢 2.5 倍、9 分鐘後自己好：都不該叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 0,
+    "slow": 0,
+    "fast": 0
+   },
+   "mismatched": 0,
+   "seconds": 90
+  },
+  {
+   "tag": "B2_slow_gap3",
+   "what": "慢慢高一成多、停住：只有倍數那一條叫",
+   "gapMin": 3,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 0,
+    "slow": 131,
+    "fast": 0
+   },
+   "mismatched": 0,
+   "seconds": 103
+  },
+  {
+   "tag": "B2_fast_gap3",
+   "what": "20 分鐘衝到 2 倍、15 分鐘後回來：只有 sigma 那一條叫",
+   "gapMin": 3,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 0,
+    "slow": 0,
+    "fast": 23
+   },
+   "mismatched": 0,
+   "seconds": 99
+  },
+  {
+   "tag": "B2_all_gap10",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 10,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 417,
+    "fast": 460
+   },
+   "mismatched": 0,
+   "seconds": 95
+  },
+  {
+   "tag": "B1_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 433,
+    "fast": 465
+   },
+   "mismatched": 0,
+   "seconds": 102
+  },
+  {
+   "tag": "B3_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 448,
+    "fast": 472
+   },
+   "mismatched": 0,
+   "seconds": 85
+  },
+  {
+   "tag": "B4_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 465,
+    "fast": 483
+   },
+   "mismatched": 0,
+   "seconds": 98
+  },
+  {
+   "tag": "B5_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 455,
+    "fast": 483
+   },
+   "mismatched": 0,
+   "seconds": 105
+  },
+  {
+   "tag": "B6_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 443,
+    "fast": 491
+   },
+   "mismatched": 0,
+   "seconds": 72
+  },
+  {
+   "tag": "B7_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 480,
+    "fast": 483
+   },
+   "mismatched": 0,
+   "seconds": 74
+  },
+  {
+   "tag": "B8_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 480,
+    "fast": 502
+   },
+   "mismatched": 0,
+   "seconds": 68
+  },
+  {
+   "tag": "G1_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 425,
+    "fast": 472
+   },
+   "mismatched": 0,
+   "seconds": 72
+  },
+  {
+   "tag": "G1_fast",
+   "what": "20 分鐘衝到 2 倍、15 分鐘後回來：只有 sigma 那一條叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 0,
+    "slow": 2,
+    "fast": 23
+   },
+   "mismatched": 0,
+   "seconds": 72
+  },
+  {
+   "tag": "G2_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 425,
+    "fast": 495
+   },
+   "mismatched": 0,
+   "seconds": 78
+  },
+  {
+   "tag": "G3_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 433,
+    "fast": 495
+   },
+   "mismatched": 0,
+   "seconds": 77
+  },
+  {
+   "tag": "G4_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 434,
+    "fast": 495
+   },
+   "mismatched": 0,
+   "seconds": 80
+  },
+  {
+   "tag": "G5_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 440,
+    "fast": 495
+   },
+   "mismatched": 0,
+   "seconds": 91
+  },
+  {
+   "tag": "G6_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 440,
+    "fast": 495
+   },
+   "mismatched": 0,
+   "seconds": 96
+  },
+  {
+   "tag": "W2_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 462,
+    "fast": 465
+   },
+   "mismatched": 0,
+   "seconds": 148
+  },
+  {
+   "tag": "W3_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 425,
+    "fast": 460
+   },
+   "mismatched": 0,
+   "seconds": 148
+  },
+  {
+   "tag": "W4_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 465,
+    "fast": 468
+   },
+   "mismatched": 0,
+   "seconds": 87
+  },
+  {
+   "tag": "Q_all",
+   "what": "8 小時飄到 3.5 倍：三條都叫",
+   "gapMin": 0,
+   "minutes": 1439,
+   "compared": 4317,
+   "firing": {
+    "limit": 306,
+    "slow": 463,
+    "fast": 472
+   },
+   "mismatched": 0,
+   "seconds": 96
+  }
+ ]
+}
