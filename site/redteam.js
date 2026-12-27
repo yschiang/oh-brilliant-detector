@@ -102,7 +102,7 @@
         for (var k = s; k < e; k++) c.mult[k] = 0.6;
         c.benign.push({ start: s, end: Math.min(END, e + DAY) });
       } },
-    { id: 'shift', type: 'decoy', home: 'cpu', name: '流量永久變一階', what: '新機台上線這類的事：從某天起流量就是比較高，不會掉回去，但也沒有出事。',
+    { id: 'shift', type: 'decoy', home: 'cpu', name: '流量永久變一階', what: '新機器上線這類的事：從某天起流量就是比較高，不會掉回去，但也沒有出事。',
       levels: ['永久多 8%', '永久多 20%', '永久多 40%'],
       plan: function (lv, c) {
         var up = [0.08, 0.2, 0.4][lv], s = HIST + c.R.int(2, 5) * DAY + c.R.int(0, DAY - 1);

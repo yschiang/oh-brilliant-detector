@@ -62,7 +62,7 @@
 
   /* ---------- 算 ---------- */
   function setup() { // 表單 → 核心的選項。和 cli.js 的 one() 同樣的對法
-    var low = form.dir === 'low', tz = val('try-tz'), po = { tz: tz }, k = val('try-series'), thr = numOf('try-cthr', '現在的告警門檻'), hold = numOf('try-cfor', '現在的告警撐幾分鐘');
+    var low = form.dir === 'low', tz = val('try-tz'), po = { tz: tz }, k = val('try-series'), thr = numOf('try-cthr', '你們線上的設定：門檻'), hold = numOf('try-cfor', '你們線上的設定：撐幾分鐘');
     if (!form.files.length) throw new B.BacktestError('還沒有資料檔。請選一個，或按「用模擬資料試一次」。');
     if (k !== '') { var s = form.list[+k]; if (s.valueCol !== undefined) { po.timeCol = 0; po.valueCol = s.valueCol; } else po.index = s.index; }
     var o = { limit: numOf('try-limit', '極限'), direction: form.dir, lookbackMin: numOf('try-look', '往回看'), incidents: B.parseIncidents(val('try-inc'), tz), merged: A.RS.merged.rules, previous: window.PREV_RULES, baseline: A.RS.baseline.rules };
@@ -127,8 +127,8 @@
   }
 
   /* ---------- 把報告畫出來 ---------- */
-  function block(id, title, out) { // out：可以帶出公司
-    var s = el('section', 'card pad try-b'), h = el('h3', null, title); s.id = 'try-b-' + id; h.appendChild(el('span', 'try-tag' + (out ? ' out' : ''), out ? '可以帶出公司' : '留在公司')); s.appendChild(h); return s;
+  function block(id, title, out) { // out：可以帶走
+    var s = el('section', 'card pad try-b'), h = el('h3', null, title); s.id = 'try-b-' + id; h.appendChild(el('span', 'try-tag' + (out ? ' out' : ''), out ? '可以帶走' : '留在本機')); s.appendChild(h); return s;
   }
   function group(blocks) { var g = [], cur; blocks.forEach(function (b) { if (b.h) g.push(cur = { id: b.id, title: b.h, items: [] }); else cur.items.push(b); }); return g; }
   function para(s) { return rich(el('p', s.indexOf('**') === 0 ? 'rep-nt' : 'small'), s); } // 整段粗體的是提醒，放進框裡
@@ -196,7 +196,7 @@
   }
   function summaryBlock() {
     var s = block('summary', '摘要', true), md = B.summary(S.res, [S.pick]).markdown, pre = el('pre', 'try-pre', md), w = el('div', 'tabs'), cp = button('複製摘要', null, function () { A.copyText(cp, md); });
-    s.appendChild(el('p', 'small', '只有數字和規則，沒有指標名稱、標籤、日期、原始數字。帶出去之前請自己再看一次。')); s.appendChild(pre); w.appendChild(cp);
+    s.appendChild(el('p', 'small', '只有數字和規則，沒有指標名稱、標籤、日期、原始數字。帶走之前請自己再看一次。')); s.appendChild(pre); w.appendChild(cp);
     w.appendChild(button('下載 summary.md', null, function () { var u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), a = el('a'); a.href = u; a.download = 'summary.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); })); s.appendChild(w); return s;
   }
   function missBox(id) { // 菜單下面的開關
@@ -206,17 +206,17 @@
 
   function draw(key) { // 整份重畫。key：剛剛按的那個，重畫後留在畫面上同一個高度
     var out = $('try-out'), old = key && out.querySelector('[data-key="' + key + '"]'), y = old ? old.getBoundingClientRect().top : null, res = S.res, p = res.sets.length ? B.pick(res, S.pick) : null, gs = group(B.report(res, { inside: true, page: true, pick: p ? S.pick : undefined, maxAlerts: Infinity })), frag = document.createDocumentFragment(); S.d = chartData(p ? S.pick : undefined); main = small = null;
-    var head = el('div', 'sec-head'), h2 = el('h2', null, '結果'); head.appendChild(h2); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，只是示範。' : '') + '只有最下面的「摘要」可以帶出公司，其他都留在公司裡。')); frag.appendChild(head);
+    var head = el('div', 'sec-head'), h2 = el('h2', null, '結果'); head.appendChild(h2); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，只是示範。' : '') + '只有最下面的「摘要」可以帶走，其他都留在本機。')); frag.appendChild(head);
     gs.forEach(function (g) {
       var s = block(g.id, g.id === 'top' ? '讀到什麼：' + g.title.replace(/^線 A：/, '') : g.title);
       if (g.id === 'alerts') alertsBlock(s, g, p);
       else { var fresh = true; g.items.forEach(function (b) {
         if (b.p) s.appendChild(para(b.p));
         else if (b.table) s.appendChild(drawTable(b, b.table === 'incidents' ? { key: 'i', on: function () { return false; }, act: function (i) { return function () { zoom('i' + p.ev.incidents[i].no); $('try-b-chart').scrollIntoView({ block: 'start' }); }; } } : b.picks ? sets(b, b.table) : {}));
-        else if (g.id === 'menu' || g.id === 'menuReal') { var keep = b.list.filter(function (t, i) { return i === 0 || /沒放進來比|也放進來比|「漏 n 件」|「約」|不在線上/.test(t); }), rest = b.list.filter(function (t) { return keep.indexOf(t) < 0; }); s.appendChild(bullets(keep)); var c = missBox(g.id); if (c) s.appendChild(c); s.appendChild(fold(g.id, '這張表怎麼排、怎麼看', bullets(rest))); }
+        else if (g.id === 'menu' || g.id === 'menuReal') { var keep = b.list.filter(function (t, i) { return i === 0 || /沒放進來比|也放進來比|「漏 n 件」|「約」|不在取捨線上/.test(t); }), rest = b.list.filter(function (t) { return keep.indexOf(t) < 0; }); s.appendChild(bullets(keep)); var c = missBox(g.id); if (c) s.appendChild(c); s.appendChild(fold(g.id, '這張表怎麼排、怎麼看', bullets(rest))); }
         else s.appendChild(bullets(b.list));
-        if (b.table && b.picks && fresh) { fresh = false; s.insertBefore(el('p', 'small muted', '點一列，圖和下面的明細就換成那一組。'), s.lastChild); }
-      }); if (g.id === 'now' && S.res.direction !== 'low') s.appendChild(el('p', 'small muted', '「現在的規則」是這個網站現在用的那一組，不是你們線上的。')); }
+        if (b.table && b.picks && fresh) { fresh = false; s.insertBefore(el('p', 'small muted', '點一列，圖和下面的明細就換成那一組。' + (g.id === 'now' && S.res.direction !== 'low' && S.res.sets.every(function (q) { return q.id !== 'baseline' || q.real; }) ? '「新做法」是這個網站用的那一組，不是你們線上的。' : '')), s.lastChild); }
+      }); }
       frag.appendChild(s); if (g.id === 'top') frag.appendChild(chartBlock(p, S.d));
     });
     if (p) frag.appendChild(promBlock(p)); frag.appendChild(summaryBlock());

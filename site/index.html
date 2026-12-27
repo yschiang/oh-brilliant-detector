@@ -127,7 +127,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
       <details class="more" id="inp-more"><summary>選填 4 樣：給了更可信</summary><table class="ut inp-t" aria-label="選填的四樣輸入">
         <thead><tr><th scope="col">輸入</th><th scope="col">為什麼要人給</th></tr></thead>
         <tbody>
-        <tr><th scope="row">OOC（現在的警戒線）<small>就是「現在的做法」那條固定門檻。</small></th><td>調參數用不到它。有它才能比「新規則比現在早多久」。</td></tr>
+        <tr><th scope="row">OOC（現在的警戒線）<small>就是「現在的做法」那條固定門檻。</small></th><td>調參數用不到它。有它才能比「新做法比現在早多久」。</td></tr>
         <tr><th scope="row">過去事故的時間<small>幾點開始、幾點結束。</small></th><td>可以拿真的事故來驗收。</td></tr>
         <tr><th scope="row">正常會安靜或異常的時段<small>保養、假日。工具還不收。</small></th><td>避免把它學成正常，或在那時候亂叫。</td></tr>
         <tr><th scope="row">可接受的誤報次數<small>工具不收，列表讓人挑。</small></th><td>每個系統能忍受的不一樣。</td></tr>
@@ -392,7 +392,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
 <div class="view" id="view-try" hidden>
   <section>
     <div class="sec-head"><h2>試：用你自己的資料回測</h2>
-      <p>回測＝把過去的資料重播一次，看規則當時會不會叫。<b>全部在這台電腦的瀏覽器裡算，什麼都不會上傳。</b><span id="try-hosted" hidden>公司的資料請用離線版（zip 解開後打開 site/index.html），不要用這個公開網頁。</span></p></div>
+      <p>回測＝把過去的資料重播一次，看規則當時會不會叫。<b>全部在這台電腦的瀏覽器裡算，什麼都不會上傳。</b><span id="try-hosted" hidden>內部的資料請用離線版（zip 解開後打開 site/index.html），不要用這個公開網頁。</span></p></div>
     <form class="card pad try-f" id="try-form" autocomplete="off" novalidate>
       <button class="btn try-demo" type="button" id="try-demo">沒有資料？用模擬資料試一次</button>
       <div class="field"><label for="try-data"><span><i class="gt">必填</i><b>資料檔</b>：Prometheus 匯出的 JSON 或 CSV，可以選好幾個</span></label>
@@ -405,11 +405,11 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
         <div class="field"><label for="try-limit"><span><i class="gt" id="try-limit-g">必填</i><b>極限（OOS）</b>：<span id="try-limit-w">超過就是真的不正常</span></span></label>
           <input type="number" step="any" id="try-limit" inputmode="decimal"></div>
       </div>
-      <details class="more" id="try-opt"><summary>選填：種類、現在的告警、過去的事故…</summary>
+      <details class="more" id="try-opt"><summary>選填：種類、線上的設定、過去的事故…</summary>
         <div class="try-2">
           <div class="field" data-high><label for="try-kind">像哪一種</label><select id="try-kind"><option value="">讓工具建議</option><option value="queue">Queue</option><option value="memory">Memory</option><option value="cpu">CPU</option><option value="latency">Latency</option></select></div>
           <div class="field" data-high><label for="try-warn">警戒線（OOC，比極限低的那條線）</label><input type="number" step="any" id="try-warn" inputmode="decimal"></div>
-          <div class="field"><label for="try-cthr">你們現在的告警</label><div class="try-pair"><span id="try-cw">超過</span><input type="number" step="any" id="try-cthr" inputmode="decimal" aria-label="現在的告警：門檻"><span>撐</span><input type="number" min="0" id="try-cfor" inputmode="numeric" aria-label="現在的告警：撐幾分鐘"><span>分鐘</span></div></div>
+          <div class="field"><label for="try-cthr">你們線上的設定（現在的做法）</label><div class="try-pair"><span id="try-cw">超過</span><input type="number" step="any" id="try-cthr" inputmode="decimal" aria-label="你們線上的設定：門檻"><span>撐</span><input type="number" min="0" id="try-cfor" inputmode="numeric" aria-label="你們線上的設定：撐幾分鐘"><span>分鐘</span></div></div>
           <div class="field"><label for="try-type">數字的種類</label><select id="try-type"><option value="gauge">當下的數字（gauge），例如 CPU 幾 %</option><option value="counter">只會往上加的累計值（counter）</option></select></div>
           <div class="field"><label for="try-look">往回看幾分鐘（發現前多久內叫，才算這件的）</label><input type="number" min="1" id="try-look" inputmode="numeric" placeholder="不填就照種類"></div>
           <div class="field"><label for="try-tz">時區</label><input type="text" id="try-tz" value="+08:00"></div>
@@ -469,7 +469,7 @@ done</pre>
   <section>
     <h2>做法（建議）</h2>
     <ol class="usteps">
-      <li><b>先只記錄、不叫人</b><span>新規則和現在的告警並排跑幾週。</span></li>
+      <li><b>先只記錄、不叫人</b><span>新做法和現在的做法並排跑幾週。</span></li>
       <li><b>值班的人標記每一次</b><span>有事、沒事、差一點。</span></li>
       <li><b>過關線都過了，才真的叫人</b><span>沒過就回去調，再跑一次。</span></li>
     </ol>

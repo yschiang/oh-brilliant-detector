@@ -11,26 +11,26 @@ const HELP = `
 
 用法
   node backtest/cli.js --data <檔案> --limit <極限> --out <資料夾> [其他選項]
-  node backtest/cli.js --config <設定檔.json>
+  node backtest/cli.js --config <設定檔.json> [要蓋過的選項]
 
 一定要給
   --data <檔案>        Prometheus query_range 的 JSON，或 CSV（時間, 數值）。分段匯出的用逗號隔開
   --limit <數字>       極限（OOS）：超過就是真的不正常。--direction low 時可以不給
-  --out <資料夾>       結果放哪裡：result.json（留在公司）、summary.md（可以帶出去）
+  --out <資料夾>       結果放哪裡：result.json（留在本機）、summary.md（可以帶走）
 
 常用
   --direction high|low 哪個方向是壞的。預設 high（太高）；low 是「量掉到地上」，比較少測過
   --kind <種類>        像哪一種：queue、memory、cpu、latency。不寫，程式會看資料建議
   --warn <數字>        警戒線（OOC），有就給，會多列一行比較
   --current-thr <數字> --current-for <分鐘>
-                       你們線上現在真的告警：超過多少、撐幾分鐘。有給，比較那一列才是真的
+                       你們線上的設定（現在的做法）：超過多少、撐幾分鐘。沒給，那一列只是假設
   --incidents <檔案>   過去的事故：CSV 或 JSON，欄位 noticed（發現時間）、end、start，後兩個可以不寫
   --labels <檔案>      人看過的標記：欄位 start、end、label（fine 真的沒事／problem 真的有問題）
   --type gauge|counter gauge：當下的數字（預設）；counter：只會往上的累計值，例如 xxx_total
-  --pick <點>          細看哪一組：current（現在，預設）、previous（前一版，只有 Latency）、baseline、warn、菜單的 A 到 H（第二張表是 R1 到 R8）
+  --pick <點>          細看哪一組：current（新做法，預設）、previous（新做法的前一版，只有 Latency）、baseline（現在的做法）、warn、菜單的 A 到 H（第二張表是 R1 到 R8）
   --menu real          多印一張「照真實事故排」的表。事故 10 件以上會自動印；件數少時，順序多半是運氣
   --with-sim-missed    菜單預設不放「模擬裡有事故從頭到尾沒叫」的組。加這個就放回來，並寫漏幾件
-  --expr <PromQL>      你們自己的查詢。給了就多寫一份 rules.yml（裡面有名稱，不要帶出公司）
+  --expr <PromQL>      你們自己的查詢。給了就多寫一份 rules.yml（裡面有名稱，不要帶走）
                        要一次好幾條線時，請用設定檔
 
 資料細節
@@ -61,7 +61,8 @@ const HELP = `
   node backtest/cli.js --prom http://prometheus.example:9090 --query 'sum(txn_total)' --days 28 \\
     --type counter --direction low --incidents incidents.csv --out out/txn
 
-設定檔（可以放進版控）。檔案路徑從設定檔的位置算起。欄名和上面一樣，去掉 --：
+設定檔（範例：backtest/config.example.json）。欄名和上面一樣，去掉 --。裡面的檔案路徑從設定檔的位置算起。
+命令列也有寫的，用命令列的。裡面有你們的名稱，留在本機：
   { "out": "out", "series": [
       { "data": ["q1.json", "q2.json"], "kind": "queue", "limit": 5000, "incidents": "incidents.csv" },
       { "data": "cpu.csv", "kind": "cpu", "limit": 92, "pick": "B" } ] }
@@ -97,7 +98,7 @@ async function one(c, dir) {
   let res;
   if (c.success) res = B.analyseSuccess(E, series, B.normalise(B.parseMany(list(c.success), {}), no), { r: num(c['min-rate'], 'min-rate'), F: num(c.hold, 'hold'), m: num(c['min-requests'], 'min-requests') }, o);
   else {
-    o.merged = json(path.join(ROOT, 'rules/merged.json'), '規則檔'); o.previous = json(path.join(ROOT, `rules/merged-${B.PREVIOUS}.json`), '前一版規則檔'); o.baseline = json(path.join(ROOT, 'rules/baseline-static.json'), '規則檔'); if (c.rules) o.rules = json(at(c.rules), '規則檔');
+    o.merged = json(path.join(ROOT, 'rules/merged.json'), '規則檔'); o.previous = json(path.join(ROOT, `rules/merged-${B.PREVIOUS}.json`), '新做法的前一版'); o.baseline = json(path.join(ROOT, 'rules/baseline-static.json'), '規則檔'); if (c.rules) o.rules = json(at(c.rules), '規則檔');
     if (o.menu !== false) o.sim = simTable();
     res = B.analyse(E, series, o);
   }
@@ -105,16 +106,26 @@ async function one(c, dir) {
   return res;
 }
 
+/* 設定檔 → 一條或好幾條線的選項。命令列有寫的，蓋過設定檔（每一條線都蓋） */
+const FILES = ['data', 'incidents', 'labels', 'rules', 'success'];
+function fromConfig(a) {
+  const j = json(a.config, '設定檔'), dir = path.dirname(path.resolve(a.config)), { series, ...top } = j && typeof j === 'object' && !Array.isArray(j) ? j : stop('設定檔要是一個 { … } 物件。'), many = Array.isArray(series), items = many ? series : [j]; if (!items.length || items.some(s => !s || typeof s !== 'object')) stop('設定檔的 series 要是一串 { … }，至少一個。');
+  const know = k => k === 'note' || (k !== 'config' && k !== 'help' && (KEYS.includes(k) || FLAGS.includes(k))), check = (o, where) => Object.keys(o).forEach(k => { if (!know(k)) stop(`設定檔${where}有不認得的欄位「${k}」。欄名和 --help 裡的選項一樣，去掉前面的 --。`); if (FLAGS.includes(k) && typeof o[k] !== 'boolean') stop(`設定檔${where}的「${k}」只能寫 true 或 false，不加引號。`); });
+  check(many ? top : j, ''); if (many) series.forEach((s, i) => { check(s, `第 ${i + 1} 條線`); if (s.out !== undefined) stop('設定檔的 out 只能寫在最外層，全部的線放同一個資料夾。'); });
+  const { config, out, ...flags } = a; FILES.forEach(k => { if (typeof flags[k] === 'string') flags[k] = flags[k].split(',').map(f => path.resolve(f.trim())).join(','); }); // 命令列的路徑從現在的資料夾算，設定檔的從設定檔的位置算
+  const list = items.map(s => { const o = Object.assign({}, many ? top : {}, s); if (flags.data) { delete o.prom; delete o.query; delete o.days; } if (flags.prom) delete o.data; return Object.assign(o, flags); });
+  return { list, dir, out: out || (j.out && path.resolve(dir, j.out)) };
+}
 async function main() {
   const a = argsOf(process.argv.slice(2)); if (a.help || process.argv.length < 3) { console.log(HELP); return; }
   let list = [a], dir = process.cwd(), out = a.out;
-  if (a.config) { const j = json(a.config, '設定檔'); dir = path.dirname(path.resolve(a.config)); const bad = o => Object.keys(o).filter(k => !KEYS.includes(k) && !FLAGS.includes(k) && k !== 'note'); const { series, ...top } = j, many = Array.isArray(series); list = many ? series.map(s => Object.assign({}, top, s)) : [j]; list.forEach(s => { if (bad(s).length) stop(`設定檔裡有不認得的欄位：${bad(s).join('、')}`); }); out = a.out || (j.out && path.resolve(dir, j.out)); if (a.pick) list.forEach(s => { s.pick = a.pick; }); }
+  if (a.config) ({ list, dir, out } = fromConfig(a));
   if (!out) stop('請用 --out 指定結果要放哪個資料夾。');
   const res = []; for (let i = 0; i < list.length; i++) { try { res.push(await one(list[i], dir)); } catch (e) { if (list.length > 1 && e.friendly) e.message = `第 ${i + 1} 條線：` + e.message; throw e; } }
   const picks = list.map(c => c.pick); res.forEach((r, i) => { console.log(B.render(r, { inside: true, name: String.fromCharCode(65 + i), pick: r.refused ? undefined : picks[i], maxAlerts: 20 })); });
   const sum = B.summary(res, picks.map((p, i) => res[i].refused ? undefined : p)); fs.mkdirSync(out, { recursive: true });
-  const write = (f, s) => { fs.writeFileSync(path.join(out, f), s); }; write('result.json', JSON.stringify({ warning: '這份有當地時間和原本的門檻，留在公司裡。可以帶出去的是 summary.md，或這份裡的 summary。', series: res.map((r, i) => Object.assign({ name: String.fromCharCode(65 + i), detail: r.refused ? null : B.pick(r, picks[i] || (r.sets.find(s => s.id === 'current') || r.sets.find(s => s.id === 'suggest') || r.sets[0]).id) }, r)), summary: sum.data }, null, 1) + '\n'); write('summary.md', sum.markdown);
+  const write = (f, s) => { fs.writeFileSync(path.join(out, f), s); }; write('result.json', JSON.stringify({ warning: '這份有當地時間和原本的門檻，留在本機。可以帶走的是 summary.md，或這份裡的 summary。', series: res.map((r, i) => Object.assign({ name: String.fromCharCode(65 + i), detail: r.refused ? null : B.pick(r, picks[i] || (r.sets.find(s => s.id === 'current') || r.sets.find(s => s.id === 'suggest') || r.sets[0]).id) }, r)), summary: sum.data }, null, 1) + '\n'); write('summary.md', sum.markdown);
   const y = res.map((r, i) => r.promql ? `# 線 ${String.fromCharCode(65 + i)}\n` + r.promql.notes.map(n => '# ' + n).join('\n') + (r.promql.notes.length ? '\n' : '') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s));
-  console.log(`寫好了：${path.join(out, 'summary.md')}（可以帶出公司）、${path.join(out, 'result.json')}（留在公司）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢，留在公司）` : ''));
+  console.log(`寫好了：${path.join(out, 'summary.md')}（可以帶走）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢，留在本機）` : ''));
 }
 main().catch(e => { if (e && e.friendly) console.error('沒辦法算：' + e.message); else { console.error('程式出錯了，這不是你的資料格式問題：' + (e && e.message)); if (process.env.BACKTEST_DEBUG) console.error(e.stack); else console.error('想看細節，加上環境變數 BACKTEST_DEBUG=1 再跑一次。'); } process.exitCode = 1; });

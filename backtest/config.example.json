@@ -1,0 +1,14 @@
+{
+  "note": "範例。複製一份，把 <…> 換掉，不用的線刪掉。欄名和 cli.js --help 的選項一樣。一個檔只放一個站點。帳密不要寫在這裡，用環境變數 BACKTEST_PROM_HEADER。這個檔有你們的名稱，留在本機。",
+  "prom": "http://<PROMETHEUS>:9090",
+  "days": 28,
+  "tz": "+08:00",
+  "incidents": "incidents.csv",
+  "out": "out/<站點>",
+  "series": [
+    { "kind": "queue", "query": "sum(<queue 長度>{site=\"<站點>\"})", "limit": 5000, "warn": 4000, "current-thr": 4500, "current-for": 5 },
+    { "kind": "cpu", "query": "max(<CPU 使用率 %>{site=\"<站點>\"})", "limit": 92, "current-thr": 85, "current-for": 10 },
+    { "kind": "memory", "query": "max(<Memory 使用率 %>{site=\"<站點>\"})", "limit": 98, "current-thr": 90, "current-for": 5 },
+    { "kind": "latency", "query": "histogram_quantile(0.95, sum by (le) (rate(<回應時間>_bucket{site=\"<站點>\"}[5m])))", "limit": 30, "current-thr": 30, "current-for": 5 }
+  ]
+}

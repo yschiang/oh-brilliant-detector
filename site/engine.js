@@ -522,7 +522,7 @@
     return s;
   }
   // 提早抓到：第一次叫至少早使用者有感 minLead 分鐘。這是留給值班的人反應的時間。更晚的（到事故結束後 TAIL_MIN 分鐘）算晚叫，不算漏。從開始到有感不到 minLead 分鐘的，一定不可能提早
-  // 誤報沒有過關線，所以這裡沒有它的數字。只列次數：每 14 天幾次，最差的模式算。2026-12-26 由使用者決定：誤報的成本低，漏抓和太晚抓的成本高；線等有真實資料再定（optimizer/ 和 experiments/ 是用當時的預算 1 或 2 次跑的，各自寫死）
+  // 誤報沒有過關線，所以這裡沒有它的數字。只列次數：每 14 天幾次，最差的模式算。2026-12-26 決定：誤報的成本低，漏抓和太晚抓的成本高；線等有真實資料再定（optimizer/ 和 experiments/ 是用當時的預算 1 或 2 次跑的，各自寫死）
   // 定義：超過極限 limitHoldMin 分鐘以上才算事故，不到的是尖峰，不該叫。直接跳起來的，要在 jumpAlertMin 分鐘內叫
   var TARGET = { catchAll: true, minLead: 15, resetMin: 30, limitHoldMin: 10, jumpAlertMin: 15 };
   function wilsonLo(k, n) { // 題數有限，分數有誤差。這是 95% 把握的下限（Wilson 區間）

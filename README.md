@@ -17,7 +17,8 @@
 | `site/redteam-view.js` | 「紅隊對防守隊」那一區的畫面 |
 | `site/try.js` | 「試：回測」那一頁：讀檔、表單、把報告畫成表和圖、標記。計算全部在 `backtest-core.js`，所以數字和 `backtest/cli.js` 一樣 |
 | `site/backtest-core.js`、`site/sim-table.js` | 從 `backtest/` 複製來的，不要手改。由 `tools/sync_backtest.js` 產生 |
-| `backtest/` | 真實資料回測：核心、命令列、自我檢查。說明在 `backtest/README.md` |
+| `backtest/` | 真實資料回測：核心、命令列、設定檔範例、自我檢查。說明在 `backtest/README.md` |
+| `HANDOFF.md`、`CLAUDE.md`、`AGENTS.md` | 給在內部環境執行的人或 agent：怎麼用真實資料跑回測。後兩份內容一樣，要一起改 |
 | `site/copy.js`、`site/style.css` | 說明文字、樣式 |
 | `site/tour.js` | 導覽模式：八步帶人玩一遍。只會換頁、選選單、按按鈕，不碰引擎 |
 | `judge.js` | 裁判。拿一份規則檔，在很多組 14 天資料上打分數 |
@@ -26,7 +27,7 @@
 | `optimizer/` | 搜尋的結果檔和報告 `REPORT.md` |
 | `site/search-results.js` | 頁面用的搜尋結果。由 `tools/export_search_results.js` 產生，不要手改 |
 | `site/regime-results.js` | 頁面一打開就用的七種資料型態成績。由 `tools/export_regime_results.js` 產生，不要手改 |
-| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`merged-2026-12-27.json` 是前一版，`experiments/cusum`、`experiments/both` 和回測的比較列讀它，不要改；`merged-2026-12-26.json` 是再前一版，`experiments/sigma` 和 `experiments/tradeoff` 讀它，不要改；`hand-v1.json` 是更早的（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
+| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`merged-2026-12-27.json` 是新做法的前一版，`experiments/cusum`、`experiments/both` 和回測的比較列讀它，不要改；`merged-2026-12-26.json` 是再前一版，`experiments/sigma` 和 `experiments/tradeoff` 讀它，不要改；`hand-v1.json` 是更早的（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
 | `tools/` | `check_strategy_rules.js`（手法和規則組的對帳，加 `--promtool <路徑>` 會用 promtool 比）、`rule_text.js`（印出 Prometheus 規則檔，見下面）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面、`sync_backtest.js`（把回測核心複製進 `site/`；加 `--check` 只比對） |
 

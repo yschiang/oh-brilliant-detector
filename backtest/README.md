@@ -5,7 +5,7 @@
 - 會排出一張菜單：多接受幾次誤報，模擬裡可以多提早幾成。要選哪一點，由人決定。
 - 兩種用法，數字一樣：用瀏覽器打開 `site/index.html` 的「試」，或下面的命令列。
 - 資料不會離開這台電腦。只有寫了 `--prom` 才會連網路，而且只連你打的那個網址。
-- 最後給兩份：`result.json` 留在公司，`summary.md` 可以帶出去（只有數字）。
+- 最後給兩份：`result.json` 留在本機，`summary.md` 可以帶走（只有數字）。
 
 ## 先檢查工具
 
@@ -33,7 +33,10 @@ done
 
 用的時候寫 `--data data-4.json,data-3.json,data-2.json,data-1.json`。
 
-- **一條線**：好幾台要一起看，先 `sum(...)` 或 `max(...)` 併成一條。
+- **一條線**：同一個站點的好幾台要一起看，先 `sum(...)` 或 `max(...)` 併成一條。
+- **好幾個站點：一個站點一條，不要加總。** 寫 `sum by (site) (...)`，`site` 換成你們的標籤名稱。筆數以後還加得回來；百分比和 P95 平均不回去。目前一次跑一個站點，用 `--match site=A` 挑，事故檔也各用各的，裡面寫明是哪個站點（可以多一欄 `site`，工具不看）。
+- **請求量、成功量**：有的話也一個站點各匯出一條。工具還不會用，先留著。
+- **原則**：不會因為流量高、或別的站點也一樣，就把 Queue、CPU、Memory、Latency 的告警壓掉；這類資訊只加在告警裡。
 - **gauge**：當下的數字，例如 queue 有幾筆、CPU 幾 %。直接匯出。
 - **counter**：只會往上的累計值，名字常以 `_total` 結尾。直接匯出，加 `--type counter`，工具會換成每分鐘增加多少，也會處理重開歸零。
 - **Latency**：先在 PromQL 算好 p95（95% 的交易在這個時間內），再匯出。
@@ -85,10 +88,20 @@ node backtest/cli.js --help      # 全部選項、兩個例子、設定檔的寫
 ```
 
 - `--kind` 是「像哪一種」：queue、memory、cpu、latency。不寫，工具會看資料建議一個，請人確認。
-- `--current-thr`、`--current-for` 是你們線上現在真的告警：超過多少、撐幾分鐘。兩個要一起給。沒給，那一列是模擬用的假設，不是你們的設定。
+- `--current-thr`、`--current-for` 是你們線上的設定：超過多少、撐幾分鐘。兩個要一起給。沒給，「現在的做法」那一列是假設的固定門檻，不是你們的設定。
 - 看完菜單想細看某一點，加 `--pick B` 再跑一次。
-- 加 `--expr '<你的 PromQL>'` 會多寫 `rules.yml`，可以給 Prometheus 用。裡面有你們的名稱，不要帶出公司。
-- 給 agent 用：把選項寫進一個 JSON，跑 `--config <檔案>`，可以一次好幾條線，也可以放版控。
+- 加 `--expr '<你的 PromQL>'` 會多寫 `rules.yml`，可以給 Prometheus 用。裡面有你們的名稱，不要帶走。
+- **設定檔**：把選項寫進一個 JSON，可以一次好幾條線。
+
+```bash
+cp backtest/config.example.json my-config.json      # 把 <…> 換掉，不用的線刪掉
+node backtest/cli.js --config my-config.json
+node backtest/cli.js --config my-config.json --days 14 --out out/try   # 命令列蓋過設定檔，每一條線都蓋
+```
+
+  - 欄名和選項一樣，去掉 `--`。寫錯的欄名會停下來，說是哪一個。`note` 是註解，隨便寫。
+  - 設定檔裡的路徑從設定檔的位置算；命令列的從現在的資料夾算。
+  - 裡面有你們的名稱，留在本機。帳密不要寫進去，用環境變數 `BACKTEST_PROM_HEADER`。
 
 量掉到地上（太低才是壞的）：
 
@@ -104,7 +117,7 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 | 表 | 看什麼 |
 |---|---|
 | 像哪一種模擬資料 | 四個數字，和模擬的七種資料比。差 1 格以內，模擬成績可以參考；超過就只能看看 |
-| 現在的做法 | 現在的規則、你們現在的告警、警戒線，在這份資料上各叫幾次、抓到幾件。Latency 多一列「前一版規則（2026-12-27）」：規則在 12-28 換過，兩版都跑，看真實資料上有沒有變好 |
+| 幾種做法 | 新做法（我們這組規則）、現在的做法（固定門檻）、警戒線，在這份資料上各叫幾次、抓到幾件。Latency 多一列「新做法的前一版（2026-12-27）」：規則在 12-28 換過，兩版都跑，看真實資料上有沒有變好 |
 | 菜單 | 左邊：這份資料上叫幾次。中間：同一組規則在模擬裡提早幾成。越往下，兩個都越多。右邊：真實事故的結果，只當證據，不拿來排 |
 | 菜單沒放的 | 在最像的那一種模擬資料裡，有事故從頭到尾沒叫的組。表下面寫拿掉幾組。加 `--with-sim-missed` 放回來，那一列會寫「漏幾件」。貼地的菜單沒有這一步：它的模擬成績只有「60 分鐘內叫到幾件」 |
 | 第二張表：照真實事故排 | 每多提早一件，叫最少的那一組。事故 10 件以上才自動印；少的時候多半是運氣，要看就加 `--menu real` |
@@ -158,6 +171,7 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 |---|---|
 | `core.js` | 全部的計算。Node 和瀏覽器共用，不連網路、不讀檔案 |
 | `cli.js` | 命令列。讀檔、印表、寫檔；`--prom` 只在這裡 |
+| `config.example.json` | 設定檔範例 |
 | `sim-table.js` | 每一個候選規則在模擬裡的成績：提早幾件、誤報幾次、漏幾件，約 1.5 MB。工具自己帶著，不用連網路、不用 experiments |
 | `build-sim-table.js` | 重做 `sim-table.js`。要先有 `experiments/tradeoff/results-candidates-*.json`；Latency 用 `experiments/both` 的程式現場算。怎麼從 1,286 萬種縮到 4,608 種，寫在檔案開頭。平常不用跑 |
 | `../site/try.js` | 頁面。改了 `core.js` 或 `sim-table.js`，要跑 `node tools/sync_backtest.js` 複製進 `site/` |
