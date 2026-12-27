@@ -27,7 +27,7 @@ const HELP = `
   --incidents <檔案>   過去的事故：CSV 或 JSON，欄位 noticed（發現時間）、end、start，後兩個可以不寫
   --labels <檔案>      人看過的標記：欄位 start、end、label（fine 真的沒事／problem 真的有問題）
   --type gauge|counter gauge：當下的數字（預設）；counter：只會往上的累計值，例如 xxx_total
-  --pick <點>          細看哪一組：current（現在，預設）、baseline、warn、菜單的 A 到 H（第二張表是 R1 到 R8）
+  --pick <點>          細看哪一組：current（現在，預設）、previous（前一版，只有 Latency）、baseline、warn、菜單的 A 到 H（第二張表是 R1 到 R8）
   --menu real          多印一張「照真實事故排」的表。事故 10 件以上會自動印；件數少時，順序多半是運氣
   --with-sim-missed    菜單預設不放「模擬裡有事故從頭到尾沒叫」的組。加這個就放回來，並寫漏幾件
   --expr <PromQL>      你們自己的查詢。給了就多寫一份 rules.yml（裡面有名稱，不要帶出公司）
@@ -97,7 +97,7 @@ async function one(c, dir) {
   let res;
   if (c.success) res = B.analyseSuccess(E, series, B.normalise(B.parseMany(list(c.success), {}), no), { r: num(c['min-rate'], 'min-rate'), F: num(c.hold, 'hold'), m: num(c['min-requests'], 'min-requests') }, o);
   else {
-    o.merged = json(path.join(ROOT, 'rules/merged.json'), '規則檔'); o.baseline = json(path.join(ROOT, 'rules/baseline-static.json'), '規則檔'); if (c.rules) o.rules = json(at(c.rules), '規則檔');
+    o.merged = json(path.join(ROOT, 'rules/merged.json'), '規則檔'); o.previous = json(path.join(ROOT, `rules/merged-${B.PREVIOUS}.json`), '前一版規則檔'); o.baseline = json(path.join(ROOT, 'rules/baseline-static.json'), '規則檔'); if (c.rules) o.rules = json(at(c.rules), '規則檔');
     if (o.menu !== false) o.sim = simTable();
     res = B.analyse(E, series, o);
   }

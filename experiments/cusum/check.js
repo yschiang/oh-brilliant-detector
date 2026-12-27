@@ -5,7 +5,7 @@ module.exports = function () {
   const { save, load, enc } = require('./run.js'), out = {}, shown = [], r3 = v => typeof v === 'number' && isFinite(v) ? +v.toFixed(3) : v;
   const eq = (k, a, b, fired = true) => { const c = out[k] = out[k] || { comparisons: 0, mismatched: 0, withAlert: 0 }; c.comparisons++; if (fired) c.withAlert++; if (a !== b && ++c.mismatched < 4) console.log('  不一樣：', k, String(a).slice(0, 300), String(b).slice(0, 300)); };
   const A = L.SETS.acceptance; L.SCENARIOS.memory = ['memory'];
-  [['merged.json', L.merged], ['baseline-static.json', L.baseline]].forEach(([f, rules]) => { const txt = execFileSync('node', ['judge.js', 'rules/' + f, '--regimes'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  [['merged.json', L.merged], ['baseline-static.json', L.baseline]].forEach(([f, rules]) => { const txt = execFileSync('node', ['judge.js', 'rules/' + f.replace('merged.json', 'merged-2026-12-27.json'), '--regimes'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
     RG.forEach(regime => { const ds = [], sc = []; ['queue', 'memory', 'cpu', 'latency'].forEach(m => L.buildSet(m, A.seeds, A.rt, regime).forEach(d => { sc.push(L.score(d.sc, L.fireSet(L.view(d.sc), L.page(rules[d.sc.id])))); ds.push(d); d.sc = { id: d.sc.id }; }));
       const r = L.rowOf(regime, ds, sc), j = txt.filter(l => l.includes(`'${regime.name}'`)).map(l => l.split('│').map(x => x.trim().replace(/'/g, '')))[0], me = [`${r.caught}/${r.n}`, `${r.early}/${r.n}`, r.faClean.v.toFixed(2)], jd = [j[3], j[4].split('（')[0], j[5]]; shown.push({ rules: f, regime: regime.id, mine: me, judge: jd }); ['有叫到', '提早抓到', '誤報'].forEach((n, k) => eq('a 跟 judge.js --regimes 印出來的一樣：' + n, me[k], jd[k])); }); });
   delete L.SCENARIOS.memory;

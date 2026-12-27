@@ -10,7 +10,7 @@
 |---|---|
 | `site/index.html` | demo site，分四層：看懂（`#understand`）、玩：模擬（`#play`）、試：回測（`#try`，可以放進自己的檔案算；還沒用真實資料跑過）、用：上線（`#use`，還沒做）。直接用 Chrome 或 Edge 打開檔案就能用，不連任何外面的網址；也可以用靜態伺服器：`cd site && python3 -m http.server 8000` |
 | `site/engine.js` | 共用引擎：模擬資料、偵測手法（每個對應一段 PromQL）、計分。頁面和回測用同一份 |
-| `site/extra.js` | 後來加的手法：排除瞬跳（委員會）、`ratio_height`（Strategy 5+7，出自 `experiments/strategies/`） |
+| `site/extra.js` | 後來加的手法：排除瞬跳（委員會）、`ratio_height`（Strategy 5+7，出自 `experiments/strategies/`）、`sigma_nojump`（Strategy 2 用 sigma 量，出自 `experiments/both/`） |
 | `site/ablation.js` | 規則的固定名字（Strategy 1–8），還有逐條拿掉規則：誰先叫、少了它會漏幾次、它帶來幾次誤報 |
 | `site/rules.js` | 規則組：現在的做法、方案 A、方案 B、合併版；還有頁面上的說明文字 |
 | `site/app.js` | 頁面邏輯和圖：四層的切換、成績單、實驗室 |
@@ -26,9 +26,9 @@
 | `optimizer/` | 搜尋的結果檔和報告 `REPORT.md` |
 | `site/search-results.js` | 頁面用的搜尋結果。由 `tools/export_search_results.js` 產生，不要手改 |
 | `site/regime-results.js` | 頁面一打開就用的七種資料型態成績。由 `tools/export_regime_results.js` 產生，不要手改 |
-| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`merged-2026-12-26.json` 是上一版，`experiments/sigma` 和 `experiments/tradeoff` 讀它，不要改；`hand-v1.json` 是更早的（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
+| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`merged-2026-12-27.json` 是前一版，`experiments/cusum`、`experiments/both` 和回測的比較列讀它，不要改；`merged-2026-12-26.json` 是再前一版，`experiments/sigma` 和 `experiments/tradeoff` 讀它，不要改；`hand-v1.json` 是更早的（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
-| `tools/` | `check_strategy_rules.js`（Strategy 5+7 和新規則組的對帳）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面、`sync_backtest.js`（把回測核心複製進 `site/`；加 `--check` 只比對） |
+| `tools/` | `check_strategy_rules.js`（手法和規則組的對帳，加 `--promtool <路徑>` 會用 promtool 比）、`rule_text.js`（印出 Prometheus 規則檔，見下面）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面、`sync_backtest.js`（把回測核心複製進 `site/`；加 `--check` 只比對） |
 
 ## 規則的名字和分級
 
@@ -37,7 +37,8 @@
 | 名字 | 做什麼 | 程式裡的 `method` |
 |---|---|---|
 | Strategy 1 保底門檻 | 超過極限撐 10 分鐘就叫。線放在極限下面的，叫「Strategy 1 固定門檻（較低的線）」 | `static` |
-| Strategy 2 偏離常態 | 比平常高出一個倍數，而且撐住 | `ratio_base`；瞬間跳高的不算：`ratio_nojump` |
+| Strategy 2 偏離常態，用倍數量 | 比平常高出一個倍數，而且撐住 | `ratio_base`；瞬間跳高的不算：`ratio_nojump` |
+| Strategy 2 偏離常態，用 sigma 量 | 比平常高出好幾個 sigma。sigma＝這條線平常自己抖多大，用最近 3 天算 | `sigma_nojump`（瞬間跳高的不算） |
 | Strategy 3 看走勢 | 正在快速往上 | `slope` |
 | Strategy 4 看谷底 | 最低點有沒有抬高 | `floor_rise` |
 | Strategy 5 偏離加高度 | 比平常高，而且高過一條線 | `ratio_height`（和 Strategy 7 一起） |
@@ -48,16 +49,24 @@
 - **改了 `rules/merged.json` 之後**：`site/rules.js` 也要改成一樣，再跑 `node tools/export_regime_results.js`，網站才會用新的成績。忘了跑，網站會自己現場算（要等 20 秒到 1 分半），不會顯示舊的。
 - **成績只看叫人的規則**：底線、主要分數、誤報、過關線、平手時都是。`Engine.evalRules` 只跑叫人的規則。
 - **通知層另外報告，不影響結論**：提早通知率（叫人或通知，有一個至少早 15 分鐘）、沒事時的通知次數（每 14 天，最差的模式和平均）。在 `Engine.scoreRules(...)` 的 `notice` 和 `Engine.aggregate(...)` 的 `notice`。
-- **現在的新做法**：Queue 分兩層；CPU 是 Strategy 1＋Strategy 5+7；Memory、Latency 是 Strategy 1＋Strategy 2。
+- **現在的新做法**：Queue 分兩層；CPU 是 Strategy 1＋Strategy 5+7；Memory 是 Strategy 1＋Strategy 2；Latency 是 Strategy 1＋兩種量法的 Strategy 2，任一條叫就叫。
+- **2026-12-28 換過 Latency**，照 `experiments/both/` 的 G3。用倍數量的管慢慢飄的，用 sigma 量的管衝得快的。其他指標沒動。
+  - 好處：Latency 的提早抓到，七種型態加起來從 281 變 332 件（共 420 件），多的大多是一小時內衝上去的。平均從 83.0% 到 86.1%。誤報最差從 14.3 降到 8.2 次，現在最差的是 CPU。
+  - 沒變：主要分數還是 77.5%。最差的是平常水位高 30%，那一種沒有變好。
+  - 代價：雜訊 3 倍時少抓 4 件（42 變 38）。一般雜訊時，Latency 的誤報沒有變少，「完全正常」那一題還多一點（紅隊題 14 天 0 到 0.1 次變 0.1 到 0.4 次）。
+  - 用倍數量的那條，在驗收資料上只有雜訊 3 倍時用得到（少了它少抓 7 件）；其他六種型態拿掉也沒差。所以「規則判斷」的功過表（只看基準型態）會寫它「沒用到」。
+  - 代價：線上要多存 3 條線，其中一條每分鐘掃 3 天。前 6 小時不會叫，滿 3 天才準。
 - **2026-12-27 換過參數**，照 `experiments/tradeoff/`。換的是兩處：Latency 的偏離常態，瞬間跳高的不算（Strategy 2）；CPU 的偏離加高度＋撐住與解除（Strategy 5+7）。
   - 好處：七種型態都合格（之前 5 種）；誤報最差從 103.1 降到 14.3 次；主要分數從 75.0% 到 77.5%。
   - 代價：解除變慢，最慢一成從 6–17 分變成 16–25 分（線是 30 分）。基準型態的提早抓到從 86.3% 降到 83.8%，七種裡有五種變少。Latency 要撐 15 分鐘，一小時內衝上去的常常來不及。
+  - （12-28 之後，Latency 已經再換過。上面這幾行是當時的數字。）
   - 沒有採用：放寬 Queue 的通知規則。通知會少很多，但約 75 到 100 分鐘堆滿的 Queue 常常來不及提早通知（90 分鐘的 0/8）。數字在 `experiments/tradeoff/candidate-package.NOTE.md`。
 - CPU 這條要知道兩件事：流量永久變高之後，會亮約 7 天；平常水位高 30% 時，提早抓到從 40/40 掉到 34/40，沒有漏（看下面「分資料型態」）。
 - `optimizer/` 和 `experiments/` 是做完的實驗，裡面用的是舊說法（比平常、看走勢、看谷底）。
 
 ```bash
 node tools/check_strategy_rules.js    # 對帳：手法和實驗逐分鐘一樣、成績和實驗一樣、網站和規則檔一樣
+node tools/rule_text.js latency txn:p95_seconds LatencyDrifting   # 印出 Prometheus 規則檔：先存的線加告警
 ```
 
 ## 怎麼跑回測
@@ -142,7 +151,7 @@ node tools/export_search_results.js       # 重跑之後，更新頁面用的 si
 - `rules/searched.json` 不能上線：CPU 放的是最接近的，不是合格的；Queue 在調參資料上合格，驗收誤報超出當時的預算（1 次）。
 - 「人工版」是 `rules/hand-v1.json`，也就是換成 Strategy 之前的那一組。
 - 正式搜尋選中的沒有採用。現在 `rules/merged.json` 裡 Queue 叫人的規則，用的是補充試算選中的（`optimizer/results-queue.probe.json`）。
-- `experiments/strategies/run.js` 的「merged」指的也是 `hand-v1.json` 的內容。它直接讀 `rules/hand-v1.json`，所以 `rules/merged.json` 換版之後，`--check` 還是全部一致。`experiments/sigma` 和 `experiments/tradeoff` 的「merged」「現在」同理，讀的是 `rules/merged-2026-12-26.json`。
+- `experiments/strategies/run.js` 的「merged」指的也是 `hand-v1.json` 的內容。它直接讀 `rules/hand-v1.json`，所以 `rules/merged.json` 換版之後，`--check` 還是全部一致。`experiments/sigma` 和 `experiments/tradeoff` 的「merged」「現在」同理，讀的是 `rules/merged-2026-12-26.json`；`experiments/cusum` 和 `experiments/both` 讀的是 `rules/merged-2026-12-27.json`。
 
 ## 事故的定義，和一組規則
 
@@ -177,7 +186,8 @@ M0 和 M1 用同一批慢變事故算；跳高題只用在 M4。
 ## 已知的限制
 
 - 資料全是模擬的。真的證明要等第二階段放進真實的 Prometheus 資料（14 天試跑，28 天正式）。
-- PromQL 語法用 parser 檢查過，還沒在真的 Prometheus 上跑過。
+- PromQL 語法檢查過；Latency 的三條用 promtool（Prometheus 的檢查工具）和引擎每分鐘比過，一樣。還沒在真的 Prometheus 上跑過。
+- sigma 是 0 的時候（一半以上的時間跟平常一模一樣，例如很粗的整數），高一點點就會叫。模擬裡沒有這種線。
 - 其他限制寫在頁面最下面。
 
 ## 第二階段要加的

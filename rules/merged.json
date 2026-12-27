@@ -172,10 +172,21 @@
       "params": {
         "base": "med3",
         "winMin": 1,
-        "ratio": 1.15,
-        "jump": 1.7,
-        "lookMin": 60,
-        "forMin": 15
+        "ratio": 1.4,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "sigma_nojump",
+      "params": {
+        "base": "med3",
+        "winMin": 3,
+        "sigma": 4.5,
+        "jump": 1.4,
+        "lookMin": 30,
+        "forMin": 0
       }
     }
   ]

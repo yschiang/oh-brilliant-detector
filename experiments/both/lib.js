@@ -21,7 +21,7 @@ const SETS = {
 const SETN = Object.keys(SETS), SCENARIOS = { latency: ['latency'], cpu: ['cpu'], queue: ['queue_steady', 'queue_zigzag'], memory: ['memory'] }, METRICS = ['latency', 'cpu', 'queue'];
 const ATTACKS = { latency: ['drift', 'jump'], cpu: ['step'], queue: ['rush', 'zigzag'], memory: [] }; // 盲點表要看的紅隊攻擊
 const KINDS = { latency: ['slow', 'step', 'fast'], cpu: ['creep', 'step'], queue: ['一直堆：slow', '一直堆：medium', '一直堆：fast', '忽上忽下：slow', '忽上忽下：quick'] }; // 順序固定：每一批種子第一題的事故順序不一樣，不可以照出現的順序排
-const rulesOf = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', f), 'utf8')), merged = rulesOf('merged.json'), baseline = rulesOf('baseline-static.json');
+const rulesOf = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', f), 'utf8')), merged = rulesOf('merged-2026-12-27.json'), baseline = rulesOf('baseline-static.json');
 const page = rules => rules.filter(r => E.tierOf(r) === 'page').map(r => ({ method: r.method, params: r.params }));
 const NET = m => ({ method: 'static', params: { thr: E.SC_BY_ID[SCENARIOS[m][0]].limit, forMin: T.limitHoldMin } });
 const SPAN = 4320, MINPTS = 360, EPS = 1e-9;

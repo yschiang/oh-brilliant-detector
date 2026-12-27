@@ -56,7 +56,8 @@ window.RULESETS = {
    * 每個指標的第一條是 Strategy 1 保底門檻：超過極限撐 10 分鐘就叫（門檻 = 該指標的極限，10 = Engine.TARGET.limitHoldMin），抓直接跳起來的。
    * Queue 用 Strategy 8 分兩層：沒寫 tier 的是叫人，tier: 'notify' 是通知。叫人那三條來自 optimizer/results-queue.probe.json；通知那三條是 rules/hand-v1.json 的規則。
    * 2026-12-27 照 experiments/tradeoff/ 換了兩處的參數：Latency 的 Strategy 2、CPU 的 Strategy 5+7。Queue 通知也試過放寬，沒有採用，原因在 experiments/tradeoff/candidate-package.NOTE.md。
-   * 換之前的留在 rules/merged-2026-12-26.json；更早、換成 Strategy 之前的是 rules/hand-v1.json。
+   * 2026-12-28 照 experiments/both/（G3）換了 Latency：兩條一起用，用倍數量的管慢的，用 sigma 量的管快的，任一條叫就叫。
+   * 換之前的留在 rules/merged-2026-12-27.json 和 rules/merged-2026-12-26.json；更早、換成 Strategy 之前的是 rules/hand-v1.json。
    * 兩種 queue 模式是同一個指標，上線時規則會掛在一起，所以這裡用同一份清單，互相誤叫的也算進去。 */
   merged: {
     label: '新做法（合併版）',
@@ -65,9 +66,13 @@ window.RULESETS = {
       queue_zigzag: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'static', params: { thr: 4600, forMin: 0 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 4, forMin: 120 } }, { method: 'floor_rise', params: { winMin: 60, rise: 800, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 }, tier: 'notify' }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 }, tier: 'notify' }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 }, tier: 'notify' }],
       memory: [{ method: 'static', params: { thr: 98, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.1, forMin: 45 } }],
       cpu: [{ method: 'static', params: { thr: 92, forMin: 10 } }, { method: 'ratio_height', params: { base: 'med3', winMin: 30, ratio: 1.12, height: 75, forMin: 5, clear: 1.1 } }],
-      latency: [{ method: 'static', params: { thr: 30, forMin: 10 } }, { method: 'ratio_nojump', params: { base: 'med3', winMin: 1, ratio: 1.15, jump: 1.7, lookMin: 60, forMin: 15 } }]
+      latency: [{ method: 'static', params: { thr: 30, forMin: 10 } }, { method: 'ratio_nojump', params: { base: 'med3', winMin: 1, ratio: 1.4, jump: 1.5, lookMin: 15, forMin: 10 } }, { method: 'sigma_nojump', params: { base: 'med3', winMin: 3, sigma: 4.5, jump: 1.4, lookMin: 30, forMin: 0 } }]
     }
   }
+};
+/* 前一版（2026-12-27）和現在不一樣的部分，和 rules/merged-2026-12-27.json 一樣。只給「試」列一行比較用 */
+window.PREV_RULES = {
+  latency: [{ method: 'static', params: { thr: 30, forMin: 10 } }, { method: 'ratio_nojump', params: { base: 'med3', winMin: 1, ratio: 1.15, jump: 1.7, lookMin: 60, forMin: 15 } }]
 };
 /* 紅隊對防守隊：哪幾組規則下場、用哪幾組資料考（這幾組在調規則時沒用過；調的時候用 401 起的） */
 window.REDTEAM_TEAMS = ['baseline', 'A', 'B', 'mergedV1', 'merged'];
@@ -92,8 +97,8 @@ window.METHOD_DEFAULTS = {
 window.SCORE_NOTE = function (S, fmt) {
   var L = S.by.latency.merged, k = S.kind.latency;
   if (L.passLead || !k.fast) return '';
-  var early = function (v) { return (v > 0 ? '提早 ' : '') + fmt(v); }, hold = window.RULESETS.merged.rules.latency[1].params.forMin; // fmt 遇到負的會自己寫「晚」
-  return 'Latency 最慢的一次早不到 ' + window.Engine.TARGET.minLead + ' 分鐘：規則要撐 ' + hold + ' 分鐘才叫，少亂叫，代價是慢。「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
+  var early = function (v) { return (v > 0 ? '提早 ' : '') + fmt(v); }; // fmt 遇到負的會自己寫「晚」
+  return 'Latency 最慢的一次早不到 ' + window.Engine.TARGET.minLead + ' 分鐘：「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
     '。這一類共 ' + k.fast.n + ' 次，' + (L.passCatch ? '每一次都在掉出規格之前叫' : '有幾次叫得比掉出規格晚') +
     '，最慢' + early(k.fast.minLead) + '、中位' + early(k.fast.medLead) + '。慢慢飄的最慢提早 ' + fmt(k.slow.minLead) + '，先跳一階的最慢提早 ' + fmt(k.step.minLead) + '。';
 };

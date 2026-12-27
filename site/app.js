@@ -232,7 +232,7 @@
     var name = ALERT_NAME[scId] + (total > 1 ? (idx + 1) : '');
     var expr = m.promql(p, M, { le: le, alert: name });
     function block(s) { return '\n  expr: |\n' + s.split('\n').map(function (l) { return '    ' + l; }).join('\n'); }
-    var out = (m.records ? '# 倍數先算好、存起來（recording rule）\n' + m.records(p, M).map(function (r) { return '- record: ' + r.record + block(r.expr) + '\n'; }).join('') + '# ALERTS 是 Prometheus 自己記的「現在哪些告警在叫」。叫了之後，掉到 ' + p.clear + ' 倍以下才解除\n' : '') + '- alert: ' + name + block(expr);
+    var out = (m.records ? (rule.method === 'sigma_nojump' ? '# sigma：最近 3 天平常自己抖多大。先算好、存起來（recording rule），每分鐘掃 3 天\n' : '# 倍數先算好、存起來（recording rule）\n') + m.records(p, M).map(function (r) { return '- record: ' + r.record + block(r.expr) + '\n'; }).join('') + (rule.method === 'sigma_nojump' ? '' : '# ALERTS 是 Prometheus 自己記的「現在哪些告警在叫」。叫了之後，掉到 ' + p.clear + ' 倍以下才解除\n') : '') + '- alert: ' + name + block(expr);
     if (p.forMin) out += '\n  for: ' + p.forMin + 'm';
     if (p.keepMin) out += '\n  keep_firing_for: ' + p.keepMin + 'm';
     if (tier) out += '\n  labels:\n    severity: ' + tier; // 分兩層的才寫
@@ -560,7 +560,7 @@
     var x = a.ex[0], y = a.ex[1];
     $('abl-ex').textContent = '取捨的例子：Latency 的 Strategy 1 保底門檻，撐 ' + x.hold + ' 分鐘就叫，每 14 天誤報 ' + x.fa.toFixed(1) + ' 次；撐 ' + y.hold + ' 分鐘，' + y.fa.toFixed(1) + ' 次。只停 12 分鐘的跳高，兩種各抓到 ' + x.early + '/' + x.n + ' 和 ' + y.early + '/' + y.n + '。';
     $('abl-note').textContent = '整組在評量報告那 ' + a.sum.holdSets + ' 組資料上誤報 ' + a.sum.holdFa + ' 次，在紅隊的誘餌和正常題上 ' + a.sum.quietFa + ' 次。' +
-      (idle.length ? '「沒用到」：在這批題上，拿掉也沒差。直接跳起來的題目只出在 Latency，其他指標的 Strategy 1 保底門檻還沒考到。' : '');
+      (idle.length ? '「沒用到」：在這批題上，拿掉也沒差。直接跳起來的題目只出在 Latency，其他指標的 Strategy 1 保底門檻還沒考到。' : '') + (idle.some(function (r) { return r.rule.method === 'ratio_nojump'; }) ? 'Latency 用倍數量的那條，在這裡（基準型態）沒用到，雜訊大的時候才補得上慢的。' : '');
   }
   var S = null, mainAsked = false, baseAsked = false, cmpAsked = false, cond = 'normal', CMP = ['merged', 'mergedD1', 'A', 'B'];
   /* 總成績：先用存好的（site/regime-results.js），一打開就有。存的和頁面上的規則、種子、型態對不起來，才現場算 */

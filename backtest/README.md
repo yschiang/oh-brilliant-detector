@@ -10,7 +10,7 @@
 ## 先檢查工具
 
 ```bash
-node backtest/selftest.js     # 約 1 分半，最後一行要是「沒過的有 0 項」
+node backtest/selftest.js     # 約 2 分鐘，最後一行要是「沒過的有 0 項」
 ```
 
 只要 Node 14 以上，不用裝套件。
@@ -104,13 +104,14 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 | 表 | 看什麼 |
 |---|---|
 | 像哪一種模擬資料 | 四個數字，和模擬的七種資料比。差 1 格以內，模擬成績可以參考；超過就只能看看 |
-| 現在的做法 | 現在的規則、你們現在的告警、警戒線，在這份資料上各叫幾次、抓到幾件 |
+| 現在的做法 | 現在的規則、你們現在的告警、警戒線，在這份資料上各叫幾次、抓到幾件。Latency 多一列「前一版規則（2026-12-27）」：規則在 12-28 換過，兩版都跑，看真實資料上有沒有變好 |
 | 菜單 | 左邊：這份資料上叫幾次。中間：同一組規則在模擬裡提早幾成。越往下，兩個都越多。右邊：真實事故的結果，只當證據，不拿來排 |
 | 菜單沒放的 | 在最像的那一種模擬資料裡，有事故從頭到尾沒叫的組。表下面寫拿掉幾組。加 `--with-sim-missed` 放回來，那一列會寫「漏幾件」。貼地的菜單沒有這一步：它的模擬成績只有「60 分鐘內叫到幾件」 |
 | 第二張表：照真實事故排 | 每多提早一件，叫最少的那一組。事故 10 件以上才自動印；少的時候多半是運氣，要看就加 `--menu real` |
 | 每一件事故 | 第一次叫是什麼時候、早幾分鐘、哪條規則先叫 |
 | 叫了，但沒有事故紀錄 | 請人看過再標。備註寫「真的超過極限」的，多半是漏記的事故 |
 
+- **Latency 是兩條一起用（2026-12-28 換的）**：一條用倍數量，管慢慢飄的；一條用 sigma 量，管衝得快的；任一條叫就叫，再加保底。sigma＝這條線平常自己抖多大：最近 3 天「和平常的差」取中位數，乘 1.4826。菜單試的也是兩條的組合，4,608 組。
 - **有叫到**：事故期間到結束後 60 分鐘內有叫，晚叫也算。事故沒寫結束，當成 60 分鐘。
 - **提早**：比發現的時間早 15 分鐘以上。
 - **更早就亮著**：開始往回看之前就在叫，一直叫到發現。不算「有叫到」，也不是漏掉。把 `--lookback` 調長再跑，就會算進來。
@@ -131,6 +132,7 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 
 - 補回來之後，規則要看的那一段至少一半是真的資料，才恢復判斷。
 - 前面缺過的時間，隔天、下週、下下週要拿它當「平常」時就沒得比，那些分鐘不打分數。工具會寫有幾分鐘。
+- **用 sigma 量的那條**：缺的、或沒有「平常」可比的分鐘，不算進那 3 天。剩下不到 360 分鐘，這條規則就不看。報告第一段會寫有多久沒有在看、多久不滿 3 天。短資料也一樣照這個規矩；整段都算不出來時，會寫「整段都沒有在看」。
 - 線上的 Prometheus 比較嚴：條件一沒資料，`for`（撐幾分鐘）就從頭數。所以缺很多的線，線上可能比這裡晚叫。
 
 ## 什麼驗過，什麼沒驗過
@@ -144,8 +146,9 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 還沒驗證：
 - **還沒有碰過真實資料。**
 - 貼地（太低）比較少測。成功率規則完全沒驗證，只照定義列出來。
-- `rules.yml` 的語法用 promtool（Prometheus 的檢查工具）看過。Strategy 1、2 和貼地的條件，在 Prometheus 2.53 上和這裡逐分鐘一樣。`for`、Strategy 5+7 的解除、通知有沒有送到，都沒試過。
-- **取點的方式會影響什麼時候叫。** 同一條線，不規則取點和每分鐘一點比，第一次叫的時間會移動。模擬資料裡（每種指標 8 組）：一般雜訊，最多差約 1 小時；雜訊 3 倍，最多差 2 小時多，Latency 的誤報還從 97 次變 199 次。多數事故只差 0 到 2 分鐘，有叫到和提早的件數沒有變。
+- `rules.yml` 的語法用 promtool（Prometheus 的檢查工具）看過。Strategy 1、2 和貼地的條件，在 Prometheus 2.53 上和這裡逐分鐘一樣。Latency 的三條連 `for` 一起比過，也一樣；中間缺 3 分鐘時，差 1 分鐘。Strategy 5+7 的解除、通知有沒有送到，都沒試過。
+- 用 sigma 量的那條，線上比較重：要多存 3 條線，其中一條每分鐘掃 3 天（4,320 點，讀兩次）。`rules.yml` 裡已經寫好先存的線，順序不能換。剛上線滿 6 小時才會開始叫，滿 3 天才準。實際多重沒有量過。
+- **取點的方式會影響什麼時候叫。** 同一條線，不規則取點和每分鐘一點比，第一次叫的時間會移動。模擬資料裡（每種指標 8 組）：一般雜訊，最多差約半小時；雜訊 3 倍，最多差 2 小時多，Latency 的誤報還從 7 次變 20 次。多數事故只差 0 到 2 分鐘（Latency 比較多，三件有一件差超過 2 分鐘），有叫到和提早的件數沒有變。
 - **線上的 Prometheus 看的是它自己取的點，不是這裡每分鐘的平均。** 所以這裡算的和線上實際叫的，也可能差這麼多。這是推論，還沒在線上比過。
 - **線上缺資料時，`for`（撐幾分鐘）會從頭數，這裡是暫停。** 缺很多的線，線上可能叫得更晚。
 
@@ -155,9 +158,9 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 |---|---|
 | `core.js` | 全部的計算。Node 和瀏覽器共用，不連網路、不讀檔案 |
 | `cli.js` | 命令列。讀檔、印表、寫檔；`--prom` 只在這裡 |
-| `sim-table.js` | 每一個候選規則在模擬裡的成績：提早幾件、誤報幾次、漏幾件，約 1.6 MB。工具自己帶著，不用連網路、不用 experiments |
-| `build-sim-table.js` | 重做 `sim-table.js`。要先有 `experiments/tradeoff/results-candidates-*.json`。平常不用跑 |
+| `sim-table.js` | 每一個候選規則在模擬裡的成績：提早幾件、誤報幾次、漏幾件，約 1.5 MB。工具自己帶著，不用連網路、不用 experiments |
+| `build-sim-table.js` | 重做 `sim-table.js`。要先有 `experiments/tradeoff/results-candidates-*.json`；Latency 用 `experiments/both` 的程式現場算。怎麼從 1,286 萬種縮到 4,608 種，寫在檔案開頭。平常不用跑 |
 | `../site/try.js` | 頁面。改了 `core.js` 或 `sim-table.js`，要跑 `node tools/sync_backtest.js` 複製進 `site/` |
 | `selftest.js` | 自我檢查。要整個 repo 才能跑 |
 
-打包最少要帶：`backtest/core.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是菜單的「模擬裡」留空，改照真實事故排。用頁面的話，只要帶整個 `site/`。
+打包最少要帶：`backtest/core.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/merged-2026-12-27.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是菜單的「模擬裡」留空，改照真實事故排。用頁面的話，只要帶整個 `site/`。

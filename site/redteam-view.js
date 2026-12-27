@@ -51,7 +51,7 @@
     if (id === 'queue_zigzag') { n = first('merged', 'floor_rise'); return '用 Strategy 8 分級。叫人的 Strategy 4 看谷底，谷底要抬高 ' + n.rise + ' 筆才叫，原本是 ' + first('mergedV1', 'floor_rise').rise + ' 筆；靈敏的幾條只通知，不叫人。'; }
     if (id === 'cpu') { n = first('merged', 'ratio_height'); return '換成 Strategy 5+7：還要高過 ' + n.height + '% 才叫；叫了之後，掉到平常的 ' + n.clear + ' 倍以下才解除，不會一直重叫。'; }
     n = first('merged', 'ratio_nojump'); var o = first('mergedV1', 'ratio_nojump');
-    return '撐 ' + n.forMin + ' 分鐘才叫，原本 ' + o.forMin + ' 分鐘；往回看 ' + n.lookMin + ' 分鐘有沒有瞬間跳高，原本 ' + o.lookMin + ' 分鐘。';
+    return '撐 ' + n.forMin + ' 分鐘才叫，原本 ' + o.forMin + ' 分鐘；快的，改用 sigma（平常自己抖多大）抓。';
   }
   function renderChanges() {
     var host = $('rt-changes'); host.innerHTML = '';
@@ -110,9 +110,9 @@
     var cols = [el('div', 'gcol'), el('div', 'gcol')]; cols.forEach(function (c) { host.appendChild(c); });
     $('rt-detail-h').textContent = '「' + NAME[team] + '」每一題的成績';
     E.SCENARIOS.map(function (m) { return m.id; }).concat(['all']).forEach(function (home, gi) {
-      var meta = E.SC_BY_ID[home], g = el('div', 'card grp');
+      var meta = E.SC_BY_ID[home], g = el('div', 'card grp'), all = RS[team].rules[home] || [], rs = all.filter(function (r) { return !E.ABLATION.isNet(r, home); }); if (!rs.length) rs = all; // 保底每個指標都有，不重複寫
       g.appendChild(el('h3', null, meta ? meta.short : '五種指標一起考'));
-      g.appendChild(el('p', 'rule', meta ? '規則：' + RS[team].rules[home].map(function (r) { return (E.tierOf(r) === 'notify' ? '（只通知）' : '') + A.namedRule(r, meta); }).join('；') + '。' : '五種指標一起看，格子裡的次數是五種加起來的。'));
+      g.appendChild(el('p', 'rule', meta ? (rs.length < all.length ? '規則（保底以外）：' : '規則：') + rs.map(function (r) { return (E.tierOf(r) === 'notify' ? '（只通知）' : '') + A.namedRule(r, meta); }).join('；') + '。' : '五種指標一起看，格子裡的次數是五種加起來的。'));
       els['g-' + home] = g.appendChild(el('p', 'gs'));
       R.MEMBERS.filter(function (m) { return m.home === home; }).forEach(function (m) {
         var d = el('div', 'mem'), t = el('div'), lv = el('div', 'lv');

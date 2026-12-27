@@ -65,7 +65,7 @@
     var low = form.dir === 'low', tz = val('try-tz'), po = { tz: tz }, k = val('try-series'), thr = numOf('try-cthr', '現在的告警門檻'), hold = numOf('try-cfor', '現在的告警撐幾分鐘');
     if (!form.files.length) throw new B.BacktestError('還沒有資料檔。請選一個，或按「用模擬資料試一次」。');
     if (k !== '') { var s = form.list[+k]; if (s.valueCol !== undefined) { po.timeCol = 0; po.valueCol = s.valueCol; } else po.index = s.index; }
-    var o = { limit: numOf('try-limit', '極限'), direction: form.dir, lookbackMin: numOf('try-look', '往回看'), incidents: B.parseIncidents(val('try-inc'), tz), merged: A.RS.merged.rules, baseline: A.RS.baseline.rules };
+    var o = { limit: numOf('try-limit', '極限'), direction: form.dir, lookbackMin: numOf('try-look', '往回看'), incidents: B.parseIncidents(val('try-inc'), tz), merged: A.RS.merged.rules, previous: window.PREV_RULES, baseline: A.RS.baseline.rules };
     if (!low) { o.warn = numOf('try-warn', '警戒線'); o.kind = val('try-kind') || undefined; }
     if (thr !== undefined || hold !== undefined) o.currentAlert = { thr: thr, forMin: hold };
     return { parse: po, norm: { type: val('try-type'), tz: tz, missingIsZero: low && $('try-zero').checked }, opts: o };
@@ -119,7 +119,7 @@
   function ruleName(r) {
     switch (r.method) {
       case 'static': return r.params.thr === S.res.limit ? '保底門檻（Strategy 1）' : '固定門檻（Strategy 1）';
-      case 'ratio_base': case 'ratio_nojump': return '偏離常態（Strategy 2）';
+      case 'ratio_base': return '偏離常態（Strategy 2）'; case 'ratio_nojump': return '偏離常態，用倍數量（Strategy 2）'; case 'sigma_nojump': return '偏離常態，用 sigma 量（Strategy 2）';
       case 'slope': return '看走勢（Strategy 3）'; case 'floor_rise': return '看谷底（Strategy 4）';
       case 'ratio_height': return '偏離加高度、撐住與解除（Strategy 5+7）';
       case 'silence_timer': return '靜音計時（貼地用）'; case 'low_ratio': return '比平常低（貼地用）'; default: return '固定下限';

@@ -18,7 +18,7 @@ const U = E.util, RT = E.REDTEAM, T = E.TARGET, HIST = E.HIST, N = E.N, RG = E.R
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SETS = { tuning: { seeds: range(1, 20), rt: range(401, 408) }, acceptance: { seeds: range(101, 120), rt: range(301, 308) }, fresh: { seeds: range(1101, 1120), rt: range(1201, 1208) } };
 const SCENARIOS = { queue: ['queue_steady', 'queue_zigzag'], cpu: ['cpu'], latency: ['latency'] }, METRICS = ['latency', 'cpu', 'queue'];
-const rulesOf = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', f), 'utf8')), merged = rulesOf('merged.json'), baseline = rulesOf('baseline-static.json');
+const rulesOf = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', f), 'utf8')), merged = rulesOf('merged-2026-12-27.json'), baseline = rulesOf('baseline-static.json');
 const page = rules => rules.filter(r => E.tierOf(r) === 'page').map(r => ({ method: r.method, params: r.params }));
 const NET = m => ({ method: 'static', params: { thr: E.SC_BY_ID[SCENARIOS[m][0]].limit, forMin: T.limitHoldMin } });
 const SPAN = 4320, MINPTS = 360, NOWWIN = 5;

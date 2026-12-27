@@ -12,7 +12,8 @@
   var KINDS = [
     { id: 'net', no: 'Strategy 1', name: '保底門檻', what: '超過極限 ' + E.TARGET.limitHoldMin + ' 分就叫，每個都有' },
     { id: 'line', no: 'Strategy 1', name: '固定門檻（較低的線）', what: '早一點叫' },
-    { id: 'base', no: 'Strategy 2', name: '偏離常態', methods: ['ratio_base', 'ratio_nojump'], what: '比平常同時段高' },
+    { id: 'base', no: 'Strategy 2', name: '偏離常態', methods: ['ratio_base', 'ratio_nojump'], what: '比平常同時段高出幾倍' },
+    { id: 'sigma', no: 'Strategy 2', name: '偏離常態，用 sigma 量', methods: ['sigma_nojump'], what: 'sigma＝平常抖多大' },
     { id: 'trend', no: 'Strategy 3', name: '看走勢', methods: ['slope'], what: '正在快速往上' },
     { id: 'floor', no: 'Strategy 4', name: '看谷底', methods: ['floor_rise'], what: '最低點有沒有抬高' },
     { id: 'height', no: 'Strategy 5+7', name: '偏離加高度＋撐住與解除', methods: ['ratio_height'], what: '比平常高，也高過一條線' }
@@ -23,7 +24,7 @@
     return KINDS.filter(function (k) { return k.methods && k.methods.indexOf(rule.method) >= 0; })[0];
   }
   function nameOf(rule, scId) { // 一條規則的全名
-    var k = kindOf(rule, scId); return k ? k.full + (rule.method === 'ratio_nojump' ? '（瞬間跳高的不算）' : '') : E.METHODS[rule.method].name;
+    var k = kindOf(rule, scId); return k ? k.full + (rule.method === 'ratio_nojump' ? '，用倍數量' : '') + (/_nojump$/.test(rule.method) ? '（瞬間跳高的不算）' : '') : E.METHODS[rule.method].name;
   }
   function isNet(rule, scId) { return rule.method === 'static' && rule.params.thr === E.SC_BY_ID[scId].limit; }
 

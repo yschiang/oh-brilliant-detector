@@ -1,6 +1,6 @@
 /* 這一版自己寫的說明文字。分數一律由參數 S 帶入，不寫死。 */
 window.COPY = {
-  changed: '第一次：CPU 換成偏離加高度＋撐住與解除（Strategy 5+7）；Queue 分叫人、通知兩層。第二次：換 Latency、CPU 的參數，雜訊大時誤報少很多；代價是解除變慢，七種型態有五種少抓一點。Queue 通知試過放寬，沒採用：約 75–100 分鐘堆滿的，常來不及提早通知（90 分鐘 0/8）。',
+  changed: '第一次：CPU 換成偏離加高度＋撐住與解除（Strategy 5+7）；Queue 分叫人、通知兩層。第二次：Latency、CPU 換參數，誤報少、解除慢。第三次：Latency 加一條用 sigma（平常自己抖多大）量的（Strategy 2），衝得快的也提早叫；代價：雜訊大時少抓 4 件，Prometheus 算得多。',
   cpuNotes: ['流量永久變高之後，這條規則會亮約 7 天。', '平常水位變了會怎樣，看「分資料型態」那張表。'],
   committeeWhy: function (S, fmt) {
     var f = function (a) { return a.faPer14d.toFixed(1); }, out = [], L = S.cond.level, W = S.cond.weekend;
@@ -29,7 +29,7 @@ window.COPY = {
     '「排除瞬間跳高」假設突波是一分鐘內跳上去的。真實的回應時間如果用 5 分鐘平均來算，突波會被抹平，這招會變弱。',
     '週末的模擬很簡單，就是整天打七折。真實的平日和假日差異會更複雜。',
     '模擬裡沒有：資料斷線、服務重啟、同一個原因同時觸發好幾條告警。',
-    '頁面產生的 PromQL（Prometheus 的查詢語法）只檢查過語法，還沒在真的 Prometheus 上跑過。keep_firing_for 這個設定要比較新的 Prometheus 才有，上線前要確認你們的版本。'
+    '頁面產生的 PromQL（Prometheus 的查詢語法）還沒在真的 Prometheus 上跑過。用 sigma 量的那條每分鐘要掃 3 天，比較重；剛上線要滿 3 天才準。'
   ]
 };
 window.COPY.limits = window.COPY.caveats.slice(0, 7);
