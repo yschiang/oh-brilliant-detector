@@ -1,0 +1,176 @@
+{
+ "regimes": [
+  {
+   "rules": "merged.json",
+   "regime": "base",
+   "mine": ["240/240", "201/240", "1.00"],
+   "judge": ["240/240", "201/240", "1.00"]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level085",
+   "mine": ["240/240", "204/240", "0.88"],
+   "judge": ["240/240", "204/240", "0.88"]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level115",
+   "mine": ["240/240", "200/240", "4.25"],
+   "judge": ["240/240", "200/240", "4.25"]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level130",
+   "mine": ["240/240", "186/240", "1.25"],
+   "judge": ["240/240", "186/240", "1.25"]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "flat",
+   "mine": ["240/240", "201/240", "0.88"],
+   "judge": ["240/240", "201/240", "0.88"]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "weekend",
+   "mine": ["240/240", "201/240", "1.13"],
+   "judge": ["240/240", "201/240", "1.13"]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "noisy",
+   "mine": ["240/240", "202/240", "14.25"],
+   "judge": ["240/240", "202/240", "14.25"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "base",
+   "mine": ["240/240", "152/240", "5.13"],
+   "judge": ["240/240", "152/240", "5.13"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level085",
+   "mine": ["240/240", "147/240", "2.55"],
+   "judge": ["240/240", "147/240", "2.55"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level115",
+   "mine": ["240/240", "155/240", "5.88"],
+   "judge": ["240/240", "155/240", "5.88"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level130",
+   "mine": ["240/240", "143/240", "6.00"],
+   "judge": ["240/240", "143/240", "6.00"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "flat",
+   "mine": ["240/240", "148/240", "5.75"],
+   "judge": ["240/240", "148/240", "5.75"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "weekend",
+   "mine": ["240/240", "151/240", "3.88"],
+   "judge": ["240/240", "151/240", "3.88"]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "noisy",
+   "mine": ["224/240", "116/240", "14.20"],
+   "judge": ["224/240", "116/240", "14.20"]
+  }
+ ],
+ "checks": {
+  "a 跟 judge.js --regimes 印出來的一樣：有叫到": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a 跟 judge.js --regimes 印出來的一樣：提早抓到": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a 跟 judge.js --regimes 印出來的一樣：誤報": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "b1 快的計分 = Engine.score（抽樣）：accum": {
+   "comparisons": 168,
+   "mismatched": 0,
+   "withAlert": 107
+  },
+  "b1 快的計分 = Engine.score（抽樣）：ref": {
+   "comparisons": 168,
+   "mismatched": 0,
+   "withAlert": 117
+  },
+  "b1 快的計分 = Engine.score（抽樣）：hold": {
+   "comparisons": 168,
+   "mismatched": 0,
+   "withAlert": 105
+  },
+  "b1 快的計分 = Engine.score（抽樣）：family": {
+   "comparisons": 168,
+   "mismatched": 0,
+   "withAlert": 90
+  },
+  "b2 快的整列 = 引擎的 regimeRow": {
+   "comparisons": 182,
+   "mismatched": 0,
+   "withAlert": 182
+  },
+  "b1 快的計分 = Engine.score（抽樣）：mix": {
+   "comparisons": 56,
+   "mismatched": 0,
+   "withAlert": 44
+  },
+  "c1 家族的組數一樣": {
+   "comparisons": 3,
+   "mismatched": 0,
+   "withAlert": 3
+  },
+  "c1 家族每一組在調參資料的成績 = tradeoff 存的（latency）": {
+   "comparisons": 7056,
+   "mismatched": 0,
+   "withAlert": 7056
+  },
+  "c2 tradeoff 報告列的點重算（tuning）": {
+   "comparisons": 38,
+   "mismatched": 0,
+   "withAlert": 38
+  },
+  "c2 tradeoff 報告列的點重算（acceptance）": {
+   "comparisons": 38,
+   "mismatched": 0,
+   "withAlert": 38
+  },
+  "c3 家族的取捨線 = tradeoff 的取捨線（誤報/提早）": {
+   "comparisons": 3,
+   "mismatched": 0,
+   "withAlert": 3
+  },
+  "c1 家族每一組在調參資料的成績 = tradeoff 存的（cpu）": {
+   "comparisons": 6912,
+   "mismatched": 0,
+   "withAlert": 6912
+  },
+  "c1 家族每一組在調參資料的成績 = tradeoff 存的（queue）": {
+   "comparisons": 14400,
+   "mismatched": 0,
+   "withAlert": 14400
+  },
+  "d 用到的檔案和其他實驗都跟 HEAD 一樣": {
+   "comparisons": 1,
+   "mismatched": 0,
+   "withAlert": 1
+  }
+ },
+ "changedByOthers": []
+}
