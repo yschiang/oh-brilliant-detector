@@ -114,22 +114,24 @@
     }
     // 極限線
     x2.setLineDash([5, 4]); x2.strokeStyle = ink2; x2.lineWidth = 1.5;
+    if (sc.limit != null) { // 「試」可以沒有極限
     var ly = Math.round(Y(sc.limit)) + 0.5;
     x2.beginPath(); x2.moveTo(g.ml, ly); x2.lineTo(g.ml + g.pw, ly); x2.stroke(); x2.setLineDash([]);
     x2.fillStyle = ink2; x2.textAlign = 'left'; x2.textBaseline = 'bottom';
     x2.font = '11px ' + css('--f-body');
     x2.fillText((sc.meta.limitWord || '極限') + ' ' + fmtVal(sc.limit, sc.meta.unit), g.ml + 4, ly - 3);
+    } else x2.setLineDash([]);
     // 指標線：每個像素欄取最小和最大，才不會把突波畫丟
     x2.strokeStyle = css('--s1'); x2.lineWidth = this.compact ? 1.75 : 1.5; x2.lineJoin = 'round'; x2.beginPath();
-    var cols = Math.floor(g.pw), per = span / cols;
-    if (per <= 1) { for (i = i0; i <= i1; i++) { if (i === i0) x2.moveTo(X(i), Y(x[i])); else x2.lineTo(X(i), Y(x[i])); } }
+    var cols = Math.floor(g.pw), per = span / cols, pen = false; // pen：NaN（沒有資料）的地方，筆要抬起來
+    if (per <= 1) { for (i = i0; i <= i1; i++) { if (x[i] !== x[i]) { pen = false; continue; } if (!pen) x2.moveTo(X(i), Y(x[i])); else x2.lineTo(X(i), Y(x[i])); pen = true; } }
     else {
       for (var cx = 0; cx < cols; cx++) {
         var a0 = i0 + Math.floor(cx * per), a1 = Math.min(i1, i0 + Math.floor((cx + 1) * per)), mn = Infinity, mx = -Infinity;
         for (i = a0; i <= a1; i++) { if (x[i] < mn) mn = x[i]; if (x[i] > mx) mx = x[i]; }
-        var px = g.ml + cx + 0.5;
-        if (cx === 0) x2.moveTo(px, Y(mn)); else x2.lineTo(px, Y(mn));
-        x2.lineTo(px, Y(mx));
+        var px = g.ml + cx + 0.5; if (mn === Infinity) { pen = false; continue; }
+        if (!pen) x2.moveTo(px, Y(mn)); else x2.lineTo(px, Y(mn));
+        x2.lineTo(px, Y(mx)); pen = true;
       }
     }
     x2.stroke();
@@ -189,17 +191,21 @@
     var r = this.c.getBoundingClientRect(), g = this._g, mx = ev.clientX - r.left;
     if (mx < g.ml || mx > g.ml + g.pw) { this.hx = null; this.draw(); if (this.tip) this.tip.style.display = 'none'; return; }
     this.hx = mx; this.draw();
-    var sc = o.sc, i = Math.round(this._i0 + (mx - g.ml) / g.pw * this._span), t = timeParts(sc, i);
-    var lines = [t.md + ' ' + t.hm, sc.meta.short.split(' ')[0] + '：' + fmtVal(sc.series.main[i], sc.meta.unit)];
-    (o.lanes || []).forEach(function (ln) {
-      ln.eps.forEach(function (e) { if (i >= e.start && i < e.end) lines.push(ln.full + '：叫了' + (e.kind === 'fa' ? '（亂叫）' : '')); });
-    });
-    sc.incidents.forEach(function (inc, k) { if (i >= inc.onset && i <= inc.end) lines.push('事故 ' + (k + 1) + '：' + (i < inc.impact ? '使用者還沒感覺' : '使用者已經有感')); });
+    var i = Math.round(this._i0 + (mx - g.ml) / g.pw * this._span), lines = this.tipLines(i);
     this.tip.innerHTML = ''; var tip = this.tip;
     lines.forEach(function (s) { tip.appendChild(el('div', null, s)); });
     tip.style.display = 'block';
     var tw = tip.offsetWidth, left = mx + 12; if (left + tw > g.w) left = mx - tw - 12;
     tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (g.mt + 6) + 'px';
+  };
+  Chart.prototype.tipLines = function (i) { // 「試」那一頁會換成自己的說法
+    var o = this.o, sc = o.sc, t = timeParts(sc, i);
+    var lines = [t.md + ' ' + t.hm, sc.meta.short.split(' ')[0] + '：' + fmtVal(sc.series.main[i], sc.meta.unit)];
+    (o.lanes || []).forEach(function (ln) {
+      ln.eps.forEach(function (e) { if (i >= e.start && i < e.end) lines.push(ln.full + '：叫了' + (e.kind === 'fa' ? '（亂叫）' : '')); });
+    });
+    sc.incidents.forEach(function (inc, k) { if (i >= inc.onset && i <= inc.end) lines.push('事故 ' + (k + 1) + '：' + (i < inc.impact ? '使用者還沒感覺' : '使用者已經有感')); });
+    return lines;
   };
   function niceStep(raw) {
     var p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
@@ -1119,7 +1125,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
     snapshot();
   }
-  window.APP = { searchFa: SEARCH_FA, E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtLead: fmtLead, ruleSentence: ruleSentence, namedRule: namedRule, addJob: addJob,
+  window.APP = { searchFa: SEARCH_FA, E: E, RS: RS, $: $, el: el, css: css, Chart: Chart, fmtDur: fmtDur, fmtVal: fmtVal, copyText: copyText, timeParts: timeParts, fmtLead: fmtLead, ruleSentence: ruleSentence, namedRule: namedRule, addJob: addJob,
     addChart: function (c) { miniCharts.push(c); }, redraw: function () { redrawAll(); }, inRoom: function (r) { return room === r; } };
   window.APP_BOOT = function () {
     if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);

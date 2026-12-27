@@ -3,6 +3,7 @@
 - 把 Prometheus 匯出的資料放進來，看規則會叫幾次、哪幾次有事故、早幾分鐘叫。
 - 人只要給三樣：資料、哪個方向是壞的、極限（OOS，超過就是真的不正常）。警戒線（OOC）和過去的事故，有就給。
 - 會排出一張菜單：多接受幾次誤報，模擬裡可以多提早幾成。要選哪一點，由人決定。
+- 兩種用法，數字一樣：用瀏覽器打開 `site/index.html` 的「試」，或下面的命令列。
 - 資料不會離開這台電腦。只有寫了 `--prom` 才會連網路，而且只連你打的那個網址。
 - 最後給兩份：`result.json` 留在公司，`summary.md` 可以帶出去（只有數字）。
 
@@ -105,6 +106,7 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 | 像哪一種模擬資料 | 四個數字，和模擬的七種資料比。差 1 格以內，模擬成績可以參考；超過就只能看看 |
 | 現在的做法 | 現在的規則、你們現在的告警、警戒線，在這份資料上各叫幾次、抓到幾件 |
 | 菜單 | 左邊：這份資料上叫幾次。中間：同一組規則在模擬裡提早幾成。越往下，兩個都越多。右邊：真實事故的結果，只當證據，不拿來排 |
+| 菜單沒放的 | 在最像的那一種模擬資料裡，有事故從頭到尾沒叫的組。表下面寫拿掉幾組。加 `--with-sim-missed` 放回來，那一列會寫「漏幾件」。貼地的菜單沒有這一步：它的模擬成績只有「60 分鐘內叫到幾件」 |
 | 第二張表：照真實事故排 | 每多提早一件，叫最少的那一組。事故 10 件以上才自動印；少的時候多半是運氣，要看就加 `--menu real` |
 | 每一件事故 | 第一次叫是什麼時候、早幾分鐘、哪條規則先叫 |
 | 叫了，但沒有事故紀錄 | 請人看過再標。備註寫「真的超過極限」的，多半是漏記的事故 |
@@ -153,8 +155,9 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 |---|---|
 | `core.js` | 全部的計算。Node 和瀏覽器共用，不連網路、不讀檔案 |
 | `cli.js` | 命令列。讀檔、印表、寫檔；`--prom` 只在這裡 |
-| `sim-table.js` | 每一個候選規則在模擬裡的成績，約 1.5 MB。工具自己帶著，不用連網路、不用 experiments |
+| `sim-table.js` | 每一個候選規則在模擬裡的成績：提早幾件、誤報幾次、漏幾件，約 1.6 MB。工具自己帶著，不用連網路、不用 experiments |
 | `build-sim-table.js` | 重做 `sim-table.js`。要先有 `experiments/tradeoff/results-candidates-*.json`。平常不用跑 |
+| `../site/try.js` | 頁面。改了 `core.js` 或 `sim-table.js`，要跑 `node tools/sync_backtest.js` 複製進 `site/` |
 | `selftest.js` | 自我檢查。要整個 repo 才能跑 |
 
-打包最少要帶：`backtest/core.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是菜單的「模擬裡」留空，改照真實事故排。
+打包最少要帶：`backtest/core.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是菜單的「模擬裡」留空，改照真實事故排。用頁面的話，只要帶整個 `site/`。

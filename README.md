@@ -8,13 +8,16 @@
 
 | 路徑 | 用途 |
 |---|---|
-| `site/index.html` | demo site，分四層：看懂（`#understand`）、玩：模擬（`#play`）、試：回測（`#try`，還沒做）、用：上線（`#use`，還沒做）。用任何靜態伺服器開：`cd site && python3 -m http.server 8000` |
+| `site/index.html` | demo site，分四層：看懂（`#understand`）、玩：模擬（`#play`）、試：回測（`#try`，可以放進自己的檔案算；還沒用真實資料跑過）、用：上線（`#use`，還沒做）。直接用 Chrome 或 Edge 打開檔案就能用，不連任何外面的網址；也可以用靜態伺服器：`cd site && python3 -m http.server 8000` |
 | `site/engine.js` | 共用引擎：模擬資料、偵測手法（每個對應一段 PromQL）、計分。頁面和回測用同一份 |
 | `site/extra.js` | 後來加的手法：排除瞬跳（委員會）、`ratio_height`（Strategy 5+7，出自 `experiments/strategies/`） |
 | `site/ablation.js` | 規則的固定名字（Strategy 1–8），還有逐條拿掉規則：誰先叫、少了它會漏幾次、它帶來幾次誤報 |
 | `site/rules.js` | 規則組：現在的做法、方案 A、方案 B、合併版；還有頁面上的說明文字 |
 | `site/app.js` | 頁面邏輯和圖：四層的切換、成績單、實驗室 |
 | `site/redteam-view.js` | 「紅隊對防守隊」那一區的畫面 |
+| `site/try.js` | 「試：回測」那一頁：讀檔、表單、把報告畫成表和圖、標記。計算全部在 `backtest-core.js`，所以數字和 `backtest/cli.js` 一樣 |
+| `site/backtest-core.js`、`site/sim-table.js` | 從 `backtest/` 複製來的，不要手改。由 `tools/sync_backtest.js` 產生 |
+| `backtest/` | 真實資料回測：核心、命令列、自我檢查。說明在 `backtest/README.md` |
 | `site/copy.js`、`site/style.css` | 說明文字、樣式 |
 | `site/tour.js` | 導覽模式：八步帶人玩一遍。只會換頁、選選單、按按鈕，不碰引擎 |
 | `judge.js` | 裁判。拿一份規則檔，在很多組 14 天資料上打分數 |
@@ -25,7 +28,7 @@
 | `site/regime-results.js` | 頁面一打開就用的七種資料型態成績。由 `tools/export_regime_results.js` 產生，不要手改 |
 | `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`merged-2026-12-26.json` 是上一版，`experiments/sigma` 和 `experiments/tradeoff` 讀它，不要改；`hand-v1.json` 是更早的（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
-| `tools/` | `check_strategy_rules.js`（Strategy 5+7 和新規則組的對帳）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面 |
+| `tools/` | `check_strategy_rules.js`（Strategy 5+7 和新規則組的對帳）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面、`sync_backtest.js`（把回測核心複製進 `site/`；加 `--check` 只比對） |
 
 ## 規則的名字和分級
 
@@ -179,9 +182,9 @@ M0 和 M1 用同一批慢變事故算；跳高題只用在 M4。
 
 ## 第二階段要加的
 
-- 匯入 14 天或 28 天的 Prometheus 資料（`query_range` 的 JSON），標事故區間，用同一個裁判打分數。28 天才算正式：取中間值要用到兩週前的資料，還要留一週只驗不調。14 天是試跑，沒有留資料驗收
-- 閉環：用真實資料自動掃參數，每個系統找出最合的規則組合；留一段資料只驗不調。搜尋程式已經有了（`optimize.js`），目前只跑過模擬資料
-- 誤報、漏抓的區間標記後放回來重跑
+- 已經有的：匯入 Prometheus 資料、放進事故時間、打分數、排菜單、標記沒有紀錄的告警。頁面是「試」，命令列是 `backtest/cli.js`。只用模擬資料驗過，還沒用真實資料跑過
+- 留一段資料只驗不調。現在是在同一份資料上挑、同一份資料上算，會偏樂觀
+- 閉環：用真實資料自動掃參數，每個系統找出最合的規則組合。搜尋程式已經有了（`optimize.js`），目前只跑過模擬資料
 - 獨立的紅隊資料產生器
 
 ## 改畫面的規矩：一定要有改之前、改之後兩張圖

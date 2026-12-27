@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>提早偵測實驗室</title>
-<meta name="claude:search" content="教工程團隊在 Prometheus 上設定提早偵測告警的方法頁，分四層。「看懂」講問題、目標與現況、實驗作法和一個例子。「玩」可以調規則參數、看紅隊對防守隊、比較新做法和固定門檻的分數、複製 PromQL。「試」說明怎麼用自己的資料回測，「用」說明怎麼上線，這兩層都還沒做。又稱 monitoring demo site、early detection lab、告警規則回測、red team。">
+<meta name="claude:search" content="教工程團隊在 Prometheus 上設定提早偵測告警的方法頁，分四層。「看懂」講問題、目標與現況、實驗作法和一個例子。「玩」可以調規則參數、看紅隊對防守隊、比較新做法和固定門檻的分數、複製 PromQL。「試」可以放進自己的 Prometheus 資料回測，在瀏覽器裡算，不上傳；還沒用真實資料跑過。「用」說明怎麼上線，還沒做。又稱 monitoring demo site、early detection lab、告警規則回測、red team。">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>/* 網路字型只給放在網站上的版本用。從檔案直接打開（file://）時，不連任何外面的網址，用電腦裡的字型 */
+if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">');</script>
 <style>
 :root{color-scheme:light;color-scheme:only light;--bg:#f3f7f5;--surface:#ffffff;--ink:#10221f;--ink-2:#51625e;--line:#c7d4cf;--accent:#0f766e;--accent-soft:#e1f0ec;--head:#e9f1ee;
   --pop:#ffc21a;--pop-ink:#10221f;--grid:rgba(15,118,110,.055);--grid2:rgba(15,118,110,.11);--lcd:#0e1e1b;--lcd-edge:#1c3a34;--lcd-ink:#7dffb5;--lcd-dim:#8fb9ac;--lcd-bad:#ffb3a6;
@@ -96,7 +96,7 @@
         <tr><th scope="row"><a href="#play-tune">變因</a></th><td>調的：手法、時間窗、倍數、持續時間、比較基準。<br>環境：流量型態、水位、變壞的快慢。</td></tr>
         <tr><th scope="row">驗證</th><td>調規則和驗收用不同資料，避免背答案。</td></tr>
         </tbody></table></details></td></tr>
-        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；真實資料要到「試」。紅隊題目還沒對照常見的四種毛病檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
+        <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見上表。全是模擬；出題和訂規則同一方；還沒跑過真實資料。紅隊題目還沒對照常見的四種毛病檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -112,15 +112,15 @@
     <div class="inp-h">
       <h2 class="k">輸入：人只給三樣</h2>
       <p>程式算不出來的才由人給，其他都從數據算。</p>
-      <p class="inp-s"><b class="yet-t">還沒做</b>這是「<a href="#try">試：回測</a>」要用的輸入。現在的網站只有模擬資料。</p>
+      <p class="inp-s"><b class="yet-t">可以用了</b>放進「<a href="#try">試：回測</a>」就會算。還沒用真實資料跑過。</p>
       <p class="muted">適用：會隨時間變化的數字，見「要抓的」那張表。</p>
     </div>
     <div class="card">
       <table class="ut inp-t" aria-label="必填的三樣輸入">
         <thead><tr><th scope="col">輸入</th><th scope="col">為什麼要人給</th></tr></thead>
         <tbody>
-        <tr><th scope="row"><span class="gt">必填</span>數據<small>14 天可以試跑，28 天才算正式。</small></th><td>一切的來源。14 天沒有留一週來驗收，成績只能參考。</td></tr>
-        <tr><th scope="row"><span class="gt">必填</span>壞的方向<small>太高、太低，或兩邊都算。</small></th><td>CPU 高才壞，交易量低才壞。程式猜不出來。</td></tr>
+        <tr><th scope="row"><span class="gt">必填</span>數據<small>14 天可以試跑，建議 28 天。</small></th><td>一切的來源。14 天只剩 7 天能打分數，成績只能參考。</td></tr>
+        <tr><th scope="row"><span class="gt">必填</span>壞的方向<small>太高或太低。一次看一邊。</small></th><td>CPU 高才壞，交易量低才壞。程式猜不出來。</td></tr>
         <tr><th scope="row"><span class="gt">必填</span>OOS（出事線）<small>到多少算真的出事。這個網站叫它「極限」。</small></th><td>沒有它，就不能定義事故，也不能打分數。</td></tr>
         </tbody>
       </table>
@@ -129,8 +129,8 @@
         <tbody>
         <tr><th scope="row">OOC（現在的警戒線）<small>就是「現在的做法」那條固定門檻。</small></th><td>調參數用不到它。有它才能比「新規則比現在早多久」。</td></tr>
         <tr><th scope="row">過去事故的時間<small>幾點開始、幾點結束。</small></th><td>可以拿真的事故來驗收。</td></tr>
-        <tr><th scope="row">正常會安靜或異常的時段<small>保養、歲修、假日。</small></th><td>避免把它學成正常，或在那時候亂叫。</td></tr>
-        <tr><th scope="row">可接受的誤報次數<small>不給就不設線，只列出次數。</small></th><td>每個系統能忍受的不一樣。</td></tr>
+        <tr><th scope="row">正常會安靜或異常的時段<small>保養、假日。工具還不收。</small></th><td>避免把它學成正常，或在那時候亂叫。</td></tr>
+        <tr><th scope="row">可接受的誤報次數<small>工具不收，列表讓人挑。</small></th><td>每個系統能忍受的不一樣。</td></tr>
         </tbody>
       </table></details>
     </div>
@@ -391,31 +391,71 @@
 <!-- ================= 第三層：試 ================= -->
 <div class="view" id="view-try" hidden>
   <section>
-    <div class="notyet"><h2>試：回測</h2>
-      <p><b>回答的問題：</b>在我們的系統上有沒有用。</p>
-      <p><b>狀態：</b>還沒做，目前不能上傳資料。需要真實資料：14 天可以試跑，28 天才算正式。</p></div>
-    <ol class="usteps">
-      <li><b>匯出資料</b><span>從 Prometheus 匯出 14 天或 28 天。</span>
-        <div class="weeks" role="group" aria-label="28 天正式：第 1、2 週當「平常」，第 3 週調規則，第 4 週只驗不調"><b>28 天<i>正式</i></b><span class="w2">第 1、2 週<br>當「平常」</span><span class="w1">第 3 週<br>調規則</span><span class="wv">第 4 週<br>只驗不調</span></div>
-        <div class="weeks" role="group" aria-label="14 天試跑：第 1 週當「平常」，第 2 週調規則，沒有驗收"><b>14 天<i>試跑</i></b><span>第 1 週<br>當<wbr>「平常」</span><span class="w1">第 2 週<br>調規則</span><span class="w0">沒有驗收</span></div>
-        <p class="wk-n">14 天的弱點：「平常」只能跟昨天或上週比，裡面只有一個週末，可能沒有假日，比較容易亂叫。成績會標「試跑，未驗收」。<a href="#play-score" data-open-cmp="weekend">模擬裡「只跟昨天比」的對照</a></p></li>
-      <li><b>標出真的事故</b><span>哪幾段時間真的出過事，使用者幾點開始有感。</span></li>
-      <li><b>讓工具自己試</b><span>工具試過每一種規則設定，留下分數最好的。再用它沒看過的那一週驗（28 天才有），避免只是背答案。</span></li>
-      <li><b>告訴它哪裡錯</b><span>亂叫的、沒抓到的，標成「有事」「沒事」或「差一點」，放回去再調。</span></li>
-      <li><b>再讓紅隊考一次</b><span>改過的規則要重考，確定沒有修好一題、弄壞另一題。</span></li>
-    </ol>
+    <div class="sec-head"><h2>試：用你自己的資料回測</h2>
+      <p>回測＝把過去的資料重播一次，看規則當時會不會叫。<b>全部在這台電腦的瀏覽器裡算，什麼都不會上傳。</b><span id="try-hosted" hidden>公司的資料請用離線版（zip 解開後打開 site/index.html），不要用這個公開網頁。</span></p></div>
+    <form class="card pad try-f" id="try-form" autocomplete="off" novalidate>
+      <button class="btn try-demo" type="button" id="try-demo">沒有資料？用模擬資料試一次</button>
+      <div class="field"><label for="try-data"><span><i class="gt">必填</i><b>資料檔</b>：Prometheus 匯出的 JSON 或 CSV，可以選好幾個</span></label>
+        <input type="file" id="try-data" multiple accept=".json,.csv,.tsv,.txt">
+        <p class="small muted" id="try-files" hidden></p>
+        <select id="try-series" aria-label="要看哪一條線" hidden></select></div>
+      <div class="try-2">
+        <div class="field"><label id="try-dir-l"><span><i class="gt">必填</i><b>哪個方向是壞的</b></span></label>
+          <div class="tabs" role="group" aria-labelledby="try-dir-l"><button class="btn" type="button" data-dir="high" aria-pressed="true">太高</button><button class="btn" type="button" data-dir="low" aria-pressed="false">太低：貼地（沒聲音）</button></div></div>
+        <div class="field"><label for="try-limit"><span><i class="gt" id="try-limit-g">必填</i><b>極限（OOS）</b>：<span id="try-limit-w">超過就是真的不正常</span></span></label>
+          <input type="number" step="any" id="try-limit" inputmode="decimal"></div>
+      </div>
+      <details class="more" id="try-opt"><summary>選填：種類、現在的告警、過去的事故…</summary>
+        <div class="try-2">
+          <div class="field" data-high><label for="try-kind">像哪一種</label><select id="try-kind"><option value="">讓工具建議</option><option value="queue">Queue</option><option value="memory">Memory</option><option value="cpu">CPU</option><option value="latency">Latency</option></select></div>
+          <div class="field" data-high><label for="try-warn">警戒線（OOC，比極限低的那條線）</label><input type="number" step="any" id="try-warn" inputmode="decimal"></div>
+          <div class="field"><label for="try-cthr">你們現在的告警</label><div class="try-pair"><span id="try-cw">超過</span><input type="number" step="any" id="try-cthr" inputmode="decimal" aria-label="現在的告警：門檻"><span>撐</span><input type="number" min="0" id="try-cfor" inputmode="numeric" aria-label="現在的告警：撐幾分鐘"><span>分鐘</span></div></div>
+          <div class="field"><label for="try-type">數字的種類</label><select id="try-type"><option value="gauge">當下的數字（gauge），例如 CPU 幾 %</option><option value="counter">只會往上加的累計值（counter）</option></select></div>
+          <div class="field"><label for="try-look">往回看幾分鐘（發現前多久內叫，才算這件的）</label><input type="number" min="1" id="try-look" inputmode="numeric" placeholder="不填就照種類"></div>
+          <div class="field"><label for="try-tz">時區</label><input type="text" id="try-tz" value="+08:00"></div>
+          <div class="switch" data-low hidden><label><input type="checkbox" id="try-zero"> 沒有資料當 0 筆</label><span class="muted">沒交易時整條線會不見，才打開。</span></div>
+          <div class="field try-wide"><label for="try-inc">過去的事故：一行一件，只有發現時間（noticed）一定要寫</label>
+            <textarea id="try-inc" rows="4" spellcheck="false" placeholder="noticed,end,start,note&#10;2026-12-03 14:20,2026-12-03 15:10,,&#10;2026-12-11 02:05,,,"></textarea>
+            <input type="file" id="try-incf" accept=".csv,.json,.tsv,.txt" aria-label="或選一個事故檔"></div>
+        </div>
+      </details>
+      <details class="more" id="try-how"><summary>怎麼從 Prometheus 匯出、要幾天</summary>
+        <p class="small">一次最多給 11,000 點，所以 28 天分四次，四個檔一起選。把 <code>&lt;…&gt;</code> 換掉：</p>
+        <pre>END=$(date +%s)
+for i in 4 3 2 1; do
+  curl -sG 'http://&lt;PROMETHEUS&gt;:9090/api/v1/query_range' \
+    --data-urlencode 'query=&lt;你的 PromQL，結果要剛好一條線&gt;' \
+    --data-urlencode "start=$((END - i*7*86400))" \
+    --data-urlencode "end=$((END - (i-1)*7*86400 - 60))" \
+    --data-urlencode 'step=60' -o "data-$i.json"
+done</pre>
+        <p class="small">CSV 要有兩欄：時間在第一欄，再來是數值。Excel 請存成「CSV UTF-8」。Latency 先算好 P95（95% 的交易在這個時間內）再匯出。</p>
+        <div class="weeks" role="group" aria-label="28 天：第 1、2 週當「平常」，第 3、4 週打分數"><b>28 天<i>建議</i></b><span class="w2">第 1、2 週<br>當「平常」</span><span class="w1 w2">第 3、4 週<br>打分數</span></div>
+        <div class="weeks" role="group" aria-label="14 天：第 1 週當「平常」，第 2 週打分數"><b>14 天<i>試跑</i></b><span>第 1 週<br>當<wbr>「平常」</span><span class="w1">第 2 週<br>打分數</span></div>
+        <p class="wk-n">14 天的「平常」只能跟上週比，更短就只能跟昨天比，比較容易亂叫。<a href="#play-score" data-open-cmp="weekend">模擬裡「只跟昨天比」的對照</a></p>
+      </details>
+      <button class="btn next" type="submit" id="try-run">開始算</button>
+      <div class="rt-prog" id="try-prog" hidden><span id="try-prog-t" role="status"></span><div class="bar"><i id="try-bar"></i></div></div>
+      <p class="try-err" id="try-err" role="alert" hidden></p>
+    </form>
   </section>
+  <div id="try-out" hidden></div>
   <section>
-    <div class="sec-head"><h2>三段驗證，過了才上線</h2><p class="muted">每一段都用同一張評量表、同樣的過關線。</p></div>
+    <div class="sec-head"><h2>三段驗證，過了才上線</h2></div>
     <ol class="stages card">
-      <li class="now"><span class="tag">第一階段，就是這個網站</span><b>模擬</b><span>證明規則分得出有事和沒事，算分數的方式也對。</span></li>
-      <li><span class="tag">第二階段，還沒做</span><b>回測</b><span>拿過去真的資料重播，看規則當時會不會叫。</span></li>
+      <li class="now"><span class="tag">第一階段，現在的成績都是這裡來的</span><b>模擬</b><span>證明規則分得出有事和沒事，算分數的方式也對。</span></li>
+      <li><span class="tag">第二階段，工具能用了，還沒跑過真實資料</span><b>回測</b><span>拿過去真的資料重播，看規則當時會不會叫。就是上面這個工具。</span></li>
       <li><span class="tag">第三階段，還沒做</span><b>上線</b><span>先只記錄、不叫人，跑幾週對答案。再到測試環境故意弄壞一次。都過了才正式叫人。</span></li>
     </ol>
   </section>
   <section>
     <div class="sec-head"><h2>還沒驗證的地方</h2></div>
-    <ul class="list" id="caveats"></ul>
+    <ul class="list">
+      <li>這個工具只用模擬資料驗過，還沒有碰過真實資料。</li>
+      <li>「太低」比較少測。成功率（成功的佔幾成）的規則還沒驗證，這一頁沒有放。</li>
+      <li>這裡看的是每分鐘的平均，線上的 Prometheus 看它自己取的點。叫的時間可能不一樣：模擬裡多數差 0 到 2 分鐘，最多差 2 小時多。</li>
+    </ul>
+    <details class="more"><summary>「玩」的模擬成績，限制在哪</summary><ul class="list" id="caveats"></ul></details>
   </section>
 </div>
 
@@ -448,6 +488,8 @@
 <script src="redteam-view.js"></script>
 <script src="curve.js"></script>
 <script src="tour.js"></script>
+<script src="backtest-core.js"></script>
+<script src="try.js"></script>
 <script>window.APP_BOOT();</script>
 </body>
 </html>

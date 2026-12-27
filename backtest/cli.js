@@ -29,6 +29,7 @@ const HELP = `
   --type gauge|counter gauge：當下的數字（預設）；counter：只會往上的累計值，例如 xxx_total
   --pick <點>          細看哪一組：current（現在，預設）、baseline、warn、菜單的 A 到 H（第二張表是 R1 到 R8）
   --menu real          多印一張「照真實事故排」的表。事故 10 件以上會自動印；件數少時，順序多半是運氣
+  --with-sim-missed    菜單預設不放「模擬裡有事故從頭到尾沒叫」的組。加這個就放回來，並寫漏幾件
   --expr <PromQL>      你們自己的查詢。給了就多寫一份 rules.yml（裡面有名稱，不要帶出公司）
                        要一次好幾條線時，請用設定檔
 
@@ -66,7 +67,7 @@ const HELP = `
       { "data": "cpu.csv", "kind": "cpu", "limit": 92, "pick": "B" } ] }
 `.trim();
 
-const FLAGS = ['help', 'missing-is-zero', 'no-menu', 'force'], KEYS = ['config', 'data', 'limit', 'out', 'direction', 'kind', 'warn', 'current-thr', 'current-for', 'menu', 'incidents', 'labels', 'type', 'pick', 'expr', 'series', 'match', 'time-col', 'value-col', 'tz', 'gap', 'lookback', 'base', 'rules', 'prom', 'query', 'days', 'step', 'success', 'min-rate', 'hold', 'min-requests', 'success-expr'];
+const FLAGS = ['help', 'missing-is-zero', 'no-menu', 'with-sim-missed', 'force'], KEYS = ['config', 'data', 'limit', 'out', 'direction', 'kind', 'warn', 'current-thr', 'current-for', 'menu', 'incidents', 'labels', 'type', 'pick', 'expr', 'series', 'match', 'time-col', 'value-col', 'tz', 'gap', 'lookback', 'base', 'rules', 'prom', 'query', 'days', 'step', 'success', 'min-rate', 'hold', 'min-requests', 'success-expr'];
 const stop = m => { throw new B.BacktestError(m); };
 function argsOf(argv) { const o = {}; for (let i = 0; i < argv.length; i++) { const m = /^--([a-z-]+)(?:=([\s\S]*))?$/.exec(argv[i]); if (argv[i] === '-h') { o.help = true; continue; } if (!m) stop(`看不懂「${argv[i]}」。選項要用 -- 開頭，用 --help 看說明。`); const k = m[1]; if (FLAGS.includes(k)) { o[k] = true; continue; } if (!KEYS.includes(k)) stop(`沒有 --${k} 這個選項。用 --help 看說明。`); const v = m[2] !== undefined ? m[2] : argv[++i]; if (v === undefined) stop(`--${k} 後面要接一個值。`); o[k] = v; } return o; }
 const given = v => v !== undefined && v !== null && v !== '';
@@ -91,7 +92,7 @@ async function one(c, dir) {
   const po = { index: num(c.series, 'series'), match, timeCol: c['time-col'], valueCol: c['value-col'], tz: c.tz }, no = { type: c.type, tz: c.tz, gapMin: num(c.gap, 'gap'), missingIsZero: !!c['missing-is-zero'] };
   const E = require('../site/engine.js'); require('../site/extra.js');
   const rec = (f, what) => f ? Array.isArray(f) ? f : read(at(f), what) : null, series = B.normalise(B.parseMany(c.prom ? await fetchProm(c) : list(c.data), po), no);
-  const o = { limit: num(c.limit, 'limit'), warn: num(c.warn, 'warn'), direction: c.direction, kind: c.kind, base: c.base, lookbackMin: num(c.lookback, 'lookback'), menu: c['no-menu'] ? false : c.menu, force: c.force, incidents: B.parseIncidents(rec(c.incidents, '事故檔'), c.tz), labels: B.parseLabels(rec(c.labels, '標記檔'), c.tz) };
+  const o = { limit: num(c.limit, 'limit'), warn: num(c.warn, 'warn'), direction: c.direction, kind: c.kind, base: c.base, lookbackMin: num(c.lookback, 'lookback'), menu: c['no-menu'] ? false : c.menu, simMissed: !!c['with-sim-missed'], force: c.force, incidents: B.parseIncidents(rec(c.incidents, '事故檔'), c.tz), labels: B.parseLabels(rec(c.labels, '標記檔'), c.tz) };
   if (given(c['current-thr']) || given(c['current-for'])) o.currentAlert = { thr: num(c['current-thr'], 'current-thr'), forMin: num(c['current-for'], 'current-for') }; if (given(c.menu) && c.menu !== 'real') stop('--menu 後面只能接 real。不要菜單請用 --no-menu。');
   let res;
   if (c.success) res = B.analyseSuccess(E, series, B.normalise(B.parseMany(list(c.success), {}), no), { r: num(c['min-rate'], 'min-rate'), F: num(c.hold, 'hold'), m: num(c['min-requests'], 'min-requests') }, o);
