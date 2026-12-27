@@ -151,11 +151,11 @@
       "method": "ratio_height",
       "params": {
         "base": "med3",
-        "winMin": 10,
-        "ratio": 1.15,
+        "winMin": 30,
+        "ratio": 1.12,
         "height": 75,
-        "forMin": 15,
-        "clear": 1.06
+        "forMin": 5,
+        "clear": 1.1
       }
     }
   ],
@@ -171,11 +171,11 @@
       "method": "ratio_nojump",
       "params": {
         "base": "med3",
-        "winMin": 3,
-        "ratio": 1.35,
+        "winMin": 1,
+        "ratio": 1.15,
         "jump": 1.7,
-        "lookMin": 30,
-        "forMin": 2
+        "lookMin": 60,
+        "forMin": 15
       }
     }
   ]

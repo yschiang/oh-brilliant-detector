@@ -51,7 +51,7 @@
     if (id === 'queue_zigzag') { n = first('merged', 'floor_rise'); return '用 Strategy 8 分級。叫人的 Strategy 4 看谷底，谷底要抬高 ' + n.rise + ' 筆才叫，原本是 ' + first('mergedV1', 'floor_rise').rise + ' 筆；靈敏的幾條只通知，不叫人。'; }
     if (id === 'cpu') { n = first('merged', 'ratio_height'); return '換成 Strategy 5+7：還要高過 ' + n.height + '% 才叫；叫了之後，掉到平常的 ' + n.clear + ' 倍以下才解除，不會一直重叫。'; }
     n = first('merged', 'ratio_nojump'); var o = first('mergedV1', 'ratio_nojump');
-    return '檢查「有沒有瞬間跳高」時，往回看 ' + n.lookMin + ' 分鐘，原本是 ' + o.lookMin + ' 分鐘。';
+    return '撐 ' + n.forMin + ' 分鐘才叫，原本 ' + o.forMin + ' 分鐘；往回看 ' + n.lookMin + ' 分鐘有沒有瞬間跳高，原本 ' + o.lookMin + ' 分鐘。';
   }
   function renderChanges() {
     var host = $('rt-changes'); host.innerHTML = '';

@@ -613,7 +613,7 @@
   function badRules() { return AR.rows.filter(function (r) { return r.bad; }).length; }
   /* 看懂的現況表和報告的 M0–M5 都是總成績：每一項取最差的資料型態（E.overall） */
   function sum(k) { return O && O[k]; }
-  function at(w) { return w.same ? '每種都一樣' : w.row.regime.name; } // 最差的是哪一種資料型態
+  function at(w) { return w.same ? '都一樣' : w.row.regime.name; } // 最差的是哪一種資料型態
   var T = E.TARGET, METRICS = [ // get 回傳 { v 結果, d 樣本數或補充, ok 要判合不合格的才有 }；還沒算完回傳 null。M1–M5 的編號和 optimize.js 一樣，M0 是後來加的底線
     { no: 'M0', name: '有叫到率', role: '底線', def: '事故期間到結束後 ' + E.TAIL_MIN + ' 分鐘內有告警，晚叫也算', thr: '100%', short: '100%，晚叫也算',
       get: function (k) { var t = sum(k); return t && { v: pc(t.caught.v), d: at(t.caught), ok: t.fails.indexOf('M0') < 0 }; } },
@@ -621,7 +621,7 @@
       cap: function () { var t = sum('merged'); return t && t.main.row.neverEarly ? '最多 ' + pc(t.main.row.maxRecall) : ''; }, // 有些事故從開始到有感太短，不可能提早
       get: function (k) { var t = sum(k); return t && { v: pc(t.main.v), d: at(t.main), low: '下限 ' + pc(t.main.row.recallLo) }; } },
     { no: 'M2', name: '誤報', role: '代價', def: '每 14 天，不在事故期間的告警；最差的模式算。只列次數，不判合不合格', thr: '越少越好', short: '14 天幾次，越少越好',
-      get: function (k) { var t = sum(k); return t && { v: faNum(t.faClean.v) + ' 次', d: t.faClean.v ? at(t.faClean) + '，' + t.faClean.row.faClean.metric : '每種都一樣' }; } },
+      get: function (k) { var t = sum(k); return t && { v: faNum(t.faClean.v) + ' 次', d: t.faClean.v ? at(t.faClean) + ' ' + t.faClean.row.faClean.metric : '都一樣' }; } },
     { no: 'M3', name: '解除時間', role: '過關線', def: '事故結束到告警關閉；看最慢的一成', thr: '≤ ' + T.resetMin + ' 分鐘', short: '最慢的一成 ≤ ' + T.resetMin + ' 分鐘',
       get: function (k) { var t = sum(k); return t && { v: fmtDur(t.reset.v), d: at(t.reset), ok: t.fails.indexOf('M3') < 0 }; } },
     { no: 'M4', name: '跳高反應時間', role: '過關線', def: '直接跳過極限時，從開始到叫；看最慢的一次', thr: '≤ ' + T.jumpAlertMin + ' 分鐘', short: '≤ ' + T.jumpAlertMin + ' 分鐘',
@@ -662,7 +662,7 @@
     $('goals-src').textContent = fresh === 'stored' ? '存好的成績' : '這台裝置剛算的';
     $('goals-verdict').textContent = '結論：' + v.word + '。七種資料型態裡最差的。';
     var win = function (get, up) { return E.REGIMES.filter(function (_, i) { var a = get(R.rows.merged[i]), b = get(R.rows.baseline[i]); return up ? a > b : a < b; }).length + '/' + E.REGIMES.length; }, fw = O.merged.faClean, fi = R.rows.merged.indexOf(fw.row);
-    $('plan-found').textContent = '結果：提早抓到 ' + win(function (r) { return r.recall; }, true) + ' 種型態較多；誤報 ' + win(function (r) { return r.faClean.v; }) + ' 種較少，但「' + fw.row.regime.name + '」' + faNum(fw.v) + ' 次，對照組 ' + faNum(R.rows.baseline[fi].faClean.v) + ' 次。';
+    $('plan-found').textContent = '結果：提早抓到 ' + win(function (r) { return r.recall; }, true) + ' 種型態較多；誤報 ' + win(function (r) { return r.faClean.v; }) + ' 種較少，最差「' + fw.row.regime.name + '」' + faNum(fw.v) + '，對照組 ' + faNum(R.rows.baseline[fi].faClean.v) + ' 次。';
     $('goals-foot').textContent = v.pass ? '都是模擬資料。' : '未通過：' + v.bad.map(function (m) { return m.name; }).join('、') + '。';
   }
   function pill(a) { // 單一狀況：只看有叫到、解除時間
@@ -822,7 +822,7 @@
       b.addEventListener('click', function () { cond = c.key; renderCompare(); host.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); }); host.appendChild(b);
     });
     var r = !S ? null : cond === 'normal' ? (S.cmp ? S : null) : S.cond[cond];
-    var tb = gridHead($('cmp-table'), ['新做法', '新做法，只跟昨天比', '方案 A', '方案 B']);
+    var tb = gridHead($('cmp-table'), ['新做法', '舊版，只跟昨天比', '方案 A', '方案 B']);
     if (!r) { var w = el('tr'), d0 = el('td', 'muted', '計算中…'); d0.colSpan = 5; w.appendChild(d0); tb.appendChild(w); }
     else E.SCENARIOS.forEach(function (m) {
       var tr = el('tr'); tr.appendChild(el('th', null, m.short));

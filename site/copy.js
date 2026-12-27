@@ -1,6 +1,6 @@
 /* 這一版自己寫的說明文字。分數一律由參數 S 帶入，不寫死。 */
 window.COPY = {
-  changed: '做完 Strategy 5–8 的實驗後，規則換過一次。CPU 換成 Strategy 5+7（偏離加高度＋撐住與解除）；Queue 用 Strategy 8 分級，分成兩層：叫人的少叫錯，靈敏的只通知。',
+  changed: '第一次：CPU 換成偏離加高度＋撐住與解除（Strategy 5+7）；Queue 分叫人、通知兩層。第二次：換 Latency、CPU 的參數，雜訊大時誤報少很多；代價是解除變慢，七種型態有五種少抓一點。Queue 通知試過放寬，沒採用：約 75–100 分鐘堆滿的，常來不及提早通知（90 分鐘 0/8）。',
   cpuNotes: ['流量永久變高之後，這條規則會亮約 7 天。', '平常水位變了會怎樣，看「分資料型態」那張表。'],
   committeeWhy: function (S, fmt) {
     var f = function (a) { return a.faPer14d.toFixed(1); }, out = [], L = S.cond.level, W = S.cond.weekend;
@@ -10,7 +10,7 @@ window.COPY = {
       out.push('所以 Memory、Latency 改成只「跟自己平常比」，不用一個一個訂線。CPU 和 Queue 還有固定的線，換系統要重訂。');
       var T = window.Engine.TARGET, most = window.Engine.SCENARIOS.reduce(function (w, m) { return L.by[m.id].merged.faPer14d > L.by[w.id].merged.faPer14d ? m : w; }), weak = window.Engine.SCENARIOS.filter(function (m) { return !L.by[m.id].merged.passLead; });
       if (L.by[most.id].merged.fa) out.push('新做法在這個條件下，誤報最多的是 ' + most.short + '，每 14 天 ' + f(L.by[most.id].merged) + ' 次。');
-      if (weak.length) out.push('提早時間也有不如期望的：' + weak.map(function (m) { return m.short + '最慢只早 ' + fmt(L.by[m.id].merged.minLead); }).join('，') + '，期望是 ' + T.minLead + ' 分鐘。');
+      if (weak.length) out.push('提早時間也有不如期望的：' + weak.map(function (m) { var v = L.by[m.id].merged.minLead; return m.short + '最慢' + (v > 0 ? '只早 ' : '') + fmt(v); }).join('，') + '，期望是 ' + T.minLead + ' 分鐘。');
     }
     if (W) out.push('週末流量變少時，只跟昨天比會出錯：Memory ' + W.by.memory.mergedD1.n + ' 次事故只有 ' + W.by.memory.mergedD1.early + ' 次提早抓到。因為星期一拿星期日當「平常」，整天看起來都偏高。改成昨天、上週、上上週取中間那個，就有 ' + W.by.memory.merged.early + ' 次。');
     out.push('「排除瞬間跳高」是方案 A 想出來的：一下子跳高的是突波，慢慢爬上來的才是事故。');

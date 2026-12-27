@@ -11,7 +11,7 @@ const U = E.util, RT = E.REDTEAM, T = E.TARGET, HIST = E.HIST, RG = E.REGIMES, G
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SETS = { tuning: { seeds: range(1, 20), rt: range(401, 408) }, acceptance: { seeds: range(101, 120), rt: range(301, 308) }, fresh: { seeds: range(701, 720), rt: range(901, 908) } };
 const SCENARIOS = { queue: ['queue_steady', 'queue_zigzag'], memory: ['memory'], cpu: ['cpu'], latency: ['latency'] };
-const rulesOf = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', f), 'utf8')), merged = rulesOf('merged.json'), baseline = rulesOf('baseline-static.json');
+const rulesOf = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', f), 'utf8')), merged = rulesOf('merged-2026-12-26.json'), baseline = rulesOf('baseline-static.json');
 const tier = (rules, t) => rules.filter(r => E.tierOf(r) === t).map(r => ({ method: r.method, params: r.params }));
 
 /* ---------- 資料：一個指標、一種型態的所有題目。分組照 site/redteam.js 的 regimeJob ---------- */

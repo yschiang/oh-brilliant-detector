@@ -88,7 +88,7 @@ function readout(name) {
 function check() {
   const out = {}, eq = (k, a, b, fired) => { const c = out[k] = out[k] || { comparisons: 0, mismatched: 0, withAlert: 0 }; c.comparisons++; if (fired) c.withAlert++; if (a !== b && ++c.mismatched < 4) console.log('  不一樣：', k, String(a).slice(0, 300), String(b).slice(0, 300)); }, A = L.SETS.acceptance, shown = [];
   [['merged.json', L.merged], ['baseline-static.json', L.baseline]].forEach(([f, rules]) => {
-    const txt = execFileSync('node', ['judge.js', 'rules/' + f, '--regimes'], { cwd: L.ROOT, encoding: 'utf8' }).split('\n'), job = E.REDTEAM.regimeJob({ t: rules }, A.seeds, A.rt); while (job.step());
+    const txt = execFileSync('node', ['judge.js', 'rules/' + f.replace('merged.json', 'merged-2026-12-26.json'), '--regimes'], { cwd: L.ROOT, encoding: 'utf8' }).split('\n'), job = E.REDTEAM.regimeJob({ t: rules }, A.seeds, A.rt); while (job.step());
     RG.forEach((regime, i) => { const ds = [], sc = [];
       Object.keys(L.SCENARIOS).forEach(m => L.buildSet(m, A.seeds, A.rt, regime).forEach(d => { const v = L.view(d.sc), go = t => L.score(d.sc, L.tier(rules[d.sc.id], t).map(r => L.fire(v, r)).reduce(L.union, [])), p = go('page'); sc.push(L.tier(rules[d.sc.id], 'notify').length ? L.withNotice(p, go('notify')) : p); ds.push(d); d.sc = { id: d.sc.id }; }));
       const r = L.rowOf(regime, ds, sc), lines = txt.filter(l => l.includes(`'${regime.name}'`)).map(l => l.split('│').map(x => x.trim().replace(/'/g, ''))), j = lines[0], me = [`${r.caught}/${r.n}`, `${r.early}/${r.n}`, r.faClean.v.toFixed(2)], jd = [j[3], j[4].split('（')[0], j[5]]; shown.push({ rules: f, regime: regime.id, mine: me, judge: jd });

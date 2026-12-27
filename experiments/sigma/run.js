@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { fork, execFileSync } = require('child_process');
 const S = require('./lib.js'), { E, T, HIST } = S, ROOT = path.join(__dirname, '../..'), args = process.argv.slice(2), RG = E.REGIMES, SETN = Object.keys(S.SETS);
-const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), merged = json('rules/merged.json'), baseline = json('rules/baseline-static.json');
+const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), merged = json('rules/merged-2026-12-26.json'), baseline = json('rules/baseline-static.json');
 const inf = (k, v) => v === Infinity ? 'Infinity' : v === -Infinity ? '-Infinity' : v, unInf = (k, v) => v === 'Infinity' ? Infinity : v === '-Infinity' ? -Infinity : v;
 const save = (name, o, big) => fs.writeFileSync(path.join(__dirname, name), (big ? '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ': ' + (k === 'candidates' ? '[\n' + v.map(x => JSON.stringify(x, inf)).join(',\n') + '\n]' : JSON.stringify(v, inf, 1))).join(',\n') + '\n}' : JSON.stringify(o, inf, 1)) + '\n'); // 不寫時間，重跑內容一樣
 const load = name => JSON.parse(fs.readFileSync(path.join(__dirname, name), 'utf8'), unInf);
@@ -162,7 +162,7 @@ function check() {
   const out = {}, eq = (k, a, b, fired) => { const c = out[k] = out[k] || { comparisons: 0, mismatched: 0 }; c.comparisons++; if (fired !== undefined) c.fired = (c.fired || 0) + (fired ? 1 : 0); if (a !== b) { c.mismatched++; if (c.mismatched < 4) console.log('  不一樣：', k, String(a).slice(0, 200), String(b).slice(0, 200)); } }, A = S.SETS.acceptance;
   // 1、2：跟 judge.js 印出來的字比，也跟 regimeJob 的整列比
   const mine = fullRows({ 'merged.json': merged, 'baseline-static.json': baseline }, A.seeds, A.rt), J = { 'merged.json': merged, 'baseline-static.json': baseline }, rowsOut = [];
-  Object.keys(J).forEach(f => { const txt = execFileSync('node', ['judge.js', 'rules/' + f, '--regimes', '--fa-all', '--seeds', '101-120', '--rt-seeds', '301-308'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  Object.keys(J).forEach(f => { const txt = execFileSync('node', ['judge.js', 'rules/' + f.replace('merged.json', 'merged-2026-12-26.json'), '--regimes', '--fa-all', '--seeds', '101-120', '--rt-seeds', '301-308'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
     RG.forEach((g, i) => { const line = txt.find(l => l.includes(`'${g.name}'`)).split('│').map(x => x.trim().replace(/'/g, '')), r = mine[f][i], me = [`${r.caught}/${r.n}`, `${r.early}/${r.n}`, r.fa.v.toFixed(2)], jd = [line[3], line[4].split('（')[0], line[5]]; rowsOut.push({ rules: f, regime: g.id, mine: me, judge: jd }); ['有叫到', '提早抓到', '誤報'].forEach((n, k) => eq('1 跟 judge.js --regimes 印的一樣：' + n, me[k], jd[k])); });
     const job = E.REDTEAM.regimeJob({ t: J[f] }, A.seeds, A.rt); while (job.step()); RG.forEach((g, i) => eq('2 跟 regimeJob 的整列一樣（解除、跳高、通知、拿掉誘餌都比）', JSON.stringify(mine[f][i], inf), JSON.stringify(S.gate(job.rows.t[i]), inf))); });
   // 3–6：抽樣

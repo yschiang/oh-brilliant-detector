@@ -23,7 +23,7 @@
 | `optimizer/` | 搜尋的結果檔和報告 `REPORT.md` |
 | `site/search-results.js` | 頁面用的搜尋結果。由 `tools/export_search_results.js` 產生，不要手改 |
 | `site/regime-results.js` | 頁面一打開就用的七種資料型態成績。由 `tools/export_regime_results.js` 產生，不要手改 |
-| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`hand-v1.json` 是上一版（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
+| `rules/*.json` | 規則檔，可以直接丟給裁判。`merged.json` 是現在的新做法；`merged-2026-12-26.json` 是上一版，`experiments/sigma` 和 `experiments/tradeoff` 讀它，不要改；`hand-v1.json` 是更早的（換成 Strategy 之前，人工調的），`optimize.js` 拿它當人工版。`merged-before-redteam.json` 是紅隊考之前的版本，`merged-no-median.json` 是只跟昨天比的對照版；`searched.json` 是搜尋的原始輸出，不能上線 |
 | `committee/` | 兩個方案各自的設計報告 |
 | `tools/` | `check_strategy_rules.js`（Strategy 5+7 和新規則組的對帳）、PromQL 語法檢查、畫面截圖、把搜尋結果匯出給頁面 |
 
@@ -46,7 +46,11 @@
 - **成績只看叫人的規則**：底線、主要分數、誤報、過關線、平手時都是。`Engine.evalRules` 只跑叫人的規則。
 - **通知層另外報告，不影響結論**：提早通知率（叫人或通知，有一個至少早 15 分鐘）、沒事時的通知次數（每 14 天，最差的模式和平均）。在 `Engine.scoreRules(...)` 的 `notice` 和 `Engine.aggregate(...)` 的 `notice`。
 - **現在的新做法**：Queue 分兩層；CPU 是 Strategy 1＋Strategy 5+7；Memory、Latency 是 Strategy 1＋Strategy 2。
-- CPU 這條要知道兩件事：流量永久變高之後，會亮約 7 天；平常水位高 30% 時，提早抓到從 40/40 掉到 29/40，還漏 1 次（看下面「分資料型態」）。
+- **2026-12-27 換過參數**，照 `experiments/tradeoff/`。換的是兩處：Latency 的偏離常態，瞬間跳高的不算（Strategy 2）；CPU 的偏離加高度＋撐住與解除（Strategy 5+7）。
+  - 好處：七種型態都合格（之前 5 種）；誤報最差從 103.1 降到 14.3 次；主要分數從 75.0% 到 77.5%。
+  - 代價：解除變慢，最慢一成從 6–17 分變成 16–25 分（線是 30 分）。基準型態的提早抓到從 86.3% 降到 83.8%，七種裡有五種變少。Latency 要撐 15 分鐘，一小時內衝上去的常常來不及。
+  - 沒有採用：放寬 Queue 的通知規則。通知會少很多，但約 75 到 100 分鐘堆滿的 Queue 常常來不及提早通知（90 分鐘的 0/8）。數字在 `experiments/tradeoff/candidate-package.NOTE.md`。
+- CPU 這條要知道兩件事：流量永久變高之後，會亮約 7 天；平常水位高 30% 時，提早抓到從 40/40 掉到 34/40，沒有漏（看下面「分資料型態」）。
 - `optimizer/` 和 `experiments/` 是做完的實驗，裡面用的是舊說法（比平常、看走勢、看谷底）。
 
 ```bash
@@ -135,7 +139,7 @@ node tools/export_search_results.js       # 重跑之後，更新頁面用的 si
 - `rules/searched.json` 不能上線：CPU 放的是最接近的，不是合格的；Queue 在調參資料上合格，驗收誤報超出當時的預算（1 次）。
 - 「人工版」是 `rules/hand-v1.json`，也就是換成 Strategy 之前的那一組。
 - 正式搜尋選中的沒有採用。現在 `rules/merged.json` 裡 Queue 叫人的規則，用的是補充試算選中的（`optimizer/results-queue.probe.json`）。
-- `experiments/strategies/run.js` 的「merged」指的也是 `hand-v1.json` 的內容。它直接讀 `rules/hand-v1.json`，所以 `rules/merged.json` 換版之後，`--check` 還是全部一致。
+- `experiments/strategies/run.js` 的「merged」指的也是 `hand-v1.json` 的內容。它直接讀 `rules/hand-v1.json`，所以 `rules/merged.json` 換版之後，`--check` 還是全部一致。`experiments/sigma` 和 `experiments/tradeoff` 的「merged」「現在」同理，讀的是 `rules/merged-2026-12-26.json`。
 
 ## 事故的定義，和一組規則
 

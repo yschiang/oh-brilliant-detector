@@ -31,13 +31,13 @@
   // 合併版：把「跟昨天同時段比」和「排除瞬跳」接在一起。不用手訂門檻，for 也可以很短
   E.METHODS.ratio_nojump = {
     name: 'Strategy 2 偏離常態（瞬間跳高的不算）',
-    idea: '跟平常同一個時間比，高出一個倍數；而且最近幾分鐘沒有瞬間跳高。門檻不用手訂，也不用等很久才叫。',
+    idea: '跟平常同一個時間比，高出一個倍數；而且最近一段時間沒有瞬間跳高。門檻不用手訂。',
     params: [
       { k: 'base', label: '跟誰比', options: E.BASES },
       { k: 'winMin', label: '平均幾分鐘', min: 1, max: 30, step: 1 },
       { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 },
       { k: 'jump', label: '一分鐘跳幾倍算瞬跳', min: 1.1, max: 3, step: 0.05 },
-      { k: 'lookMin', label: '回頭看幾分鐘有沒有瞬跳', min: 5, max: 30, step: 1 },
+      { k: 'lookMin', label: '回頭看幾分鐘有沒有瞬跳', min: 5, max: 60, step: 1 },
       { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 30, step: 1 }
     ],
     defaults: function () { return { base: 'med3', winMin: 5, ratio: 1.3, jump: 1.5, lookMin: 15, forMin: 2 }; },
@@ -59,7 +59,7 @@
     params: [
       { k: 'base', label: '跟誰比', options: E.BASES },
       { k: 'winMin', label: '平均幾分鐘', min: 1, max: 60, step: 1 },
-      { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 },
+      { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.01 },
       { k: 'height', label: '同時要高過多少', min: 0, max: 1, step: 0.01, rel: 'limit' },
       { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 },
       { k: 'clear', label: '掉到平常幾倍以下才解除', min: 1, max: 3, step: 0.01 }
