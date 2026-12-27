@@ -69,17 +69,21 @@
         <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
         <tbody>
         <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早。<span id="plan-found"></span><span class="nb"><a class="ref" href="#ref-7" data-ref="7" aria-label="參考文獻 [7]">[7]</a><a class="ref" href="#ref-8" data-ref="8" aria-label="參考文獻 [8]">[8]</a></span></td></tr>
-        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>4 個指標、6 種模式，都往上。第 7 種「沒聲音」往下，還沒放進實驗。</td></tr>
+        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>7 種樣子：6 種往上、1 種往下（貼地）。4 個指標考過。</td></tr>
         <tr><td class="sparks-td" colspan="2">
-          <ul class="sparks">
-            <li><canvas data-spark="queue_steady" role="img" aria-label="Queue 一直堆的走勢，虛線是極限"></canvas><span>Queue 一直堆</span></li>
-            <li><canvas data-spark="queue_zigzag" role="img" aria-label="Queue 忽上忽下、谷底墊高的走勢，虛線是極限"></canvas><span>Queue 忽上忽下、谷底墊高</span></li>
-            <li><canvas data-spark="memory" role="img" aria-label="Memory 慢慢爬的走勢，虛線是極限"></canvas><span>Memory 慢慢爬</span></li>
-            <li><canvas data-spark="cpu" role="img" aria-label="CPU 慢慢爬的走勢，虛線是極限"></canvas><span>CPU 慢慢爬</span></li>
-            <li><canvas data-spark="latency" role="img" aria-label="Latency（P95）慢慢飄離規格的走勢，虛線是極限"></canvas><span>Latency P95 慢慢飄離規格</span></li>
-            <li><canvas data-spark="jump" role="img" aria-label="直接跳起來的走勢，一分鐘內跳過極限，虛線是極限"></canvas><span>直接跳起來</span></li>
-            <li class="yet"><canvas data-spark="silence" role="img" aria-label="沒聲音的走勢，流量正常起伏之後掉到 0，一直沒回來"></canvas><span>沒聲音：流量掉到 0<b class="yet-t">還沒考</b></span></li>
-          </ul></td></tr>
+          <table class="ut shapes" aria-label="七種樣子，各自一般適合哪些指標、考過哪個">
+            <thead><tr><th scope="col" colspan="2">樣子<i>、考過的</i></th><th scope="col">一般適合的指標</th><th scope="col">考過的</th></tr></thead>
+            <tbody>
+            <tr><td class="sh-p"><canvas data-spark="queue_steady" role="img" aria-label="一直堆的走勢，虛線是極限"></canvas></td><th scope="row">一直堆 <small>只進不出，一路往上</small></th><td class="sh-m"><ul><li>Queue 長度</li><li>待處理筆數</li><li>訊息落後量（lag）</li><li>重試佇列</li></ul></td><td class="sh-t"><i>考過 </i>Queue</td></tr>
+            <tr><td class="sh-p"><canvas data-spark="queue_zigzag" role="img" aria-label="忽上忽下、谷底墊高的走勢，虛線是極限"></canvas></td><th scope="row">忽上忽下、谷底墊高 <small>每次都回落，但最低點越來越高</small></th><td class="sh-m"><ul class="row"><li>批次消化的 Queue</li><li>會自動回收的記憶體</li><li>定期清理的磁碟</li></ul></td><td class="sh-t"><i>考過 </i>Queue</td></tr>
+            <tr><td class="sh-p"><canvas data-spark="memory" role="img" aria-label="慢慢爬（資源越用越多）的走勢，虛線是極限"></canvas></td><th scope="row">慢慢爬（資源越用越多） <small>一點一點貼近上限，不太回頭</small></th><td class="sh-m"><ul class="row"><li>Memory</li><li>磁碟</li><li>連線數</li><li>執行緒數</li></ul></td><td class="sh-t"><i>考過 </i>Memory</td></tr>
+            <tr><td class="sh-p"><canvas data-spark="cpu" role="img" aria-label="慢慢爬（跟著流量起伏）的走勢，虛線是極限"></canvas></td><th scope="row">慢慢爬（跟著流量起伏） <small>每天有高有低，整體越來越高</small></th><td class="sh-m"><ul class="row"><li>CPU</li><li>I/O</li><li>頻寬</li><li>連線池使用率</li></ul></td><td class="sh-t"><i>考過 </i>CPU</td></tr>
+            <tr><td class="sh-p"><canvas data-spark="latency" role="img" aria-label="慢慢飄離規格的走勢，虛線是極限"></canvas></td><th scope="row">慢慢飄離規格 <small>越來越慢，還沒超過規格</small></th><td class="sh-m"><ul><li>Latency（P95、P99）</li><li>處理時間</li><li>批次跑完的時間</li><li>資料同步延遲</li></ul></td><td class="sh-t"><i>考過 </i>Latency</td></tr>
+            <tr><td class="sh-p"><canvas data-spark="jump" role="img" aria-label="直接跳起來的走勢，一分鐘內跳過極限，虛線是極限"></canvas></td><th scope="row">直接跳起來 <small>一分鐘內衝過極限</small></th><td class="sh-m"><small>每種指標都可能，常見在：</small><ul class="row"><li>Latency</li><li>錯誤數</li><li>CPU</li></ul></td><td class="sh-t"><i>考過 </i>Latency</td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="silence" role="img" aria-label="貼地（沒聲音）的走勢，流量正常起伏之後掉到 0，一直沒回來"></canvas></td><th scope="row">貼地（沒聲音）<b class="yet-t">還沒考</b> <small>掉到零或只剩一部分，停在那裡</small></th><td class="sh-m"><ul class="row"><li>請求量</li><li>成功量</li><li>交易量</li><li>心跳</li></ul><small>平常就常常是 0 的指標不適合</small></td><td class="sh-t"><span>另外做過實驗，</span><span>還沒放進<wbr>主要評量</span></td></tr>
+            </tbody>
+          </table>
+          <p class="sh-n">「一般適合」是常見做法；真的考過的只有標「考過」的。</p></td></tr>
         <tr><th scope="row">不該叫的</th><td>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過極限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</td></tr>
         <tr><th scope="row"><a href="#play-score">底線</a></th><td>每件事故都要叫到，晚叫也算。</td></tr>
         <tr><th scope="row"><a href="#play-score">主要分數</a></th><td>提早抓到率。一樣高，才比誤報<span class="nb">少。<a class="ref" href="#ref-5" data-ref="5" aria-label="參考文獻 [5]">[5]</a></span></td></tr>
@@ -109,7 +113,7 @@
       <h2 class="k">輸入：人只給三樣</h2>
       <p>程式算不出來的才由人給，其他都從數據算。</p>
       <p class="inp-s"><b class="yet-t">還沒做</b>這是「<a href="#try">試：回測</a>」要用的輸入。現在的網站只有模擬資料。</p>
-      <p class="muted">適用：會隨時間變化的數字，例如 CPU、Memory、Queue、Latency、交易量。已經考過的是 Queue、Memory、CPU、Latency。</p>
+      <p class="muted">適用：會隨時間變化的數字，見「要抓的」那張表。</p>
     </div>
     <div class="card">
       <table class="ut inp-t" aria-label="必填的三樣輸入">

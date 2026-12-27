@@ -51,13 +51,30 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .ug{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
 .plan th:first-child{width:98px;white-space:nowrap}
 .plan .has-sparks>*{border-bottom:0;padding-bottom:2px}
-.ut .sparks-td{padding-top:4px}
-.sparks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,88px);justify-content:space-between;gap:8px}
-.sparks canvas{display:block;width:88px;height:28px}
-.sparks span{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
-/* 還沒放進實驗的模式：自己一排，虛線隔開，灰線加標籤 */
-.sparks .yet{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-top:1px dashed var(--ink-2);padding-top:8px}
-.sparks .yet canvas{flex:none}.sparks .yet span{margin-top:0}
+.plan .sparks-td{padding:2px 0 4px}
+/* 七種樣子 × 適合的指標：一列一種。桌機四欄；窄的時候「考過的」疊到圖下面，名字和指標疊在右邊 */
+.shapes,.shapes thead,.shapes tbody{display:block}
+.shapes tr{display:grid;grid-template-columns:88px 176px minmax(0,1fr) 56px;column-gap:6px;padding:3px 12px;border-bottom:1px solid var(--line)}
+.shapes thead tr{background:var(--head);padding-top:1px;padding-bottom:1px}.shapes thead th:first-child{grid-column:1/3}
+.shapes tbody tr:last-child{grid-template-columns:88px 176px 203px minmax(0,1fr);border-top:1px dashed var(--ink-2);margin-top:-1px;border-bottom:0} /* 還沒放進主要評量的那一種：虛線隔開 */
+.plan .shapes tr>*{padding:0;border:0;width:auto;white-space:normal;font-size:13px;line-height:1.3}
+.plan .shapes tbody th{font-size:14px}.shapes small{line-height:1.3}
+.shapes canvas{display:block;width:88px;height:28px}
+.shapes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 8px}
+.shapes ul.row{display:flex;flex-wrap:wrap;column-gap:10px}.shapes ul.row li{white-space:nowrap}.shapes .yet ul{column-gap:6px}
+.shapes li{position:relative;padding-left:10px}
+.shapes li::before{content:"";position:absolute;left:1px;top:.5em;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.shapes .sh-t{color:var(--ink-2)}.plan .shapes .yet .sh-t{font-size:12.5px}.sh-t span{display:inline-block;word-break:keep-all}.shapes i{display:none;font-style:normal}
+.sh-n{padding:0 12px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+@media (max-width:1080px){
+  .shapes tr,.shapes tbody tr:last-child{grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:8px;padding:2px 8px}
+  .shapes thead th:first-child{grid-column:1}.shapes thead th:last-child{display:none}.shapes i{display:inline}
+  .shapes .sh-p{grid-area:1/1/3/2}.shapes tbody th{grid-area:1/2}.shapes .sh-m{grid-area:2/2}
+  .plan .shapes .sh-t{grid-area:1/1/3/2;margin-top:29px;font-size:12.5px} /* 接在 28px 高的圖下面，不撐高名字那一行 */
+  .shapes tbody th small{display:inline-block}
+  .sh-n{padding:0 8px}
+}
+@media (max-width:389px){.shapes ul{display:flex;flex-wrap:wrap}.shapes li{white-space:nowrap}}
 .yet-t{display:inline-block;margin-left:8px;padding:0 5px;border:1px dashed var(--ink-2);border-radius:3px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
 /* 實驗的循環：一排小方塊，編號和四站一樣 */
 .steps{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
@@ -213,7 +230,6 @@ pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line)
   .goals{table-layout:fixed}.goals th:first-child{width:43%}.goals th:last-child{width:27%}
   .goals b{display:inline-block}.goals .gt{margin-right:4px;padding:0 3px}
   .goals td small{white-space:normal;word-break:keep-all}.goals .gv{font-size:14.5px;letter-spacing:-.03em}
-  .sparks{grid-template-columns:repeat(3,88px)}
   .story{padding:12px 16px;gap:8px}.story-big{font-size:18px}
   .cov,.groups,.stages,.lab{grid-template-columns:minmax(0,1fr)}
   .groups{display:flex;flex-direction:column;align-items:stretch}.gcol{display:contents}
