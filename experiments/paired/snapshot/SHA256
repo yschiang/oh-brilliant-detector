@@ -1,0 +1,16 @@
+5197cf87258ea8bbcec78184f00bcbfab139e14ff00219d21245d28293531a4a  ./experiments/silence-tradeoff/lib.js
+253f560262e852aa05358247a92745dca9efb52383e70b0ddf07c4a54377c746  ./experiments/silence-tradeoff/results-frontier.json
+4898609fb96d5a806493d1610f38ae73b9aaabe2d725b41c156c1fb05f2108b3  ./experiments/silence-tradeoff/results-readout.json
+1d7b1cad98f91b5931edd5904435a96a7fb015967889490f690ffff786358eb1  ./experiments/silence/lib.js
+d8421946e74653d7bf44470c5932660b60ddcfac27c98bb329fa7c81807f98cc  ./experiments/silence/search.js
+5384b86e0e93048dcdd3c6421e656fbb99b6573a018a6bf28547e7195dedbeb7  ./experiments/tradeoff/lib.js
+708eae9da892bca91244e45bc13806193090e8f4b81038604a35f0adede13ec9  ./experiments/tradeoff/results-frontier-cpu.json
+3b52a97601521f4ce1bbe14c1b163c3c64a312c04f1568d20950b8ca5b6aeca4  ./experiments/tradeoff/results-frontier-queue.json
+b67f4e4ea673e15c641cea26f91e60dde1de150b07dfcf2355879231ef91dc9a  ./experiments/tradeoff/results-readout-cpu.json
+70a8b02771983a407205b38425f84fb0dba4cccca7a412d4d2b0061d703a40b0  ./experiments/tradeoff/results-readout-queue.json
+48701b24a5ba6de705dbf03dc01d873bd55d7f0a5af660610249eeb32c6e5390  ./rules/baseline-static.json
+35cb7719e08eae1644f07028f3f8fab22fe3e73840c9528fcf9ec86d727a7ef0  ./rules/merged-2026-12-26.json
+042fef25e6124445e645846b25d0960b4d5acb70c16896519998c98bd136ef33  ./rules/merged.json
+c127dfe768dee3f64e24c762fc7498decb51630c62337b287077cecdff21ae85  ./site/engine.js
+f7e3792d44204c18782b56ef81f0accb8048592cac65d7439d3281cc5b68d0a5  ./site/extra.js
+0f752c2c9038231a4b2b95126f7c24203c387e33000dc280f571624dfb5b8e19  ./site/redteam.js

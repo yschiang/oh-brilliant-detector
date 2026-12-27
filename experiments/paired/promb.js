@@ -1,0 +1,25 @@
+/* 做法 B 的規則文字和單元測試：現在的規則照舊（*Abnormal），旁邊多三條：叫人（*Page）、通知（*Notify）、爆量（RequestSurge） */
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process'), L = require('./lib.js'), P = require('./promtool.js'), B = require('./framingb.js'), { E, HIST } = L, BE = E.util.baseExpr;
+const RQ = 'svc:requests:per_min', NAME = { cpu: 'Cpu', latency: 'Latency' }, METRIC = { cpu: 'svc:cpu_percent', latency: 'svc:p95_seconds' };
+function text(m) {
+  const M = METRIC[m], n = NAME[m], line = B.LINES[m][1], [net, r] = L.page(L.inUse[m]), p = r.params, rec = [], alerts = [], vs = `${M}_vs_normal:${p.winMin}m`, grow = w => `svc:requests_vs_normal:${w}m`;
+  rec.push({ record: vs, expr: `avg_over_time(${M}[${p.winMin}m])\n  /\n(${BE(M, p.winMin, 'med3')} > 0)` }); [B.TIER.W, B.SURGE.W].forEach(w => rec.push({ record: grow(w), expr: `avg_over_time(${RQ}[${w}m])\n  / on (service)\n(${BE(RQ, w, 'med3')} > 0)` }));
+  alerts.push({ alert: n + 'Abnormal', expr: `${M} > ${net.params.thr}`, for: net.params.forMin + 'm', labels: { part: 'limit' } });
+  alerts.push({ alert: n + 'Abnormal', for: p.forMin + 'm', labels: { part: 'drift' }, expr: m === 'cpu' ? `(${vs} > ${p.ratio}\n  and avg_over_time(${M}[${p.winMin}m]) > ${p.height})\nor\n(${vs} > ${p.clear}\n  and on (service) ALERTS{alertname="CpuAbnormal", part="drift", alertstate="firing"})` : `${vs} > ${p.ratio}\n  and\nmax_over_time((${M} / (${M} offset 1m))[${p.lookMin - 1}m30s:1m]) < ${p.jump}` });
+  const lit = `max by (service) (ALERTS{alertname="${n}Abnormal", alertstate="firing"})`;
+  alerts.push({ alert: n + 'Page', labels: { severity: 'page' }, expr: `${lit}\n  unless on (service)\n(\n  ${grow(B.TIER.W)} > ${B.TIER.up}\n    and on (service) avg_over_time(${M}[5m]) < ${line}\n    unless on (service) ALERTS{alertname="${n}Abnormal", part="limit", alertstate="firing"}\n)` });
+  alerts.push({ alert: n + 'Notify', labels: { severity: 'notify', traffic: 'up' }, expr: `${lit}\n  unless on (service)\nALERTS{alertname="${n}Page", alertstate="firing"}` });
+  alerts.push({ alert: 'RequestSurge', labels: { severity: 'notify' }, for: B.SURGE.F + 'm', expr: `${grow(B.SURGE.W)} > ${B.SURGE.times}` }); return { rec, alerts };
+}
+function test(bin, dir, m, st) {
+  const ds = L.buildSet(m, 'tuning', L.RG[0]).filter(d => d.must), d = ds.filter(d => d.sc.incidents[0].onset > HIST + 1800).sort((a, b) => a.sc.incidents[0].end - b.sc.incidents[0].end)[0], x = d.sc.series.main; for (let i = 0; i < x.length; i++) x[i] = +x[i].toFixed(6);
+  d.v = L.T.view(d.sc); const p = L.story(d, st), from = HIST + 1440, n = Math.min(L.N, d.sc.incidents[0].end + 240), s = B.split(d, p, { W: B.TIER.W, up: B.TIER.up, line: B.LINES[m][1] }), sg = new Uint8Array(L.N), u = L.upQ(p, B.SURGE.W); let run = 0; for (let i = HIST; i < L.N; i++) { run = u[i] > B.SURGE.times ? run + 1 : 0; if (run > B.SURGE.F) sg[i] = 1; }
+  const tag = `${m}_B_${st}`, want = { [NAME[m] + 'Abnormal']: s.raw, [NAME[m] + 'Page']: s.page, [NAME[m] + 'Notify']: s.note, RequestSurge: sg }, ser = (k, a) => { const o = []; for (let i = 0; i < n; i++) o.push('_', a[i] === a[i] ? a[i] : 'stale'); return { series: `${k}{service="a"}`, values: o.join(' ') }; }, ex = [];
+  for (let i = from; i < n - 1; i++) Object.entries(want).forEach(([k, a]) => ex.push({ expr: `count(max by (alertname) (ALERTS{alertname="${k}", alertstate="firing"})) or vector(0)`, eval_time: (i + 1) + 'm', exp_samples: [{ labels: '{}', value: a[i] }] }));
+  fs.writeFileSync(path.join(dir, tag + '.rules.yml'), P.yaml(tag, text(m))); fs.writeFileSync(path.join(dir, tag + '.test.yml'), JSON.stringify({ rule_files: [tag + '.rules.yml'], evaluation_interval: '1m', tests: [{ interval: '30s', input_series: [ser(METRIC[m], x), ser(RQ, p.q)], promql_expr_test: ex }] }));
+  let bad = 0; try { execFileSync(bin, ['test', 'rules', tag + '.test.yml'], { cwd: dir, encoding: 'utf8', stdio: 'pipe', maxBuffer: 1 << 28 }); } catch (e) { const t = String(e.stdout) + String(e.stderr); bad = (t.match(/expr: /g) || []).length || -1; console.error(t.slice(0, 900)); }
+  let gone = 0; for (let i = from; i < n; i++) if (p.q[i] !== p.q[i]) gone++; return { tag, minutes: n - 1 - from, compared: ex.length, firing: Object.fromEntries(Object.entries(want).map(([k, a]) => [k, a.subarray(from, n - 1).reduce((t, v) => t + v, 0)])), requestsMissingMin: gone, mismatched: bad };
+}
+function main(save, tests) { const bin = P.find(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pairedb-')), out = { checked: [], tests: [] }; ['cpu', 'latency'].forEach(m => { const f = path.join(dir, m + '.yml'); fs.writeFileSync(f, P.yaml(m, text(m))); out.checked.push([m, execFileSync(bin, ['check', 'rules', f], { encoding: 'utf8' }).trim().split('\n').pop().trim()]); }); tests.forEach(([m, st]) => { const r = test(bin, dir, m, st); out.tests.push(r); console.log(JSON.stringify(r)); }); fs.rmSync(dir, { recursive: true }); console.log(JSON.stringify(out.checked)); save('results-promtool-b.json', out); }
+module.exports = { text, main };
