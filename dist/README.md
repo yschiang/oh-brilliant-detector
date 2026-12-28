@@ -4,10 +4,10 @@
 
 | 項目 | 數字 |
 |---|---|
-| Base64 文字檔 | 3.53 MB（3706602 bytes） |
-| 還原後的 zip | 2.62 MB（2743848 bytes） |
-| zip 的 SHA-256 | `c8face8f329d551e69ae5a715ce62ac2604bfa563782f69556a6fe103a8b74f4` |
-| 對應的內容 | tree `e9fb239985b9cc14b6a2ee0522ae3d331f14db7c`（和這個檔案同一個 commit，不含 dist/） |
+| Base64 文字檔 | 3.65 MB（3823290 bytes） |
+| 還原後的 zip | 2.70 MB（2830227 bytes） |
+| zip 的 SHA-256 | `60beacdc91f3837c088146e855f5a1e311faee52452ca995fd103a8a8433ed2a` |
+| 對應的內容 | tree `113cefd6bbb688a434d3d0f64dbc7fbcc68ecb3a`（和這個檔案同一個 commit，不含 dist/） |
 
 ## 還原
 

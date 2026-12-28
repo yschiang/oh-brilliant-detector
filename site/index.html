@@ -88,8 +88,8 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
             <tr><td class="sh-p"><canvas data-spark="latency" role="img" aria-label="漂移的走勢，虛線是界限"></canvas></td><th scope="row">漂移（drift） <small>逐漸變慢，尚未超出規格</small></th><td class="sh-m"><ul><li>Latency（P95、P99）</li><li>處理時間</li><li>批次跑完的時間</li><li>資料同步延遲</li></ul></td><td class="sh-t"><i>已測 </i>Latency</td></tr>
             <tr><td class="sh-p"><canvas data-spark="jump" role="img" aria-label="突升的走勢，一分鐘內超過界限，虛線是界限"></canvas></td><th scope="row">突升（step） <small>一分鐘內超過界限</small></th><td class="sh-m"><small>各種指標都可能發生，常見於：</small><ul class="row"><li>Latency</li><li>錯誤數</li><li>CPU</li></ul></td><td class="sh-t"><i>已測 </i>Latency</td></tr>
             <tr class="yet"><td class="sh-p"><canvas data-spark="silence" role="img" aria-label="驟降或歸零的走勢，流量正常起伏之後降到 0，未恢復"></canvas></td><th scope="row">驟降或歸零（drop / flatline） <small>降到零或只剩一部分，未恢復</small></th><td class="sh-m"><ul class="row"><li>請求量</li><li>成功量</li><li>交易量</li><li>心跳</li></ul><small>平時就經常為 0 的指標不適用。「完成 ÷ 請求」已測試，無法偵測上游中斷，須保留無訊號計時（逾時無資料即告警）。</small></td><td class="sh-t"><span>另行測試，</span><span>不納入<wbr>主要評估</span></td></tr>
-            <tr class="yet"><td class="sh-p"><canvas data-spark="errors" role="img" aria-label="錯誤數平時就有、一段時間內增加的走勢"></canvas></td><th scope="row">平時就有、一段時間內增加</th><td class="sh-m"><ul class="row"><li>業務錯誤數</li><li>失敗比例</li></ul><small>現有規則不能直接套用。兩個候選：與 14 天高點比較，或與基線波動幅度（sigma）比較。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
-            <tr class="yet"><td class="sh-p"><canvas data-spark="errors_rare" role="img" aria-label="錯誤數平時接近 0、零星轉為密集的走勢"></canvas></td><th scope="row">平時接近 0、零星轉為密集</th><td class="sh-m"><ul class="row"><li>系統錯誤數</li></ul><small>現有規則不能直接套用。兩個候選：總數與 14 天高點比較，或計算有錯誤的分鐘數。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="errors" role="img" aria-label="錯誤數平時就有、一段時間內增加的走勢"></canvas></td><th scope="row">平時就有、一段時間內增加</th><td class="sh-m"><ul class="row"><li>業務錯誤數</li><li>失敗比例</li></ul><small>現有規則不能直接套用。三個候選：比 14 天高點、比波動幅度（sigma）、持續偏高。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="errors_rare" role="img" aria-label="錯誤數平時接近 0、零星轉為密集的走勢"></canvas></td><th scope="row">平時接近 0、零星轉為密集</th><td class="sh-m"><ul class="row"><li>系統錯誤數</li></ul><small>現有規則不能直接套用。三個候選：總數比 14 天高點、有錯誤的分鐘數、持續偏高。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
             </tbody>
           </table>
       <p class="sh-not"><b>不應告警的情況：</b>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過界限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</p>
@@ -531,12 +531,12 @@ done</pre>
     <h3>尚無定論（不可作為建議）</h3>
     <ul class="list small">
       <li><b>與其他單位比較的規則：</b>與 3 個同層單位比較會持續誤報，不要啟用。其他比法測試不足。</li>
-      <li><b>分成 page 和 notify 兩級：</b>是取捨，部分事故會太晚才 page。</li>
+      <li><b>分 page、notify 兩級：</b>部分事故會太晚才 page。</li>
       <li><b>中間層加一條慢速規則，偵測整組一起漂移：</b>真實的漂移型態尚不清楚。</li>
-      <li><b>錯誤數用哪一條：</b>與自身 14 天高點比較，或用 10 到 30 分鐘平均計算 sigma。須先定義「使用者受影響」；定義改變，排名就改變。</li>
-      <li><b>未調校的指標，依異常型態套用規則：</b>完全成功的只有一個。</li>
+      <li><b>錯誤數「連續幾分鐘都偏高才告警」（第三個候選）：</b>可用，但非明顯贏家。門檻決定事故後是否變鈍（再發生時常偵測不到）：14 天最高會；第二高的一天、99% 分位數、同時段基線、sigma 大多不會。持續時間（加短平均）決定短突波是否告警。數量、比例都要看。哪條最好，看平時比例是否自行持續偏高，待 28 天真實資料量測。<small>「持續偏高」報告</small></li>
+      <li><b>未調校的指標依型態套用：</b>完全成功的只有一個。</li>
     </ul>
-    <p class="small">以上全部為模擬。有真實資料時，先看兩個數字：每個最細的單位每分鐘幾筆請求，以及突波濾除（spike filter）啟動、規則被抑制多少時間。後者「<a href="#try">回測</a>」會列出；請求數須自行查詢。</p>
+    <p class="small">以上全部為模擬。有真實資料時，先看最細的單位每分鐘幾筆請求（自行查詢），以及突波濾除（spike filter）抑制規則多少時間（「<a href="#try">回測</a>」會列出）。</p>
   </section>
 </div>
 </main>

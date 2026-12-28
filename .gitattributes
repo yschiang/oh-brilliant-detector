@@ -1,1 +1,3 @@
 dist/ export-ignore
+experiments/sustained/results-*.json export-ignore
+experiments/sustained/superseded/ export-ignore

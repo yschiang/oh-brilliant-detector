@@ -1,0 +1,7 @@
+'use strict'; // node oldgrid.js <第幾份/共幾份>：舊的兩個候選，同一個格子（follow-tune.js 的），調參種子，三種有感。用來比「同樣的誤報，各抓幾件」→ results-grid-old-<份>.json
+const X = require('./lib.js'), { L, R, G } = X, { cross } = G, hi = p => [{ method: 'wq', params: p }, { method: 'sq', params: p }], sg = p => [{ method: 'cs', params: p }, { method: 'rs', params: p }];
+const H = cross({ W: [10, 30], Q: [0.999, 1], k: [1], m: [5], F: [0, 5, 10, 20] }), H99 = cross({ W: [10, 30], Q: [0.99], k: [1, 1.1, 1.2, 1.35], m: [5], F: [0, 5, 10, 20] }), S = cross({ W: [10, 30], h: [3, 3.5, 4, 4.5, 5, 6], F: [0, 5, 10, 20, 30] });
+const LIST = [['H', H, hi], ['H99', H99, hi], ['S', S, sg]].flatMap(([form, l, f]) => l.map(p => ({ form, p, rules: f(p) }))); module.exports = { LIST };
+if (require.main === module) { const [a, b] = process.argv[2].split('/').map(Number), acc = LIST.map(() => ({ n: 0, e: [0, 0, 0], miss: 0, fa: {} }));
+  for (const d of L.data('err', X.SETS.tuning.filter((_, i) => i % b === a), L.RG4)) { if (d.role === 'surge') continue; const cell = [d.share, d.type, d.lv, d.regime.id].join('|'); LIST.forEach((r, i) => { const s = R.score(d.sc, R.fireAll(d, r.rules)), q = acc[i]; if (d.role === 'trouble') { q.n++; if (s.first[0] < 0) q.miss++; else [60, 30, 20].forEach((t, z) => { q.e[z] += X.early(s.first[0], d.sc.incidents[0], t); }); } else { const z = q.fa[cell] = q.fa[cell] || [0, 0]; z[0] += s.fa; z[1]++; } }); d.memo = null; }
+  X.save(`results-grid-old-${a}.json`, acc); console.log('done'); }

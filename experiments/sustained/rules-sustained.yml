@@ -1,0 +1,489 @@
+# 模擬資料挑出來的參數，還沒用真實資料驗證。先看 REPORT.md。這些是讓人比較的候選，不要全部一起開。
+#
+# 輸入：errors_total、requests_total 兩個累計值（counter），標籤 service 換成你們的。抓取間隔 30 秒以內。
+# 每分鐘幾個錯誤，是拿累計值直接相減，不用 increase()。increase() 會外推：1 個錯誤會變成 1.33（15 秒抓一次）或 2（30 秒抓一次）。
+#   第一段：正常相減。第二段：重啟過，從 0 開始算。第三段：這條序列今天才第一次出現，全部算新的。
+#   第一次載入規則、或序列消失超過 1 天再出現時，第三段會把累計的總數算成一分鐘的錯誤一次。剛載入時先靜音 10 分鐘。
+#   服務有請求、沒有錯誤時補 0。請求也沒有時，就沒有數字，也不會告警：要另外看著請求量有沒有斷。
+#   只有錯誤的序列斷 10 分鐘到 1 天時，中間的錯誤不會算進來，也沒有提示。斷 10 分鐘以內，回來那一分鐘會一次算進去。
+#
+# 數量和比例是兩條告警，同一件事可能各通知一次。在 Alertmanager 用 group_by: [alertname, service] 併成一則。
+#
+# 暖機：線是從「先存好的序列」往回看 14 天。規則載入之後才開始存，以前的原始資料幫不上忙。
+#   所以載入後的前 7 天，看歷史的規則都不會告警；滿 14 天才準。同時段基線和 sigma，滿 14 天才是三次取中位數。固定的線不用等。
+# keep_firing_for: 30m = 停不到 30 分鐘又告警，算同一次。報告裡的誤報次數也是這樣算的。需要 Prometheus 2.42 以上。
+groups:
+# BaseErrorsSecondDay：平時就有錯誤。覆核提出的對照。10 分鐘平均，第二高的一天，持續 10 分鐘
+# BaseErrorsQuantile99：平時就有錯誤。覆核提出的對照。10 分鐘平均，99% 分位數 × 1.1，持續 10 分鐘
+# BaseErrorsHighCalm：平時就有錯誤。歷史高點家族，在平穩情境挑的。5 分鐘平均，第三高的一天，15 分鐘裡 9 分鐘
+# BaseErrorsHighNoisy：平時就有錯誤。歷史高點家族，在雜訊 3 倍挑的。5 分鐘平均，99.9% 分位數 × 1.1，持續 5 分鐘
+# BaseErrorsSustainedCalm：平時就有錯誤。持續偏高家族，在平穩情境挑的。5 分鐘平均，99% 分位數 × 1.1，15 分鐘裡 9 分鐘
+# BaseErrorsSustainedNoisy：平時就有錯誤。持續偏高家族，在雜訊 3 倍挑的。3 分鐘平均，99% 分位數 × 1.35，10 分鐘裡 6 分鐘
+# BaseErrorsSigmaCalm：平時就有錯誤。sigma 家族，在平穩情境挑的。5 分鐘平均，4.25 sigma，持續 5 分鐘
+# BaseErrorsSigmaNoisy：平時就有錯誤。sigma 家族，在雜訊 3 倍挑的。5 分鐘平均，5.25 sigma，10 分鐘裡 6 分鐘
+# RareErrorsFixed：平時接近 0。持續偏高家族，固定的線。2 分鐘以上的突波就會告警。5 分鐘總數，固定 2 個，45 分鐘裡 6 分鐘
+# RareErrorsSecondDay：平時接近 0。覆核提出的對照。每天都來一次的話，第 4 天就聾了。60 分鐘總數，第二高的一天 × 1.5，至少 3 個，不等
+# RareErrorsThirdDay：平時接近 0。第三高的一天，誤報較多。60 分鐘總數，第三高的一天 × 1.5，至少 3 個，不等
+# RareErrorsSustainedNoBurst：平時接近 0。持續偏高家族，2、3 分鐘突波不告警。5 分鐘總數，99% 分位數，15 分鐘裡 9 分鐘
+# RareErrorsHighNoBurst：平時接近 0。歷史高點家族，2、3 分鐘突波不告警。5 分鐘總數，14 天最高，至少 2 個，45 分鐘裡 6 分鐘
+- name: errors-sustained
+  interval: 1m
+  rules:
+  - record: svc:requests:per_min
+    expr: |
+      sum by (service) (
+          requests_total - last_over_time(requests_total[10m] offset 1m) >= 0
+        or
+          requests_total < last_over_time(requests_total[10m] offset 1m)
+        or
+          requests_total unless last_over_time(requests_total[1d] offset 1m)
+      )
+  - record: svc:errors:per_min
+    expr: |
+      sum by (service) (
+          errors_total - last_over_time(errors_total[10m] offset 1m) >= 0
+        or
+          errors_total < last_over_time(errors_total[10m] offset 1m)
+        or
+          errors_total unless last_over_time(errors_total[1d] offset 1m)
+      )
+      or
+      0 * svc:requests:per_min
+  - record: svc:errors_sum:10m
+    expr: |
+      sum_over_time(svc:errors:per_min[9m30s])
+  - record: svc:errors_sum:10m:day_max
+    expr: |
+      max_over_time(svc:errors_sum:10m[23h59m30s])
+  - record: svc:errors_sum:10m:day_max:rank2
+    expr: |
+      min by (service) (topk by (service) (2,
+           label_replace(svc:errors_sum:10m:day_max offset 1h, "ref", "1h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 25h, "ref", "25h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 49h, "ref", "49h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 73h, "ref", "73h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 97h, "ref", "97h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 121h, "ref", "121h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 145h, "ref", "145h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 169h, "ref", "169h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 193h, "ref", "193h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 217h, "ref", "217h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 241h, "ref", "241h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 265h, "ref", "265h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 289h, "ref", "289h", "", "")
+        or label_replace(svc:errors_sum:10m:day_max offset 313h, "ref", "313h", "", "")))
+        and
+      count_over_time(svc:errors_sum:10m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsSecondDay
+    expr: |
+      (svc:errors_sum:10m > bool svc:errors_sum:10m:day_max:rank2)
+        * on (service)
+      (svc:errors_sum:10m >= bool 5)
+  - record: svc:errors_share:10m
+    expr: |
+      avg_over_time(svc:errors:per_min[9m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[9m30s]) > 0)
+  - record: svc:errors_share:10m:day_max
+    expr: |
+      max_over_time(svc:errors_share:10m[23h59m30s])
+  - record: svc:errors_share:10m:day_max:rank2
+    expr: |
+      min by (service) (topk by (service) (2,
+           label_replace(svc:errors_share:10m:day_max offset 1h, "ref", "1h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 25h, "ref", "25h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 49h, "ref", "49h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 73h, "ref", "73h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 97h, "ref", "97h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 121h, "ref", "121h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 145h, "ref", "145h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 169h, "ref", "169h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 193h, "ref", "193h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 217h, "ref", "217h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 241h, "ref", "241h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 265h, "ref", "265h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 289h, "ref", "289h", "", "")
+        or label_replace(svc:errors_share:10m:day_max offset 313h, "ref", "313h", "", "")))
+        and
+      count_over_time(svc:errors_share:10m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsSecondDay
+    expr: |
+      (svc:errors_share:10m > bool svc:errors_share:10m:day_max:rank2)
+        * on (service)
+      (svc:errors_sum:10m >= bool 5)
+  - record: svc:errors_sum:10m:q99
+    expr: |
+      quantile_over_time(0.99, svc:errors_sum:10m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:10m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsQuantile99
+    expr: |
+      (svc:errors_sum:10m > bool 1.1 * svc:errors_sum:10m:q99)
+        * on (service)
+      (svc:errors_sum:10m >= bool 5)
+  - record: svc:errors_share:10m:q99
+    expr: |
+      quantile_over_time(0.99, svc:errors_share:10m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:10m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsQuantile99
+    expr: |
+      (svc:errors_share:10m > bool 1.1 * svc:errors_share:10m:q99)
+        * on (service)
+      (svc:errors_sum:10m >= bool 5)
+  - record: svc:errors_sum:5m
+    expr: |
+      sum_over_time(svc:errors:per_min[4m30s])
+  - record: svc:errors_sum:5m:day_max
+    expr: |
+      max_over_time(svc:errors_sum:5m[23h59m30s])
+  - record: svc:errors_sum:5m:day_max:rank3
+    expr: |
+      min by (service) (topk by (service) (3,
+           label_replace(svc:errors_sum:5m:day_max offset 1h, "ref", "1h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 25h, "ref", "25h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 49h, "ref", "49h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 73h, "ref", "73h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 97h, "ref", "97h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 121h, "ref", "121h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 145h, "ref", "145h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 169h, "ref", "169h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 193h, "ref", "193h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 217h, "ref", "217h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 241h, "ref", "241h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 265h, "ref", "265h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 289h, "ref", "289h", "", "")
+        or label_replace(svc:errors_sum:5m:day_max offset 313h, "ref", "313h", "", "")))
+        and
+      count_over_time(svc:errors_sum:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsHighCalm
+    expr: |
+      (svc:errors_sum:5m > bool svc:errors_sum:5m:day_max:rank3)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_share:5m
+    expr: |
+      avg_over_time(svc:errors:per_min[4m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[4m30s]) > 0)
+  - record: svc:errors_share:5m:day_max
+    expr: |
+      max_over_time(svc:errors_share:5m[23h59m30s])
+  - record: svc:errors_share:5m:day_max:rank3
+    expr: |
+      min by (service) (topk by (service) (3,
+           label_replace(svc:errors_share:5m:day_max offset 1h, "ref", "1h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 25h, "ref", "25h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 49h, "ref", "49h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 73h, "ref", "73h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 97h, "ref", "97h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 121h, "ref", "121h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 145h, "ref", "145h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 169h, "ref", "169h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 193h, "ref", "193h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 217h, "ref", "217h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 241h, "ref", "241h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 265h, "ref", "265h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 289h, "ref", "289h", "", "")
+        or label_replace(svc:errors_share:5m:day_max offset 313h, "ref", "313h", "", "")))
+        and
+      count_over_time(svc:errors_share:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsHighCalm
+    expr: |
+      (svc:errors_share:5m > bool svc:errors_share:5m:day_max:rank3)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_sum:5m:q999
+    expr: |
+      quantile_over_time(0.999, svc:errors_sum:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsHighNoisy
+    expr: |
+      (svc:errors_sum:5m > bool 1.1 * svc:errors_sum:5m:q999)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_share:5m:q999
+    expr: |
+      quantile_over_time(0.999, svc:errors_share:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsHighNoisy
+    expr: |
+      (svc:errors_share:5m > bool 1.1 * svc:errors_share:5m:q999)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_sum:5m:q99
+    expr: |
+      quantile_over_time(0.99, svc:errors_sum:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsSustainedCalm
+    expr: |
+      (svc:errors_sum:5m > bool 1.1 * svc:errors_sum:5m:q99)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_share:5m:q99
+    expr: |
+      quantile_over_time(0.99, svc:errors_share:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsSustainedCalm
+    expr: |
+      (svc:errors_share:5m > bool 1.1 * svc:errors_share:5m:q99)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_sum:3m
+    expr: |
+      sum_over_time(svc:errors:per_min[2m30s])
+  - record: svc:errors_sum:3m:q99
+    expr: |
+      quantile_over_time(0.99, svc:errors_sum:3m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:3m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsSustainedNoisy
+    expr: |
+      (svc:errors_sum:3m > bool 1.35 * svc:errors_sum:3m:q99)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_share:3m
+    expr: |
+      avg_over_time(svc:errors:per_min[2m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[2m30s]) > 0)
+  - record: svc:errors_share:3m:q99
+    expr: |
+      quantile_over_time(0.99, svc:errors_share:3m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:3m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsSustainedNoisy
+    expr: |
+      (svc:errors_share:3m > bool 1.35 * svc:errors_share:3m:q99)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_avg:5m
+    expr: |
+      avg_over_time(svc:errors:per_min[4m30s])
+  - record: svc:errors_normal:5m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_avg:5m offset 1d, "ref", "1d", "", "")
+        or label_replace(svc:errors_avg:5m offset 7d, "ref", "7d", "", "")
+        or label_replace(svc:errors_avg:5m offset 14d, "ref", "14d", "", ""))
+  - record: svc:errors_gap:5m
+    expr: |
+      abs(svc:errors_avg:5m - svc:errors_normal:5m)
+  - record: svc:errors_sigma:5m
+    expr: |
+      1.4826 * quantile_over_time(0.5, svc:errors_gap:5m[71h59m30s])
+        and
+      count_over_time(svc:errors_gap:5m[71h59m30s]) >= 360
+  - record: svc:errors_high:BaseErrorsSigmaCalm
+    expr: |
+      ((svc:errors_avg:5m - svc:errors_normal:5m) / svc:errors_sigma:5m > bool 4.25)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_share_normal:5m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_share:5m offset 1d, "ref", "1d", "", "")
+        or label_replace(svc:errors_share:5m offset 7d, "ref", "7d", "", "")
+        or label_replace(svc:errors_share:5m offset 14d, "ref", "14d", "", ""))
+  - record: svc:errors_share_gap:5m
+    expr: |
+      abs(svc:errors_share:5m - svc:errors_share_normal:5m)
+  - record: svc:errors_share_sigma:5m
+    expr: |
+      1.4826 * quantile_over_time(0.5, svc:errors_share_gap:5m[71h59m30s])
+        and
+      count_over_time(svc:errors_share_gap:5m[71h59m30s]) >= 360
+  - record: svc:errors_share_high:BaseErrorsSigmaCalm
+    expr: |
+      ((svc:errors_share:5m - svc:errors_share_normal:5m) / svc:errors_share_sigma:5m > bool 4.25)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_high:BaseErrorsSigmaNoisy
+    expr: |
+      ((svc:errors_avg:5m - svc:errors_normal:5m) / svc:errors_sigma:5m > bool 5.25)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_share_high:BaseErrorsSigmaNoisy
+    expr: |
+      ((svc:errors_share:5m - svc:errors_share_normal:5m) / svc:errors_share_sigma:5m > bool 5.25)
+        * on (service)
+      (svc:errors_sum:5m >= bool 5)
+  - record: svc:errors_high:RareErrorsFixed
+    expr: |
+      svc:errors_sum:5m >= bool 2
+  - record: svc:errors_sum:60m
+    expr: |
+      sum_over_time(svc:errors:per_min[59m30s])
+  - record: svc:errors_sum:60m:day_max
+    expr: |
+      max_over_time(svc:errors_sum:60m[23h59m30s])
+  - record: svc:errors_sum:60m:day_max:rank2
+    expr: |
+      min by (service) (topk by (service) (2,
+           label_replace(svc:errors_sum:60m:day_max offset 1h, "ref", "1h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 25h, "ref", "25h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 49h, "ref", "49h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 73h, "ref", "73h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 97h, "ref", "97h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 121h, "ref", "121h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 145h, "ref", "145h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 169h, "ref", "169h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 193h, "ref", "193h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 217h, "ref", "217h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 241h, "ref", "241h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 265h, "ref", "265h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 289h, "ref", "289h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 313h, "ref", "313h", "", "")))
+        and
+      count_over_time(svc:errors_sum:60m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:RareErrorsSecondDay
+    expr: |
+      (svc:errors_sum:60m > bool 1.5 * svc:errors_sum:60m:day_max:rank2)
+        * on (service)
+      (svc:errors_sum:60m >= bool 3)
+  - record: svc:errors_sum:60m:day_max:rank3
+    expr: |
+      min by (service) (topk by (service) (3,
+           label_replace(svc:errors_sum:60m:day_max offset 1h, "ref", "1h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 25h, "ref", "25h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 49h, "ref", "49h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 73h, "ref", "73h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 97h, "ref", "97h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 121h, "ref", "121h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 145h, "ref", "145h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 169h, "ref", "169h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 193h, "ref", "193h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 217h, "ref", "217h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 241h, "ref", "241h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 265h, "ref", "265h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 289h, "ref", "289h", "", "")
+        or label_replace(svc:errors_sum:60m:day_max offset 313h, "ref", "313h", "", "")))
+        and
+      count_over_time(svc:errors_sum:60m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:RareErrorsThirdDay
+    expr: |
+      (svc:errors_sum:60m > bool 1.5 * svc:errors_sum:60m:day_max:rank3)
+        * on (service)
+      (svc:errors_sum:60m >= bool 3)
+  - record: svc:errors_high:RareErrorsSustainedNoBurst
+    expr: |
+      svc:errors_sum:5m > bool svc:errors_sum:5m:q99
+  - record: svc:errors_sum:5m:max_14d
+    expr: |
+      max_over_time(svc:errors_sum:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:RareErrorsHighNoBurst
+    expr: |
+      (svc:errors_sum:5m > bool svc:errors_sum:5m:max_14d)
+        * on (service)
+      (svc:errors_sum:5m >= bool 2)
+  - alert: BaseErrorsSecondDay
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSecondDay[10m30s]) >= 11
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSecondDay
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSecondDay[10m30s]) >= 11
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsQuantile99
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsQuantile99[10m30s]) >= 11
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsQuantile99
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsQuantile99[10m30s]) >= 11
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsHighCalm
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsHighCalm[14m30s]) >= 9
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsHighCalm
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsHighCalm[14m30s]) >= 9
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsHighNoisy
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsHighNoisy[5m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsHighNoisy
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsHighNoisy[5m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSustainedCalm
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustainedCalm[14m30s]) >= 9
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustainedCalm
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustainedCalm[14m30s]) >= 9
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSustainedNoisy
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustainedNoisy[9m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustainedNoisy
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustainedNoisy[9m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSigmaCalm
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSigmaCalm[5m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSigmaCalm
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSigmaCalm[5m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSigmaNoisy
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSigmaNoisy[9m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSigmaNoisy
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSigmaNoisy[9m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: share }
+  - alert: RareErrorsFixed
+    expr: |
+      sum_over_time(svc:errors_high:RareErrorsFixed[44m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: RareErrorsSecondDay
+    expr: |
+      svc:errors_high:RareErrorsSecondDay == 1
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: RareErrorsThirdDay
+    expr: |
+      svc:errors_high:RareErrorsThirdDay == 1
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: RareErrorsSustainedNoBurst
+    expr: |
+      sum_over_time(svc:errors_high:RareErrorsSustainedNoBurst[14m30s]) >= 9
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }
+  - alert: RareErrorsHighNoBurst
+    expr: |
+      sum_over_time(svc:errors_high:RareErrorsHighNoBurst[44m30s]) >= 6
+    keep_firing_for: 30m
+    labels: { severity: page, part: count }

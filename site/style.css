@@ -817,3 +817,4 @@ table.grid thead th{background:var(--head)}
   #view-understand .goals .g-why{grid-column:1/-1;padding-top:0;padding-bottom:5px}
   .goals .gt{display:block;width:fit-content}.shapes i{display:inline}.goals thead small{white-space:nowrap}
 }
+#view-use .list.small,#view-use .list.small+.small{max-width:none}#view-use .list.small{font-size:14px;gap:6px}.list.small li small{color:var(--ink-2)} /* 上線頁的「尚無定論」：項目較長，用滿寬度 */
