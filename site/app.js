@@ -314,11 +314,17 @@
     });
   }
 
-  /* ---------- 看懂：六種模式的小走勢，加上還沒放進實驗的「沒聲音」 ---------- */
+  /* ---------- 看懂：六種模式的小走勢，加上不在主要評量裡的三種示意圖 ---------- */
   var SPARK = { w: 88, h: 28, pts: 96 }; // 設計尺寸記在這裡，不從 canvas 的屬性讀回來
   function silence() { // 只是示意圖：正常起伏，掉到 0，不回來。引擎裡沒有這種題目，也沒有上限可以畫
     var x = [], k;
     for (k = 0; k < SPARK.pts; k++) x.push(k < 58 ? 10 + 1.5 * Math.sin(k * 0.45) + 1.1 * Math.sin(k * 1.3 + 1) : Math.max(0, 10 - (k - 57) * 3.5));
+    return { series: { main: x }, limit: null, color: '--ink-2' };
+  }
+  function errorsLike(rare) { // 也是示意圖：錯誤數平常就有、後來變多；或平常幾乎是 0、後來變密集。不是考題的資料
+    var x = [], k;
+    for (k = 0; k < SPARK.pts; k++) x.push(rare ? (k < 58 ? (k === 13 || k === 41 ? 1 : 0) : (k % 5 === 1 || k % 7 === 2 ? 1 + k % 3 : 0)) : (k < 58 ? 5 : 11) + 1.6 * Math.sin(k * 1.9) + 1.3 * Math.sin(k * 0.8 + 1));
+    if (!rare) x.push(0); // 讓圖從 0 畫起，才看得出平常不是 0
     return { series: { main: x }, limit: null, color: '--ink-2' };
   }
   function drawSpark(c, sc, i0, i1) {
@@ -343,8 +349,9 @@
   function jumpMember() { return E.REDTEAM.MEMBERS.filter(function (m) { return m.id === 'jump'; })[0]; }
   function buildSparks() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-spark]'), function (c) {
-      if (c.getAttribute('data-spark') === 'silence') { var q = silence(), t = { c: c, draw: function () { drawSpark(c, q, 0, SPARK.pts); } }; t.draw(); miniCharts.push(t); return; }
-      var id = c.getAttribute('data-spark'), sc = id === 'jump' ? E.REDTEAM.build(jumpMember(), 1, window.REDTEAM_SEEDS[0])[0] : getSim(id, SEEDS[0]), inc = sc.incidents[0], run = inc.impact - inc.onset;
+      var kind = c.getAttribute('data-spark');
+      if (kind === 'silence' || kind.indexOf('errors') === 0) { var q = kind === 'silence' ? silence() : errorsLike(kind === 'errors_rare'), t = { c: c, draw: function () { drawSpark(c, q, 0, SPARK.pts); } }; t.draw(); miniCharts.push(t); return; }
+      var id = kind, sc = id === 'jump' ? E.REDTEAM.build(jumpMember(), 1, window.REDTEAM_SEEDS[0])[0] : getSim(id, SEEDS[0]), inc = sc.incidents[0], run = inc.impact - inc.onset;
       var i0 = Math.max(0, inc.onset - (id === 'cpu' ? 2880 : Math.round(run * 0.5))); // CPU 往前多看兩天，才看得到日夜起伏
       var i1 = Math.min(inc.end, inc.impact + Math.max(3, Math.round(run * 0.08)));
       if (id === 'jump') { i0 = inc.onset - 40; i1 = inc.end + 30; } // 看得到跳上去，也看得到回來

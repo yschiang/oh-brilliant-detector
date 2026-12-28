@@ -56,7 +56,7 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .shapes,.shapes thead,.shapes tbody{display:block}
 .shapes tr{display:grid;grid-template-columns:88px 176px minmax(0,1fr) 56px;column-gap:6px;padding:3px 12px;border-bottom:1px solid var(--line)}
 .shapes thead tr{background:var(--head);padding-top:1px;padding-bottom:1px}.shapes thead th:first-child{grid-column:1/3}
-.shapes tbody tr:last-child{grid-template-columns:88px 176px 203px minmax(0,1fr);border-top:1px dashed var(--ink-2);margin-top:-1px;border-bottom:0} /* 還沒放進主要評量的那一種：虛線隔開 */
+.shapes tbody .yet{grid-template-columns:88px 176px minmax(0,1fr) 77px}.shapes tr:not(.yet)+.yet{border-top:1px dashed var(--ink-2);margin-top:-1px}.shapes tbody tr:last-child{border-bottom:0} /* 沒放進主要評量的三種：虛線隔開 */
 .plan .shapes tr>*{padding:0;border:0;width:auto;white-space:normal;font-size:13px;line-height:1.3}
 .plan .shapes tbody th{font-size:14px}.shapes small{line-height:1.3}
 .shapes canvas{display:block;width:88px;height:28px}
@@ -64,10 +64,10 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
 .shapes ul.row{display:flex;flex-wrap:wrap;column-gap:10px}.shapes ul.row li{white-space:nowrap}.shapes .yet ul{column-gap:6px}
 .shapes li{position:relative;padding-left:10px}
 .shapes li::before{content:"";position:absolute;left:1px;top:.5em;width:4px;height:4px;border-radius:50%;background:var(--accent)}
-.shapes .sh-t{color:var(--ink-2)}.plan .shapes .yet .sh-t{font-size:12.5px}.sh-t span{display:inline-block;word-break:keep-all}.shapes i{display:none;font-style:normal}
+.shapes .sh-t{color:var(--ink-2)}.plan .shapes .yet .sh-t{font-size:12.5px}.shapes .yet .sh-t span{display:block}.sh-t span{display:inline-block;word-break:keep-all}.shapes i{display:none;font-style:normal}
 .sh-n{padding:0 12px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
 @media (max-width:1080px){
-  .shapes tr,.shapes tbody tr:last-child{grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:8px;padding:2px 8px}
+  .shapes tr,.shapes tbody .yet{grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:8px;padding:2px 8px}
   .shapes thead th:first-child{grid-column:1}.shapes thead th:last-child{display:none}.shapes i{display:inline}
   .shapes .sh-p{grid-area:1/1/3/2}.shapes tbody th{grid-area:1/2}.shapes .sh-m{grid-area:2/2}
   .plan .shapes .sh-t{grid-area:1/1/3/2;margin-top:29px;font-size:12.5px} /* 接在 28px 高的圖下面，不撐高名字那一行 */
@@ -195,6 +195,7 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:8px;
 pre{margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.6;overflow-x:auto}
 
 /* ---- 試、用 ---- */
+.use-t th:first-child{width:38%}.use-t tbody th{white-space:normal}.use-t th,.use-t td{vertical-align:top}#view-use h3{margin:18px 0 6px}#view-use h2+.small{margin:4px 0 8px}#view-use .list+.small{margin-top:10px;max-width:46em}#view-use .small a{color:var(--accent)}
 .notyet{border-left:4px solid var(--ink);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:6px;max-width:44em}
 .usteps{margin:22px 0 0;padding:0;list-style:none;counter-reset:u;max-width:44em}
 .usteps li{counter-increment:u;position:relative;padding:0 0 20px 46px;display:flex;flex-direction:column;gap:2px}

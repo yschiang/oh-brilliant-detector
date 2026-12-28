@@ -69,9 +69,9 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
         <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
         <tbody>
         <tr><th scope="row">假設</th><td>看「偏離自身常態、而且持續」，比固定門檻早。<span id="plan-found"></span><span class="nb"><a class="ref" href="#ref-7" data-ref="7" aria-label="參考文獻 [7]">[7]</a><a class="ref" href="#ref-8" data-ref="8" aria-label="參考文獻 [8]">[8]</a></span></td></tr>
-        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>7 種樣子：6 種往上、1 種往下（貼地）。4 個指標考過。</td></tr>
+        <tr class="has-sparks"><th scope="row"><a href="#play-rules">要抓的</a></th><td>7 種樣子：6 種往上、1 種往下（貼地）。4 個指標考過。另加錯誤數 2 種。</td></tr>
         <tr><td class="sparks-td" colspan="2">
-          <table class="ut shapes" aria-label="七種樣子，各自一般適合哪些指標、考過哪個">
+          <table class="ut shapes" aria-label="七種樣子，加上錯誤數兩種，各自一般適合哪些指標、考過哪個">
             <thead><tr><th scope="col" colspan="2">樣子<i>、考過的</i></th><th scope="col">一般適合的指標</th><th scope="col">考過的</th></tr></thead>
             <tbody>
             <tr><td class="sh-p"><canvas data-spark="queue_steady" role="img" aria-label="一直堆的走勢，虛線是極限"></canvas></td><th scope="row">一直堆 <small>只進不出，一路往上</small></th><td class="sh-m"><ul><li>Queue 長度</li><li>待處理筆數</li><li>訊息落後量（lag）</li><li>重試佇列</li></ul></td><td class="sh-t"><i>考過 </i>Queue</td></tr>
@@ -80,7 +80,9 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
             <tr><td class="sh-p"><canvas data-spark="cpu" role="img" aria-label="慢慢爬（跟著流量起伏）的走勢，虛線是極限"></canvas></td><th scope="row">慢慢爬（跟著流量起伏） <small>每天有高有低，整體越來越高</small></th><td class="sh-m"><ul class="row"><li>CPU</li><li>I/O</li><li>頻寬</li><li>連線池使用率</li></ul></td><td class="sh-t"><i>考過 </i>CPU</td></tr>
             <tr><td class="sh-p"><canvas data-spark="latency" role="img" aria-label="慢慢飄離規格的走勢，虛線是極限"></canvas></td><th scope="row">慢慢飄離規格 <small>越來越慢，還沒超過規格</small></th><td class="sh-m"><ul><li>Latency（P95、P99）</li><li>處理時間</li><li>批次跑完的時間</li><li>資料同步延遲</li></ul></td><td class="sh-t"><i>考過 </i>Latency</td></tr>
             <tr><td class="sh-p"><canvas data-spark="jump" role="img" aria-label="直接跳起來的走勢，一分鐘內跳過極限，虛線是極限"></canvas></td><th scope="row">直接跳起來 <small>一分鐘內衝過極限</small></th><td class="sh-m"><small>每種指標都可能，常見在：</small><ul class="row"><li>Latency</li><li>錯誤數</li><li>CPU</li></ul></td><td class="sh-t"><i>考過 </i>Latency</td></tr>
-            <tr class="yet"><td class="sh-p"><canvas data-spark="silence" role="img" aria-label="貼地（沒聲音）的走勢，流量正常起伏之後掉到 0，一直沒回來"></canvas></td><th scope="row">貼地（沒聲音）<b class="yet-t">還沒考</b> <small>掉到零或只剩一部分，停在那裡</small></th><td class="sh-m"><ul class="row"><li>請求量</li><li>成功量</li><li>交易量</li><li>心跳</li></ul><small>平常就常常是 0 的指標不適合</small></td><td class="sh-t"><span>另外做過實驗，</span><span>還沒放進<wbr>主要評量</span></td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="silence" role="img" aria-label="貼地（沒聲音）的走勢，流量正常起伏之後掉到 0，一直沒回來"></canvas></td><th scope="row">貼地（沒聲音）<small>掉到零或只剩一部分，停在那裡</small></th><td class="sh-m"><ul class="row"><li>請求量</li><li>成功量</li><li>交易量</li><li>心跳</li></ul><small>平常就常常是 0 的指標不適合。「完成 ÷ 請求」考過，看不到上游停了，要留靜音計時（太久沒聲音就叫）。</small></td><td class="sh-t"><span>另外考過，</span><span>不在<wbr>主要評量</span></td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="errors" role="img" aria-label="錯誤數平常就有、一段時間變多的走勢"></canvas></td><th scope="row">平常就有、一段時間變多</th><td class="sh-m"><ul class="row"><li>業務錯誤數</li><li>失敗比例</li></ul><small>現成規則不能照搬。兩個候選：比 14 天的高點，或比平常抖多大（sigma）。</small></td><td class="sh-t"><span>考過，</span><span>還沒有定論</span></td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="errors_rare" role="img" aria-label="錯誤數平常幾乎是 0、零星變密集的走勢"></canvas></td><th scope="row">平常幾乎是 0、零星變密集</th><td class="sh-m"><ul class="row"><li>系統錯誤數</li></ul><small>現成規則不能照搬。兩個候選：總數比 14 天的高點，或數幾分鐘有錯。</small></td><td class="sh-t"><span>考過，</span><span>還沒有定論</span></td></tr>
             </tbody>
           </table>
           <p class="sh-n">「一般適合」是常見做法；真的考過的只有標「考過」的。</p></td></tr>
@@ -482,6 +484,31 @@ done</pre>
       <li><b>值班的人標記每一次</b><span>有事、沒事、差一點。</span></li>
       <li><b>過關線都過了，才真的叫人</b><span>沒過就回去調，再跑一次。</span></li>
     </ol>
+  </section>
+  <section>
+    <h2>上線前，模擬已經回答的</h2>
+    <p class="muted small">「單位」是最細標籤的一條線。「提早」是比使用者有感早 15 分鐘以上叫。「166、165」是兩批新資料各一個數字。</p>
+    <div class="card tablewrap"><table class="ut use-t" aria-label="上線前，模擬已經回答的七件事">
+        <thead><tr><th scope="col">怎麼做<small>出自哪份報告</small></th><th scope="col">為什麼</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">每個單位看自己的線，不用加總或平均取代<small>多站點，第 1 節</small></th><td>只有小站點出事（Latency，約 215 件）：看自己的線，提早 166、165 件；加權平均調過參數，也只有 38、40 件。</td></tr>
+        <tr><th scope="row">共用一組參數，「平常」各自學<small>多站點，第 2 節</small></th><td>sigma（平常自己抖多大）也各自學，極限各自填；Queue 的門檻寫成自己極限的幾成。Latency 共用一組，提早 86.1%、85.8%；各站點自己調，86.1%、85.9%（事故資料很多時）。</td></tr>
+        <tr><th scope="row">CPU、Latency 的請求量和別的單位的狀況，只加註，不擋告警<small>加上請求量，第 2、4 節；多站點，第 3 節</small></th><td>CPU 除以請求量：流量造成的事故 280 件，漏 81 到 159 件（11 組設定），不除是 0 件。把「大家一起上升」當正常：全部站點一起出事的 CPU 144 件，52、45 件沒叫。</td></tr>
+        <tr><th scope="row">有三層標籤，從最細的一層叫人；中間層只拿來看<small>三層標籤，第 1 節</small></th><td>Queue、CPU：中間層也叫，多抓 0 件，只是重複。Latency 看每個單位每分鐘幾筆請求：夠多時，約 1,500 件只多抓 7 到 25 件，忙的 14 天（3 段忙）多叫約 90 次；很少時還沒有定論。</td></tr>
+        <tr><th scope="row">告警併成一組時，每一則有新告警的更新都要響<small>三層標籤，第 4 節</small></th><td>同一組兩件不相干的 Latency 事故，隔 30 分鐘到 4 小時。只在開新的一組才響：後一件 71 件有 53 件、72 件有 50 件沒響到。每一則都響：0 件。</td></tr>
+        <tr><th scope="row">錯誤數：數量和比例都看，一條叫就叫；錯誤種類分開看<small>一般化與錯誤數，第 3、5 節</small></th><td>出事時流量剛好剩一半（216 件，跟 14 天的高點比，出事 60 分鐘算有感）：只看數量提早 27、23 件，只看比例 142、137 件。請求量缺資料時，換成比例不叫。種類混在一起，量少的會被蓋住。</td></tr>
+        <tr><th scope="row">歷史盡量給 28 天，14 天很弱<small>三層標籤，第 7 節</small></th><td>上週同一時間出過一樣的事（Latency，24 件）：28 天提早 20、20 件，14 天只有 4、5 件。上週放假：14 天的 Latency 誤報約變四倍。</td></tr>
+        </tbody>
+    </table></div>
+    <h3>還沒有定論，不要當建議</h3>
+    <ul class="list small">
+      <li><b>跟別的單位比的規則：</b>跟 3 個兄弟比會一直亂叫，不要開。其他比法還沒考夠。</li>
+      <li><b>分成「叫人」和「通知」兩級：</b>是取捨，有的事故會太晚才叫人。</li>
+      <li><b>中間層加一條慢的規則，抓整組一起慢慢漂：</b>真實的漂移長什麼樣子，還不知道。</li>
+      <li><b>錯誤數用哪一條：</b>跟自己 14 天的高點比，或用 10 到 30 分鐘平均算 sigma。要先訂好什麼叫「使用者有感」，訂法一換，名次就變。</li>
+      <li><b>沒調過的指標，照形狀搬規則：</b>乾淨的成功只有一個。</li>
+    </ul>
+    <p class="small">以上全部是模擬。有真實資料時，先看兩個數字：每個最細的單位每分鐘幾筆請求，還有瞬跳濾網（剛跳高就先不叫）關著多少時間。後面這個，「<a href="#try">試：回測</a>」會印；請求數要自己查。</p>
   </section>
 </div>
 </main>
