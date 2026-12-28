@@ -10,7 +10,7 @@
 ## 先檢查工具
 
 ```bash
-node backtest/selftest.js     # 約 2 分鐘，最後一行要是「沒過的有 0 項」
+node backtest/selftest.js     # 約 2 到 4 分鐘，最後一行要是「沒過的有 0 項」
 ```
 
 只要 Node 14 以上，不用裝套件。
@@ -24,7 +24,7 @@ node backtest/selftest.js     # 約 2 分鐘，最後一行要是「沒過的有
 END=$(date +%s)
 for i in 4 3 2 1; do
   curl -sG 'http://<PROMETHEUS>:9090/api/v1/query_range' \
-    --data-urlencode 'query=<你的 PromQL，結果要剛好一條線>' \
+    --data-urlencode 'query=<你的 PromQL>' \
     --data-urlencode "start=$((END - i*7*86400))" \
     --data-urlencode "end=$((END - (i-1)*7*86400 - 60))" \
     --data-urlencode 'step=60' -o "data-$i.json"
@@ -33,9 +33,10 @@ done
 
 用的時候寫 `--data data-4.json,data-3.json,data-2.json,data-1.json`。
 
-- **一條線**：同一個站點的好幾台要一起看，先 `sum(...)` 或 `max(...)` 併成一條。
-- **好幾個站點：一個站點一條，不要加總。** 寫 `sum by (site) (...)`，`site` 換成你們的標籤名稱。筆數以後還加得回來；百分比和 P95 平均不回去。目前一次跑一個站點，用 `--match site=A` 挑，事故檔也各用各的，裡面寫明是哪個站點（可以多一欄 `site`，工具不看）。
-- **請求量、成功量**：有的話也一個站點各匯出一條。工具還不會用，先留著。
+- **一條線就是一個單位。** 同一個單位的好幾台要一起看，先 `sum(...)` 或 `max(...)` 併成一條。
+- **好幾個單位：用最細的標籤匯出，層級標籤全部留著，不要加總、不要平均。** 寫 `sum by (site, subsite, unit) (...)`，換成你們的標籤名稱。怎麼一起跑，看第 3 節的「好幾個單位一起看」。
+- **錯誤筆數**：錯誤種類的標籤也留著，不同種類不要先加起來。
+- **請求量、成功量**：有的話也用最細的標籤各匯出一份。工具還不會用，先留著。
 - **原則**：不會因為流量高、或別的站點也一樣，就把 Queue、CPU、Memory、Latency 的告警壓掉；這類資訊只加在告警裡。
 - **gauge**：當下的數字，例如 queue 有幾筆、CPU 幾 %。直接匯出。
 - **counter**：只會往上的累計值，名字常以 `_total` 結尾。直接匯出，加 `--type counter`，工具會換成每分鐘增加多少，也會處理重開歸零。
@@ -103,6 +104,39 @@ node backtest/cli.js --config my-config.json --days 14 --out out/try   # 命令�
   - 設定檔裡的路徑從設定檔的位置算；命令列的從現在的資料夾算。
   - 裡面有你們的名稱，留在本機。帳密不要寫進去，用環境變數 `BACKTEST_PROM_HEADER`。
 
+### 好幾個單位一起看
+
+```bash
+node backtest/cli.js --data q-4.json,q-3.json,q-2.json,q-1.json --levels site,subsite,unit \
+  --kind queue --limit u1=5000,u2=800 --incidents incidents.csv --out out/queue \
+  --expr 'sum by (site, subsite, unit) (queue_depth)'
+```
+
+- `--levels`：標籤名稱，由粗到細。最細的兩層各自偵測，再上面只當分組。一條線算哪一層，看它帶著最細的是哪個標籤。只有一條線、又沒寫 `--levels`，一切和以前一樣。
+- **中間一層**：有給就用給的（放在同一個 `--data`，或用 `--query-middle`）。沒給的話，Queue、累計值，工具把底下的加起來，每個單位都有資料的分鐘才算。Latency、CPU、Memory 不能加也不能平均，會寫沒算；加 `--middle max` 就用「每分鐘最高的那個單位」代替，報告會照實寫。
+- **太低的方向**：工具不知道是筆數還是成功率，所以預設不加。是筆數就加 `--counts`。
+- **極限**：一個數字給全部，或每個單位一個。`--current-thr` 也可以。設定檔寫成 `{ "*": 5000, "u2": 800 }`，`*` 是沒寫到的全部。同一個名字在不同上層都有，就寫 `subsite=a&unit=1`。中間一層沒另外給的：可以加的用底下的總和，底下有一個沒給極限就不算；不能加的要底下都一樣才用。
+- Queue 的線是各單位極限的幾成。共用同一個極限的單位（一個數字給全部，或用 `*` 對到的），量差 3 倍以上會停下來問；真的都一樣就加 `--same-limit`。
+- **事故檔、標記檔**多寫層級的欄位，每一筆至少一個。最細的 → 那個單位和它的上一層。只有上層的 → 底下每一個單位。都沒寫就停下來。
+- 也收 CSV 長格式：`time,value,site,subsite,unit`，一列一個點。
+- 同一個單位有兩條線（例如兩種錯誤），會停下來說差在哪個標籤，用 `--match reason=timeout` 挑一種。寫 `rules.yml` 時，單純的指標名稱會自動加上這個條件；別種寫法會提醒你自己加。
+- 能打分數的時間不到最長那個單位的一半，不算，會寫是哪個。有一段檔案的數值壞掉，那個單位也不算。
+
+報告裡有什麼：
+
+| 表 | 看什麼 |
+|---|---|
+| 兩層各叫幾次 | 每一層幾個單位、多吵、全部加起來叫幾次、抓到幾件。一件事故牽涉好幾個單位時，有一個叫了就算，**所以要和「只靠碰巧」那一欄一起看**：合起來的機率是 1 − Π(1 − 每個單位的機率) |
+| 同一件事故 | 兩層各自第一次叫、早幾分鐘、碰巧的機會、算在幾個單位上。「那時沒資料」和「沒叫」分開寫。工具不替你選哪一層 |
+| 兩種挑法 | P1：真實事故抓得一樣多的，挑叫最少的。P2：沒有別組抓得更多，就留在新做法。**P2 是假設，還沒證明** |
+| 共用的菜單 | 一組規則套到細的一層全部單位，次數加起來。真實事故不拿來排，也不拿來篩（單獨看一條線時會篩） |
+| 每個單位 | 和單獨跑那一條線的數字一樣。抓資料的間隔、缺幾分鐘也在這裡 |
+| 旁邊的單位也怪嗎 | 每次叫的時候，同一個上層底下，另外幾個單位也高出自己的平常 2 個 sigma。只是資訊，不會因此不叫 |
+
+- **故意沒做**：拿單位跟旁邊的比（旁邊不到 6 個會一直亂叫）、「大家一起升高就當正常」、叫人和通知分兩級、缺的那幾週拿別的單位補。
+- **還不能做**：圖和標記按鈕（用 `--match` 挑一個單位單獨看）、自己的規則檔、成功率、警戒線那一列、貼地的共用菜單和 `rules.yml`。
+- `rules.yml`：規則只寫一份，標籤全部留著。極限不一樣時，先除以自己的極限，線都是幾成。回測沒算的單位，有極限就照樣放進去；沒有極限的會點名。最下面有通知怎麼併的註解，沒測過。
+
 量掉到地上（太低才是壞的）：
 
 ```bash
@@ -156,8 +190,10 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 - 每分鐘一點、沒有缺：告警、抓到、提早、誤報，和 `Engine.score` 完全一樣。
 - 15、30 秒一點，累計值歸零，缺口，14 天，貼地，壞掉的輸入，摘要不外洩。
 
+- 好幾個單位一起看：每個單位 = 單獨跑；加起來的中間一層 = 自己先加好的；頁面 = 命令列。
+
 還沒驗證：
-- **還沒有碰過真實資料。**
+- **還沒有碰過真實資料。** 好幾個單位一起看也一樣，還有它的四個門檻：太吵（模擬最吵的 1.5 倍）、資料太少不算（最長的一半）、旁邊也高（2 個 sigma）、不尋常的一天（差 25%）。
 - 貼地（太低）比較少測。成功率規則完全沒驗證，只照定義列出來。
 - `rules.yml` 的語法用 promtool（Prometheus 的檢查工具）看過。Strategy 1、2 和貼地的條件，在 Prometheus 2.53 上和這裡逐分鐘一樣。Latency 的三條連 `for` 一起比過，也一樣；中間缺 3 分鐘時，差 1 分鐘。Strategy 5+7 的解除、通知有沒有送到，都沒試過。
 - 用 sigma 量的那條，線上比較重：要多存 3 條線，其中一條每分鐘掃 3 天（4,320 點，讀兩次）。`rules.yml` 裡已經寫好先存的線，順序不能換。剛上線滿 6 小時才會開始叫，滿 3 天才準。實際多重沒有量過。
@@ -171,10 +207,11 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 |---|---|
 | `core.js` | 全部的計算。Node 和瀏覽器共用，不連網路、不讀檔案 |
 | `cli.js` | 命令列。讀檔、印表、寫檔；`--prom` 只在這裡 |
-| `config.example.json` | 設定檔範例 |
+| `multi.js` | 好幾個單位一起看：分層、分事故、共用的菜單、報告。每個單位的成績都呼叫 `core.js` |
+| `config.example.json` | 設定檔範例，好幾個單位、四種指標 |
 | `sim-table.js` | 每一個候選規則在模擬裡的成績：提早幾件、誤報幾次、漏幾件，約 1.5 MB。工具自己帶著，不用連網路、不用 experiments |
 | `build-sim-table.js` | 重做 `sim-table.js`。要先有 `experiments/tradeoff/results-candidates-*.json`；Latency 用 `experiments/both` 的程式現場算。怎麼從 1,286 萬種縮到 4,608 種，寫在檔案開頭。平常不用跑 |
-| `../site/try.js` | 頁面。改了 `core.js` 或 `sim-table.js`，要跑 `node tools/sync_backtest.js` 複製進 `site/` |
-| `selftest.js` | 自我檢查。要整個 repo 才能跑 |
+| `../site/try.js` | 頁面。改了 `core.js`、`multi.js` 或 `sim-table.js`，要跑 `node tools/sync_backtest.js` 複製進 `site/` |
+| `selftest.js`、`selftest-multi.js` | 自我檢查。要整個 repo 才能跑。`selftest-golden.json` 是單條線輸出的指紋 |
 
-打包最少要帶：`backtest/core.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/merged-2026-12-27.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是菜單的「模擬裡」留空，改照真實事故排。用頁面的話，只要帶整個 `site/`。
+打包最少要帶：`backtest/core.js`、`multi.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/merged-2026-12-27.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是菜單的「模擬裡」留空，改照真實事故排。用頁面的話，只要帶整個 `site/`。

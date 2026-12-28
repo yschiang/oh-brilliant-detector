@@ -1,0 +1,15 @@
+{
+ "note": "改這個功能之前的版本，五種單條線輸入和一份設定檔的輸出指紋。怎麼重做寫在 selftest-multi.js 開頭。",
+ "env": {
+  "node": "v22",
+  "arch": "x64"
+ },
+ "run": {
+  "latency": "0:5a4e5aeef71a3d194f970aa83afe29e239c3336f32c9eabe786c47e46f0a0e70",
+  "queue": "0:2ced8d15f027fa13219270b5685ea13615cb59043b96b048335cf5914210def3",
+  "cpu": "0:fb4f02a3578162daab5a10079d83bc3541df994ea37356026f61590c6528b29f",
+  "memory": "0:a301406014d9431a407cafe079b8c2b59a3fd1b0c09ce0fe4deb056ff276f68c",
+  "low": "0:ba2003442eb44291004723d25efc9f773a7f7a78d3ebe6f1821c8c6879e017f8",
+  "two": "0:d9267d0f58ddb37775dc13975572f0c8753c4effd6583d74bf6a39044118c52c"
+ }
+}

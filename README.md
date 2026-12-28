@@ -15,7 +15,7 @@
 | `site/rules.js` | 規則組：現在的做法、方案 A、方案 B、合併版；還有頁面上的說明文字 |
 | `site/app.js` | 頁面邏輯和圖：四層的切換、成績單、實驗室 |
 | `site/redteam-view.js` | 「紅隊對防守隊」那一區的畫面 |
-| `site/try.js` | 「試：回測」那一頁：讀檔、表單、把報告畫成表和圖、標記。計算全部在 `backtest-core.js`，所以數字和 `backtest/cli.js` 一樣 |
+| `site/try.js` | 「試：回測」那一頁：讀檔、表單、把報告畫成表和圖、標記。計算全部在 `backtest-core.js` 和 `backtest-multi.js`（好幾個單位一起看），所以數字和 `backtest/cli.js` 一樣 |
 | `site/backtest-core.js`、`site/sim-table.js` | 從 `backtest/` 複製來的，不要手改。由 `tools/sync_backtest.js` 產生 |
 | `backtest/` | 真實資料回測：核心、命令列、設定檔範例、自我檢查。說明在 `backtest/README.md` |
 | `HANDOFF.md`、`CLAUDE.md`、`AGENTS.md` | 給在內部環境執行的人或 agent：怎麼用真實資料跑回測。後兩份內容一樣，要一起改 |

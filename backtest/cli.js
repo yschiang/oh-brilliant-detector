@@ -61,6 +61,17 @@ const HELP = `
   node backtest/cli.js --prom http://prometheus.example:9090 --query 'sum(txn_total)' --days 28 \\
     --type counter --direction low --incidents incidents.csv --out out/txn
 
+好幾個單位一起看（同一個指標，用標籤切成好幾條線）
+  --levels <粗,…,細>   標籤名稱，由粗到細，例如 site,subsite,unit。最細的兩層各自偵測，再上面只當分組
+                       這時 --match 是先留下符合的線；事故檔要多寫層級的欄位，至少一個
+  --limit、--current-thr  可以每個單位一個：u1=500,u2=800（設定檔寫成 { "u1": 500, "u2": 800 }）
+                       名稱重複時寫清楚：subsite=a&unit=1=500。* 是沒寫到的全部
+  --same-limit         Queue 的量差很多，但每個單位的極限真的一樣
+  --middle max         不能加的數字（Latency、CPU、Memory），中間一層沒有自己的線時，用每分鐘最高的那個單位代替
+  --counts             太低的方向：這些是筆數，中間一層可以加起來（成功率、百分比不要加這個）
+  --query-middle <PromQL>  中間一層自己的查詢。和 --prom 一起用會去抓；和 --expr 一起用會寫進 rules.yml
+  --pick               這時只決定 rules.yml 用哪一組：current、A 到 H、P1、P2
+
 設定檔（範例：backtest/config.example.json）。欄名和上面一樣，去掉 --。裡面的檔案路徑從設定檔的位置算起。
 命令列也有寫的，用命令列的。裡面有你們的名稱，留在本機：
   { "out": "out", "series": [
@@ -68,7 +79,7 @@ const HELP = `
       { "data": "cpu.csv", "kind": "cpu", "limit": 92, "pick": "B" } ] }
 `.trim();
 
-const FLAGS = ['help', 'missing-is-zero', 'no-menu', 'with-sim-missed', 'force'], KEYS = ['config', 'data', 'limit', 'out', 'direction', 'kind', 'warn', 'current-thr', 'current-for', 'menu', 'incidents', 'labels', 'type', 'pick', 'expr', 'series', 'match', 'time-col', 'value-col', 'tz', 'gap', 'lookback', 'base', 'rules', 'prom', 'query', 'days', 'step', 'success', 'min-rate', 'hold', 'min-requests', 'success-expr'];
+const FLAGS = ['help', 'missing-is-zero', 'no-menu', 'with-sim-missed', 'force', 'same-limit', 'counts'], KEYS = ['config', 'data', 'limit', 'out', 'direction', 'kind', 'warn', 'current-thr', 'current-for', 'menu', 'incidents', 'labels', 'type', 'pick', 'expr', 'series', 'match', 'time-col', 'value-col', 'tz', 'gap', 'lookback', 'base', 'rules', 'prom', 'query', 'days', 'step', 'success', 'min-rate', 'hold', 'min-requests', 'success-expr', 'levels', 'middle', 'query-middle'];
 const stop = m => { throw new B.BacktestError(m); };
 function argsOf(argv) { const o = {}; for (let i = 0; i < argv.length; i++) { const m = /^--([a-z-]+)(?:=([\s\S]*))?$/.exec(argv[i]); if (argv[i] === '-h') { o.help = true; continue; } if (!m) stop(`看不懂「${argv[i]}」。選項要用 -- 開頭，用 --help 看說明。`); const k = m[1]; if (FLAGS.includes(k)) { o[k] = true; continue; } if (!KEYS.includes(k)) stop(`沒有 --${k} 這個選項。用 --help 看說明。`); const v = m[2] !== undefined ? m[2] : argv[++i]; if (v === undefined) stop(`--${k} 後面要接一個值。`); o[k] = v; } return o; }
 const given = v => v !== undefined && v !== null && v !== '';
@@ -76,6 +87,8 @@ const read = (f, what) => { try { return fs.readFileSync(f, 'utf8'); } catch (e)
 const json = (f, what) => { try { return JSON.parse(read(f, what).replace(/^\uFEFF/, '')); } catch (e) { if (e.friendly) throw e; return stop(`${what}不是正確的 JSON：${f}`); } };
 const num = (v, k) => { if (v === undefined || v === null || v === '') return undefined; const n = Number(v); if (!isFinite(n)) stop(`--${k} 要是一個數字，不是「${v}」。`); return n; };
 const simTable = () => { const f = path.join(__dirname, 'sim-table.js'); return fs.existsSync(f) ? require(f) : null; }; // 沒有這個檔，「模擬裡」那幾欄就留空
+
+const parseOne = (texts, po) => { try { return B.parseMany(texts, po); } catch (e) { if (e.friendly && /條線，請指定/.test(e.message)) { const g = multi().guessLevels(multi().peek(texts)); e.message += g.length ? `\n要全部一起看，請加 --levels ${g.join(',')}（由粗到細，順序請自己確認）。` : ''; } throw e; } };
 
 /* ---------- 只有這裡會連網路 ---------- */
 function get(url, headers) { return new Promise((ok, no) => { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return no(new B.BacktestError('--prom 要是 http:// 或 https:// 開頭的網址。')); // 不跟著轉址：只連打進來的那個網址
@@ -87,13 +100,14 @@ async function fetchProm(c) {
   if (!out.length) stop('Prometheus 回了 0 條線。請檢查查詢和時間範圍。'); return out;
 }
 
+const matchOf = c => c.match ? typeof c.match === 'object' ? c.match : Object.fromEntries(c.match.split(',').map(p => { const i = p.indexOf('='); if (i < 1) stop('--match 要寫成 名稱=值。'); return [p.slice(0, i).trim(), p.slice(i + 1).trim().replace(/^"|"$/g, '')]; })) : undefined;
 async function one(c, dir) {
   const at = f => path.resolve(dir, f), list = v => (Array.isArray(v) ? v : String(v).split(',')).map(f => read(at(f.trim()), '資料檔')); if (!c.data && !c.prom) stop('沒有資料。請用 --data 給檔案，或用 --prom 給網址。用 --help 看說明。'); if (c.data && c.prom) stop('--data 和 --prom 只能選一個。');
-  const match = c.match ? typeof c.match === 'object' ? c.match : Object.fromEntries(c.match.split(',').map(p => { const i = p.indexOf('='); if (i < 1) stop('--match 要寫成 名稱=值。'); return [p.slice(0, i).trim(), p.slice(i + 1).trim().replace(/^"|"$/g, '')]; })) : undefined;
+  const match = matchOf(c); if (c.limit && typeof c.limit === 'object') stop('極限寫成對照表的話，要一起給 levels（層級的標籤名稱）。'); ['middle', 'query-middle', 'same-limit', 'counts'].forEach(k => { if (c[k]) stop(`--${k} 要和 --levels 一起用。`); });
   const po = { index: num(c.series, 'series'), match, timeCol: c['time-col'], valueCol: c['value-col'], tz: c.tz }, no = { type: c.type, tz: c.tz, gapMin: num(c.gap, 'gap'), missingIsZero: !!c['missing-is-zero'] };
   const E = require('../site/engine.js'); require('../site/extra.js');
-  const rec = (f, what) => f ? Array.isArray(f) ? f : read(at(f), what) : null, series = B.normalise(B.parseMany(c.prom ? await fetchProm(c) : list(c.data), po), no);
-  const o = { limit: num(c.limit, 'limit'), warn: num(c.warn, 'warn'), direction: c.direction, kind: c.kind, base: c.base, lookbackMin: num(c.lookback, 'lookback'), menu: c['no-menu'] ? false : c.menu, simMissed: !!c['with-sim-missed'], force: c.force, incidents: B.parseIncidents(rec(c.incidents, '事故檔'), c.tz), labels: B.parseLabels(rec(c.labels, '標記檔'), c.tz) };
+  const rec = (f, what) => f ? Array.isArray(f) ? f : read(at(f), what) : null, chosen = match || po.index !== undefined, src = c.prom ? await fetchProm(c) : list(c.data), cut = chosen && src.length > 1 ? multi().filesFor(src, po) : { texts: src, skipped: 0 }, line = parseOne(cut.texts, po), series = B.normalise(line, no), mine = chosen && c.incidents && Object.keys(line.labels).length ? multi().oneUnit(rec(c.incidents, '事故檔'), line.labels, c.tz) : null;
+  const o = { limit: num(c.limit, 'limit'), warn: num(c.warn, 'warn'), direction: c.direction, kind: c.kind, base: c.base, lookbackMin: num(c.lookback, 'lookback'), menu: c['no-menu'] ? false : c.menu, simMissed: !!c['with-sim-missed'], force: c.force, incidents: mine && mine.other ? mine.list : B.parseIncidents(rec(c.incidents, '事故檔'), c.tz), labels: B.parseLabels(rec(c.labels, '標記檔'), c.tz) };
   if (given(c['current-thr']) || given(c['current-for'])) o.currentAlert = { thr: num(c['current-thr'], 'current-thr'), forMin: num(c['current-for'], 'current-for') }; if (given(c.menu) && c.menu !== 'real') stop('--menu 後面只能接 real。不要菜單請用 --no-menu。');
   let res;
   if (c.success) res = B.analyseSuccess(E, series, B.normalise(B.parseMany(list(c.success), {}), no), { r: num(c['min-rate'], 'min-rate'), F: num(c.hold, 'hold'), m: num(c['min-requests'], 'min-requests') }, o);
@@ -102,8 +116,20 @@ async function one(c, dir) {
     if (o.menu !== false) o.sim = simTable();
     res = B.analyse(E, series, o);
   }
+  if (mine && mine.other) res.notes.push(multi().otherNote(mine.other)); if (cut.skipped) res.notes.push(multi().skipNote(cut.skipped));
   if (c.expr || c.query) { const p = res.refused ? null : B.pick(res, c.pick || (res.sets.some(s => s.id === 'current') ? 'current' : res.sets.some(s => s.id === 'suggest') ? 'suggest' : 'success')); if (p) res.promql = B.promql(res, p.rules, c.expr || c.query, { success: c['success-expr'] }); }
   return res;
+}
+
+/* 好幾個單位一起看。算法在 multi.js，要用到才載入 */
+const multi = () => require('./multi.js');
+async function several(c, dir) {
+  const at = f => path.resolve(dir, f), list = v => (Array.isArray(v) ? v : String(v).split(',')).map(f => read(at(f.trim()), '資料檔')), M = multi(); if (!c.data && !c.prom) stop('沒有資料。請用 --data 給檔案，或用 --prom 給網址。用 --help 看說明。'); if (c.data && c.prom) stop('--data 和 --prom 只能選一個。');
+  ['success', 'rules', 'series'].forEach(k => { if (given(c[k])) stop(`好幾個單位一起看時，還不支援 --${k}。`); }); if (given(c.menu)) stop('好幾個單位一起看時，沒有「照真實事故排」的表，改看兩種挑法並排的那張。請拿掉 --menu。');
+  const E = require('../site/engine.js'); require('../site/extra.js'); const texts = c.prom ? (await fetchProm(c)).concat(c['query-middle'] ? await fetchProm(Object.assign({}, c, { query: c['query-middle'] })) : []) : list(c.data), rec = (f, what) => f ? Array.isArray(f) ? f : read(at(f), what) : null;
+  const o = { levels: c.levels, match: matchOf(c), timeCol: c['time-col'], valueCol: c['value-col'], tz: c.tz, type: c.type, gapMin: num(c.gap, 'gap'), missingIsZero: !!c['missing-is-zero'], limit: c.limit, warn: c.warn, direction: c.direction, kind: c.kind, base: c.base, lookbackMin: num(c.lookback, 'lookback'), menu: !c['no-menu'], simMissed: !!c['with-sim-missed'], force: c.force, middle: c.middle, sameLimit: !!c['same-limit'], counts: !!c.counts, incidents: rec(c.incidents, '事故檔'), labels: rec(c.labels, '標記檔'), merged: json(path.join(ROOT, 'rules/merged.json'), '規則檔'), previous: json(path.join(ROOT, `rules/merged-${B.PREVIOUS}.json`), '新做法的前一版'), baseline: json(path.join(ROOT, 'rules/baseline-static.json'), '規則檔'), sim: c['no-menu'] ? null : simTable() };
+  if (given(c['current-thr']) || given(c['current-for'])) o.currentAlert = { thr: c['current-thr'], forMin: num(c['current-for'], 'current-for') };
+  const res = M.analyse(E, texts, o); if (c.expr || c.query) { if (res.kind === 'volume') res.notes.push({ id: 'noRules' }); else res.promql = M.promql(res, c.expr || c.query, { middle: c['query-middle'], pick: c.pick }); } return res;
 }
 
 /* 設定檔 → 一條或好幾條線的選項。命令列有寫的，蓋過設定檔（每一條線都蓋） */
@@ -116,16 +142,24 @@ function fromConfig(a) {
   const list = items.map(s => { const o = Object.assign({}, many ? top : {}, s); if (flags.data) { delete o.prom; delete o.query; delete o.days; } if (flags.prom) delete o.data; return Object.assign(o, flags); });
   return { list, dir, out: out || (j.out && path.resolve(dir, j.out)) };
 }
+function finishSeveral(res, picks, out) {
+  const M = multi(), nm = i => String.fromCharCode(65 + i), one = res.length === 1; picks = picks.map((p, i) => res[i].multi || res[i].refused ? undefined : p); res.forEach((r, i) => console.log(r.multi ? M.render(r, { inside: true, name: one ? '' : nm(i), maxAlerts: 20 }) : B.render(r, { inside: true, name: nm(i), pick: picks[i], maxAlerts: 20 })));
+  const sum = M.summary(res, picks), write = (f, s) => fs.writeFileSync(path.join(out, f), s); fs.mkdirSync(out, { recursive: true }); write('result.json', JSON.stringify({ warning: '這份有標籤、當地時間和原本的門檻，留在本機。可以帶走的是 summary.md，或這份裡的 summary。', series: res.map((r, i) => Object.assign({ name: nm(i) }, r.multi ? M.toJson(r) : r)), summary: sum.data }) + '\n'); write('summary.md', sum.markdown);
+  const y = res.map((r, i) => r.promql ? `# 線 ${nm(i)}\n` + r.promql.notes.map(n => '# ' + n + '\n').join('') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s)); if (res.some(r => r.multi && r.notes.some(n => n.id === 'noRules'))) console.log('「太低」的規則，好幾個單位一起看時還不會寫成 rules.yml。\n');
+  res.forEach((r, i) => { if (r.multi && r.promql && r.promql.noLimit.length) console.log(`注意：${one ? '' : `線 ${nm(i)}，`}rules.yml 裡沒有極限、線上不會被看到的，有 ${r.promql.noLimit.length} 個：${r.promql.noLimit.join('；')}。請補上 backtest:limit。\n`); });
+  console.log(`寫好了：${path.join(out, 'summary.md')}（可以帶走）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢和名稱，留在本機）` : ''));
+}
 async function main() {
   const a = argsOf(process.argv.slice(2)); if (a.help || process.argv.length < 3) { console.log(HELP); return; }
   let list = [a], dir = process.cwd(), out = a.out;
   if (a.config) ({ list, dir, out } = fromConfig(a));
   if (!out) stop('請用 --out 指定結果要放哪個資料夾。');
-  const res = []; for (let i = 0; i < list.length; i++) { try { res.push(await one(list[i], dir)); } catch (e) { if (list.length > 1 && e.friendly) e.message = `第 ${i + 1} 條線：` + e.message; throw e; } }
+  const res = []; for (let i = 0; i < list.length; i++) { try { res.push(await (given(list[i].levels) ? several : one)(list[i], dir)); } catch (e) { if (list.length > 1 && e.friendly) e.message = `第 ${i + 1} 條線：` + e.message; throw e; } }
+  if (res.some(r => r.multi)) return finishSeveral(res, list.map(c => c.pick), out);
   const picks = list.map(c => c.pick); res.forEach((r, i) => { console.log(B.render(r, { inside: true, name: String.fromCharCode(65 + i), pick: r.refused ? undefined : picks[i], maxAlerts: 20 })); });
   const sum = B.summary(res, picks.map((p, i) => res[i].refused ? undefined : p)); fs.mkdirSync(out, { recursive: true });
   const write = (f, s) => { fs.writeFileSync(path.join(out, f), s); }; write('result.json', JSON.stringify({ warning: '這份有當地時間和原本的門檻，留在本機。可以帶走的是 summary.md，或這份裡的 summary。', series: res.map((r, i) => Object.assign({ name: String.fromCharCode(65 + i), detail: r.refused ? null : B.pick(r, picks[i] || (r.sets.find(s => s.id === 'current') || r.sets.find(s => s.id === 'suggest') || r.sets[0]).id) }, r)), summary: sum.data }, null, 1) + '\n'); write('summary.md', sum.markdown);
   const y = res.map((r, i) => r.promql ? `# 線 ${String.fromCharCode(65 + i)}\n` + r.promql.notes.map(n => '# ' + n).join('\n') + (r.promql.notes.length ? '\n' : '') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s));
   console.log(`寫好了：${path.join(out, 'summary.md')}（可以帶走）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢，留在本機）` : ''));
 }
-main().catch(e => { if (e && e.friendly) console.error('沒辦法算：' + e.message); else { console.error('程式出錯了，這不是你的資料格式問題：' + (e && e.message)); if (process.env.BACKTEST_DEBUG) console.error(e.stack); else console.error('想看細節，加上環境變數 BACKTEST_DEBUG=1 再跑一次。'); } process.exitCode = 1; });
+main().catch(e => { if (e && e.friendly) console.error('沒辦法算：' + e.message); else { console.error('程式出錯了，這不是你的資料格式問題：' + (e && e.message)); if (process.env.BACKTEST_DEBUG) console.error(e.stack); else console.error('想看細節，加上環境變數 BACKTEST_DEBUG=1 再跑一次。'); } let safe = null; try { safe = multi().safeError(e); } catch (_) { /* 沒有帶 multi.js */ } console.error('上面的訊息可能有你們的名稱，留在本機。' + (safe ? '\n可以帶走的只有這一句：' + safe : '')); process.exitCode = 1; });

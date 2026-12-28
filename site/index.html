@@ -394,7 +394,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
     <div class="sec-head"><h2>試：用你自己的資料回測</h2>
       <p>回測＝把過去的資料重播一次，看規則當時會不會叫。<b>全部在這台電腦的瀏覽器裡算，什麼都不會上傳。</b><span id="try-hosted" hidden>內部的資料請用離線版（zip 解開後打開 site/index.html），不要用這個公開網頁。</span></p></div>
     <form class="card pad try-f" id="try-form" autocomplete="off" novalidate>
-      <button class="btn try-demo" type="button" id="try-demo">沒有資料？用模擬資料試一次</button>
+      <div class="try-demos"><button class="btn try-demo" type="button" id="try-demo">用模擬資料試一次</button><button class="btn try-demo" type="button" id="try-demo2">試好幾個單位</button></div>
       <div class="field"><label for="try-data"><span><i class="gt">必填</i><b>資料檔</b>：Prometheus 匯出的 JSON 或 CSV，可以選好幾個</span></label>
         <input type="file" id="try-data" multiple accept=".json,.csv,.tsv,.txt">
         <p class="small muted" id="try-files" hidden></p>
@@ -404,6 +404,15 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
           <div class="tabs" role="group" aria-labelledby="try-dir-l"><button class="btn" type="button" data-dir="high" aria-pressed="true">太高</button><button class="btn" type="button" data-dir="low" aria-pressed="false">太低：貼地（沒聲音）</button></div></div>
         <div class="field"><label for="try-limit"><span><i class="gt" id="try-limit-g">必填</i><b>極限（OOS）</b>：<span id="try-limit-w">超過就是真的不正常</span></span></label>
           <input type="number" step="any" id="try-limit" inputmode="decimal"></div>
+      </div>
+      <div class="try-2 try-multi" id="try-multi" hidden>
+        <p class="small try-wide">這份有好幾條線，會一起看。每一條線是一個單位。最細的兩層各自偵測，再上面只當分組。</p>
+        <div class="field"><label for="try-levels"><span><i class="gt">必填</i><b>層級</b>：標籤名稱，由粗到細</span></label><input type="text" id="try-levels" spellcheck="false" placeholder="site,subsite,unit"></div>
+        <div class="field"><label for="try-limits"><span><i class="gt">選填</i>每個單位的極限，一行一個。沒寫到的用上面那個數字</span></label><textarea id="try-limits" rows="3" spellcheck="false" placeholder="unit1=500&#10;unit2=800"></textarea></div>
+        <div class="switch"><label><input type="checkbox" id="try-same"> 每個單位的極限真的一樣</label></div>
+        <div class="switch" data-high><label><input type="checkbox" id="try-mid"> 中間一層用每分鐘最高的單位代替</label></div>
+        <div class="switch" data-low hidden><label><input type="checkbox" id="try-counts"> 這是筆數，可以加（成功率不行）</label></div>
+        <p class="small muted try-wide">過去的事故，每一件要多寫層級的欄位，例如 <code>noticed,end,subsite,unit</code>。</p>
       </div>
       <details class="more" id="try-opt"><summary>選填：種類、線上的設定、過去的事故…</summary>
         <div class="try-2">
@@ -424,7 +433,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
         <pre>END=$(date +%s)
 for i in 4 3 2 1; do
   curl -sG 'http://&lt;PROMETHEUS&gt;:9090/api/v1/query_range' \
-    --data-urlencode 'query=&lt;你的 PromQL，結果要剛好一條線&gt;' \
+    --data-urlencode 'query=&lt;你的 PromQL，層級的標籤都留著&gt;' \
     --data-urlencode "start=$((END - i*7*86400))" \
     --data-urlencode "end=$((END - (i-1)*7*86400 - 60))" \
     --data-urlencode 'step=60' -o "data-$i.json"
@@ -489,6 +498,7 @@ done</pre>
 <script src="curve.js"></script>
 <script src="tour.js"></script>
 <script src="backtest-core.js"></script>
+<script src="backtest-multi.js"></script>
 <script src="try.js"></script>
 <script>window.APP_BOOT();</script>
 </body>
