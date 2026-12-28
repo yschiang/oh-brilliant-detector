@@ -1,0 +1,75 @@
+{
+ "note": "只看調參那一批（7001–7012）挑的：多叫不超過每 14 天 3 次（六個站點合計），多抓最多的",
+ "away": {
+  "latency": {
+   "w": 3,
+   "h": 5,
+   "forMin": 2,
+   "jump": 1.4,
+   "look": 30
+  },
+  "queue": {
+   "w": 5,
+   "h": 15,
+   "forMin": 45
+  },
+  "cpu": {
+   "w": 30,
+   "h": 5,
+   "forMin": 45
+  }
+ },
+ "comb": {
+  "latency": {
+   "W": [
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 1,
+      "ratio": 1.1,
+      "jump": 1.05,
+      "lookMin": 15,
+      "forMin": 5
+     }
+    },
+    {
+     "method": "sigma_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "sigma": 3,
+      "jump": 1.2,
+      "lookMin": 30,
+      "forMin": 0
+     }
+    }
+   ],
+   "H": [
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 1,
+      "ratio": 1.1,
+      "jump": 1.1,
+      "lookMin": 15,
+      "forMin": 5
+     }
+    },
+    {
+     "method": "sigma_nojump",
+     "params": {
+      "base": "med3",
+      "winMin": 3,
+      "sigma": 3,
+      "jump": 1.2,
+      "lookMin": 30,
+      "forMin": 0
+     }
+    }
+   ]
+  },
+  "note": "只看 7001–7012 挑的：誤報不超過各站點加起來的 20.25（14 天，沒事和很忙的世界平均）"
+ }
+}
