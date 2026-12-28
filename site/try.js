@@ -168,10 +168,10 @@
     menu: { cols: [2, 3, 5, 6], more: function (r) { return [r[1], '真實每件：' + r[7] + '；只靠碰巧會提早 ' + r[8] + ' 件' + (r[4] ? '。模擬裡誤報每 14 天 ' + r[4] + ' 次' : '')]; } },
     real: { cols: [2, 3, 4, 7], more: function (r) { return [r[1], '每件：' + r[5] + '；只靠碰巧會提早 ' + r[6] + ' 件']; } },
     /* 好幾個單位一起看 */
-    levels: { cols: [2, 4, 5], more: function (r) { return [r[6] === '—' ? null : '只靠碰巧，大約會提早 ' + r[6] + ' 件', r[1] + ' 個單位；每個單位最少／中間／最多 ' + r[3] + ' 次']; } },
-    minc: { cols: [1, 2, 3], more: function (r) { return [(r[8] === '1 個' ? '' : r[8] + '。') + '碰巧的機會：細的 ' + r[6] + '、中間 ' + r[7], '細的一層：' + r[4], '中間一層：' + r[5]]; } },
-    picks: { cols: [2, 4, 6, 7], more: function (r) { return [r[1], '每個單位最少／最多 ' + r[3] + ' 次；中間一層叫 ' + r[5] + ' 次' + (r[8] === '—' ? '' : '；只靠碰巧會提早 ' + r[8] + ' 件')]; } },
-    units: { cols: [2, 3, 4], more: function (r) { return [r[6] === '—' ? null : '事故，' + (S.res.direction === 'low' ? '貼地建議' : '新做法') + '：' + r[6] + '。現在的做法：' + r[7], r[1] + '；最像「' + r[5].replace('，', '」，') + '；資料 ' + r[8]]; } },
+    levels: { cols: [2, 4, 5], more: function (r) { return [r[6] === '—' ? null : '只靠碰巧，大約會提早 ' + r[6] + ' 件' + (r[7] === '—' ? '' : '；兩層都叫到（重複）' + r[7]), r[1] + ' 個單位；每個單位最少／中間／最多 ' + r[3] + ' 次']; } },
+    minc: { cols: [1, 2, 3], more: function (r) { return [r[9] + '。' + (r[8] === '1 個' ? '' : r[8] + '。') + '碰巧的機會：細的 ' + r[6] + '、中間 ' + r[7], '細的一層：' + r[4], '中間一層：' + r[5]]; } },
+    picks: { cols: [2, 4, 6, 7], more: function (r) { return [r[1], '每個單位最少／最多 ' + r[3] + ' 次；中間一層叫 ' + r[5] + ' 次' + (r[8] === '—' ? '' : '；只靠碰巧會提早 ' + r[8] + ' 件') + (r[9] ? '；濾網關著 70% 以上的單位 ' + r[9] : '')]; } },
+    units: { cols: [2, 3, 4], more: function (r) { return [r[6] === '—' ? null : '事故，' + (S.res.direction === 'low' ? '貼地建議' : '新做法') + '：' + r[6] + '。現在的做法：' + r[7], r[1] + '；最像「' + r[5].replace('，', '」，') + '；資料 ' + r[8] + '；' + r[9] + (r[10] ? '；瞬跳濾網關著 ' + r[10] : '')]; } },
     together: { cols: [1, 2, 3], more: function (r) { return [null, r[5] + '；亮 ' + r[4] + ' 分鐘']; } },
     incidents: { cols: [1, 2, 3], more: function (r) { return [r[4], '碰巧的機會：' + r[5]]; } },
     alerts: { cols: [1, 2, 4], more: function (r) { return [r[3], r[5]]; } }

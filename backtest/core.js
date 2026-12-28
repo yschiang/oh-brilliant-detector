@@ -260,6 +260,20 @@
   }
   const span = m => m >= 2 * DAY ? f1(m / DAY) + ' 天' : m >= 90 ? f1(m / 60) + ' 小時' : m + ' 分鐘';
   const saySigma = o => `有一條規則用 sigma 量。sigma＝這條線平常自己抖多大，用最近 ${o.days} 天算。` + (o.offMin >= o.scoreMin ? `這份資料的歷史一直不到 ${o.minPts} 分鐘，算不出 sigma，所以**這一條整段都沒有在看**，只剩另外幾條。` : (o.offMin ? `打分數的時間裡，有 ${span(o.offMin)}這一條沒有在看（歷史不到 ${o.minPts} 分鐘）。` : '') + (o.shortMin ? o.offMin + o.shortMin >= o.scoreMin ? `這份資料從頭到尾都不滿 ${o.days} 天的歷史，這一條只能參考。` : `另外 ${span(o.shortMin)}比較不準（歷史不滿 ${o.days} 天）。` : '')) + (o.zeroMin > o.scoreMin * 0.05 ? `有 ${pct0(o.zeroMin / o.scoreMin)} 的時間 sigma 是 0（多半的時間跟平常一模一樣），高一點點就會叫。` : '');
+  /* 瞬跳濾網（剛剛有一分鐘跳很多，就先不叫）關著的時間，佔打分數的時間多少。每一條有濾網的規則各算一個，依關著的時間由多到少排。沒有這種規則就回 null。
+   * 算法照線上的 Prometheus：從 0 升到大於 0，除出來是 +Inf，也算瞬跳。引擎（site/extra.js）不把這個算瞬跳，所以有這種分鐘的線，重播會叫、線上不會。其他的分鐘兩邊一樣。
+   * 整段都是 0 的時候不算關著：那時數字是 0，本來就不會叫。cache：同一條線換規則再問時，算過的不重算 */
+  const GATE = { dead: 0.995, near: 0.98, weak: 0.7 }; // 切點來自模擬（experiments/hierarchy），沒有用真實資料驗證過
+  function jumpClosed(cx, rules, cache) {
+    const x = cx.x, page = rules.filter(r => cx.E.tierOf(r) === 'page'), l = page.filter(r => r.params.jump && r.params.lookMin).map(r => { const { jump, lookMin } = r.params, key = jump + '|' + lookMin; let shut = cache && cache.get(key); if (shut === undefined || shut === null) { shut = 0; let last = -Infinity; for (let i = 1; i < cx.n; i++) { if (x[i - 1] > 0 ? x[i] / x[i - 1] >= jump : x[i - 1] === 0 && x[i] > 0) last = i; if (i >= cx.from && cx.scorable[i] && i - last < lookMin) shut++; } if (cache) cache.set(key, shut); } return { method: r.method, jump, lookMin, closedMin: shut, share: shut / cx.scoreMin }; }).sort((a, b) => b.share - a.share);
+    if (!l.length) return null; let zero = 0, rise = 0; for (let i = cx.from; i < cx.n; i++) { if (!cx.scorable[i]) continue; if (x[i] === 0) zero++; else if (x[i] > 0 && x[i - 1] === 0) rise++; }
+    return { share: l[0].share, scoreMin: cx.scoreMin, rules: l, plain: page.length > l.length, zeroMin: zero, riseFromZero: rise };
+  }
+  /* 一條線：dead 每一條有濾網的都幾乎不會叫；part 只有一部分是；weak 關最久的那條在 70% 到 99.5%；ok 其他 */
+  const gateOf = g => g.rules.every(r => r.share >= GATE.dead) ? 'dead' : g.share >= GATE.dead ? 'part' : g.share >= GATE.weak ? 'weak' : 'ok', gatePct = v => (Math.floor(v * 1000 + 1e-9) / 10).toFixed(1) + '%', gateRule = m => ({ sigma_nojump: '用 sigma 量的那條', ratio_nojump: '用倍數量的那條' })[m] || '有濾網的那條';
+  const gateList = g => g.rules.map(r => gateRule(r.method) + ' ' + gatePct(r.share) + (r.share >= GATE.dead ? '（幾乎不會自己叫）' : r.share >= GATE.near ? '（多半會漏）' : r.share >= GATE.weak ? '（可能會漏）' : '')).join('、');
+  const gateLeft = g => g.plain ? '只剩保底門檻在看' : '沒有別的規則在看', sayRise = g => g.riseFromZero ? `從 0 升上來 ${g.riseFromZero} 次（打分數的時間裡 ${g.zeroMin} 分鐘是 0）：線上把它當瞬跳、先不叫，這裡的重播沒有，所以這裡算的次數比線上會叫的多` : '';
+  const sayGate = (g, who) => gateOf(g) === 'ok' && !g.riseFromZero ? `${who}的瞬跳濾網關著 ${g.rules.map(r => `${gatePct(r.share)}（${gateRule(r.method).replace('那條', '')}）`).join('、')}的時間。70% 以上可能會漏，低也不代表看得好；模擬的切點。` : `${who}的瞬跳濾網關著的時間：${gateList(g)}。` + ({ dead: `**有濾網的規則都幾乎不會自己叫，${gateLeft(g)}。沒有誤報，不代表看得到。**`, part: `**${g.rules.filter(r => r.share < GATE.dead).map(r => gateRule(r.method)).join('、')}還在看。**`, weak: '', ok: '70% 以上可能會漏，低也不代表看得好' })[gateOf(g)] + (gateOf(g) === 'ok' ? '（模擬的切點）。' : '切點來自模擬，沒驗證過。') + (g.riseFromZero ? `**${sayRise(g)}。**` : '');
   function intervals(cx, rule) { const k = ruleKey(rule); let v = cx.ivs.get(k); if (!v) cx.ivs.set(k, v = freshIv(cx, rule)); return v; } // 算過的留著，重新標記時不用再算
   function freshIv(cx, rule) { // 一條規則 → [開始, 結束, 開始, 結束…]，中間斷 30 分鐘以內的已經併起來
     const p = rule.params, gap = cx.E.MERGE_MIN, f = p.forMin || 0;
@@ -482,11 +496,11 @@
     if (series.type === 'gauge' && series.stats.missing > cx.n * 0.1) notes.push(`缺了 ${(series.stats.missing / cx.n * 100).toFixed(0)}% 的資料，成績會偏。`);
     const sets = [{ id: 'current', name: own ? '你給的規則' : '新做法', ev: evaluate(cx, inUse) }], nt = E.ofTier(inUse, 'notify'), old = !own && opts.previous && opts.previous[SCENARIO[kind]];
     if (old && JSON.stringify(old) !== JSON.stringify(opts.merged[SCENARIO[kind]])) sets.push({ id: 'previous', name: `新做法的前一版（${PREVIOUS}）`, ev: evaluate(cx, fitRules(E, old, kind, limit, base)) }); // 規則沒換過的種類，不多列
-    const bySigma = inUse.find(r => r.method === 'sigma_nojump') || (GRID[kind].some(q => q.method === 'sigma_nojump') && opts.menu !== false ? { params: { base, winMin: 3 }, method: 'sigma_nojump' } : null), sigma = bySigma ? sigmaState(cx, bySigma) : undefined; if (sigma) notes.push(saySigma(sigma));
+    const bySigma = inUse.find(r => r.method === 'sigma_nojump') || (GRID[kind].some(q => q.method === 'sigma_nojump') && opts.menu !== false ? { params: { base, winMin: 3 }, method: 'sigma_nojump' } : null), sigma = bySigma ? sigmaState(cx, bySigma) : undefined; if (sigma) notes.push(saySigma(sigma)); const gate = jumpClosed(cx, inUse); if (gate) notes.push(sayGate(gate, own ? '你給的規則' : '新做法'));
     yield ['rules', 1, 2]; const real = currentSet(cx, opts); if (real) sets.push(real); else if (opts.baseline) sets.push({ id: 'baseline', name: '現在的做法（假設的固定門檻）', ev: evaluate(cx, fitRules(E, opts.baseline[SCENARIO[kind]], kind, limit, base)) });
     if (given(opts.warn)) { if (!(+opts.warn > 0)) fail('警戒線要是大於 0 的數字。'); if (+opts.warn > limit) fail('警戒線比極限還高。太高才是壞的話，警戒線要比極限低。'); sets.push({ id: 'warn', name: '警戒線（OOC）撐 5 分鐘', ev: evaluate(cx, [{ method: 'static', params: { thr: +opts.warn, forMin: 5 } }]) }); }
     yield ['rules', 2, 2]; const m = opts.menu === false ? {} : yield* menuGen(cx, kind, { table: opts.sim, regime: reg.closest.id, current: inUse, ask: opts.menu, keepMissed: opts.simMissed });
-    return finish(cx, { redo: (l, more) => analyseGen(E, series, Object.assign({}, opts, more, { labels: l }), cache), direction: 'high', kind, suggested: sug, limit, warn: opts.warn || null, regime: reg, sets, notify: nt.length ? evaluate(cx, nt, 'notify') : null, sigma, menu: m.main || null, menuReal: m.real || null, simGiven: !!opts.sim, notes, inUse });
+    return finish(cx, { redo: (l, more) => analyseGen(E, series, Object.assign({}, opts, more, { labels: l }), cache), direction: 'high', kind, suggested: sug, limit, warn: opts.warn || null, regime: reg, sets, notify: nt.length ? evaluate(cx, nt, 'notify') : null, sigma, menu: m.main || null, menuReal: m.real || null, simGiven: !!opts.sim, notes, inUse, gate });
   }
   function* analyseLow(E, series, opts, cache) {
     cache = cache || { ivs: new Map() }; const redo = (l, more) => analyseGen(E, series, Object.assign({}, opts, more, { labels: l }), cache), o = Object.assign({}, opts, { kind: 'volume', ivs: cache.ivs }), cx = adapt(E, series, o), at = t => Math.floor((t - cx.s.t0) / 60); if (cx.from < DAY) fail('歷史不到一天。');
@@ -508,8 +522,8 @@
     return finish(cx, { redo: function* (l) { return analyseSuccess(E, req, suc, p, Object.assign({}, opts, { labels: l })); }, direction: 'low', kind: 'success', unverified: true, limit: null, sets: [{ id: 'success', name: '成功率（還沒驗證）', ev }], menu: null, notes });
   }
   function finish(cx, o) {
-    const redo = o.redo; delete o.redo; cx.memo = {}; // 大的暫存丟掉，只留告警區間
-    return Object.assign(hide(o, { cx, redo }), { basis: cx.basis, data: { days: cx.n / DAY, scoreDays: cx.scoreDays, filled: cx.s.stats.filled, missing: cx.s.stats.missing, zeroed: cx.s.stats.zeroed || 0, resets: cx.s.stats.resets || 0, intervalSec: cx.s.stats.intervalSec, noRef: cx.noRef, missingInScore: cx.missingInScore, gapMin: cx.s.stats.gapMin }, lookbackMin: cx.lookback, incidentCount: cx.incidents.length, skipped: cx.skipped, evidence: evidence(cx) });
+    const redo = o.redo, gate = o.gate; delete o.redo; delete o.gate; cx.memo = {}; // 大的暫存丟掉，只留告警區間
+    return Object.assign(hide(o, { cx, redo }), { basis: cx.basis, data: { days: cx.n / DAY, scoreDays: cx.scoreDays, filled: cx.s.stats.filled, missing: cx.s.stats.missing, zeroed: cx.s.stats.zeroed || 0, resets: cx.s.stats.resets || 0, intervalSec: cx.s.stats.intervalSec, noRef: cx.noRef, missingInScore: cx.missingInScore, gapMin: cx.s.stats.gapMin, jumpClosed: gate || undefined }, lookbackMin: cx.lookback, incidentCount: cx.incidents.length, skipped: cx.skipped, evidence: evidence(cx) });
   }
   function evidence(cx) { const n = cx.incidents.length; if (!n) return '沒有事故紀錄，所以不知道抓不抓得到，只看得到會叫幾次。'; const lo = cx.E.wilsonLo; return (n < DEFAULTS.realMenuMin ? `只有 ${n} 件事故，「提早幾件」是很弱的證據。` : `有 ${n} 件事故。`) + `就算 ${n} 件全部提早，也只能說真正的提早率大概在 ${Math.round(lo(n, n) * 100)}% 以上；一組規則贏另一組一件，可能只是運氣。`; }
 
@@ -600,5 +614,5 @@
 
 
   return { PREVIOUS, DEFAULTS, LOOKBACK, GRID, LOW_GRID, SIM_N, SCENARIO, KIND_NAME, BASE_NAME, SUIT, BacktestError, listSeries, parse, parseMany, parseTime, tzMinutes, parseIncidents, parseLabels, normalise, basisOf, adapt, intervals, judgeable, evaluate, fast, combosOf, traits, regime, suggestKind, suitability, quiet, dTable, fitRules, simTable, sayRule, sayAll, analyse, analyseAsync, analyseSuccess, relabel, relabelAsync, pick, report, render, summary, chartSeries, promql, firingOf, union, local,
-    parts: { DAY, LAG, REFS, fail, nice, isNum, isBlank, showLabels, tableOf, csvRows, condOf, mergeIv, sigmaSc, simRefs: (E, kind) => drain(simRefGen(E, kind)), analyseGen, suggestGen, netRule, ruleKey, frontier, thin, leadWord, chanceOf, outside, table, f1, pct0, yamlOf } }; // parts：給 multi.js（好幾個單位一起看）用的零件，算法只有這一份
+    parts: { DAY, LAG, REFS, fail, nice, isNum, isBlank, showLabels, tableOf, csvRows, condOf, mergeIv, sigmaSc, simRefs: (E, kind) => drain(simRefGen(E, kind)), analyseGen, suggestGen, netRule, ruleKey, frontier, thin, leadWord, jumpClosed, gateOf, gatePct, gateRule, gateList, gateLeft, sayRise, GATE, chanceOf, outside, table, f1, pct0, yamlOf } }; // parts：給 multi.js（好幾個單位一起看）用的零件，算法只有這一份
 });
