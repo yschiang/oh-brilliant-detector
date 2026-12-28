@@ -1,0 +1,388 @@
+# 三層標籤的規則：site（上層，只是分組）、subsite（中間層）、subsubsite（最細的一層）。數字是模擬資料挑的，還沒用真實資料確認。
+# 輸入：txn_seconds_bucket（histogram）、queue_depth、queue_limit（每個最細的單位各一個）、cpu:used_percent、cpu_cores。
+# 每一條輸入都要帶齊三個標籤。最細的名字可以在不同的中間單位底下重複，因為配對用的是三個標籤一起。
+# 前面有 # 的規則是選用的，預設關掉。
+#
+# 通知那一端（Alertmanager）：
+#   route:
+#     group_by: [symptom, subsite, severity]   # subsite 在不同的 site 底下重名的話，要再加 site
+#     group_wait: 30s
+#     group_interval: 5m
+#     repeat_interval: 4h
+#   收的那一端，每一則有新告警的更新都要響。
+#
+# 警告旁邊的說明可以寫：這個中間單位底下 {{ m }} 個，有 {{ n }} 個比自己平常高（*_above:n、*_above:m）；全部有幾成比平常高（*:fleet_above:ratio）。
+groups:
+- name: latency
+  interval: 1m
+  rules:
+  - record: txn:p95_seconds
+    expr: |-
+      histogram_quantile(0.95, sum without (instance) (rate(txn_seconds_bucket[1m])))
+  - record: txn:subsite_p95_seconds
+    expr: |-
+      histogram_quantile(0.95, sum without (instance, subsubsite) (rate(txn_seconds_bucket[1m])))
+  # 沒有 histogram 的時候改用這一條：每一分鐘最高的那個孩子。不要平均 p95
+  - record: txn:subsite_worst_p95_seconds
+    expr: |-
+      max without (subsubsite) (txn:p95_seconds)
+  - record: txn:normal:3m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(txn:p95_seconds[2m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[2m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[2m30s] offset 14d), "ref", "d14", "", ""))
+  - record: txn:above_normal_abs:3m
+    expr: |-
+      abs(avg_over_time(txn:p95_seconds[2m30s]) - txn:normal:3m)
+  - record: txn:sigma:3m
+    expr: |-
+      1.4826 * quantile_over_time(0.5, txn:above_normal_abs:3m[71h59m30s])
+        and count_over_time(txn:above_normal_abs:3m[71h59m30s]) >= 360
+  # - record: txn:subsite_normal:3m
+  #   expr: |-
+  #     quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(txn:subsite_p95_seconds[2m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(txn:subsite_p95_seconds[2m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(txn:subsite_p95_seconds[2m30s] offset 14d), "ref", "d14", "", ""))
+  # - record: txn:subsite_above_normal_abs:3m
+  #   expr: |-
+  #     abs(avg_over_time(txn:subsite_p95_seconds[2m30s]) - txn:subsite_normal:3m)
+  # - record: txn:subsite_sigma:3m
+  #   expr: |-
+  #     1.4826 * quantile_over_time(0.5, txn:subsite_above_normal_abs:3m[71h59m30s])
+  #       and count_over_time(txn:subsite_above_normal_abs:3m[71h59m30s]) >= 360
+  - record: txn:normal:5m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(txn:p95_seconds[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[4m30s] offset 14d), "ref", "d14", "", ""))
+  - record: txn:above_normal
+    expr: |-
+      avg_over_time(txn:p95_seconds[4m30s]) / txn:normal:5m > bool 1.1
+  - record: txn:subsite_above:n
+    expr: |-
+      sum without (subsubsite) (txn:above_normal)
+  - record: txn:subsite_above:m
+    expr: |-
+      count without (subsubsite) (txn:above_normal)
+  - record: txn:fleet_above:ratio
+    expr: |-
+      avg without (site, subsite, subsubsite) (txn:above_normal)
+  # 這條線自己看得準不準：過去 6 天有幾成時間，瞬跳濾網是關著的（關著就叫不出來）。接近 1 的單位，自己幾乎不會叫。用法看 REPORT.md 第 2 節
+  - record: txn:jump_filter_shut
+    expr: |-
+      max_over_time((txn:p95_seconds / (txn:p95_seconds offset 1m))[29m30s:1m]) >= bool 1.4
+  - record: txn:jump_filter_shut:6d
+    expr: |-
+      avg_over_time(txn:jump_filter_shut[6d])
+  - alert: TxnLatencyUnit1
+    expr: |-
+      txn:p95_seconds > 30
+    for: 10m
+    keep_firing_for: 30m
+    labels: { severity: page, symptom: latency, level: subsubsite }
+  - alert: TxnLatencyUnit2
+    expr: |-
+      avg_over_time(txn:p95_seconds[30s])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(txn:p95_seconds[30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[30s] offset 14d), "ref", "d14", "", ""))
+        > 1.4
+        and
+      max_over_time((txn:p95_seconds / (txn:p95_seconds offset 1m))[14m30s:1m]) < 1.5
+    for: 10m
+    keep_firing_for: 30m
+    labels: { severity: page, symptom: latency, level: subsubsite }
+  - alert: TxnLatencyUnit3
+    expr: |-
+      (avg_over_time(txn:p95_seconds[2m30s]) - txn:normal:3m)
+        / txn:sigma:3m
+        > 4.5
+        and
+      max_over_time((txn:p95_seconds / (txn:p95_seconds offset 1m))[29m30s:1m]) < 1.4
+    keep_firing_for: 30m
+    labels: { severity: page, symptom: latency, level: subsubsite }
+  # 選用：最細的一層，慢的一條。沒有瞬跳濾網，所以請求很少的單位也叫得出來。大家一起忙的時候會叫很多，先當通知
+  # - alert: TxnLatencyUnitDrift1
+  #   expr: |-
+  #     avg_over_time(txn:p95_seconds[59m30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(txn:p95_seconds[59m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(txn:p95_seconds[59m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(txn:p95_seconds[59m30s] offset 14d), "ref", "d14", "", ""))
+  #       > 1.15
+  #   for: 120m
+  #   keep_firing_for: 30m
+  #   labels: { severity: notify, symptom: latency, level: subsubsite }
+  # 選用：中間層也叫人（參數是另外調過的）。打開之後，同一件事故兩層都會叫。多抓幾件、多叫幾次，看 REPORT.md 第 1、3 節
+  # - alert: TxnLatencySubsite1
+  #   expr: |-
+  #     txn:subsite_p95_seconds > 30
+  #   for: 10m
+  #   keep_firing_for: 30m
+  #   labels: { severity: page, symptom: latency, level: subsite }
+  # - alert: TxnLatencySubsite2
+  #   expr: |-
+  #     avg_over_time(txn:subsite_p95_seconds[30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(txn:subsite_p95_seconds[30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(txn:subsite_p95_seconds[30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(txn:subsite_p95_seconds[30s] offset 14d), "ref", "d14", "", ""))
+  #       > 1.2
+  #       and
+  #     max_over_time((txn:subsite_p95_seconds / (txn:subsite_p95_seconds offset 1m))[14m30s:1m]) < 1.5
+  #   for: 10m
+  #   keep_firing_for: 30m
+  #   labels: { severity: page, symptom: latency, level: subsite }
+  # - alert: TxnLatencySubsite3
+  #   expr: |-
+  #     (avg_over_time(txn:subsite_p95_seconds[2m30s]) - txn:subsite_normal:3m)
+  #       / txn:subsite_sigma:3m
+  #       > 4.5
+  #       and
+  #     max_over_time((txn:subsite_p95_seconds / (txn:subsite_p95_seconds offset 1m))[29m30s:1m]) < 1.1
+  #   keep_firing_for: 30m
+  #   labels: { severity: page, symptom: latency, level: subsite }
+  # 選用：慢的一條，看「整個中間單位一起慢慢變差」。先當通知
+  # - alert: TxnLatencySubsiteDrift1
+  #   expr: |-
+  #     avg_over_time(txn:subsite_p95_seconds[59m30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(txn:subsite_p95_seconds[59m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(txn:subsite_p95_seconds[59m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(txn:subsite_p95_seconds[59m30s] offset 14d), "ref", "d14", "", ""))
+  #       > 1.1
+  #   for: 120m
+  #   keep_firing_for: 30m
+  #   labels: { severity: notify, symptom: latency, level: subsite }
+- name: queue
+  interval: 1m
+  rules:
+  - record: queue:of_limit
+    expr: |-
+      queue_depth / on (site, subsite, subsubsite) group_left () queue_limit
+  # 分母只算「現在有資料的孩子」。全部都算的話，少一個孩子，數字會假裝變低
+  - record: queue:subsite_of_limit
+    expr: |-
+      sum without (subsubsite) (queue_depth)
+        / on (site, subsite) group_left ()
+      sum without (subsubsite) (queue_limit and on (site, subsite, subsubsite) queue_depth)
+  # - record: queue:subsite_normal:15m
+  #   expr: |-
+  #     quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(queue:subsite_of_limit[14m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(queue:subsite_of_limit[14m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(queue:subsite_of_limit[14m30s] offset 14d), "ref", "d14", "", ""))
+  # - record: queue:subsite_above_normal_abs:15m
+  #   expr: |-
+  #     abs(avg_over_time(queue:subsite_of_limit[14m30s]) - queue:subsite_normal:15m)
+  # - record: queue:subsite_sigma:15m
+  #   expr: |-
+  #     1.4826 * quantile_over_time(0.5, queue:subsite_above_normal_abs:15m[71h59m30s])
+  #       and count_over_time(queue:subsite_above_normal_abs:15m[71h59m30s]) >= 360
+  - record: queue:normal:5m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(queue:of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+  - record: queue:above_normal
+    expr: |-
+      avg_over_time(queue:of_limit[4m30s]) / queue:normal:5m > bool 1.1
+  - record: queue:subsite_above:n
+    expr: |-
+      sum without (subsubsite) (queue:above_normal)
+  - record: queue:subsite_above:m
+    expr: |-
+      count without (subsubsite) (queue:above_normal)
+  - record: queue:fleet_above:ratio
+    expr: |-
+      avg without (site, subsite, subsubsite) (queue:above_normal)
+  - alert: QueueUnit1
+    expr: |-
+      queue:of_limit > 1
+    for: 10m
+    labels: { severity: page, symptom: queue, level: subsubsite }
+  - alert: QueueUnit2
+    expr: |-
+      queue:of_limit > 0.92
+    labels: { severity: page, symptom: queue, level: subsubsite }
+  - alert: QueueUnit3
+    expr: |-
+      avg_over_time(queue:of_limit[4m30s])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(queue:of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+        > 4
+    for: 120m
+    labels: { severity: page, symptom: queue, level: subsubsite }
+  - alert: QueueUnit4
+    expr: |-
+      min_over_time(queue:of_limit[59m30s])
+        - min_over_time(queue:of_limit[59m30s] offset 60m) > 0.16
+    for: 10m
+    labels: { severity: page, symptom: queue, level: subsubsite }
+  - alert: QueueUnitNotice1
+    expr: |-
+      avg_over_time(queue:of_limit[4m30s])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(queue:of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+        > 1.5
+    for: 45m
+    labels: { severity: notify, symptom: queue, level: subsubsite }
+  - alert: QueueUnitNotice2
+    expr: |-
+      deriv(queue:of_limit[4m30s]) * 3600 > 0.48
+    for: 10m
+    labels: { severity: notify, symptom: queue, level: subsubsite }
+  - alert: QueueUnitNotice3
+    expr: |-
+      min_over_time(queue:of_limit[89m30s])
+        - min_over_time(queue:of_limit[89m30s] offset 90m) > 0.08
+    for: 10m
+    labels: { severity: notify, symptom: queue, level: subsubsite }
+  # 選用：中間層也叫人（參數是另外調過的）。打開之後，同一件事故兩層都會叫。多抓幾件、多叫幾次，看 REPORT.md 第 1、3 節
+  # - alert: QueueSubsite1
+  #   expr: |-
+  #     queue:subsite_of_limit > 1
+  #   for: 10m
+  #   labels: { severity: page, symptom: queue, level: subsite }
+  # - alert: QueueSubsite2
+  #   expr: |-
+  #     queue:subsite_of_limit > 0.92
+  #   labels: { severity: page, symptom: queue, level: subsite }
+  # - alert: QueueSubsite3
+  #   expr: |-
+  #     avg_over_time(queue:subsite_of_limit[4m30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(queue:subsite_of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(queue:subsite_of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(queue:subsite_of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+  #       > 4
+  #   for: 120m
+  #   labels: { severity: page, symptom: queue, level: subsite }
+  # - alert: QueueSubsite4
+  #   expr: |-
+  #     min_over_time(queue:subsite_of_limit[59m30s])
+  #       - min_over_time(queue:subsite_of_limit[59m30s] offset 60m) > 0.16
+  #   for: 10m
+  #   labels: { severity: page, symptom: queue, level: subsite }
+  # 選用：慢的一條，看「整個中間單位一起慢慢變差」。先當通知
+  # - alert: QueueSubsiteDrift1
+  #   expr: |-
+  #     (avg_over_time(queue:subsite_of_limit[14m30s]) - queue:subsite_normal:15m)
+  #       / queue:subsite_sigma:15m
+  #       > 6
+  #       and
+  #     max_over_time((queue:subsite_of_limit / (queue:subsite_of_limit offset 1m))[30s:1m]) < 1000000000
+  #   for: 120m
+  #   labels: { severity: notify, symptom: queue, level: subsite }
+- name: cpu
+  interval: 1m
+  rules:
+  - record: cpu:subsite_used_percent
+    expr: |-
+      sum without (subsubsite) (cpu:used_percent * on (site, subsite, subsubsite) group_left () cpu_cores)
+        / on (site, subsite) group_left ()
+      sum without (subsubsite) (cpu_cores and on (site, subsite, subsubsite) cpu:used_percent)
+  - record: cpu:ratio_to_normal:30m
+    expr: |-
+      avg_over_time(cpu:used_percent[29m30s])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(cpu:used_percent[29m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[29m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[29m30s] offset 14d), "ref", "d14", "", ""))
+  # - record: cpu:subsite_ratio_to_normal:30m
+  #   expr: |-
+  #     avg_over_time(cpu:subsite_used_percent[29m30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(cpu:subsite_used_percent[29m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(cpu:subsite_used_percent[29m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(cpu:subsite_used_percent[29m30s] offset 14d), "ref", "d14", "", ""))
+  - record: cpu:normal:5m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(cpu:used_percent[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[4m30s] offset 14d), "ref", "d14", "", ""))
+  - record: cpu:above_normal
+    expr: |-
+      avg_over_time(cpu:used_percent[4m30s]) / cpu:normal:5m > bool 1.1
+  - record: cpu:subsite_above:n
+    expr: |-
+      sum without (subsubsite) (cpu:above_normal)
+  - record: cpu:subsite_above:m
+    expr: |-
+      count without (subsubsite) (cpu:above_normal)
+  - record: cpu:fleet_above:ratio
+    expr: |-
+      avg without (site, subsite, subsubsite) (cpu:above_normal)
+  - alert: CpuUnit1
+    expr: |-
+      cpu:used_percent > 92
+    for: 10m
+    labels: { severity: page, symptom: cpu, level: subsubsite }
+  - alert: CpuUnit2
+    expr: |-
+      (
+      cpu:ratio_to_normal:30m > 1.12
+        and
+      avg_over_time(cpu:used_percent[29m30s]) > 75
+      )
+      or
+      (
+      cpu:ratio_to_normal:30m > 1.1
+        and ignoring (alertname, alertstate, severity, symptom, level)
+      ALERTS{alertname="CpuUnit2", alertstate="firing"}
+      )
+    for: 5m
+    labels: { severity: page, symptom: cpu, level: subsubsite }
+  # 選用：最細的一層，慢的一條。沒有瞬跳濾網，所以請求很少的單位也叫得出來。大家一起忙的時候會叫很多，先當通知
+  # - alert: CpuUnitDrift1
+  #   expr: |-
+  #     avg_over_time(cpu:used_percent[59m30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(cpu:used_percent[59m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(cpu:used_percent[59m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(cpu:used_percent[59m30s] offset 14d), "ref", "d14", "", ""))
+  #       > 1.2
+  #   for: 120m
+  #   labels: { severity: notify, symptom: cpu, level: subsubsite }
+  # 選用：中間層也叫人（參數是另外調過的）。打開之後，同一件事故兩層都會叫。多抓幾件、多叫幾次，看 REPORT.md 第 1、3 節
+  # - alert: CpuSubsite1
+  #   expr: |-
+  #     cpu:subsite_used_percent > 92
+  #   for: 10m
+  #   labels: { severity: page, symptom: cpu, level: subsite }
+  # - alert: CpuSubsite2
+  #   expr: |-
+  #     (
+  #     cpu:subsite_ratio_to_normal:30m > 1.05
+  #       and
+  #     avg_over_time(cpu:subsite_used_percent[29m30s]) > 75
+  #     )
+  #     or
+  #     (
+  #     cpu:subsite_ratio_to_normal:30m > 1.03
+  #       and ignoring (alertname, alertstate, severity, symptom, level)
+  #     ALERTS{alertname="CpuSubsite2", alertstate="firing"}
+  #     )
+  #   for: 5m
+  #   labels: { severity: page, symptom: cpu, level: subsite }
+  # 選用：慢的一條，看「整個中間單位一起慢慢變差」。先當通知
+  # - alert: CpuSubsiteDrift1
+  #   expr: |-
+  #     avg_over_time(cpu:subsite_used_percent[59m30s])
+  #       / quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(cpu:subsite_used_percent[59m30s] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(cpu:subsite_used_percent[59m30s] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(cpu:subsite_used_percent[59m30s] offset 14d), "ref", "d14", "", ""))
+  #       > 1.2
+  #   for: 60m
+  #   labels: { severity: notify, symptom: cpu, level: subsite }

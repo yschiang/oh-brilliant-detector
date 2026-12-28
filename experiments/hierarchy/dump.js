@@ -1,0 +1,7 @@
+/* 給 indep.py 用：只倒資料，不含任何規則或計分。Latency、main 形狀，一個小單位出事、一個中間單位整組出事（三種強弱）。
+ * node dump.js <種子> → 標準輸出：一行 JSON 說明，接著幾條 Float64 的線（每條 40320 點） */
+'use strict';
+const { seedsOf } = require('./env.js'), A = require('./analyse.js'), G = require('./gen.js'), fs = require('fs'), put = b => { let o = 0; while (o < b.length) { try { o += fs.writeSync(1, b, o); } catch (e) { if (e.code !== 'EAGAIN') throw e; } } };
+for (const coup of ['close', 'loose']) for (const seed of seedsOf(process.argv[2])) { const b = G.base('latency', 'main', coup, seed), S = b.S, quiet = {}, qx = i => quiet[i] || (quiet[i] = A.leafOnly(b, i)); const list = [{ scen: 'normal' }].concat([0, 1, 2].flatMap(str => [{ scen: 'one', size: 'small', str }, { scen: 'mid', str }]));
+  list.forEach(sp => { const w = sp.scen === 'normal' ? null : G.world(b, sp), mids = w ? [...new Set(w.events.flatMap(e => e.mids))] : S.mids.map((_, m) => m), leaves = mids.flatMap(m => S.mids[m].leaves); const lines = []; leaves.forEach(i => { lines.push(w && w.leaves[i].changed ? w.leaves[i].x : qx(i)); lines.push(w ? w.T[i] : b.leaves[i].T); });
+    put(Buffer.from(JSON.stringify({ coup, seed, sp, mids: mids.map(m => ({ m, kids: S.mids[m].leaves })), leaves: leaves.map(i => ({ i, vol: b.leaves[i].vol })), ev: w ? w.events.filter(e => e.impact >= 0).map(e => ({ im: e.impact, mids: e.mids, leaves: e.leaves.map(i => ({ i, on: e.inc[i].onset, end: e.inc[i].end })) })) : [], n: lines.length }) + '\n')); lines.forEach(x => put(Buffer.from(x.buffer, x.byteOffset, x.byteLength))); }); }

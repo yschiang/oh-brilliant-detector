@@ -1,0 +1,738 @@
+{
+ "note": "只看調參種子 9001-9012",
+ "mid": {
+  "latency": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 30,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_nojump",
+    "params": {
+     "base": "med3",
+     "winMin": 1,
+     "ratio": 1.2,
+     "jump": 1.5,
+     "lookMin": 15,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "sigma_nojump",
+    "params": {
+     "base": "med3",
+     "winMin": 3,
+     "sigma": 4.5,
+     "jump": 1.1,
+     "lookMin": 30,
+     "forMin": 0
+    }
+   }
+  ],
+  "queue": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 5000,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "static",
+    "params": {
+     "thr": 4600,
+     "forMin": 0
+    }
+   },
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 5,
+     "ratio": 4,
+     "forMin": 120
+    }
+   },
+   {
+    "method": "floor_rise",
+    "params": {
+     "winMin": 60,
+     "rise": 800,
+     "forMin": 10
+    }
+   }
+  ],
+  "cpu": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 92,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_height",
+    "params": {
+     "base": "med3",
+     "winMin": 30,
+     "ratio": 1.05,
+     "height": 75,
+     "forMin": 5,
+     "clear": 1.03
+    }
+   }
+  ]
+ },
+ "slowLeaf": {
+  "latency": [
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 60,
+     "ratio": 1.15,
+     "forMin": 120
+    }
+   }
+  ],
+  "cpu": [
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 60,
+     "ratio": 1.2,
+     "forMin": 120
+    }
+   }
+  ]
+ },
+ "slowMid": {
+  "latency": [
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 60,
+     "ratio": 1.1,
+     "forMin": 120
+    }
+   }
+  ],
+  "queue": [
+   {
+    "method": "sigma_nojump",
+    "params": {
+     "base": "med3",
+     "winMin": 15,
+     "sigma": 6,
+     "jump": 1000000000,
+     "lookMin": 1,
+     "forMin": 120
+    }
+   }
+  ],
+  "cpu": [
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 60,
+     "ratio": 1.2,
+     "forMin": 60
+    }
+   }
+  ]
+ },
+ "trace": {
+  "latency": {
+   "worlds": 24,
+   "events": 360,
+   "leafFa": 39.625,
+   "leafEarly": 309,
+   "drift": 288,
+   "driftByP": 273,
+   "T": [
+    {
+     "c": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 1,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 10
+       }
+      },
+      {
+       "method": "sigma_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "sigma": 4.5,
+        "jump": 1.1,
+        "lookMin": 30,
+        "forMin": 0
+       }
+      }
+     ],
+     "fa": 7.5,
+     "early": 311
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 1,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 10
+       }
+      },
+      {
+       "method": "sigma_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "sigma": 4.5,
+        "jump": 1.2,
+        "lookMin": 30,
+        "forMin": 0
+       }
+      }
+     ],
+     "fa": 14.041666666666666,
+     "early": 311
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 1,
+        "ratio": 1.2,
+        "jump": 1.5,
+        "lookMin": 15,
+        "forMin": 10
+       }
+      },
+      {
+       "method": "sigma_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "sigma": 6,
+        "jump": 1.1,
+        "lookMin": 30,
+        "forMin": 0
+       }
+      }
+     ],
+     "fa": 3.7083333333333335,
+     "early": 310
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 1,
+        "ratio": 1.3,
+        "jump": 1.1,
+        "lookMin": 15,
+        "forMin": 10
+       }
+      },
+      {
+       "method": "sigma_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "sigma": 4.5,
+        "jump": 1.1,
+        "lookMin": 30,
+        "forMin": 0
+       }
+      }
+     ],
+     "fa": 3.875,
+     "early": 310
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 1,
+        "ratio": 1.4,
+        "jump": 1.1,
+        "lookMin": 15,
+        "forMin": 10
+       }
+      },
+      {
+       "method": "sigma_nojump",
+       "params": {
+        "base": "med3",
+        "winMin": 3,
+        "sigma": 4.5,
+        "jump": 1.1,
+        "lookMin": 30,
+        "forMin": 0
+       }
+      }
+     ],
+     "fa": 3.875,
+     "early": 310
+    }
+   ],
+   "slowleaf": [
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.15,
+       "forMin": 120
+      }
+     },
+     "fa": 2.9583333333333335,
+     "hit": 261
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "sigma": 2.5,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 120
+      }
+     },
+     "fa": 1.625,
+     "hit": 254
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.2,
+       "forMin": 120
+      }
+     },
+     "fa": 0.3333333333333333,
+     "hit": 238
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 15,
+       "sigma": 2.5,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 60
+      }
+     },
+     "fa": 0.5833333333333334,
+     "hit": 219
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 30,
+       "sigma": 3,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 60
+      }
+     },
+     "fa": 0.5833333333333334,
+     "hit": 210
+    }
+   ],
+   "slowmid": [
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.1,
+       "forMin": 120
+      }
+     },
+     "fa": 0.375,
+     "hit": 278
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "sigma": 2.5,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 120
+      }
+     },
+     "fa": 0.7083333333333334,
+     "hit": 244
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 30,
+       "sigma": 2.5,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 60
+      }
+     },
+     "fa": 2.4166666666666665,
+     "hit": 243
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.15,
+       "forMin": 120
+      }
+     },
+     "fa": 0,
+     "hit": 232
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 15,
+       "sigma": 3,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 30
+      }
+     },
+     "fa": 2.4583333333333335,
+     "hit": 227
+    }
+   ]
+  },
+  "queue": {
+   "worlds": 24,
+   "events": 360,
+   "leafFa": 0.3333333333333333,
+   "leafEarly": 247,
+   "drift": 288,
+   "driftByP": 47,
+   "T": [
+    {
+     "c": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 4,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fa": 0.041666666666666664,
+     "early": 247
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_base",
+       "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 3,
+        "forMin": 120
+       }
+      },
+      {
+       "method": "floor_rise",
+       "params": {
+        "winMin": 60,
+        "rise": 800,
+        "forMin": 10
+       }
+      }
+     ],
+     "fa": 0.125,
+     "early": 247
+    }
+   ],
+   "slowleaf": [],
+   "slowmid": [
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 15,
+       "sigma": 6,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 120
+      }
+     },
+     "fa": 1.8333333333333333,
+     "hit": 165
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 3,
+       "forMin": 120
+      }
+     },
+     "fa": 1.4583333333333333,
+     "hit": 137
+    }
+   ]
+  },
+  "cpu": {
+   "worlds": 24,
+   "events": 240,
+   "leafFa": 2.7083333333333335,
+   "leafEarly": 238,
+   "drift": 288,
+   "driftByP": 124,
+   "T": [
+    {
+     "c": [
+      {
+       "method": "ratio_height",
+       "params": {
+        "base": "med3",
+        "winMin": 30,
+        "ratio": 1.05,
+        "height": 75,
+        "forMin": 5,
+        "clear": 1.03
+       }
+      }
+     ],
+     "fa": 0,
+     "early": 238
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_height",
+       "params": {
+        "base": "med3",
+        "winMin": 30,
+        "ratio": 1.08,
+        "height": 75,
+        "forMin": 5,
+        "clear": 1.06
+       }
+      }
+     ],
+     "fa": 0,
+     "early": 238
+    },
+    {
+     "c": [
+      {
+       "method": "ratio_height",
+       "params": {
+        "base": "med3",
+        "winMin": 30,
+        "ratio": 1.12,
+        "height": 75,
+        "forMin": 5,
+        "clear": 1.1
+       }
+      }
+     ],
+     "fa": 0,
+     "early": 238
+    }
+   ],
+   "slowleaf": [
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.2,
+       "forMin": 120
+      }
+     },
+     "fa": 2.6666666666666665,
+     "hit": 261
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.3,
+       "forMin": 60
+      }
+     },
+     "fa": 1.125,
+     "hit": 230
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.3,
+       "forMin": 120
+      }
+     },
+     "fa": 0,
+     "hit": 184
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 15,
+       "sigma": 2.5,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 120
+      }
+     },
+     "fa": 1.4583333333333333,
+     "hit": 134
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 15,
+       "sigma": 3,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 60
+      }
+     },
+     "fa": 2.75,
+     "hit": 122
+    }
+   ],
+   "slowmid": [
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.2,
+       "forMin": 60
+      }
+     },
+     "fa": 1.9166666666666667,
+     "hit": 256
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.2,
+       "forMin": 120
+      }
+     },
+     "fa": 0.375,
+     "hit": 235
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 30,
+       "sigma": 2.5,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 120
+      }
+     },
+     "fa": 2.375,
+     "hit": 181
+    },
+    {
+     "r": {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "ratio": 1.3,
+       "forMin": 60
+      }
+     },
+     "fa": 0,
+     "hit": 175
+    },
+    {
+     "r": {
+      "method": "sigma_nojump",
+      "params": {
+       "base": "med3",
+       "winMin": 60,
+       "sigma": 3,
+       "jump": 1000000000,
+       "lookMin": 1,
+       "forMin": 120
+      }
+     },
+     "fa": 1.75,
+     "hit": 164
+    }
+   ]
+  }
+ }
+}
