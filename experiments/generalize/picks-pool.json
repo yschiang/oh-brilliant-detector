@@ -1,0 +1,87 @@
+[
+ {
+  "id": "base",
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 923.913,
+     "forMin": 10
+    }
+   }
+  ]
+ },
+ {
+  "id": "asis",
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 1000,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_height",
+    "params": {
+     "winMin": 30,
+     "ratio": 1.12,
+     "height": 815.217,
+     "forMin": 5,
+     "clear": 1.1
+    }
+   }
+  ]
+ },
+ {
+  "id": "same",
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 1000,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_height",
+    "params": {
+     "winMin": 10,
+     "ratio": 1.05,
+     "height": 815,
+     "forMin": 5,
+     "clear": 1.042
+    }
+   }
+  ]
+ },
+ {
+  "id": "any",
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 1000,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "static",
+    "params": {
+     "thr": 950,
+     "forMin": 0
+    }
+   },
+   {
+    "method": "sigma_nojump",
+    "params": {
+     "winMin": 3,
+     "sigma": 3,
+     "jump": 1.4,
+     "lookMin": 30,
+     "forMin": 15
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,4 @@
+_snapshot/
+cache/
+results-dump-*.json
+results-candidates-*.json

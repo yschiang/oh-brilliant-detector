@@ -1,0 +1,6 @@
+'use strict'; // node side.js：只看調參資料的兩個補充數字 → results-side.json：平均幾分鐘最好、瞬跳濾網擋掉幾成的分鐘
+const fs = require('fs'), path = require('path'), L = require('./lib.js'), R = require('./rules.js'), G = require('./grid.js'), D = JSON.parse(fs.readFileSync(path.join(__dirname, 'results-candidates-err.json'))), out = { window: {}, jump: {} };
+const list = Object.entries(D.rows).filter(([k]) => !k.includes(' + ')).map(([k, c]) => ({ r: D.rules[k], t: G.sum(c, q => !q[4].includes('~')) }));
+for (const f of ['cr', 'cs', 'wq', 'rr', 'rs', 'sq']) for (const W of [1, 10, 30, 60]) { const l = list.filter(x => x.r.form === f && x.r.rules[0].params.W === W); if (l.length) out.window[f + '|' + W] = [1, 4].map(cap => { const p = G.pick(l, cap); return p ? [p.t.early, p.t.miss, p.t.faWorst] : null; }); }
+for (const share of L.SHARES) { let n = 0, b = 0; for (const seed of L.SETS.tuning) { const x = L.errBackground(seed, L.RG[0], share).x, j = new Float64Array(L.N); for (let i = 1; i < L.N; i++) j[i] = x[i - 1] > 0 ? x[i] / x[i - 1] : 0; const m = [L.U.rollMax(j, 15), L.U.rollMax(j, 30)]; for (let i = L.HIST; i < L.N; i++) { n++; if (m[0][i] >= 1.5 && m[1][i] >= 1.4) b++; } } out.jump[share] = b / n; }
+fs.writeFileSync(path.join(__dirname, 'results-side.json'), JSON.stringify(out)); console.log(JSON.stringify(out, null, 0));

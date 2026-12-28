@@ -1,0 +1,4 @@
+'use strict'; // node indep.js check|final：把原始的線丟給 indep.py（規則和計分另外寫，不共用程式），只考基準型態，結果存進 results-indep.json
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process'), P = JSON.parse(fs.readFileSync(path.join(__dirname, 'picks.json'))), f = path.join(__dirname, 'results-indep.json'), set = process.argv[2], old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)).filter(r => r.set !== set) : [];
+[['err', 'wq+sq-a'], ['zero', 'minQ']].forEach(([kind, id]) => { const rules = P[kind].find(p => p.id === id).rules; const o = execSync(`nice -n 19 node dump.js ${set} ${kind} base | nice -n 19 python3 -I indep.py '${JSON.stringify(rules)}'`, { cwd: __dirname, encoding: 'utf8', maxBuffer: 1 << 28 }); old.push({ set, kind, id, regime: 'base', rows: JSON.parse(o) }); console.log(set, kind, id, 'ok'); });
+fs.writeFileSync(f, JSON.stringify(old));
