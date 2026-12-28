@@ -272,21 +272,21 @@
   }
 
   var SCENARIOS = [
-    { id: 'queue_steady', title: 'Queue 一直堆', short: 'Queue 一直堆', unit: '筆', metric: 'queue_depth', limit: 5000,
-      limitLabel: '5,000 筆：交易開始逾時', what: '進來的比消化的快，數量一路往上。有慢的、有快的。',
-      benignWhat: '批次灌進來，衝高幾分鐘就消化完', sim: simQueueSteady, yMax: 7500 },
-    { id: 'queue_zigzag', title: 'Queue 忽上忽下往上爬', short: 'Queue 忽上忽下', unit: '筆', metric: 'queue_depth', limit: 5000,
-      limitLabel: '5,000 筆：交易開始逾時', what: '衝上去又掉回來，但每次掉回來的谷底都比上次高。',
-      benignWhat: '忽上忽下但谷底沒抬高，上去多少就下來多少', sim: simQueueZigzag, yMax: 7500 },
-    { id: 'memory', title: 'Memory 慢慢爬', short: 'Memory 慢慢爬', unit: '%', metric: 'memory_used_percent', limit: 98,
-      limitLabel: '98%：快被 OOM 砍掉', what: '記憶體洩漏。有的一天多才滿，有的幾小時就滿。',
-      benignWhat: '大工作進來，高十幾分鐘就還回去', sim: simMemory, yMax: 105 },
-    { id: 'cpu', title: 'CPU 慢慢爬（有日夜起伏）', short: 'CPU 慢慢爬', unit: '%', metric: 'cpu_used_percent', limit: 92,
-      limitLabel: '92%：CPU 吃滿，開始排隊', what: '平常白天高、晚上低。事故是整條線被往上墊高，直到白天尖峰吃滿。',
-      benignWhat: '短暫衝到九十幾，幾分鐘就下來', sim: simCpu, yMax: 105 },
-    { id: 'latency', title: 'Latency 慢慢飄', short: 'Latency 慢慢飄', unit: '秒', metric: 'txn_duration_seconds', limit: 30,
-      limitLabel: '30 秒：規格線（95% 交易要在 30 秒內）', limitWord: '規格', what: '回應時間變慢。有慢慢飄的、先跳一階再爬的、一小時內衝上去的。',
-      benignWhat: '瞬間變慢幾分鐘，自己掉回來', sim: simLatency, yMax: 70, hasRatio: true }
+    { id: 'queue_steady', title: 'Queue 持續累積', short: 'Queue 持續累積', unit: '筆', metric: 'queue_depth', limit: 5000,
+      limitLabel: '5,000 筆：交易開始逾時', what: '流入量大於消化量，長度持續上升，有快有慢。',
+      benignWhat: '批次灌入，數分鐘內消化完', sim: simQueueSteady, yMax: 7500 },
+    { id: 'queue_zigzag', title: 'Queue 鋸齒且低點上移', short: 'Queue 鋸齒且低點上移', unit: '筆', metric: 'queue_depth', limit: 5000,
+      limitLabel: '5,000 筆：交易開始逾時', what: '反覆升降，但每次回落的低點都比上次高。',
+      benignWhat: '反覆升降，低點沒有上移', sim: simQueueZigzag, yMax: 7500 },
+    { id: 'memory', title: 'Memory 緩升', short: 'Memory 緩升', unit: '%', metric: 'memory_used_percent', limit: 98,
+      limitLabel: '98%：即將被 OOM 終止', what: '記憶體洩漏，數小時到一天多達到界限。',
+      benignWhat: '大型工作暫時占用，十幾分鐘後釋放', sim: simMemory, yMax: 105 },
+    { id: 'cpu', title: 'CPU 緩升', short: 'CPU 緩升', unit: '%', metric: 'cpu_used_percent', limit: 92,
+      limitLabel: '92%：CPU 滿載，開始排隊', what: '平時日間高、夜間低。事故時整體水位上移，直到日間尖峰滿載。',
+      benignWhat: '短暫衝高，數分鐘內回落', sim: simCpu, yMax: 105 },
+    { id: 'latency', title: 'Latency 漂移', short: 'Latency 漂移', unit: '秒', metric: 'txn_duration_seconds', limit: 30,
+      limitLabel: '30 秒：規格線（95% 交易要在 30 秒內）', limitWord: '規格', what: '回應時間變慢：緩慢漂移、突升後漂移，或一小時內陡升。',
+      benignWhat: '瞬間變慢，數分鐘內恢復', sim: simLatency, yMax: 70, hasRatio: true }
   ];
   var SC_BY_ID = {}; SCENARIOS.forEach(function (s) { SC_BY_ID[s.id] = s; });
 
@@ -354,7 +354,7 @@
   function avgOf(x, w) { return once(x, 'avg' + w, function () { return rollAvg(x, w); }); }
   function normalOf(sc, x, w, base) { return once(x, 'base' + w + base + sc.step, function () { return baseline(sc, avgOf(x, w), base); }); }
 
-  var BASES = [['d1', '昨天同時段'], ['w1', '上週同一天'], ['med3', '昨天、上週、上上週，取中間值']];
+  var BASES = [['d1', '前 1 天同時段'], ['w1', '前 7 天同時段'], ['med3', '前 1、7、14 天的中位數']];
   function baseline(sc, a, base) { // a 是滾動平均。回傳「平常」那條線；歷史不夠的地方是 NaN
     var n = a.length, o = new Float64Array(n).fill(NaN), d1 = wpts(sc, 1440), w1 = wpts(sc, 10080), w2 = wpts(sc, 20160), i;
     if (base === 'w1') { for (i = w1; i < n; i++) o[i] = a[i - w1]; }
@@ -372,14 +372,14 @@
   /* ---------- 2) 偵測手法。每個回傳「條件成立」的 0/1 陣列，for 另外套 ---------- */
   var METHODS = {
     static: {
-      name: 'Strategy 1 固定門檻', idea: '數字超過一條線就叫。線放在極限上，就是保底；放低一點，會早一點叫。',
-      params: [{ k: 'thr', label: '門檻', min: 0, max: 1, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 1 }],
+      name: 'Strategy 1 靜態門檻', idea: '指標超過固定值即告警。門檻設在界限，就是保底；設低一點，前置時間較長。',
+      params: [{ k: 'thr', label: '門檻', min: 0, max: 1, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 60, step: 1 }],
       fn: function (sc, p, x) { var c = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) c[i] = x[i] > p.thr ? 1 : 0; return c; },
       promql: function (p, M) { return M + ' > ' + p.thr; }
     },
     slope: {
-      name: 'Strategy 3 看走勢', idea: '看最近一段時間是不是一直往上走。走得夠久就叫，不管現在數字多小。',
-      params: [{ k: 'winMin', label: '看最近幾分鐘', min: 5, max: 240, step: 5 }, { k: 'perHour', label: '每小時至少漲多少', min: 0, max: 1, step: 0.005, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 }],
+      name: 'Strategy 3 趨勢斜率', idea: '計算近期斜率。上升速度持續超過門檻即告警，與目前數值高低無關。',
+      params: [{ k: 'winMin', label: '斜率視窗（分鐘）', min: 5, max: 240, step: 5 }, { k: 'perHour', label: '每小時增量門檻', min: 0, max: 1, step: 0.005, rel: 'limit' }, { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 120, step: 5 }],
       fn: function (sc, p, x) {
         var r = rollReg(x, Math.max(2, wpts(sc, p.winMin))), c = new Uint8Array(x.length), perPt = p.perHour * sc.step / 3600;
         for (var i = 0; i < x.length; i++) c[i] = r.slope[i] > perPt ? 1 : 0; return c;
@@ -387,8 +387,8 @@
       promql: function (p, M) { return 'deriv(' + M + '[' + p.winMin + 'm]) * 3600 > ' + p.perHour; }
     },
     predict: {
-      name: '線性預測', idea: '照現在的走勢畫一條直線，算幾小時後會不會撞到極限。會，就先叫。',
-      params: [{ k: 'winMin', label: '用最近幾分鐘算走勢', min: 10, max: 720, step: 10 }, { k: 'aheadMin', label: '往後看幾分鐘', min: 30, max: 2880, step: 30 }, { k: 'limit', label: '會撞到的極限', min: 0.5, max: 1.2, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 }],
+      name: '線性預測', idea: '以近期斜率外推，預測在指定時間後超過界限即告警。',
+      params: [{ k: 'winMin', label: '斜率視窗（分鐘）', min: 10, max: 720, step: 10 }, { k: 'aheadMin', label: '預測時距（分鐘）', min: 30, max: 2880, step: 30 }, { k: 'limit', label: '界限', min: 0.5, max: 1.2, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 120, step: 5 }],
       fn: function (sc, p, x) {
         var r = rollReg(x, Math.max(2, wpts(sc, p.winMin))), c = new Uint8Array(x.length), ah = p.aheadMin * 60 / sc.step;
         for (var i = 0; i < x.length; i++) c[i] = r.now[i] + r.slope[i] * ah > p.limit ? 1 : 0; return c;
@@ -396,9 +396,9 @@
       promql: function (p, M) { return 'predict_linear(' + M + '[' + p.winMin + 'm], ' + (p.aheadMin * 60) + ') > ' + p.limit; }
     },
     burn: {
-      name: 'Burn rate 雙視窗', idea: '看「壞的比例」燒掉額度的速度。長視窗確認不是瞬間，短視窗確認現在還在壞。',
+      name: 'Burn rate 雙視窗', idea: '計算 error budget 的消耗速度。長視窗排除瞬間異常，短視窗確認異常仍在持續。',
       ratio: true,
-      params: [{ k: 'longMin', label: '長視窗（分）', min: 15, max: 360, step: 15 }, { k: 'shortMin', label: '短視窗（分）', min: 1, max: 30, step: 1 }, { k: 'factor', label: '燒幾倍速就叫', min: 1, max: 10, step: 0.25 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 30, step: 1 }],
+      params: [{ k: 'longMin', label: '長視窗（分）', min: 15, max: 360, step: 15 }, { k: 'shortMin', label: '短視窗（分）', min: 1, max: 30, step: 1 }, { k: 'factor', label: 'Burn rate 倍數', min: 1, max: 10, step: 0.25 }, { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 30, step: 1 }],
       fn: function (sc, p, x) {
         var a = rollAvg(x, wpts(sc, p.longMin)), b = rollAvg(x, wpts(sc, p.shortMin)), c = new Uint8Array(x.length), lim = p.factor * (p.budget || 0.05);
         for (var i = 0; i < x.length; i++) c[i] = (a[i] > lim && b[i] > lim) ? 1 : 0; return c;
@@ -410,8 +410,8 @@
       }
     },
     ratio_base: {
-      name: 'Strategy 2 偏離常態', idea: '拿這一刻的數字，跟平常同一個時間比。比平常高出一個倍數、而且撐住，就叫。「平常」可以是昨天、上週同一天，或三次取中間值。取中間值最穩：其中一次怪怪的，不會把基準帶歪。',
-      params: [{ k: 'base', label: '跟誰比', options: BASES }, { k: 'winMin', label: '平均幾分鐘', min: 5, max: 120, step: 5 }, { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 180, step: 5 }, { k: 'keepMin', label: '叫了之後至少維持幾分鐘', min: 0, max: 1440, step: 60 }],
+      name: 'Strategy 2 偏離基線', idea: '與基線（baseline，歷史同時段的值）比較，超過指定倍數並持續一段時間即告警。取中位數最穩定，單日異常不會影響基線。',
+      params: [{ k: 'base', label: '基線取法', options: BASES }, { k: 'winMin', label: '平均視窗（分鐘）', min: 5, max: 120, step: 5 }, { k: 'ratio', label: '相對基線倍數', min: 1.05, max: 3, step: 0.05 }, { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 180, step: 5 }, { k: 'keepMin', label: '最短告警時間（分鐘）', min: 0, max: 1440, step: 60 }],
       fn: function (sc, p, x) {
         var w = wpts(sc, p.winMin), a = avgOf(x, w), b = normalOf(sc, x, w, p.base), c = new Uint8Array(x.length);
         for (var i = 0; i < x.length; i++) c[i] = (b[i] > 0 && a[i] / b[i] > p.ratio) ? 1 : 0; return c;
@@ -419,7 +419,7 @@
       promql: function (p, M) { return 'avg_over_time(' + M + '[' + p.winMin + 'm])\n  / ' + baseExpr(M, p.winMin, p.base) + '\n  > ' + p.ratio; }
     },
     spc: {
-      name: 'SPC 連續點規則', idea: '管制圖的做法。中心線是昨天同時段，σ 由資料自己算。連續 N 點都高過中心線 kσ 就叫，不用自己猜門檻。',
+      name: 'SPC 連續點規則', idea: '管制圖規則：以前 1 天同時段為中心線，σ 由資料計算，連續 N 點高出 kσ 即告警。',
       params: [{ k: 'pointMin', label: '每點平均幾分鐘', min: 5, max: 30, step: 5 }, { k: 'nPoints', label: '連續幾點', min: 2, max: 12, step: 1 }, { k: 'k', label: '高出幾個 σ', min: 0, max: 4, step: 0.25 }],
       fn: function (sc, p, x) {
         var n = x.length, w = wpts(sc, p.pointMin), off = wpts(sc, p.offsetMin || 1440), a = rollAvg(x, w);
@@ -438,8 +438,8 @@
       }
     },
     floor_rise: {
-      name: 'Strategy 4 看谷底', idea: '忽上忽下的時候不看峰，看谷。這一段的最低點比上一段的最低點高出一截，就是真的在堆。',
-      params: [{ k: 'winMin', label: '每段幾分鐘', min: 30, max: 360, step: 10 }, { k: 'rise', label: '谷底高出多少', min: 0, max: 0.5, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 60, step: 5 }],
+      name: 'Strategy 4 低點上移', idea: '適用於鋸齒的指標：比較相鄰兩個視窗的最低值，低點上移超過門檻，代表持續累積。',
+      params: [{ k: 'winMin', label: '低點視窗（分鐘）', min: 30, max: 360, step: 10 }, { k: 'rise', label: '低點上移量', min: 0, max: 0.5, step: 0.01, rel: 'limit' }, { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 60, step: 5 }],
       fn: function (sc, p, x) {
         var w = wpts(sc, p.winMin), m = once(x, 'min' + w, function () { return rollMin(x, w); }), c = new Uint8Array(x.length);
         for (var i = 2 * w - 1; i < x.length; i++) c[i] = m[i] - m[i - w] > p.rise ? 1 : 0; return c;
@@ -567,13 +567,13 @@
    * 七種資料型態：從基準出發，一次只改一件事。頁面、judge.js --regimes 都用這一份。opt 就是 simulate 的 opt。
    * 要加一種型態，加一列就好；要換總成績的算法，改 overall 就好。 */
   var REGIMES = [
-    { id: 'base', name: '基準', what: '平常水位 1 倍，白天高、晚上低，一般雜訊', opt: { profile: 'daily' } },
-    { id: 'level085', name: '平常水位低 15%', what: '平常水位 0.85 倍', opt: { profile: 'daily', level: 0.85 } },
-    { id: 'level115', name: '平常水位高 15%', what: '平常水位 1.15 倍', opt: { profile: 'daily', level: 1.15 } },
-    { id: 'level130', name: '平常水位高 30%', what: '平常水位 1.3 倍', opt: { profile: 'daily', level: 1.3 } },
-    { id: 'flat', name: '流量很平', what: '24 小時都在跑，日夜差很小', opt: { profile: 'flat' } },
-    { id: 'weekend', name: '週末流量少', what: '週末流量只有平日七成', opt: { profile: 'weekend' } },
-    { id: 'noisy', name: '雜訊 3 倍', what: '每分鐘的上下跳動放大 3 倍', opt: { profile: 'daily', noise: 3 } }
+    { id: 'base', name: '基準', what: '基線水位 1 倍，日間高、夜間低，一般雜訊', opt: { profile: 'daily' } },
+    { id: 'level085', name: '基線水位低 15%', what: '基線水位 0.85 倍', opt: { profile: 'daily', level: 0.85 } },
+    { id: 'level115', name: '基線水位高 15%', what: '基線水位 1.15 倍', opt: { profile: 'daily', level: 1.15 } },
+    { id: 'level130', name: '基線水位高 30%', what: '基線水位 1.3 倍', opt: { profile: 'daily', level: 1.3 } },
+    { id: 'flat', name: '流量平坦', what: '24 小時運作，日夜差異小', opt: { profile: 'flat' } },
+    { id: 'weekend', name: '週末流量低', what: '週末流量為平日七成', opt: { profile: 'weekend' } },
+    { id: 'noisy', name: '雜訊 3 倍', what: '每分鐘的波動放大 3 倍', opt: { profile: 'daily', noise: 3 } }
   ];
   function crossed(sc) { // 不在事故裡，數字卻超過極限撐了 limitHoldMin 分鐘：照定義這已經是事故，不再是誘餌
     var x = sc.series.main, hold = wpts(sc, TARGET.limitHoldMin), tail = wpts(sc, TAIL_MIN), run = 0;

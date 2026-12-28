@@ -251,20 +251,20 @@ function frontier(metric) {
   const out = { metric, evaluated: S.cands.length, datasets: { tuning: tune.length, acceptance: acc.length }, points: main.map(point), resetEarly, resetPoints: reset && reset.map(point),
     references: { hand: ref(merged[id]), baseline: ref(baselineRules[id]), search: ref(picked) }, cloudStride: stride, cloud: cloud.map(c => c.x) };
   fs.writeFileSync(path.join(OUT, 'frontier-' + metric + '.json'), JSON.stringify(out, inf, 1) + '\n'); // 不寫時間，重跑內容一樣
-  console.log(`\n${metric}：${out.evaluated} 組，線上 ${main.length} 點${reset ? '，誤報對解除 ' + reset.length + ' 點' : ''}，雲 ${cloud.length} 點，${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
-  const row = (name, p) => ({ '': name, 誤報: p.tuning.fa.toFixed(2), 提早抓到: p.tuning.early + '/' + p.tuning.n, 有叫到: p.tuning.caught, 解除: p.tuning.reset, 提早: p.tuning.lead, F1: p.tuning.f1.toFixed(3), F2: p.tuning.f2.toFixed(3), 規則: p.nRules, 驗收誤報: p.acceptance.fa.toFixed(2), 驗收抓到: p.acceptance.early + '/' + p.acceptance.n, 參數: p.params.join(' | ') });
-  console.table(out.points.map((p, i) => row('線 ' + (i + 1), p)).concat((out.resetPoints || []).map((p, i) => row('解除線 ' + (i + 1), p)), Object.entries(out.references).map(([k, p]) => row(k + (p.onFrontier ? '（線上）' : ''), p))));
+  console.log(`\n${metric}：${out.evaluated} 組，取捨線上 ${main.length} 點${reset ? '，誤報對解除 ' + reset.length + ' 點' : ''}，雲 ${cloud.length} 點，${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
+  const row = (name, p) => ({ '': name, 誤報: p.tuning.fa.toFixed(2), 及時偵測: p.tuning.early + '/' + p.tuning.n, 有偵測到: p.tuning.caught, 解除: p.tuning.reset, '前置時間(最慢 10%)': p.tuning.lead, F1: p.tuning.f1.toFixed(3), F2: p.tuning.f2.toFixed(3), 規則: p.nRules, 驗收誤報: p.acceptance.fa.toFixed(2), 驗收及時偵測: p.acceptance.early + '/' + p.acceptance.n, 參數: p.params.join(' | ') });
+  console.table(out.points.map((p, i) => row('線 ' + (i + 1), p)).concat((out.resetPoints || []).map((p, i) => row('解除線 ' + (i + 1), p)), Object.entries(out.references).map(([k, p]) => row(k + (p.onFrontier ? '（取捨線上）' : ''), p))));
 }
 const inf = (k, v) => v === Infinity ? 'Infinity' : v === -Infinity ? '-Infinity' : v;
 const short = rs => rs.slice(1).map(r => r.method + ' ' + Object.entries(r.params).filter(([k]) => k !== 'base').map(([k, v]) => k + '=' + v).join(' ')).join(' | ');
-const LINES = { M0: '底線（有叫到）', M2: '誤報預算', M3: '解除時間', M4: '跳高反應時間' };
-const line = (name, m) => ({ '': name, 'M0 有叫到': m.M0.caught + '/' + m.M0.n, 'M1 提早抓到': m.M1.early + '/' + m.M1.n + (m.M1.max < m.M1.n ? '（最多 ' + m.M1.max + '）' : ''), 'M2 最差': m.M2.worst.toFixed(2) + ' ' + m.M2.where, 'M3 最差': m.M3.worst, 'M4': m.M4 === null ? '—' : m.M4, 'M5 最慢一成': m.M5.p10, 最慢一次: m.M5.min, 沒過: m.fails.map(f => LINES[f]).join('、') || '合格' });
+const LINES = { M0: '必要條件（偵測率）', M2: '誤報預算', M3: '告警解除時間', M4: '突升反應時間' };
+const line = (name, m) => ({ '': name, 'M0 有偵測到': m.M0.caught + '/' + m.M0.n, 'M1 及時偵測': m.M1.early + '/' + m.M1.n + (m.M1.max < m.M1.n ? '（理論最高 ' + m.M1.max + '）' : ''), 'M2 最差': m.M2.worst.toFixed(2) + ' ' + m.M2.where, 'M3 最差': m.M3.worst, 'M4': m.M4 === null ? '—' : m.M4, 'M5 前置時間(最慢 10%)': m.M5.p10, 最短前置時間: m.M5.min, 未通過: m.fails.map(f => LINES[f]).join('、') || '合格' });
 
 /* ---------- 對帳 ---------- */
 function check() {
   const { execFileSync } = require('child_process'), strip = s => s.trim().replace(/^'|'$/g, '');
   const table = (script, a) => execFileSync(process.execPath, [path.join(__dirname, script)].concat(a), { encoding: 'utf8', cwd: __dirname }).split('\n').filter(l => l.startsWith('│')).map(l => l.split('│').slice(1, -1).map(strip));
-  const fmt = v => v === null ? '—' : v === -Infinity ? '漏抓' : Math.round(v) + '分', rows = [], cells = {};
+  const fmt = v => v === null ? '—' : v === -Infinity ? '漏報' : Math.round(v) + '分', rows = [], cells = {};
   Object.keys(SPACE).forEach(metric => { const ds = buildSet(metric, 'acceptance'); Object.assign(cells, readout(ds, layout(ds), merged[SPACE[metric].scenarios[0]]).detail); });
   const cmp = (what, mine, judge) => rows.push({ what, mine, judge, same: mine === judge });
   const flags = { default: [], 'level1.15': ['--level', '1.15'], weekend: ['--profile', 'weekend'] };
@@ -302,10 +302,10 @@ else {
   const file = path.join(__dirname, 'rules/searched.json'), searched = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}, t0 = Date.now();
   list.forEach(metric => {
     const r = run(metric); SPACE[metric].scenarios.forEach(id => { searched[id] = r.chosen.rules; });
-    console.log(`\n${metric}：空間 ${r.spaceSize}，算了 ${r.evaluated}，調參資料上合格 ${r.feasibleOnTuning}，${r.runtimeSec.total} 秒（搜尋 ${r.runtimeSec.search}）`);
-    console.log((r.feasibleOnTuning ? '選中：' : '沒有合格的，最接近：') + short(r.chosen.rules) + (r.feasibleOnTuning ? '' : '；沒過：' + r.chosen.tuning.metrics.fails.map(f => LINES[f]).join('、')) + '；鄰居合格 ' + r.top[0].neighbours.feasible + '/' + r.top[0].neighbours.total);
-    console.table([line('選中 調參', r.chosen.tuning.metrics), line('選中 驗收', r.chosen.acceptance.metrics), line('人工 調參', r.handTuned.tuning.metrics), line('人工 驗收', r.handTuned.acceptance.metrics), line('固定門檻 調參', r.baseline.tuning.metrics), line('固定門檻 驗收', r.baseline.acceptance.metrics)]);
-    console.log('過線個數', JSON.stringify(r.conflicts.pass), JSON.stringify(r.conflicts.pairPass));
+    console.log(`\n${metric}：空間 ${r.spaceSize}，算了 ${r.evaluated}，調校資料上合格 ${r.feasibleOnTuning}，${r.runtimeSec.total} 秒（搜尋 ${r.runtimeSec.search}）`);
+    console.log((r.feasibleOnTuning ? '選中：' : '沒有合格的，最接近：') + short(r.chosen.rules) + (r.feasibleOnTuning ? '' : '；未通過：' + r.chosen.tuning.metrics.fails.map(f => LINES[f]).join('、')) + '；鄰居合格 ' + r.top[0].neighbours.feasible + '/' + r.top[0].neighbours.total);
+    console.table([line('選中 調校', r.chosen.tuning.metrics), line('選中 驗收', r.chosen.acceptance.metrics), line('人工 調校', r.handTuned.tuning.metrics), line('人工 驗收', r.handTuned.acceptance.metrics), line('靜態門檻 調校', r.baseline.tuning.metrics), line('靜態門檻 驗收', r.baseline.acceptance.metrics)]);
+    console.log('通過個數', JSON.stringify(r.conflicts.pass), JSON.stringify(r.conflicts.pairPass));
   });
   if (!TAG) { const o = {}; E.SCENARIOS.forEach(m => { if (searched[m.id]) o[m.id] = searched[m.id]; }); fs.writeFileSync(file, JSON.stringify(o, null, 2) + '\n'); }
   console.log(`\n總時間 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);

@@ -1,15 +1,15 @@
 {
- "note": "五種單條線輸入和一份設定檔的輸出指紋。哪幾個重做過、怎麼重做，寫在 selftest-multi.js 開頭。",
+ "note": "五種單條序列輸入和一份設定檔的輸出指紋。哪幾個重做過、怎麼重做，寫在 selftest-multi.js 開頭。",
  "env": {
   "node": "v22",
   "arch": "x64"
  },
  "run": {
-  "latency": "0:a45ff4f9ba209d52913c26366a4c77f8823310bbcd79249cd05b40d39f720cbc",
-  "queue": "0:2ced8d15f027fa13219270b5685ea13615cb59043b96b048335cf5914210def3",
-  "cpu": "0:fb4f02a3578162daab5a10079d83bc3541df994ea37356026f61590c6528b29f",
-  "memory": "0:a301406014d9431a407cafe079b8c2b59a3fd1b0c09ce0fe4deb056ff276f68c",
-  "low": "0:ba2003442eb44291004723d25efc9f773a7f7a78d3ebe6f1821c8c6879e017f8",
-  "two": "0:9b8785a180e7e702a664a4b71a63f97957d1a85cd5e646c746deec14405d5dba"
+  "latency": "0:a629cea248abbd8238eba26e579a020ee5adcad27f1b69f35737c00409e4202b",
+  "queue": "0:fc24b189fba8434c00d4a981e4347d8d45d767024acd8cda75d55149eba5bd4a",
+  "cpu": "0:a5a3b075170d2af07efc3a8439a51e2d3082dd1d43eab54b2df801edf9ea263b",
+  "memory": "0:a759866d23ac76c24e015350c6096d31129c19f15989414821d8d194024d26ef",
+  "low": "0:52b7b00d981f92469ceaf3c2e0eca1232a528ee4eb4be1adb85a68fbe06dcd29",
+  "two": "0:8303203145c79006ae2b848e2ea5443174f7df9f3e3e3abb2d4e4f1af5e7d380"
  }
 }

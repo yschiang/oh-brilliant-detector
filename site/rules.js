@@ -3,7 +3,7 @@ window.EVAL_SEEDS = (function () { var a = []; for (var s = 101; s <= 120; s++) 
 
 window.RULESETS = {
   baseline: {
-    label: '現在的做法（固定門檻）',
+    label: '靜態門檻（對照組）',
     rules: {
       queue_steady: [{ method: 'static', params: { thr: 4000, forMin: 5 } }],
       queue_zigzag: [{ method: 'static', params: { thr: 4000, forMin: 5 } }],
@@ -33,7 +33,7 @@ window.RULESETS = {
     }
   },
   mergedD1: {
-    label: '合併版，沒開取中間值',
+    label: '合併版，基線未取中位數',
     rules: {
       queue_steady: [{ method: 'ratio_base', params: { base: 'd1', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
       queue_zigzag: [{ method: 'floor_rise', params: { winMin: 60, rise: 250, forMin: 20 } }],
@@ -43,7 +43,7 @@ window.RULESETS = {
     }
   },
   mergedV1: {
-    label: '新做法，紅隊考之前',
+    label: '基線規則，對抗測試前',
     rules: {
       queue_steady: [{ method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 } }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 } }],
       queue_zigzag: [{ method: 'floor_rise', params: { winMin: 60, rise: 250, forMin: 20 } }],
@@ -60,7 +60,7 @@ window.RULESETS = {
    * 換之前的留在 rules/merged-2026-12-27.json 和 rules/merged-2026-12-26.json；更早、換成 Strategy 之前的是 rules/hand-v1.json。
    * 兩種 queue 模式是同一個指標，上線時規則會掛在一起，所以這裡用同一份清單，互相誤叫的也算進去。 */
   merged: {
-    label: '新做法（合併版）',
+    label: '動態基線規則（合併版）',
     rules: {
       queue_steady: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'static', params: { thr: 4600, forMin: 0 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 4, forMin: 120 } }, { method: 'floor_rise', params: { winMin: 60, rise: 800, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 }, tier: 'notify' }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 }, tier: 'notify' }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 }, tier: 'notify' }],
       queue_zigzag: [{ method: 'static', params: { thr: 5000, forMin: 10 } }, { method: 'static', params: { thr: 4600, forMin: 0 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 4, forMin: 120 } }, { method: 'floor_rise', params: { winMin: 60, rise: 800, forMin: 10 } }, { method: 'ratio_base', params: { base: 'med3', winMin: 5, ratio: 1.5, forMin: 45 }, tier: 'notify' }, { method: 'slope', params: { winMin: 5, perHour: 2400, forMin: 10 }, tier: 'notify' }, { method: 'floor_rise', params: { winMin: 90, rise: 400, forMin: 10 }, tier: 'notify' }],
@@ -79,8 +79,8 @@ window.REDTEAM_TEAMS = ['baseline', 'A', 'B', 'mergedV1', 'merged'];
 window.REDTEAM_SEEDS = [301, 302, 303, 304, 305, 306, 307, 308];
 /* 壓力測試：同一批事故，換一種條件再考一次 */
 window.CONDITIONS = [
-  { key: 'level', title: '壓力測試一：平常水位高 15%', opt: { level: 1.15 } },
-  { key: 'weekend', title: '壓力測試二：週末流量只有平日七成', opt: { profile: 'weekend' } }
+  { key: 'level', title: '壓力測試一：基線水位高 15%', opt: { level: 1.15 } },
+  { key: 'weekend', title: '壓力測試二：週末流量低', opt: { profile: 'weekend' } }
 ];
 
 
@@ -97,8 +97,8 @@ window.METHOD_DEFAULTS = {
 window.SCORE_NOTE = function (S, fmt) {
   var L = S.by.latency.merged, k = S.kind.latency;
   if (L.passLead || !k.fast) return '';
-  var early = function (v) { return (v > 0 ? '提早 ' : '') + fmt(v); }; // fmt 遇到負的會自己寫「晚」
-  return 'Latency 最慢的一次早不到 ' + window.Engine.TARGET.minLead + ' 分鐘：「一小時內衝上去」的那種事故，從開始變慢到掉出規格，最短只有 ' + fmt(k.fast.minRunway) +
-    '。這一類共 ' + k.fast.n + ' 次，' + (L.passCatch ? '每一次都在掉出規格之前叫' : '有幾次叫得比掉出規格晚') +
-    '，最慢' + early(k.fast.minLead) + '、中位' + early(k.fast.medLead) + '。慢慢飄的最慢提早 ' + fmt(k.slow.minLead) + '，先跳一階的最慢提早 ' + fmt(k.step.minLead) + '。';
+  var early = function (v) { return (v > 0 ? '提前 ' : '') + fmt(v); }; // fmt 遇到負的會自己寫「晚」
+  return 'Latency 最短的前置時間不到 ' + window.Engine.TARGET.minLead + ' 分鐘：「一小時內陡升」的事故，從開始變慢到超出規格，最短只有 ' + fmt(k.fast.minRunway) +
+    '。這一類共 ' + k.fast.n + ' 次，' + (L.passCatch ? '每一次都在超出規格之前告警' : '有幾次在超出規格之後才告警') +
+    '，最慢' + early(k.fast.minLead) + '、中位數' + early(k.fast.medLead) + '。緩慢漂移的最慢提前 ' + fmt(k.slow.minLead) + '，突升後漂移的最慢提前 ' + fmt(k.step.minLead) + '。';
 };

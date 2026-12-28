@@ -10,13 +10,13 @@
   var R = E.REDTEAM;
   /* 規則的種類和固定的名字，各有一件工作。no + name 是全名，全站都用這個；what 是一句話說明 */
   var KINDS = [
-    { id: 'net', no: 'Strategy 1', name: '保底門檻', what: '超過極限 ' + E.TARGET.limitHoldMin + ' 分就叫，每個都有' },
-    { id: 'line', no: 'Strategy 1', name: '固定門檻（較低的線）', what: '早一點叫' },
-    { id: 'base', no: 'Strategy 2', name: '偏離常態', methods: ['ratio_base', 'ratio_nojump'], what: '比平常同時段高出幾倍' },
-    { id: 'sigma', no: 'Strategy 2', name: '偏離常態，用 sigma 量', methods: ['sigma_nojump'], what: 'sigma＝平常抖多大' },
-    { id: 'trend', no: 'Strategy 3', name: '看走勢', methods: ['slope'], what: '正在快速往上' },
-    { id: 'floor', no: 'Strategy 4', name: '看谷底', methods: ['floor_rise'], what: '最低點有沒有抬高' },
-    { id: 'height', no: 'Strategy 5+7', name: '偏離加高度＋撐住與解除', methods: ['ratio_height'], what: '比平常高，也高過一條線' }
+    { id: 'net', no: 'Strategy 1', name: '靜態門檻（保底）', what: '超過界限 ' + E.TARGET.limitHoldMin + ' 分鐘就告警' },
+    { id: 'line', no: 'Strategy 1', name: '靜態門檻（低於界限）', what: '較早告警' },
+    { id: 'base', no: 'Strategy 2', name: '偏離基線', methods: ['ratio_base', 'ratio_nojump'], what: '超過基線的倍數' },
+    { id: 'sigma', no: 'Strategy 2', name: '偏離基線（sigma）', methods: ['sigma_nojump'], what: 'sigma＝波動幅度' },
+    { id: 'trend', no: 'Strategy 3', name: '趨勢斜率', methods: ['slope'], what: '正在快速上升' },
+    { id: 'floor', no: 'Strategy 4', name: '低點上移', methods: ['floor_rise'], what: '最低點是否升高' },
+    { id: 'height', no: 'Strategy 5+7', name: '偏離基線＋絕對高度', methods: ['ratio_height'], what: '兩者都超過才告警，並設解除倍數' }
   ];
   KINDS.forEach(function (k) { k.full = k.no + ' ' + k.name; });
   function kindOf(rule, scId) {
@@ -24,7 +24,7 @@
     return KINDS.filter(function (k) { return k.methods && k.methods.indexOf(rule.method) >= 0; })[0];
   }
   function nameOf(rule, scId) { // 一條規則的全名
-    var k = kindOf(rule, scId); return k ? k.full + (rule.method === 'ratio_nojump' ? '，用倍數量' : '') + (/_nojump$/.test(rule.method) ? '（瞬間跳高的不算）' : '') : E.METHODS[rule.method].name;
+    var k = kindOf(rule, scId); return k ? k.full + (rule.method === 'ratio_nojump' ? '（倍數）' : '') + (/_nojump$/.test(rule.method) ? '，含突波濾除' : '') : E.METHODS[rule.method].name;
   }
   function isNet(rule, scId) { return rule.method === 'static' && rule.params.thr === E.SC_BY_ID[scId].limit; }
 
@@ -104,7 +104,7 @@
       return ++pos < tasks.length;
     }
     function onlyFa(r) { return r.lost === 0 && r.soloN > 0; }
-    function label(r) { return r.lost > 0 ? '有功' : onlyFa(r) ? '只有誤報' : '沒用到'; } // 誤報的成本低、太晚抓的成本高，所以有功就是有功，不拿次數相減
+    function label(r) { return r.lost > 0 ? '有貢獻' : onlyFa(r) ? '只有誤報' : '未用到'; } // 誤報的成本低、太晚抓的成本高，所以有功就是有功，不拿次數相減
     function result() {
       var every = [], kinds = [];
       E.SCENARIOS.forEach(function (m) {
@@ -114,7 +114,7 @@
           o.lost += r.lost; o.gained += r.gained; o.faN += r.fa; o.soloN += r.solo; o.sets += acc[m.id].sets;
         });
       });
-      every.forEach(function (r) { r.fa = r.faN / r.sets; r.solo = r.soloN / r.sets; r.tag = r.notify ? '只通知，不判' : label(r); r.bad = !r.notify && onlyFa(r); });
+      every.forEach(function (r) { r.fa = r.faN / r.sets; r.solo = r.soloN / r.sets; r.tag = r.notify ? '僅 notify，不判定' : label(r); r.bad = !r.notify && onlyFa(r); });
       var rows = every.filter(function (r) { return !r.notify; }), notices = every.filter(function (r) { return r.notify; }); // M6、M7 和「按種類看」只算叫人的
       KINDS.forEach(function (k) {
         var mine = rows.filter(function (r) { return r.kind === k; }); if (!mine.length) return;

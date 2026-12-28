@@ -13,9 +13,10 @@ async def main():
             async def page(h, wait_done=False):
                 pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(h + ': ' + str(e)))
                 await pg.goto(B + '#' + h); await pg.wait_for_timeout(2500)
-                if wait_done: await pg.wait_for_function("document.body.innerText.indexOf('考完了') >= 0", timeout=120000)
+                if wait_done: await pg.wait_for_function("document.querySelector('#rt-prog[data-done=\"1\"]') !== null", timeout=120000)
                 return pg
             pg = await page('play-tune'); await pg.screenshot(path=f'{out}/tune_top.png')
+            await pg.evaluate("document.querySelector('#lab-rules .rl-b[aria-expanded=true]') || document.querySelector('#lab-rules .rl-b').click()"); await pg.wait_for_selector('#lab-params input[type=range]') # 先打開一條規則，才有拉桿
             await pg.evaluate("document.querySelector('#lab-params input[type=range]').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(400)
             await pg.screenshot(path=f'{out}/tune_slider.png')
             print('tune', await pg.evaluate("({screens:+(document.documentElement.scrollHeight/innerHeight).toFixed(1), sw:document.documentElement.scrollWidth})")); await pg.close()

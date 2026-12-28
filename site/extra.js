@@ -11,16 +11,16 @@
   }
   // 方案 A（Fable）提出：高過一條線，而且是慢慢爬上來的
   E.METHODS.gradual = {
-    name: '漸進升高（排除瞬跳）',
-    idea: '數字高過正常上限，而且最近幾分鐘內沒有「一分鐘就跳好幾成」的瞬跳。慢慢爬上來的才叫，瞬間跳上去的突波不叫。',
+    name: '漸進升高（含突波濾除）',
+    idea: '超過門檻，且回看視窗內沒有突波，才告警。',
     params: [
-      { k: 'thr', label: '正常上限', min: 0, max: 1, step: 0.01, rel: 'limit' },
-      { k: 'jump', label: '一分鐘跳幾倍算瞬跳', min: 1.1, max: 3, step: 0.05 },
-      { k: 'lookMin', label: '回頭看幾分鐘有沒有瞬跳', min: 5, max: 30, step: 1 },
-      { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 30, step: 1 }
+      { k: 'thr', label: '門檻', min: 0, max: 1, step: 0.01, rel: 'limit' },
+      { k: 'jump', label: '突波濾除：倍數門檻', min: 1.1, max: 3, step: 0.05 },
+      { k: 'lookMin', label: '突波濾除：回看視窗（分鐘）', min: 5, max: 30, step: 1 },
+      { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 30, step: 1 }
     ],
     defaults: function (meta) { return { thr: Math.round(meta.limit * 0.63), jump: 1.5, lookMin: 15, forMin: 2 }; },
-    sentence: function (p, sc) { return '高過 ' + p.thr + ' ' + sc.meta.unit + '，而且最近 ' + p.lookMin + ' 分鐘沒有瞬間跳高' + (p.forMin ? '，撐 ' + p.forMin + ' 分鐘' : '') + '就叫'; },
+    sentence: function (p, sc) { return '超過 ' + p.thr + ' ' + sc.meta.unit + '，而且最近 ' + p.lookMin + ' 分鐘沒有突波' + (p.forMin ? '，持續 ' + p.forMin + ' 分鐘' : '') + '就告警'; },
     fn: function (sc, p, x) {
       var ok = jumpGate(sc, x, p.lookMin, p.jump), c = new Uint8Array(x.length);
       for (var i = 0; i < x.length; i++) c[i] = (x[i] > p.thr && ok[i]) ? 1 : 0;
@@ -30,18 +30,18 @@
   };
   // 合併版：把「跟昨天同時段比」和「排除瞬跳」接在一起。不用手訂門檻，for 也可以很短
   E.METHODS.ratio_nojump = {
-    name: 'Strategy 2 偏離常態，用倍數量（瞬間跳高的不算）',
-    idea: '跟平常同一個時間比，高出一個倍數；而且最近一段時間沒有瞬間跳高。門檻不用手訂。',
+    name: 'Strategy 2 偏離基線（倍數），含突波濾除',
+    idea: '超過基線指定倍數，且回看視窗內沒有突波（spike），才告警。',
     params: [
-      { k: 'base', label: '跟誰比', options: E.BASES },
-      { k: 'winMin', label: '平均幾分鐘', min: 1, max: 30, step: 1 },
-      { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.05 },
-      { k: 'jump', label: '一分鐘跳幾倍算瞬跳', min: 1.1, max: 3, step: 0.05 },
-      { k: 'lookMin', label: '回頭看幾分鐘有沒有瞬跳', min: 5, max: 60, step: 1 },
-      { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 30, step: 1 }
+      { k: 'base', label: '基線取法', options: E.BASES },
+      { k: 'winMin', label: '平均視窗（分鐘）', min: 1, max: 30, step: 1 },
+      { k: 'ratio', label: '相對基線倍數', min: 1.05, max: 3, step: 0.05 },
+      { k: 'jump', label: '突波濾除：倍數門檻', min: 1.1, max: 3, step: 0.05 },
+      { k: 'lookMin', label: '突波濾除：回看視窗（分鐘）', min: 5, max: 60, step: 1 },
+      { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 30, step: 1 }
     ],
     defaults: function () { return { base: 'med3', winMin: 5, ratio: 1.3, jump: 1.5, lookMin: 15, forMin: 2 }; },
-    sentence: function (p) { return '比' + (p.base === 'med3' ? '平常' : p.base === 'w1' ? '上週同一天' : '昨天同時段') + '高出 ' + Math.round((p.ratio - 1) * 100) + '%，而且最近 ' + p.lookMin + ' 分鐘沒有瞬間跳高' + (p.forMin ? '，撐 ' + p.forMin + ' 分鐘' : '') + '就叫'; },
+    sentence: function (p) { return '高於' + (p.base === 'med3' ? '基線' : p.base === 'w1' ? '前 7 天同時段' : '前 1 天同時段') + ' ' + Math.round((p.ratio - 1) * 100) + '%，而且最近 ' + p.lookMin + ' 分鐘沒有突波' + (p.forMin ? '，持續 ' + p.forMin + ' 分鐘' : '') + '就告警'; },
     fn: function (sc, p, x) {
       var a = U.rollAvg(x, U.wpts(sc, p.winMin)), b = U.baseline(sc, a, p.base), ok = jumpGate(sc, x, p.lookMin, p.jump), c = new Uint8Array(x.length);
       for (var i = 0; i < x.length; i++) c[i] = (b[i] > 0 && a[i] / b[i] > p.ratio && ok[i]) ? 1 : 0;
@@ -82,18 +82,18 @@
     zMemo.set(x, m = { key: key, skip: sc.skip, z: z, sigma: s }); return m;
   }
   E.METHODS.sigma_nojump = {
-    name: 'Strategy 2 偏離常態，用 sigma 量（瞬間跳高的不算）',
-    idea: 'sigma＝這條線平常自己抖多大（用最近 3 天算）。高出好幾個 sigma、沒有瞬間跳高，就叫。',
+    name: 'Strategy 2 偏離基線（sigma），含突波濾除',
+    idea: 'sigma 是指標近 3 天偏離基線的正常波動幅度。偏離超過指定的 sigma 數，且沒有突波（spike），才告警。',
     params: [
-      { k: 'base', label: '跟誰比', options: E.BASES },
-      { k: 'winMin', label: '平均幾分鐘', min: 1, max: 30, step: 1 },
-      { k: 'sigma', label: '高出幾個 sigma', min: 1, max: 10, step: 0.25 },
-      { k: 'jump', label: '一分鐘跳幾倍算瞬跳', min: 1.1, max: 3, step: 0.05 },
-      { k: 'lookMin', label: '回頭看幾分鐘有沒有瞬跳', min: 5, max: 60, step: 1 },
-      { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 30, step: 1 }
+      { k: 'base', label: '基線取法', options: E.BASES },
+      { k: 'winMin', label: '平均視窗（分鐘）', min: 1, max: 30, step: 1 },
+      { k: 'sigma', label: '偏離基線的 sigma 數', min: 1, max: 10, step: 0.25 },
+      { k: 'jump', label: '突波濾除：倍數門檻', min: 1.1, max: 3, step: 0.05 },
+      { k: 'lookMin', label: '突波濾除：回看視窗（分鐘）', min: 5, max: 60, step: 1 },
+      { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 30, step: 1 }
     ],
     defaults: function () { return { base: 'med3', winMin: 3, sigma: 4.5, jump: 1.4, lookMin: 30, forMin: 0 }; },
-    sentence: function (p) { return '比' + (p.base === 'med3' ? '平常' : p.base === 'w1' ? '上週同一天' : '昨天同時段') + '高出 ' + p.sigma + ' 個 sigma（這條線平常自己抖多大），而且最近 ' + p.lookMin + ' 分鐘沒有瞬間跳高' + (p.forMin ? '，撐 ' + p.forMin + ' 分鐘' : '') + '就叫'; },
+    sentence: function (p) { return '高於' + (p.base === 'med3' ? '基線' : p.base === 'w1' ? '前 7 天同時段' : '前 1 天同時段') + ' ' + p.sigma + ' 個 sigma（波動幅度），而且最近 ' + p.lookMin + ' 分鐘沒有突波' + (p.forMin ? '，持續 ' + p.forMin + ' 分鐘' : '') + '就告警'; },
     fn: function (sc, p, x) {
       var z = sigmaOf(sc, x, p).z, ok = jumpGate(sc, x, p.lookMin, p.jump), c = new Uint8Array(x.length), h = p.sigma + 1e-9;
       for (var i = 0; i < x.length; i++) c[i] = (z[i] > h && ok[i]) ? 1 : 0;
@@ -111,15 +111,15 @@
   // Strategy 5+7：比平常高，而且高過一條線，才叫；叫了之後，倍數掉到另一條更低的線才解除（解除不看高度）。實驗在 experiments/strategies/
   function recName(p, M) { return M.split(/[_:]/)[0] + ':ratio_to_normal' + (p.base === 'med3' ? '' : '_' + p.base) + ':' + p.winMin + 'm'; }
   E.METHODS.ratio_height = {
-    name: 'Strategy 5+7 偏離加高度＋撐住與解除',
-    idea: '兩件事同時成立、而且撐住才叫：比平常高出一個倍數，數字也高過一條線。叫了之後，要掉到更低的一條線才解除，不會在線附近一直重叫。',
+    name: 'Strategy 5+7 偏離基線＋絕對高度',
+    idea: '同時超過基線倍數和絕對高度，並持續一段時間才告警；低於解除倍數才解除，避免在門檻附近反覆告警。',
     params: [
-      { k: 'base', label: '跟誰比', options: E.BASES },
-      { k: 'winMin', label: '平均幾分鐘', min: 1, max: 60, step: 1 },
-      { k: 'ratio', label: '高出幾倍', min: 1.05, max: 3, step: 0.01 },
-      { k: 'height', label: '同時要高過多少', min: 0, max: 1, step: 0.01, rel: 'limit' },
-      { k: 'forMin', label: '持續幾分鐘才叫', min: 0, max: 120, step: 5 },
-      { k: 'clear', label: '掉到平常幾倍以下才解除', min: 1, max: 3, step: 0.01 }
+      { k: 'base', label: '基線取法', options: E.BASES },
+      { k: 'winMin', label: '平均視窗（分鐘）', min: 1, max: 60, step: 1 },
+      { k: 'ratio', label: '相對基線倍數', min: 1.05, max: 3, step: 0.01 },
+      { k: 'height', label: '絕對高度', min: 0, max: 1, step: 0.01, rel: 'limit' },
+      { k: 'forMin', label: '持續時間（分鐘）', min: 0, max: 120, step: 5 },
+      { k: 'clear', label: '解除倍數', min: 1, max: 3, step: 0.01 }
     ],
     defaults: function (meta) { return { base: 'med3', winMin: 10, ratio: 1.15, height: Math.round(meta.limit * 0.8), forMin: 15, clear: 1.06 }; },
     fn: function (sc, p, x) { // 條件 =（倍數和高度都過）或（上一分鐘正在叫，而且還高過解除的線）。外面照常套 for

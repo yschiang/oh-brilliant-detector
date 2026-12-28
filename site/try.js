@@ -31,7 +31,7 @@
     form.dir = d; var low = d === 'low';
     each(document.querySelectorAll('#try-form [data-dir]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dir') === d ? 'true' : 'false'); });
     each(document.querySelectorAll('#try-form [data-high]'), function (n) { n.hidden = low; }); each(document.querySelectorAll('#try-form [data-low]'), function (n) { n.hidden = !low; });
-    $('try-limit-g').textContent = low ? '選填' : '必填'; $('try-limit-w').textContent = low ? '低於就是真的不正常' : '超過就是真的不正常'; $('try-cw').textContent = low ? '低於' : '超過';
+    $('try-limit-g').textContent = low ? '選填' : '必填'; $('try-limit-w').textContent = low ? '低於即為異常' : '超過即為異常'; $('try-cw').textContent = low ? '低於' : '超過';
   }
   function setFiles(files, demo) {
     form.files = files; form.demo = !!demo; if (S) S.stale = true; // 換了資料，舊的標記不能沿用
@@ -40,7 +40,7 @@
     try {
       form.list = B.listSeries(files[0].text); findUnits(files); if (form.list.length < 2 && !form.units) return;
       if (form.units && form.list[0].valueCol !== undefined) return; // CSV 長格式：一列寫一個單位，只能一起看
-      var o = el('option', null, form.units ? '全部一起看（' + form.units.length + ' 條線）' : '這份有 ' + form.list.length + ' 條線，選一條'); o.value = ''; sel.appendChild(o);
+      var o = el('option', null, form.units ? '全部一起計算（' + form.units.length + ' 條序列）' : '資料有 ' + form.list.length + ' 條序列，選一條'); o.value = ''; sel.appendChild(o);
       form.list.forEach(function (s, i) { var p = el('option', null, '#' + s.index + ' ' + (s.label || '第 ' + (s.valueCol + 1) + ' 欄') + '（' + s.samples.toLocaleString('en-US') + ' 點）'); p.value = i; sel.appendChild(p); }); sel.hidden = false;
     } catch (e) { fail(e); }
   }
@@ -54,7 +54,7 @@
   function showMulti() { $('try-multi').hidden = !isMulti(); }
   function readAll(input) { return Promise.all(Array.prototype.map.call(input.files, function (f) { return f.text().then(function (t) { return { name: f.name, text: t }; }); })); }
   function fail(e) { // 核心的錯誤已經是白話，原樣寫出來
-    var p = $('try-err'); p.hidden = !e; p.textContent = !e ? '' : (e.friendly ? '沒辦法算：' + e.message : '程式出錯了，這不是你的資料格式問題：' + e.message) + '\n\n上面的訊息可能有你們的名稱，留在本機。\n可以帶走的只有這一句：' + M.safeError(e);
+    var p = $('try-err'); p.hidden = !e; p.textContent = !e ? '' : (e.friendly ? '無法計算：' + e.message : '程式發生錯誤，不是資料格式的問題：' + e.message) + '\n\n上面的訊息可能含有內部名稱，請留在本機。\n可攜出的只有這一句：' + M.safeError(e);
   }
   function progress(f, text) { $('try-prog').hidden = f === null; if (f === null) return; $('try-prog-t').textContent = text + '… ' + Math.round(f * 100) + '%'; $('try-bar').style.width = f * 100 + '%'; }
 
@@ -78,12 +78,12 @@
 
   /* ---------- 算 ---------- */
   function setup() { // 表單 → 核心的選項。和 cli.js 的 one() 同樣的對法
-    var low = form.dir === 'low', tz = val('try-tz'), po = { tz: tz }, k = val('try-series'), thr = numOf('try-cthr', '你們線上的設定：門檻'), hold = numOf('try-cfor', '你們線上的設定：撐幾分鐘');
-    if (!form.files.length) throw new B.BacktestError('還沒有資料檔。請選一個，或按「用模擬資料試一次」。');
-    if (isMulti() && !val('try-levels')) throw new B.BacktestError('這份有 ' + form.units.length + ' 條線。請填層級（標籤名稱，由粗到細），或在選單選一條線。');
+    var low = form.dir === 'low', tz = val('try-tz'), po = { tz: tz }, k = val('try-series'), thr = numOf('try-cthr', '現行設定：門檻'), hold = numOf('try-cfor', '現行設定：持續幾分鐘');
+    if (!form.files.length) throw new B.BacktestError('沒有資料檔。請選一個，或按「以模擬資料示範」。');
+    if (isMulti() && !val('try-levels')) throw new B.BacktestError('資料有 ' + form.units.length + ' 條序列。請填層級（標籤名稱，由粗到細），或在選單選一條序列。');
     if (k !== '') { var s = form.list[+k]; if (s.valueCol !== undefined) { po.timeCol = 0; po.valueCol = s.valueCol; } else po.index = s.index; }
     var one = form.units && k !== '' ? M.oneUnit(val('try-inc'), labelsAt(s.index), tz) : null, cut = one ? M.filesFor(form.files.map(function (f) { return f.obj || f.text; }), { index: s.index }) : null, extra = []; if (one && one.other) extra.push(M.otherNote(one.other)); if (cut && cut.skipped) extra.push(M.skipNote(cut.skipped));
-    var o = { limit: numOf('try-limit', '極限'), direction: form.dir, lookbackMin: numOf('try-look', '往回看'), incidents: isMulti() ? val('try-inc') : one ? one.list : B.parseIncidents(val('try-inc'), tz), merged: A.RS.merged.rules, previous: window.PREV_RULES, baseline: A.RS.baseline.rules };
+    var o = { limit: numOf('try-limit', '界限'), direction: form.dir, lookbackMin: numOf('try-look', '回看時間'), incidents: isMulti() ? val('try-inc') : one ? one.list : B.parseIncidents(val('try-inc'), tz), merged: A.RS.merged.rules, previous: window.PREV_RULES, baseline: A.RS.baseline.rules };
     if (!low) { o.warn = numOf('try-warn', '警戒線'); o.kind = val('try-kind') || undefined; }
     if (thr !== undefined || hold !== undefined) o.currentAlert = { thr: thr, forMin: hold };
     if (isMulti()) { var lm = val('try-limits'); Object.assign(o, { levels: val('try-levels'), limit: lm ? lm + (o.limit === undefined ? '' : '\n*=' + o.limit) : o.limit, sameLimit: $('try-same').checked, middle: !low && $('try-mid').checked ? 'max' : undefined, counts: low && $('try-counts').checked, type: val('try-type'), tz: tz, missingIsZero: low && $('try-zero').checked, page: true }); }
@@ -93,7 +93,7 @@
   function run() {
     if (busy) return Promise.resolve();
     fail(null); var q; try { q = setup(); } catch (e) { $('try-out').hidden = true; fail(e); return Promise.resolve(); }
-    if (isMulti()) return runMany(q); var keep = S && !S.multi && !S.stale ? S.labels : [], expr = S ? S.expr : '', texts = q.texts || form.files.map(function (f) { return f.text; }), isDemo = form.demo; lock(true); progress(0, '讀資料');
+    if (isMulti()) return runMany(q); var keep = S && !S.multi && !S.stale ? S.labels : [], expr = S ? S.expr : '', texts = q.texts || form.files.map(function (f) { return f.text; }), isDemo = form.demo; lock(true); progress(0, '讀取資料');
     return later().then(function () { return simTable(); }).then(function (t) { q.opts.sim = t; return later(); })
       .then(function () { var p = B.parseMany(texts, q.parse); return later().then(function () { return p; }); })
       .then(function (p) { var s = B.normalise(p, q.norm); q.opts.labels = B.parseLabels(keep, q.norm.tz); return later().then(function () { return s; }); })
@@ -103,7 +103,7 @@
       .catch(function (e) { lock(false); progress(null); S = null; $('try-out').hidden = true; fail(e); });
   }
   function runMany(q) {
-    var texts = form.files.map(function (f) { return f.obj || f.text; }), isDemo = form.demo, old = S && S.multi ? S : {}; lock(true); progress(0, '讀資料');
+    var texts = form.files.map(function (f) { return f.obj || f.text; }), isDemo = form.demo, old = S && S.multi ? S : {}; lock(true); progress(0, '讀取資料');
     return later().then(simTable).then(function (t) { q.opts.sim = t; return later(); }).then(function () { return M.analyseAsync(E, texts, q.opts, function (p) { progress(p.fraction, p.text); }); })
       .then(function (res) { S = { multi: true, res: res, shown: SHOW, open: {}, demo: isDemo, expr: old.expr || '', middle: old.middle || '', pick: 'current' }; return later(); })
       .then(function () { lock(false); progress(null); drawMany(); $('try-out').scrollIntoView({ block: 'start' }); })
@@ -116,7 +116,7 @@
     if (busy) return Promise.resolve(); lock(true); var old = rowOf(S.res, S.pick), rules = old && JSON.stringify(old.rules); S.say = '';
     return later().then(function () { return B.relabelAsync(S.res, B.parseLabels(S.labels), { simMissed: S.simMissed }); }).then(function (res) {
       res.notes = res.notes.concat(S.extra); S.res = res;
-      if (old) { var tags = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'].filter(function (t) { var r = rowOf(res, t); return r && JSON.stringify(r.rules) === rules; }); if (tags.length) S.pick = tags[0]; else { S.pick = first(res); S.say = '菜單重排了，原本那一組不在表上，改看「' + B.pick(res, S.pick).name + '」。'; } }
+      if (old) { var tags = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'].filter(function (t) { var r = rowOf(res, t); return r && JSON.stringify(r.rules) === rules; }); if (tags.length) S.pick = tags[0]; else { S.pick = first(res); S.say = '候選規則集已重排，原本那一組不在表上，改看「' + B.pick(res, S.pick).name + '」。'; } }
       lock(false); draw(key);
     }).catch(function (e) { lock(false); draw(key); fail(e); });
   }
@@ -125,16 +125,16 @@
   function chartData(id) { // chartSeries → Chart 要的樣子。一格一分鐘就一個點；格子更大時，每格放最低、最高兩個點
     var c = B.chartSeries(S.res, Math.min(S.res.cx.n, MOST), id), two = c.bucketMin > 1, per = two ? c.bucketMin / 2 : 1, x = new Float64Array(c.points.length * (two ? 2 : 1)), at = function (m) { return m / per; };
     c.points.forEach(function (p, i) { if (two) { x[2 * i] = p.min === null ? NaN : p.min; x[2 * i + 1] = p.max === null ? NaN : p.max; } else x[i] = p.mean === null ? NaN : p.mean; });
-    return { per: per, data: c, sc: { n: x.length, step: per * 60, t0: c.t0 + (c.tzMin - 480) * 60, limit: c.limit, meta: { unit: '', short: '這條線', limitWord: S.res.direction === 'low' ? '下限' : '極限' }, series: { main: x }, // Chart 用台北時間寫刻度，所以先把時差加進去
+    return { per: per, data: c, sc: { n: x.length, step: per * 60, t0: c.t0 + (c.tzMin - 480) * 60, limit: c.limit, meta: { unit: '', short: '序列', limitWord: S.res.direction === 'low' ? '下限' : '界限' }, series: { main: x }, // Chart 用台北時間寫刻度，所以先把時差加進去
       incidents: c.incidents.map(function (q) { return { no: q.no, onset: at(q.lookFrom), impact: q.noticed === null ? -1 : at(q.noticed), end: at(q.end) }; }) }, eps: c.alerts.map(function (a) { return { start: at(a.start), end: at(a.end), kind: a.kind }; }) };
   }
   function tipLines(i) {
-    var o = this.o, sc = o.sc, t = A.timeParts(sc, i), v = sc.series.main[i], out = [t.md + ' ' + t.hm, v !== v ? '沒有資料' : '數字：' + A.fmtVal(v, '')];
-    o.lanes[0].eps.forEach(function (e) { if (i >= e.start && i < e.end) out.push('在叫' + (e.kind === 'fa' ? '（沒有事故紀錄）' : '')); });
-    sc.incidents.forEach(function (c) { if (i >= c.onset && i <= c.end) out.push('事故 #' + c.no + (c.impact < 0 ? '' : i < c.impact ? '：還沒發現' : '：已經發現')); });
-    if (i * o.per < o.from) out.push('只當對照，不打分數'); return out;
+    var o = this.o, sc = o.sc, t = A.timeParts(sc, i), v = sc.series.main[i], out = [t.md + ' ' + t.hm, v !== v ? '沒有資料' : '數值：' + A.fmtVal(v, '')];
+    o.lanes[0].eps.forEach(function (e) { if (i >= e.start && i < e.end) out.push('告警中' + (e.kind === 'fa' ? '（沒有事故紀錄）' : '')); });
+    sc.incidents.forEach(function (c) { if (i >= c.onset && i <= c.end) out.push('事故 #' + c.no + (c.impact < 0 ? '' : i < c.impact ? '：尚未發現' : '：已發現')); });
+    if (i * o.per < o.from) out.push('僅作為基線，不評估'); return out;
   }
-  function plot(chart, d, a, b) { chart.set({ sc: d.sc, per: d.per, from: d.data.scoreFrom, i0: Math.floor(a / d.per), i1: Math.ceil(b / d.per), lanes: [{ label: '叫了', full: '這一組', color: '--s2', eps: d.eps }] }); }
+  function plot(chart, d, a, b) { chart.set({ sc: d.sc, per: d.per, from: d.data.scoreFrom, i0: Math.floor(a / d.per), i1: Math.ceil(b / d.per), lanes: [{ label: '告警', full: '此規則集', color: '--s2', eps: d.eps }] }); }
   function newChart(h, label) { var box = el('div', 'chartbox'), cv = el('canvas'), tip = el('div', 'tip'); cv.setAttribute('height', h); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', label); box.appendChild(cv); box.appendChild(tip); var c = new A.Chart(cv, tip, false); c.tipLines = tipLines; c.box = box; return c; }
   function range(d) { // 看哪一段：整段，或一件事故前後
     var c = d.data.incidents.filter(function (q) { return 'i' + q.no === S.zoom; })[0]; if (!c) return [0, d.data.minutes - 1];
@@ -144,17 +144,17 @@
   /* ---------- 規則的名字 ---------- */
   function ruleName(r) {
     switch (r.method) {
-      case 'static': return r.params.thr === S.res.limit ? '保底門檻（Strategy 1）' : '固定門檻（Strategy 1）';
-      case 'ratio_base': return '偏離常態（Strategy 2）'; case 'ratio_nojump': return '偏離常態，用倍數量（Strategy 2）'; case 'sigma_nojump': return '偏離常態，用 sigma 量（Strategy 2）';
-      case 'slope': return '看走勢（Strategy 3）'; case 'floor_rise': return '看谷底（Strategy 4）';
-      case 'ratio_height': return '偏離加高度、撐住與解除（Strategy 5+7）';
-      case 'silence_timer': return '靜音計時（貼地用）'; case 'low_ratio': return '比平常低（貼地用）'; default: return '固定下限';
+      case 'static': return r.params.thr === S.res.limit ? '靜態門檻（保底，Strategy 1）' : '靜態門檻（Strategy 1）';
+      case 'ratio_base': return '偏離基線（Strategy 2）'; case 'ratio_nojump': return '偏離基線（倍數，Strategy 2）'; case 'sigma_nojump': return '偏離基線（sigma，Strategy 2）';
+      case 'slope': return '趨勢斜率（Strategy 3）'; case 'floor_rise': return '低點上移（Strategy 4）';
+      case 'ratio_height': return '偏離基線＋絕對高度（Strategy 5+7）';
+      case 'silence_timer': return '無訊號計時（驟降或歸零用）'; case 'low_ratio': return '低於基線（驟降或歸零用）'; default: return '靜態下限';
     }
   }
 
   /* ---------- 把報告畫出來 ---------- */
   function block(id, title, out) { // out：可以帶走
-    var s = el('section', 'card pad try-b'), h = el('h3', null, title); s.id = 'try-b-' + id; h.appendChild(el('span', 'try-tag' + (out ? ' out' : ''), out ? '可以帶走' : '留在本機')); s.appendChild(h); return s;
+    var s = el('section', 'card pad try-b'), h = el('h3', null, title); s.id = 'try-b-' + id; h.appendChild(el('span', 'try-tag' + (out ? ' out' : ''), out ? '可攜出' : '留在本機')); s.appendChild(h); return s;
   }
   function group(blocks) { var g = [], cur; blocks.forEach(function (b) { if (b.h) g.push(cur = { id: b.id, title: b.h, items: [] }); else cur.items.push(b); }); return g; }
   function para(s) { return rich(el('p', s.indexOf('**') === 0 ? 'rep-nt' : 'small'), s); } // 整段粗體的是提醒，放進框裡
@@ -164,21 +164,21 @@
   /* 一張表的樣子：第一欄是名字，中間是數字，其他的字放最後一格。手機上最後一格換到下一行，不用橫向捲 */
   var L = {
     like: { label: function (r) { return r[0]; }, cols: [1, 2, 3], more: function (r) { return [r[4]]; } },
-    now: { cols: [2, 3, 4], more: function (r) { return [r[1], '只靠碰巧，大約會提早 ' + r[5] + ' 件']; } },
-    menu: { cols: [2, 3, 5, 6], more: function (r) { return [r[1], '真實每件：' + r[7] + '；只靠碰巧會提早 ' + r[8] + ' 件' + (r[4] ? '。模擬裡誤報每 14 天 ' + r[4] + ' 次' : '')]; } },
-    real: { cols: [2, 3, 4, 7], more: function (r) { return [r[1], '每件：' + r[5] + '；只靠碰巧會提早 ' + r[6] + ' 件']; } },
+    now: { cols: [2, 3, 4], more: function (r) { return [r[1], '隨機命中約 ' + r[5] + ' 件']; } },
+    menu: { cols: [2, 3, 5, 6], more: function (r) { return [r[1], '真實每件：' + r[7] + '；隨機命中 ' + r[8] + ' 件' + (r[4] ? '。模擬中誤報每 14 天 ' + r[4] + ' 次' : '')]; } },
+    real: { cols: [2, 3, 4, 7], more: function (r) { return [r[1], '每件：' + r[5] + '；隨機命中 ' + r[6] + ' 件']; } },
     /* 好幾個單位一起看 */
-    levels: { cols: [2, 4, 5], more: function (r) { return [r[6] === '—' ? null : '只靠碰巧，大約會提早 ' + r[6] + ' 件' + (r[7] === '—' ? '' : '；兩層都叫到（重複）' + r[7]), r[1] + ' 個單位；每個單位最少／中間／最多 ' + r[3] + ' 次']; } },
-    minc: { cols: [1, 2, 3], more: function (r) { return [r[9] + '。' + (r[8] === '1 個' ? '' : r[8] + '。') + '碰巧的機會：細的 ' + r[6] + '、中間 ' + r[7], '細的一層：' + r[4], '中間一層：' + r[5]]; } },
-    picks: { cols: [2, 4, 6, 7], more: function (r) { return [r[1], '每個單位最少／最多 ' + r[3] + ' 次；中間一層叫 ' + r[5] + ' 次' + (r[8] === '—' ? '' : '；只靠碰巧會提早 ' + r[8] + ' 件') + (r[9] ? '；濾網關著 70% 以上的單位 ' + r[9] : '')]; } },
-    units: { cols: [2, 3, 4], more: function (r) { return [r[6] === '—' ? null : '事故，' + (S.res.direction === 'low' ? '貼地建議' : '新做法') + '：' + r[6] + '。現在的做法：' + r[7], r[1] + '；最像「' + r[5].replace('，', '」，') + '；資料 ' + r[8] + '；' + r[9] + (r[10] ? '；瞬跳濾網關著 ' + r[10] : '')]; } },
-    together: { cols: [1, 2, 3], more: function (r) { return [null, r[5] + '；亮 ' + r[4] + ' 分鐘']; } },
-    incidents: { cols: [1, 2, 3], more: function (r) { return [r[4], '碰巧的機會：' + r[5]]; } },
+    levels: { cols: [2, 4, 5], more: function (r) { return [r[6] === '—' ? null : '隨機命中約 ' + r[6] + ' 件' + (r[7] === '—' ? '' : '；兩層都偵測到（重複）' + r[7]), r[1] + ' 個單位；每個單位最少／中間／最多 ' + r[3] + ' 次']; } },
+    minc: { cols: [1, 2, 3], more: function (r) { return [r[9] + '。' + (r[8] === '1 個' ? '' : r[8] + '。') + '隨機命中機率：最細層 ' + r[6] + '、中間 ' + r[7], '最細層：' + r[4], '中間層：' + r[5]]; } },
+    picks: { cols: [2, 4, 6, 7], more: function (r) { return [r[1], '每個單位最少／最多 ' + r[3] + ' 次；中間層告警 ' + r[5] + ' 次' + (r[8] === '—' ? '' : '；隨機命中 ' + r[8] + ' 件') + (r[9] ? '；突波濾除啟動 70% 以上時間的單位 ' + r[9] : '')]; } },
+    units: { cols: [2, 3, 4], more: function (r) { return [r[6] === '—' ? null : '事故，' + (S.res.direction === 'low' ? '驟降或歸零建議' : '基線規則') + '：' + r[6] + '。靜態門檻：' + r[7], r[1] + '；最像「' + r[5].replace('，', '」，') + '；資料 ' + r[8] + '；' + r[9] + (r[10] ? '；突波濾除啟動中 ' + r[10] : '')]; } },
+    together: { cols: [1, 2, 3], more: function (r) { return [null, r[5] + '；持續 ' + r[4] + ' 分鐘']; } },
+    incidents: { cols: [1, 2, 3], more: function (r) { return [r[4], '隨機命中機率：' + r[5]]; } },
     alerts: { cols: [1, 2, 4], more: function (r) { return [r[3], r[5]]; } }
   };
   L.mmenu = L.picks;
   function drawTable(t, o) { // o：{ act 每一列第一格按了做什麼, on 哪一列是選中的, key, after 每一列最後再加的東西, most }
-    var isMenu = t.table === 'menu' || t.table === 'menuReal', kind = isMenu ? t.head[4].indexOf('模擬裡誤報') === 0 ? 'menu' : 'real' : t.table, f = L[kind], cols = f.cols.filter(function (c) { return c < t.head.length; }), tb = el('table', 'ut try-t n' + cols.length + ' ' + kind), th = el('thead'), tr = el('tr'), body = el('tbody');
+    var isMenu = t.table === 'menu' || t.table === 'menuReal', kind = isMenu ? t.head.length === 9 ? 'menu' : 'real' : t.table, f = L[kind], cols = f.cols.filter(function (c) { return c < t.head.length; }), tb = el('table', 'ut try-t n' + cols.length + ' ' + kind), th = el('thead'), tr = el('tr'), body = el('tbody');
     [0].concat(cols).forEach(function (c) { var h = el('th', c ? 'n' : null, t.head[c]); h.scope = 'col'; tr.appendChild(h); }); var hm = el('th', 'd', t.table === 'like' ? '意思' : '規則和細節'); hm.scope = 'col'; tr.appendChild(hm); th.appendChild(tr); tb.appendChild(th); tb.setAttribute('aria-label', t.title);
     t.rows.slice(0, o.most || t.rows.length).forEach(function (r, i) {
       var row = el('tr'), h = el('th'), act = o.act && (!t.picks || t.picks[i]) ? o.act(i) : null; h.scope = 'row';
@@ -193,11 +193,11 @@
   function sets(t, key) { return { key: key, act: function (i) { return function (k) { choose(t.picks[i], k); }; }, on: function (i) { return t.picks[i] === S.pick; } }; }
 
   function chartBlock(p, d) {
-    var s = block('chart', p ? '現在看的：' + p.name : '資料'); if (S.say) s.appendChild(el('p', 'rep-nt', S.say));
-    if (p) { var u = el('ul', 'list try-l'); p.rules.forEach(function (r) { var li = el('li'); li.appendChild(el('b', null, ruleName(r))); li.appendChild(document.createTextNode('：' + B.sayRule(r) + (E.tierOf(r) === 'notify' ? '（只通知，不算在下面）' : ''))); u.appendChild(li); }); s.appendChild(u); }
-    if (d.data.incidents.length) { var z = el('div', 'tabs scroll'); z.setAttribute('role', 'group'); z.setAttribute('aria-label', '看哪一段'); [['all', '全部']].concat(d.data.incidents.map(function (q) { return ['i' + q.no, '事故 #' + q.no]; })).forEach(function (q) { var b = button(q[1], null, function () { zoom(q[0]); }); b.dataset.zoom = q[0]; b.setAttribute('aria-pressed', S.zoom === q[0] ? 'true' : 'false'); z.appendChild(b); }); s.appendChild(z); }
-    main = newChart(window.matchMedia('(max-width:820px)').matches ? 210 : 300, '這條線、極限、事故和告警'); s.appendChild(main.box);
-    var g = el('div', 'legend'); g.innerHTML = '<span><i class="lg-line"></i>你的資料</span>' + (S.res.limit ? '<span><i class="lg-lim"></i>' + (S.res.direction === 'low' ? '下限' : '極限') + '</span>' : '') + '<span><i class="lg-band"></i>事故：往回看到結束</span><span><i class="lg-imp"></i>發現的時間</span><span><i class="lanekey" style="background:var(--s2)"></i>叫了，對到事故</span><span><i class="lanekey" style="border:1.5px solid var(--s2)"></i>叫了，沒有事故紀錄</span>'; s.appendChild(g); return s;
+    var s = block('chart', p ? '目前檢視：' + p.name : '資料'); if (S.say) s.appendChild(el('p', 'rep-nt', S.say));
+    if (p) { var u = el('ul', 'list try-l'); p.rules.forEach(function (r) { var li = el('li'); li.appendChild(el('b', null, ruleName(r))); li.appendChild(document.createTextNode('：' + B.sayRule(r) + (E.tierOf(r) === 'notify' ? '（僅 notify，不計入下方）' : ''))); u.appendChild(li); }); s.appendChild(u); }
+    if (d.data.incidents.length) { var z = el('div', 'tabs scroll'); z.setAttribute('role', 'group'); z.setAttribute('aria-label', '檢視區間'); [['all', '全部']].concat(d.data.incidents.map(function (q) { return ['i' + q.no, '事故 #' + q.no]; })).forEach(function (q) { var b = button(q[1], null, function () { zoom(q[0]); }); b.dataset.zoom = q[0]; b.setAttribute('aria-pressed', S.zoom === q[0] ? 'true' : 'false'); z.appendChild(b); }); s.appendChild(z); }
+    main = newChart(window.matchMedia('(max-width:820px)').matches ? 210 : 300, '序列、界限、事故和告警'); s.appendChild(main.box);
+    var g = el('div', 'legend'); g.innerHTML = '<span><i class="lg-line"></i>匯入的資料</span>' + (S.res.limit ? '<span><i class="lg-lim"></i>' + (S.res.direction === 'low' ? '下限' : '界限') + '</span>' : '') + '<span><i class="lg-band"></i>事故：回看起點到結束</span><span><i class="lg-imp"></i>發現的時間</span><span><i class="lanekey" style="background:var(--s2)"></i>告警，對應到事故</span><span><i class="lanekey" style="border:1.5px solid var(--s2)"></i>告警，沒有事故紀錄</span>'; s.appendChild(g); return s;
   }
   function zoom(k) { S.zoom = k; each(document.querySelectorAll('#try-out [data-zoom]'), function (b) { b.setAttribute('aria-pressed', b.dataset.zoom === k ? 'true' : 'false'); }); var r = range(S.d); plot(main, S.d, r[0], r[1]); }
 
@@ -205,72 +205,72 @@
   function alertsBlock(s, g, p) {
     var a = p.ev.alerts, t0 = S.res.cx.s.t0, per = p.ev; g.items.forEach(function (b) {
       if (!b.table) { s.appendChild(b.list ? bullets(b.list) : para(b.p)); return; }
-      s.appendChild(el('p', 'try-count', '算誤報的 ' + per.fa + ' 次，每 14 天 ' + per.per14d.toFixed(1) + ' 次。其實沒事 ' + per.confirmedFine + '、其實有問題 ' + per.foundProblem + '、還沒標 ' + per.unlabelled + '。'));
-      small = newChart(130, '選到的那一次告警前後'); var cap = el('p', 'small muted'); s.appendChild(cap); s.appendChild(small.box); small.cap = cap;
+      s.appendChild(el('p', 'try-count', '計為誤報 ' + per.fa + ' 次，每 14 天 ' + per.per14d.toFixed(1) + ' 次。確認非事故 ' + per.confirmedFine + '、確認有問題 ' + per.foundProblem + '、未標記 ' + per.unlabelled + '。'));
+      small = newChart(130, '選取的告警前後'); var cap = el('p', 'small muted'); s.appendChild(cap); s.appendChild(small.box); small.cap = cap;
       var most = Math.min(a.length, S.shown), look = function (i) { S.look = i; peek(); };
       s.appendChild(drawTable(b, { key: 'a', most: most, on: function (i) { return S.look === i; }, act: function (i) { return function () { look(i); each(s.querySelectorAll('tbody tr'), function (r, k) { r.classList.toggle('on', k === i); r.querySelector('.try-pick').setAttribute('aria-pressed', k === i ? 'true' : 'false'); }); }; },
-        after: function (i) { var x = a[i], w = el('div', 'try-lab'); [['fine', '其實沒事'], ['problem', '其實有問題']].forEach(function (q) { var n = button(q[1], null, function () { mark(x, q[0], i, t0); }); n.dataset.key = 'l' + i + q[0]; n.setAttribute('aria-pressed', x.label === q[0] ? 'true' : 'false'); w.appendChild(n); }); return w; } }));
-      if (a.length > most) s.appendChild(button('還有 ' + (a.length - most) + ' 次，再列 ' + Math.min(SHOW, a.length - most) + ' 次', null, function () { S.shown += SHOW; draw('a' + (most - 1)); }));
-      s.appendChild(el('p', 'small muted', '「其實有問題」不再算誤報，但也不會加進「有叫到」。想算進去，請寫進「過去的事故」再算一次。標記關掉分頁就不見了。'));
+        after: function (i) { var x = a[i], w = el('div', 'try-lab'); [['fine', '非事故'], ['problem', '有問題']].forEach(function (q) { var n = button(q[1], null, function () { mark(x, q[0], i, t0); }); n.dataset.key = 'l' + i + q[0]; n.setAttribute('aria-pressed', x.label === q[0] ? 'true' : 'false'); w.appendChild(n); }); return w; } }));
+      if (a.length > most) s.appendChild(button('還有 ' + (a.length - most) + ' 次，再列出 ' + Math.min(SHOW, a.length - most) + ' 次', null, function () { S.shown += SHOW; draw('a' + (most - 1)); }));
+      s.appendChild(el('p', 'small muted', '「有問題」不再計為誤報，但也不計入偵測率。要計入，請寫進「過去的事故」再重新計算。關閉分頁後，標記會消失。'));
     });
   }
-  function peek() { if (!small) return; var a = B.pick(S.res, S.pick).ev.alerts[S.look], m = a.start.minute, pad = Math.max(180, a.durationMin); small.cap.textContent = '第 ' + (S.look + 1) + ' 次：' + a.start.local + ' 開始，亮 ' + a.durationMin + ' 分鐘。點別列就換。'; plot(small, S.d, Math.max(0, m - pad), Math.min(S.d.data.minutes - 1, m + a.durationMin + pad)); }
+  function peek() { if (!small) return; var a = B.pick(S.res, S.pick).ev.alerts[S.look], m = a.start.minute, pad = Math.max(180, a.durationMin); small.cap.textContent = '第 ' + (S.look + 1) + ' 次：' + a.start.local + ' 開始，持續 ' + a.durationMin + ' 分鐘。點選其他列可切換。'; plot(small, S.d, Math.max(0, m - pad), Math.min(S.d.data.minutes - 1, m + a.durationMin + pad)); }
   function mark(x, label, i, t0) { // 再按一次就取消。和這一次重疊的舊標記先拿掉
     var a = t0 + x.start.minute * 60, b = a + x.durationMin * 60, off = x.label === label;
     S.labels = S.labels.filter(function (l) { return !(l.start < b && l.end >= a); }); if (!off) S.labels.push({ start: a, end: b, label: label }); S.look = i; redo('l' + i + label);
   }
 
   function promBlock(p) {
-    var s = block('promql', 'PromQL（' + p.name + '）'), f = el('div', 'field'), lab = el('label', null, '你們的指標或查詢，結果要剛好一條線'), inp = el('input'), say = el('ul', 'list try-l'), pre = el('pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); });
+    var s = block('promql', 'PromQL（' + p.name + '）'), f = el('div', 'field'), lab = el('label', null, '指標或查詢，結果須剛好一條序列'), inp = el('input'), say = el('ul', 'list try-l'), pre = el('pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); });
     inp.type = 'text'; inp.id = 'try-expr'; inp.placeholder = 'sum(queue_depth{app="x"})'; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off'); inp.value = S.expr; lab.htmlFor = 'try-expr'; f.appendChild(lab); f.appendChild(inp); s.appendChild(f); s.appendChild(say); s.appendChild(pre); s.appendChild(cp);
-    function fill() { S.expr = inp.value; say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = B.promql(S.res, p.rules, S.expr); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = '# 線 A\n' + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
+    function fill() { S.expr = inp.value; say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = B.promql(S.res, p.rules, S.expr); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = '# 序列 A\n' + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
     pre.className = 'try-pre'; inp.addEventListener('input', fill); fill();
-    s.appendChild(el('p', 'small muted', '在你打字之前，這裡不會有內容。語法檢查過，還沒在你們的 Prometheus 上跑過。')); return s;
+    s.appendChild(el('p', 'small muted', '輸入後才會產生內容。語法已檢查，尚未在實際的 Prometheus 上執行。')); return s;
   }
   function summaryBlock() {
     var s = block('summary', '摘要', true), md = S.multi ? M.summary(S.res).markdown : B.summary(S.res, [S.pick]).markdown, pre = el('pre', 'try-pre', md), w = el('div', 'tabs'), cp = button('複製摘要', null, function () { A.copyText(cp, md); });
-    s.appendChild(el('p', 'small', '只有數字和規則，沒有指標名稱、標籤、日期、原始數字。帶走之前請自己再看一次。')); s.appendChild(pre); w.appendChild(cp);
+    s.appendChild(el('p', 'small', '只有數字和規則，沒有指標名稱、標籤、日期、原始數值。攜出前請再檢查一次。')); s.appendChild(pre); w.appendChild(cp);
     w.appendChild(button('下載 summary.md', null, function () { var u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), a = el('a'); a.href = u; a.download = 'summary.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); })); s.appendChild(w); return s;
   }
   /* ---------- 好幾個單位一起看：先總覽，細節都收起來 ---------- */
   function drawMany() {
     var out = $('try-out'), res = S.res, gs = group(M.report(res, { inside: true, page: true, maxAlerts: Infinity })), by = {}, frag = document.createDocumentFragment(); main = small = null; gs.forEach(function (g) { by[g.id] = g; });
-    var head = el('div', 'sec-head'); head.appendChild(el('h2', null, '結果：' + by.top.title)); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，只是示範。' : '') + '只有最下面的「摘要」可以帶走，其他都留在本機。')); frag.appendChild(head);
+    var head = el('div', 'sec-head'); head.appendChild(el('h2', null, '結果：' + by.top.title)); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，僅供示範。' : '') + '只有頁尾的「摘要」可攜出，其他都留在本機。')); frag.appendChild(head);
     var tableOf = function (g, more) { var t = g.items.filter(function (b) { return b.table; })[0]; t.title = g.title; return drawTable(t, more || {}); }, list = function (g) { return [].concat.apply([], g.items.map(function (b) { return b.list || []; })); }, loud = function (t) { return t.indexOf('**') === 0; };
-    var s = block('levels', by.levels.title), notes = list(by.top), l = list(by.levels), n = res.levelRows.length; notes.filter(loud).forEach(function (t) { s.appendChild(para(t)); }); s.appendChild(tableOf(by.levels)); s.appendChild(bullets(l.slice(0, n))); s.appendChild(fold('how', '怎麼算的、讀到什麼', bullets(l.slice(n).concat(notes.filter(function (t) { return !loud(t); }))))); by.levels.items.forEach(function (b) { if (b.p) s.appendChild(para(b.p)); }); frag.appendChild(s);
+    var s = block('levels', by.levels.title), notes = list(by.top), l = list(by.levels), n = res.levelRows.length; notes.filter(loud).forEach(function (t) { s.appendChild(para(t)); }); s.appendChild(tableOf(by.levels)); s.appendChild(bullets(l.slice(0, n))); s.appendChild(fold('how', '計算方式與讀取結果', bullets(l.slice(n).concat(notes.filter(function (t) { return !loud(t); }))))); by.levels.items.forEach(function (b) { if (b.p) s.appendChild(para(b.p)); }); frag.appendChild(s);
     if (by.incidents) { s = block('incidents', by.incidents.title); s.appendChild(tableOf(by.incidents)); s.appendChild(bullets(list(by.incidents))); frag.appendChild(s); }
     if (by.picks) { s = block('picks', by.picks.title); s.appendChild(tableOf(by.picks)); s.appendChild(bullets(list(by.picks))); frag.appendChild(s); }
     s = block('more', '細節'); var box = function (id, title, nodes) { var w = el('div', 'try-more'); nodes.forEach(function (q) { if (q) w.appendChild(q); }); s.appendChild(fold(id, title, w)); };
     if (by.menu) box('menu', by.menu.title, [tableOf(by.menu)].concat(by.menu.items.filter(function (b) { return b.p; }).map(function (b) { return para(b.p); }), [bullets(list(by.menu))]));
     box('units', '每個單位（' + (res.units.length + res.mids.length) + ' 個）', [tableOf(by.units)]); var a = res.alerts.length;
     box('together', by.together.title + '（' + a + ' 次）', [bullets(list(by.together)), a ? tableOf(by.together, { most: S.shown }) : null, a > S.shown ? button('還有 ' + (a - S.shown) + ' 次，再列 ' + Math.min(SHOW, a - S.shown) + ' 次', null, function () { var y = window.scrollY; S.shown += SHOW; drawMany(); window.scrollTo(0, y); }) : null]);
-    box('off', by.off.title, [bullets(list(by.off))]); if (res.direction !== 'low') box('promql', 'PromQL：規則寫一份，標籤全部留著', [promMany()]); frag.appendChild(s);
+    box('off', by.off.title, [bullets(list(by.off))]); if (res.direction !== 'low') box('promql', 'PromQL：共用一份規則，保留全部標籤', [promMany()]); frag.appendChild(s);
     frag.appendChild(summaryBlock()); out.innerHTML = ''; out.appendChild(frag); out.hidden = false;
   }
   function promMany() {
     var w = el('div', 'try-more'), res = S.res, say = el('ul', 'list try-l'), pre = el('pre', 'try-pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); }), field = function (id, label, hint, key) { var f = el('div', 'field'), lab = el('label', null, label), i = el('input'); i.type = 'text'; i.id = id; i.placeholder = hint; i.spellcheck = false; i.setAttribute('autocomplete', 'off'); i.value = S[key]; i.addEventListener('input', function () { S[key] = i.value; fill(); }); lab.htmlFor = id; f.appendChild(lab); f.appendChild(i); w.appendChild(f); };
-    field('try-expr', '最細那一層的查詢，每個單位一條線', 'sum by (' + res.levels.join(', ') + ') (queue_depth)', 'expr'); if (res.how.given) field('try-expr2', '中間那一層的查詢', '結果要是中間那一層，一個一條線', 'middle');
-    var f = el('div', 'field'), lab = el('label', null, '用哪一組規則'), sel = el('select'), m = res.menu; sel.id = 'try-mpick'; lab.htmlFor = sel.id; [['current', '新做法']].concat(m ? m.rows.map(function (r) { return [r.tag, '菜單 ' + r.tag]; }).concat((m.picks || []).map(function (r) { return [r.tag, r.tag]; })) : []).forEach(function (q) { var o = el('option', null, q[1]); o.value = q[0]; sel.appendChild(o); }); sel.value = S.pick; sel.addEventListener('change', function () { S.pick = sel.value; fill(); }); f.appendChild(lab); f.appendChild(sel); w.appendChild(f);
-    function fill() { say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = M.promql(res, S.expr, { middle: S.middle, pick: S.pick }); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = '# 線 A\n' + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
-    w.appendChild(say); w.appendChild(pre); w.appendChild(cp); fill(); w.appendChild(el('p', 'small muted', '在你打字之前，這裡不會有內容。語法檢查過，還沒在你們的 Prometheus 上跑過。')); return w;
+    field('try-expr', '最細層的查詢，每個單位一條序列', 'sum by (' + res.levels.join(', ') + ') (queue_depth)', 'expr'); if (res.how.given) field('try-expr2', '中間層的查詢', '結果須為中間層，每個一條序列', 'middle');
+    var f = el('div', 'field'), lab = el('label', null, '選擇規則集'), sel = el('select'), m = res.menu; sel.id = 'try-mpick'; lab.htmlFor = sel.id; [['current', '基線規則']].concat(m ? m.rows.map(function (r) { return [r.tag, '候選 ' + r.tag]; }).concat((m.picks || []).map(function (r) { return [r.tag, r.tag]; })) : []).forEach(function (q) { var o = el('option', null, q[1]); o.value = q[0]; sel.appendChild(o); }); sel.value = S.pick; sel.addEventListener('change', function () { S.pick = sel.value; fill(); }); f.appendChild(lab); f.appendChild(sel); w.appendChild(f);
+    function fill() { say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = M.promql(res, S.expr, { middle: S.middle, pick: S.pick }); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = '# 序列 A\n' + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
+    w.appendChild(say); w.appendChild(pre); w.appendChild(cp); fill(); w.appendChild(el('p', 'small muted', '輸入後才會產生內容。語法已檢查，尚未在實際的 Prometheus 上執行。')); return w;
   }
   function missBox(id) { // 菜單下面的開關
     var m = S.res[id], q = m && m.simMissed; if (!q || !q.count) return null; var w = el('div', 'switch'), l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = S.simMissed; c.dataset.key = 'miss-' + id;
-    c.addEventListener('change', function () { S.simMissed = c.checked; redo('miss-' + id); }); l.appendChild(c); l.appendChild(document.createTextNode('也列出模擬裡有漏抓的組')); w.appendChild(l); return w;
+    c.addEventListener('change', function () { S.simMissed = c.checked; redo('miss-' + id); }); l.appendChild(c); l.appendChild(document.createTextNode('也列出模擬中有漏報的組合')); w.appendChild(l); return w;
   }
 
   function draw(key) { // 整份重畫。key：剛剛按的那個，重畫後留在畫面上同一個高度
     var out = $('try-out'), old = key && out.querySelector('[data-key="' + key + '"]'), y = old ? old.getBoundingClientRect().top : null, res = S.res, p = res.sets.length ? B.pick(res, S.pick) : null, gs = group(B.report(res, { inside: true, page: true, pick: p ? S.pick : undefined, maxAlerts: Infinity })), frag = document.createDocumentFragment(); S.d = chartData(p ? S.pick : undefined); main = small = null;
-    var head = el('div', 'sec-head'), h2 = el('h2', null, '結果'); head.appendChild(h2); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，只是示範。' : '') + '只有最下面的「摘要」可以帶走，其他都留在本機。')); frag.appendChild(head);
+    var head = el('div', 'sec-head'), h2 = el('h2', null, '結果'); head.appendChild(h2); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，僅供示範。' : '') + '只有頁尾的「摘要」可攜出，其他都留在本機。')); frag.appendChild(head);
     gs.forEach(function (g) {
-      var s = block(g.id, g.id === 'top' ? '讀到什麼：' + g.title.replace(/^線 A：/, '') : g.title);
+      var s = block(g.id, g.id === 'top' ? '讀取結果：' + g.title.replace(/^\S{1,3} A：/, '') : g.title);
       if (g.id === 'alerts') alertsBlock(s, g, p);
       else { var fresh = true; g.items.forEach(function (b) {
         if (b.p) s.appendChild(para(b.p));
         else if (b.table) s.appendChild(drawTable(b, b.table === 'incidents' ? { key: 'i', on: function () { return false; }, act: function (i) { return function () { zoom('i' + p.ev.incidents[i].no); $('try-b-chart').scrollIntoView({ block: 'start' }); }; } } : b.picks ? sets(b, b.table) : {}));
-        else if (g.id === 'menu' || g.id === 'menuReal') { var keep = b.list.filter(function (t, i) { return i === 0 || /沒放進來比|也放進來比|「漏 n 件」|「約」|不在取捨線上/.test(t); }), rest = b.list.filter(function (t) { return keep.indexOf(t) < 0; }); s.appendChild(bullets(keep)); var c = missBox(g.id); if (c) s.appendChild(c); s.appendChild(fold(g.id, '這張表怎麼排、怎麼看', bullets(rest))); }
+        else if (g.id === 'menu' || g.id === 'menuReal') { var keep = b.list.filter(function (t, i) { return i === 0 || /(放進來|納入)比|「漏.? n 件」|「約」|不在取捨線上/.test(t); }), rest = b.list.filter(function (t) { return keep.indexOf(t) < 0; }); s.appendChild(bullets(keep)); var c = missBox(g.id); if (c) s.appendChild(c); s.appendChild(fold(g.id, '排序與判讀方式', bullets(rest))); }
         else s.appendChild(bullets(b.list));
-        if (b.table && b.picks && fresh) { fresh = false; s.insertBefore(el('p', 'small muted', '點一列，圖和下面的明細就換成那一組。' + (g.id === 'now' && S.res.direction !== 'low' && S.res.sets.every(function (q) { return q.id !== 'baseline' || q.real; }) ? '「新做法」是這個網站用的那一組，不是你們線上的。' : '')), s.lastChild); }
+        if (b.table && b.picks && fresh) { fresh = false; s.insertBefore(el('p', 'small muted', '點選一列，圖和下方明細會切換到該組。' + (g.id === 'now' && S.res.direction !== 'low' && S.res.sets.every(function (q) { return q.id !== 'baseline' || q.real; }) ? '「基線規則」是本站使用的規則集，不是現行設定。' : '')), s.lastChild); }
       }); }
       frag.appendChild(s); if (g.id === 'top') frag.appendChild(chartBlock(p, S.d));
     });
@@ -282,7 +282,7 @@
 
   /* ---------- 接線 ---------- */
   var badge = document.querySelector('.badge'), badgeText = badge.textContent;
-  function route() { var here = location.hash.slice(1) === HOME; badge.textContent = here ? '工具能用，還沒驗過真實資料' : badgeText; if (here) { simTable(); if (main && S) { main.draw(); if (small) small.draw(); } } }
+  function route() { var here = location.hash.slice(1) === HOME; badge.textContent = here ? '工具可用，尚未以真實資料驗證' : badgeText; if (here) { simTable(); if (main && S) { main.draw(); if (small) small.draw(); } } }
   window.addEventListener('hashchange', route); route();
   window.addEventListener('resize', function () { [main, small].forEach(function (c) { if (c && c.c.offsetParent) c.draw(); }); });
   if (location.protocol !== 'file:') $('try-hosted').hidden = false;

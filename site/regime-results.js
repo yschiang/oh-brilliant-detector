@@ -1,5 +1,5 @@
 /* 由 tools/export_regime_results.js 產生，不要手改。key 是規則、種子、型態清單的指紋；對不起來，頁面就現場算 */
-window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
+window.REGIME_RESULTS = { key: "d76429c2a630047b", data: {
  "counts": {
   "queue_steady": 60,
   "queue_zigzag": 40,
@@ -28,13 +28,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 1,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "over": 0,
     "faClean": {
      "v": 1,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "fails": [],
     "pass": true,
@@ -45,7 +45,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 12.25,
       "metric": "Queue",
-      "name": "忽上忽下，但有掉回來，好抓"
+      "name": "鋸齒但低點未上移，容易"
      }
     }
    },
@@ -68,13 +68,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 0.875,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "over": 0,
     "faClean": {
      "v": 0.875,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "fails": [],
     "pass": true,
@@ -85,7 +85,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 12.5,
       "metric": "Queue",
-      "name": "忽上忽下，但有掉回來，好抓"
+      "name": "鋸齒但低點未上移，容易"
      }
     }
    },
@@ -108,13 +108,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 5.875,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "over": 11,
     "faClean": {
      "v": 4.25,
      "metric": "CPU",
-     "name": "流量永久變一階，普通"
+     "name": "流量永久上移，中等"
     },
     "fails": [],
     "pass": true,
@@ -125,7 +125,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 12.125,
       "metric": "Queue",
-      "name": "忽上忽下，但有掉回來，好抓"
+      "name": "鋸齒但低點未上移，容易"
      }
     }
    },
@@ -148,13 +148,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 10.625,
      "metric": "CPU",
-     "name": "流量永久變一階，普通"
+     "name": "流量永久上移，中等"
     },
     "over": 27,
     "faClean": {
      "v": 1.25,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "fails": [],
     "pass": true,
@@ -165,7 +165,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 12.2,
       "metric": "Queue",
-      "name": "Queue 忽上忽下（事故題的空檔）"
+      "name": "Queue 鋸齒且低點上移（事故案例的空檔）"
      }
     }
    },
@@ -188,13 +188,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 0.875,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "over": 0,
     "faClean": {
      "v": 0.875,
      "metric": "Queue",
-     "name": "忽上忽下，但有掉回來，刁鑽"
+     "name": "鋸齒但低點未上移，困難"
     },
     "fails": [],
     "pass": true,
@@ -205,7 +205,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 12.25,
       "metric": "Queue",
-      "name": "忽上忽下，但有掉回來，好抓"
+      "name": "鋸齒但低點未上移，容易"
      }
     }
    },
@@ -228,13 +228,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 1.125,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "over": 0,
     "faClean": {
      "v": 1.125,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "fails": [],
     "pass": true,
@@ -245,7 +245,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 12.25,
       "metric": "Queue",
-      "name": "忽上忽下，但有掉回來，好抓"
+      "name": "鋸齒但低點未上移，容易"
      }
     }
    },
@@ -268,13 +268,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 8.375,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "over": 3,
     "faClean": {
      "v": 8.200000000000001,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "fails": [],
     "pass": true,
@@ -285,7 +285,7 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
      "worst": {
       "v": 13.350000000000001,
       "metric": "Queue",
-      "name": "Queue 忽上忽下（事故題的空檔）"
+      "name": "Queue 鋸齒且低點上移（事故案例的空檔）"
      }
     }
    }
@@ -310,13 +310,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 5.125,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "over": 0,
     "faClean": {
      "v": 5.125,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "fails": [],
     "pass": true,
@@ -341,13 +341,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 2.55,
      "metric": "Latency",
-     "name": "Latency 慢慢飄（事故題的空檔）"
+     "name": "Latency 漂移（事故案例的空檔）"
     },
     "over": 0,
     "faClean": {
      "v": 2.55,
      "metric": "Latency",
-     "name": "Latency 慢慢飄（事故題的空檔）"
+     "name": "Latency 漂移（事故案例的空檔）"
     },
     "fails": [],
     "pass": true,
@@ -372,13 +372,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 12.5,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "over": 11,
     "faClean": {
      "v": 5.875,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "fails": [],
     "pass": true,
@@ -403,13 +403,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 12.25,
      "metric": "CPU",
-     "name": "流量永久變一階，普通"
+     "name": "流量永久上移，中等"
     },
     "over": 27,
     "faClean": {
      "v": 6,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "fails": [],
     "pass": true,
@@ -434,13 +434,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 5.75,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "over": 0,
     "faClean": {
      "v": 5.75,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "fails": [],
     "pass": true,
@@ -465,13 +465,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 3.875,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "over": 0,
     "faClean": {
      "v": 3.875,
      "metric": "Latency",
-     "name": "一陣子變慢，自己好，普通"
+     "name": "短暫變慢後恢復，中等"
     },
     "fails": [],
     "pass": true,
@@ -496,13 +496,13 @@ window.REGIME_RESULTS = { key: "8a37c846c8582c02", data: {
     "fa": {
      "v": 14.625,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "over": 3,
     "faClean": {
      "v": 14.2,
      "metric": "CPU",
-     "name": "流量永久變一階，刁鑽"
+     "name": "流量永久上移，困難"
     },
     "fails": [
      "M0"

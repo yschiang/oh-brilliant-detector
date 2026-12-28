@@ -3,13 +3,13 @@
   'use strict';
   var A = window.APP, $ = A.$, el = A.el, css = A.css, D = window.SEARCH.frontier, RESET_LINE = A.E.TARGET.resetMin;
   var NAMES = { queue: 'Queue', memory: 'Memory', cpu: 'CPU', latency: 'Latency' }, CAPS = [0.5, 1, 2, 3, 5], START = 2; // 誤報沒有預算。CAPS 是讓讀者自己問「最多接受幾次」，START 只是一打開先選的那一顆
-  var REFS = [['hand', '人工版', '--s2', 'tri'], ['baseline', '現在的做法（固定門檻）', '--s3', 'sq'], ['search', '搜尋選中', '--ink', 'dia']];
+  var REFS = [['hand', '人工版', '--s2', 'tri'], ['baseline', '靜態門檻', '--s3', 'sq'], ['search', '搜尋選中', '--ink', 'dia']];
   var XT = [0, 1, 2, 5, 10, 20, 30], RT = [[0, '0'], [10, '10 分'], [30, '30 分'], [60, '1 小時'], [360, '6 小時'], [1440, '1 天']], RMAX = 2200;
   var H = 310, HIT = 28; // H 是設計高度，不從 canvas 讀回來。HIT 是手指點得到的半徑
   var st = { id: 'queue', view: 'main', cap: START, sel: 0 }, cv, hits = [];
 
   function unpack(a) { var o = {}; D.fields.forEach(function (k, i) { o[k] = Number(a[i]); }); return o; } // '-Infinity'（有漏抓）轉回數字
-  function point(p, name) { return { name: name, params: p.params, rules: p.rules, t: unpack(p.tuning), a: unpack(p.acceptance) }; }
+  function point(p, name) { return { name: name, params: p.params.map(A.proParam), rules: p.rules, t: unpack(p.tuning), a: unpack(p.acceptance) }; }
   var M = {}; D.metrics.forEach(function (m) {
     M[m.id] = { n: m.n, evaluated: m.evaluated, main: m.front.map(function (p) { return point(p); }), max: m.max, need: m.need, reset: m.reset && m.reset.map(function (p) { return point(p); }),
       refs: REFS.map(function (r) { var p = point(m.refs[r[0]], r[1]); p.color = r[2]; p.shape = r[3]; return p; }), cloud: m.cloud.map(function (c) { return { early: c[0], fa: c[1], reset: c[2] }; }) };
@@ -24,7 +24,7 @@
   function share(k, n) { return k === n ? '100%' : Math.min(99.9, Math.round(k / n * 1000) / 10).toFixed(1) + '%'; } // 沒有全抓到，就不寫 100%
   function times(v) { return v.toFixed(2) + ' 次'; }
   function mins(v) { return Math.round(v).toLocaleString('en-US') + ' 分鐘'; }
-  function lead(v) { return v === -Infinity ? '有漏抓' : v === 0 ? '剛好' : (v > 0 ? '早 ' : '晚 ') + mins(Math.abs(v)); }
+  function lead(v) { return v === -Infinity ? '有漏報' : v === 0 ? '0 分鐘' : (v < 0 ? '−' : '') + mins(Math.abs(v)); }
   function best(cap) { // 上限以下最好的那一組。線上的點和三個參考點一起比（參考點可能不在搜尋範圍裡）。先比主要的，平手比誤報少，再比誰早
     var need = cur().need, all = items(), k = -1, main = function (t) { return isReset() ? -t.reset : t.early; };
     all.forEach(function (p, i) {
@@ -36,23 +36,23 @@
   }
   function capText() {
     var k = best(st.cap), n = cur().n.tuning, head = '誤報上限 ' + st.cap + ' 次：', all = items();
-    if (k < 0) return head + '沒有一組做得到，最少也要 ' + times(Math.min.apply(null, all.filter(function (p) { return !isReset() || p.t.early >= cur().need; }).map(function (p) { return p.t.fa; }))) + '。';
-    var t = all[k].t, late = t.caught - t.early, miss = n - t.caught, who = k >= front().length ? '這一組是' + all[k].name + '。' : '';
-    if (isReset()) return head + '解除最快 ' + mins(t.reset) + '（提早抓到都有 ' + share(cur().need, n) + ' 以上）。' + who;
-    return head + '最多提早抓到 ' + share(t.early, n) + '（' + t.early + '/' + n + '）' + (late ? '，另外 ' + share(late, n) + ' 晚一點才叫到' : '') + (miss ? '，' + share(miss, n) + ' 沒叫到' : '') + '。' + who;
+    if (k < 0) return head + '沒有組合符合，至少需要 ' + times(Math.min.apply(null, all.filter(function (p) { return !isReset() || p.t.early >= cur().need; }).map(function (p) { return p.t.fa; }))) + '。';
+    var t = all[k].t, late = t.caught - t.early, miss = n - t.caught, who = k >= front().length ? '此組合為' + all[k].name + '。' : '';
+    if (isReset()) return head + '解除時間最短 ' + mins(t.reset) + '（及時偵測率均達 ' + share(cur().need, n) + ' 以上）。' + who;
+    return head + '及時偵測率最高 ' + share(t.early, n) + '（' + t.early + '/' + n + '）' + (late ? '，另有 ' + share(late, n) + ' 延遲告警' : '') + (miss ? '，' + share(miss, n) + ' 漏報' : '') + '。' + who;
   }
   function notes() { // 圖上看得到、但容易誤會的地方。由資料決定要不要寫
     var c = cur(), n = c.n.tuning, f = front(), b = c.refs[1], out = [];
     if (isReset()) {
-      if (b.t.early < c.need) out.push('圖上只畫提早抓到 ' + share(c.need, n) + ' 以上的組，也就是搜尋當時的誤報預算（' + A.searchFa + ' 次）內最多能到的。現在的做法解除快，但只提早抓到 ' + share(b.t.early, n) + '，不能直接比。');
+      if (b.t.early < c.need) out.push('圖上只畫及時偵測率 ' + share(c.need, n) + ' 以上的組合，也就是搜尋時誤報預算（' + A.searchFa + ' 次）內的最高值。靜態門檻解除快，但及時偵測率只有 ' + share(b.t.early, n) + '，不能直接比較。');
       return out;
     }
-    if (c.max.tuning < n) out.push('這批題目最多只能到 ' + share(c.max.tuning, n) + '：有 ' + (n - c.max.tuning) + ' 次從開始到有感不到 ' + A.E.TARGET.minLead + ' 分鐘，不可能提早。');
-    if (f.length === 1) out.push('線上只有 1 點：誤報最少的那組，也提早抓到 ' + share(f[0].t.early, n) + '。');
+    if (c.max.tuning < n) out.push('這批測試案例的理論上限是 ' + share(c.max.tuning, n) + '：有 ' + (n - c.max.tuning) + ' 件從開始到受影響不到 ' + A.E.TARGET.minLead + ' 分鐘，無法提前偵測。');
+    if (f.length === 1) out.push('前緣只有 1 點：誤報最少的組合，及時偵測率也有 ' + share(f[0].t.early, n) + '。');
     c.refs.forEach(function (r) {
       var lose = f.filter(function (p) { return r.t.fa <= p.t.fa && r.t.early >= p.t.early && !same(r, p); }); if (!lose.length) return;
       var p = lose[lose.length - 1];
-      out.push(r.name + '不在搜尋範圍裡，位置比線還好：提早抓到 ' + share(r.t.early, n) + '、誤報 ' + times(r.t.fa) + '。代價是叫得晚：最慢一成只' + lead(r.t.lead) + '，線上同樣抓到 ' + share(p.t.early, n) + ' 的' + lead(p.t.lead) + '。');
+      out.push(r.name + '不在搜尋範圍內，位置優於前緣：及時偵測率 ' + share(r.t.early, n) + '、誤報 ' + times(r.t.fa) + '。代價是前置時間較短：最慢 10% 只有 ' + lead(r.t.lead) + '，前緣上同為 ' + share(p.t.early, n) + ' 的組合有 ' + lead(p.t.lead) + '。');
     });
     return out;
   }
@@ -92,8 +92,8 @@
     yt.forEach(function (t) { var y = Math.round(g.Y(t[0])) + 0.5; x2.beginPath(); x2.moveTo(g.ml, y); x2.lineTo(g.ml + g.pw, y); x2.stroke(); x2.fillText(t[1], g.ml - 6, y); });
     x2.textAlign = 'center'; x2.textBaseline = 'top';
     XT.forEach(function (t) { if (t <= g.xmax) x2.fillText('' + t, g.X(t), g.mt + g.ph + 6); });
-    x2.fillText('誤報（每 14 天，最差的模式；刻度不等距）', g.ml + g.pw / 2, g.mt + g.ph + 23);
-    x2.textAlign = 'left'; x2.textBaseline = 'alphabetic'; x2.fillText(isReset() ? '解除時間（最慢一成，刻度不等距）' : '提早抓到率', 2, 13);
+    x2.fillText('誤報（每 14 天，取最差的案例；刻度不等距）', g.ml + g.pw / 2, g.mt + g.ph + 23);
+    x2.textAlign = 'left'; x2.textBaseline = 'alphabetic'; x2.fillText(isReset() ? '解除時間（最慢 10%，刻度不等距）' : '及時偵測率', 2, 13);
     var out = g.cloud.filter(function (p) { return !g.inside(p); }).length; // 圖外的要講
     x2.textAlign = 'right'; if (out) x2.fillText((isReset() ? '' : '灰點 ') + out + ' 個在圖外，沒畫', w - 2, 13);
     // 其他組
@@ -134,7 +134,7 @@
     }
     var tries = [[18, 0], [-18, 0], [14, 20], [-14, 20], [0, 24], [14, -20], [-14, -20]]; [40, 60, 80, 100].forEach(function (d) { tries.push([1, d], [0, d], [-1, d]); }); [40, 60, 80, 100].forEach(function (d) { tries.push([1, -d], [0, -d], [-1, -d]); });
     groups.sort(function (a, b) { return b.x - a.x; }).forEach(function (o) { place(o.x, o.y, o.names.join('、'), tries); });
-    if (isReset()) { x2.font = body; x2.fillStyle = css('--good-ink'); x2.textAlign = 'left'; x2.fillText('過關區', g.ml + 4, y0 + 10); } // 綠色區的字
+    if (isReset()) { x2.font = body; x2.fillStyle = css('--good-ink'); x2.textAlign = 'left'; x2.fillText('合格區', g.ml + 4, y0 + 10); } // 綠色區的字
   }
   function near(ev) { // 最近的一點；同一個位置有好幾點時，再點一次換下一個
     var r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top, d = function (q) { return Math.hypot(q.x - mx, q.y - my); };
@@ -143,13 +143,13 @@
     return ev.type === 'click' ? tie[(k + 1) % tie.length].i : s[0].i;
   }
   function title(i) {
-    var f = front(), p = items()[i], t = i < f.length ? '線上第 ' + (i + 1) + ' 點，共 ' + f.length + ' 點' : p.name, also = items().filter(function (q, k) { return k !== i && same(p, q); }).map(function (q) { return q.name || '線上的點'; });
+    var f = front(), p = items()[i], t = i < f.length ? '前緣第 ' + (i + 1) + ' 點，共 ' + f.length + ' 點' : p.name, also = items().filter(function (q, k) { return k !== i && same(p, q); }).map(function (q) { return q.name || '前緣上的點'; });
     return t + (also.length ? '（同一個位置：' + also.join('、') + '）' : '');
   }
   function hover(ev) {
     var i = near(ev), tip = $('curve-tip'); if (i < 0) { tip.style.display = 'none'; return; }
     var p = items()[i], n = cur().n.tuning; tip.innerHTML = '';
-    [title(i).replace(/（同.*/, '')].concat(p.params, ['提早抓到 ' + share(p.t.early, n) + '，誤報 ' + times(p.t.fa) + '，解除 ' + mins(p.t.reset), '點一下，下面看全部']).forEach(function (s) { tip.appendChild(el('div', null, s)); });
+    [title(i).replace(/（同.*/, '')].concat(p.params, ['及時偵測率 ' + share(p.t.early, n) + '，誤報 ' + times(p.t.fa) + '，解除 ' + mins(p.t.reset), '點選可看完整數值']).forEach(function (s) { tip.appendChild(el('div', null, s)); });
     tip.style.display = 'block'; var q = hits[i], tw = tip.offsetWidth, left = q.x + 18; if (left + tw > cv.clientWidth) left = q.x - tw - 18;
     tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, Math.min(H - tip.offsetHeight, q.y + 16)) + 'px';
   }
@@ -165,16 +165,16 @@
   function renderPoint() {
     var host = $('curve-point'), p = items()[st.sel], n = cur().n; host.hidden = !p; $('curve-say').textContent = st.cap === null ? '' : capText(); if (!p) return;
     $('curve-name').textContent = title(st.sel);
-    var ps = $('curve-params'); ps.innerHTML = ''; params(ps, p); ps.appendChild(el('small', null, '共 ' + p.rules + ' 條規則' + (st.sel < front().length || p.rules > 1 ? '，含保底' : '，沒有保底')));
-    var tb = head($('curve-detail'), ['', '調參', '驗收']);
-    [['提早抓到', function (t, m) { return [share(t.early, m), t.early + '/' + m]; }], ['有叫到', function (t, m) { return [share(t.caught, m), t.caught + '/' + m]; }], ['誤報', function (t) { return [times(t.fa)]; }],
-      ['解除', function (t) { return [mins(t.reset)]; }], ['提早多久', function (t) { return [lead(t.lead)]; }], ['F1', function (t) { return [t.f1.toFixed(3)]; }], ['F2', function (t) { return [t.f2.toFixed(3)]; }]].forEach(function (r) {
+    var ps = $('curve-params'); ps.innerHTML = ''; params(ps, p); ps.appendChild(el('small', null, '共 ' + p.rules + ' 條規則' + (st.sel < front().length || p.rules > 1 ? '，含保底的靜態門檻' : '，不含保底的靜態門檻')));
+    var tb = head($('curve-detail'), ['', '調校', '驗收']);
+    [['及時偵測', function (t, m) { return [share(t.early, m), t.early + '/' + m]; }], ['偵測率', function (t, m) { return [share(t.caught, m), t.caught + '/' + m]; }], ['誤報', function (t) { return [times(t.fa)]; }],
+      ['解除', function (t) { return [mins(t.reset)]; }], ['前置時間（最慢 10%）', function (t) { return [lead(t.lead)]; }], ['F1', function (t) { return [t.f1.toFixed(3)]; }], ['F2', function (t) { return [t.f2.toFixed(3)]; }]].forEach(function (r) {
       var tr = el('tr'), th = el('th', null, r[0]); th.scope = 'row'; tr.appendChild(th); [r[1](p.t, n.tuning), r[1](p.a, n.acceptance)].forEach(function (x) { var td = el('td', 'num', x[0]); if (x[1]) td.appendChild(el('i', null, ' ' + x[1])); tr.appendChild(td); }); tb.appendChild(tr);
     });
   }
   function renderTable() {
-    var f = front(), n = cur().n.tuning, tb = head($('curve-table'), ['誤報', '提早抓到率', '有叫到', '解除', '最慢一成提早', 'F1', 'F2', '規則數', '參數']);
-    $('curve-table-h').textContent = '線上的點，列成表（' + f.length + ' 點，調參資料）';
+    var f = front(), n = cur().n.tuning, tb = head($('curve-table'), ['誤報', '及時偵測率', '偵測率', '解除', '前置時間（最慢 10%）', 'F1', 'F2', '規則數', '參數']);
+    $('curve-table-h').textContent = '前緣上的點，列表（' + f.length + ' 點，調校資料）';
     f.forEach(function (p) {
       var tr = el('tr'), t = p.t; [t.fa.toFixed(2), share(t.early, n) + '（' + t.early + '/' + n + '）', share(t.caught, n), mins(t.reset), lead(t.lead), t.f1.toFixed(3), t.f2.toFixed(3), p.rules].forEach(function (x) { tr.appendChild(el('td', 'num', '' + x)); });
       tr.appendChild(params(el('td', 'cp'), p)); tb.appendChild(tr);
@@ -186,11 +186,11 @@
   function render() {
     buttons($('curve-metric'), D.metrics.map(function (m) { return [m.id, NAMES[m.id]]; }), st.id, function (id) { st.id = id; st.view = 'main'; render(); });
     var two = !!cur().reset; $('curve-views').hidden = !two;
-    if (two) buttons($('curve-view'), [['main', '看抓到率'], ['reset', '看解除時間']], st.view, function (v) { st.view = v; render(); });
-    if (two) $('curve-two').textContent = NAMES[st.id] + ' 卡在誤報和解除時間，不在抓到率，所以多一張圖。';
-    $('curve-how').textContent = '每一點是一組參數；' + (isReset() ? '越左下越好；線上的點是「同樣誤報下解除最快」的那些。' : '越左上越好；線上的點是「同樣誤報下抓到最多」的那些。');
+    if (two) buttons($('curve-view'), [['main', '及時偵測率'], ['reset', '解除時間']], st.view, function (v) { st.view = v; render(); });
+    if (two) $('curve-two').textContent = NAMES[st.id] + ' 的瓶頸在誤報與解除時間，不在偵測率，所以多一張圖。';
+    $('curve-how').textContent = '每一點是一組參數；' + (isReset() ? '越靠左下越好；線（前緣）是同樣誤報下解除最快的組合。' : '越靠左上越好；線（前緣）是同樣誤報下及時偵測最多的組合。');
     $('curve-pass').hidden = !isReset();
-    cv.setAttribute('aria-label', NAMES[st.id] + (isReset() ? ' 誤報和解除時間的取捨曲線' : ' 誤報和提早抓到率的取捨曲線') + '，數字在下面的表');
+    cv.setAttribute('aria-label', NAMES[st.id] + (isReset() ? ' 誤報和解除時間的取捨曲線' : ' 誤報和及時偵測率的取捨曲線') + '，數值見下表');
     var ns = $('curve-notes'); ns.innerHTML = ''; notes().forEach(function (s) { ns.appendChild(el('p', null, s)); });
     $('curve-tip').style.display = 'none'; renderTable(); setCap(st.cap === null ? START : st.cap);
   }
