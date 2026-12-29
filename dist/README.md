@@ -1,13 +1,13 @@
 # Base64 版本
 
-`early-detection-lab.zip.b64` 是整包工具的 zip，轉成純文字（Base64，每行 76 個字）。
+[`early-detection-lab.zip.b64`](early-detection-lab.zip.b64) 是整個資料夾的 zip（只少 dist/ 自己），轉成純文字（Base64，每行 76 個字）。
 
 | 項目 | 數字 |
 |---|---|
-| Base64 文字檔 | 4.57 MB（4788651 bytes） |
-| 還原後的 zip | 3.38 MB（3544844 bytes） |
-| zip 的 SHA-256 | `7c9968cfdd6460e0769e6f3adc2093904b878c7df0d0eee8954b5f113bab05d7` |
-| 對應的內容 | tree `5a4b548daece3bf9cf304406b2086add0bd939ea`（和這個檔案同一個 commit，不含 dist/） |
+| Base64 文字檔 | 7.04 MB（7379506 bytes） |
+| 還原後的 zip | 5.21 MB（5462750 bytes） |
+| zip 的 SHA-256 | `41fc26bb21931f7ee0790446e3989676516434a5b860f00be67a793a460a0e3e` |
+| 對應的內容 | tree `6c4473e7a5fd76fd62e8052666485159c7d83b88`（和這個檔案同一個 commit，不含 dist/） |
 
 ## 還原
 

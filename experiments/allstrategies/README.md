@@ -66,3 +66,7 @@ PromQL 已用模擬資料抽幾組，在 Prometheus 2.53.2 上逐分鐘比過，
 | `results-neighbours.json`（`neighbours.js`） | 敏感度：每個挑選的鄰居。所有挑選用同一條規則 |
 | `results-sens.json`、`results-extract.json`、`results-edge*.json`、`results-audit-*.json` | 舊的敏感度數法（報告已經不用）、同分數、格子盡頭、稽核 |
 | `results-grid-*.json` | 大格子，每個約 3 MB，不進版控。沒有它，`check.js` 會跳過「重新挑」，其他照做 |
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

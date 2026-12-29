@@ -19,3 +19,7 @@ node experiments/sigma/run.js --promtool <promtool 的路徑>   # 選用，要�
 ```
 
 只要 Node，不用裝套件。種子固定，重跑結果一樣。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

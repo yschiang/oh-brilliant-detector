@@ -11,7 +11,7 @@
 ## 先檢查工具
 
 ```bash
-node backtest/selftest.js     # 約 4 到 6 分鐘，最後一行要是「未通過的有 0 項」
+node backtest/selftest.js     # 約 5 到 8 分鐘（機器忙的時候更久），最後一行要是「未通過的有 0 項」
 ```
 
 只要 Node 14 以上，不用裝套件。
@@ -58,7 +58,7 @@ done
 
 ## 2. 事故檔和標記檔
 
-事故檔（CSV）。`noticed` 是發現或回報的時間，一定要有。`end`、`start` 知道才寫：
+事故檔（CSV）。`noticed` 是發現或回報的時間，一定要有，大概就好（差 5 分鐘，前置時間就差 5 分鐘）。`end` 是恢復正常的時間，空著就當成 60 分鐘後；`start` 是開始變差的時間，空著就往回看固定的時間。後兩個知道才寫。時間後面寫時區（`+08:00`）；沒寫的當成 `--tz`：
 
 ```csv
 noticed,end,start,note
@@ -100,7 +100,8 @@ node backtest/cli.js --help      # 全部選項、兩個例子、設定檔的寫
 - **設定檔**：把選項寫進一個 JSON，可以一次好幾條序列。
 
 ```bash
-cp backtest/config.example.json my-config.json      # 把 <…> 換掉，不用的序列刪掉
+cp backtest/config.example-files.json my-config.json   # 資料是檔案，好幾個單位
+cp backtest/config.example.json my-config.json         # 直接問 Prometheus，把 <…> 換掉
 node backtest/cli.js --config my-config.json
 node backtest/cli.js --config my-config.json --days 14 --out out/try   # 命令列蓋過設定檔，每一條序列都蓋
 ```
@@ -131,9 +132,10 @@ node backtest/cli.js --data q-4.json,q-3.json,q-2.json,q-1.json --levels site,su
 
 | 表 | 看什麼 |
 |---|---|
-| 兩層各自的告警次數 | 每一層幾個單位、雜訊多大、全部加起來告警幾次、偵測到幾件。一件事故牽涉好幾個單位時，有一個告警就算，**所以要和「隨機命中（chance）」那一欄一起看**：合起來的機率是 1 − Π(1 − 每個單位的機率) |
-| 同一件事故 | 兩層各自第一次告警、前置時間、隨機命中的機率、算在幾個單位上。「那時沒資料」和「未告警」分開寫。「重複」是兩層都偵測到的件數，有一層不能判斷的不算進分母，會寫幾件。模擬裡：page 用最細層，中間層只供查看；真實資料看這裡的數字決定 |
-| 兩種選擇準則 | P1：真實事故的偵測結果一樣好（先看提前偵測幾件，再看有偵測到幾件），選告警最少的。P2：沒有別組的偵測結果更好，就留在基線規則。**P2 是假設，還沒證明** |
+| 兩層各自的告警次數 | 每一層幾個單位、雜訊多大、一共告警幾次（全部＝對應到事故的＋無事故紀錄的＋標記為有問題的；最後一個有標記才寫，在無事故紀錄那一格的括號裡）、偵測到幾件。一件事故牽涉好幾個單位時，有一個告警就算，**所以要和「隨機命中（chance）」那一欄一起看**：合起來的機率是 1 − Π(1 − 每個單位的機率) |
+| 同一件事故 | 基線規則和靜態門檻各提前幾分鐘、差多少；基線規則比較晚的會點名。兩層各自第一次告警、隨機命中的機率、算在幾個單位上。「那時沒資料」和「未告警」分開寫。「重複」是兩層都偵測到的件數，有一層不能判斷的不算進分母，會寫幾件。模擬裡：page 用最細層，中間層只供查看；真實資料看這裡的數字決定 |
+| 已告警，但沒有事故紀錄 | 會 page 的最細層，對不到事故的每一次：代號、第幾天幾點、多久、最高到界限的幾成。給熟系統的人標記。代號對照在 `result.json` 的 `series[0].mapping`（第二條序列是 `series[1]`） |
+| 兩種選擇準則 | P1：真實事故的偵測結果一樣好（先看提前偵測幾件，再看有偵測到幾件），選告警最少的。P2：有別組的偵測結果比基線規則好，才選別組（就是 P1 那一組）；沒有，就是基線規則。挑影子上線的候選不看這張，看三級告警上限。**P2 是假設，還沒證明** |
 | 共用的候選規則集 | 一組規則套到最細層全部單位，次數加起來。真實事故不拿來排，也不拿來篩（單獨看一條序列時會篩） |
 | 每個單位 | 和單獨跑那一條序列的數字一樣。抓資料的間隔、缺幾分鐘、突波濾除啟動中的時間也在這裡 |
 | 每次告警時，相鄰單位是否也異常 | 每次告警的時候，同一個上層底下，另外幾個單位也高出自身的基線 2 個 sigma。只供參考，不會因此抑制告警 |
@@ -156,11 +158,11 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 | 表 | 看什麼 |
 |---|---|
 | 像哪一種模擬資料 | 四個數字，和模擬的七種資料比。差 1 格以內，模擬評估結果可以參考；超過就只能看看 |
-| 各規則集在這份資料上的結果 | 基線規則（動態基線規則，Dynamic baseline：以自身基線為主，另留靜態門檻保底）、靜態門檻（Static threshold，對照組）、警戒線，在這份資料上各告警幾次、偵測到幾件。Latency 多一列「基線規則的前一版（2026-12-27）」：規則在 12-28 換過，兩版都跑，看真實資料上有沒有變好 |
+| 各規則集在這份資料上的結果 | 基線規則（動態基線規則，Dynamic baseline：以自身基線為主，另留靜態門檻保底）、靜態門檻（Static threshold，對照組）、警戒線，在這份資料上各告警幾次（全部＝對應到事故的＋無事故紀錄的＋標記為有問題的；最後一個有標記才寫，在無事故紀錄那一格的括號裡）、偵測到幾件。後面的表寫的都是無事故紀錄的告警。Latency 多一列「基線規則的前一版（2026-12-27）」：規則在 12-28 換過，兩版都跑，看真實資料上有沒有變好 |
 | 候選規則集 | 左邊：這份資料上告警幾次。中間：同一組規則在模擬裡的提前偵測率。越往下，兩個都越多。右邊：真實事故的結果，只當證據，不拿來排 |
 | 候選規則集沒放的 | 在最像的那一種模擬資料裡，有事故完全沒有告警的組。表下面寫拿掉幾組。加 `--with-sim-missed` 放回來，那一列會寫「漏報幾件」。驟降或歸零的候選規則集沒有這一步：它的模擬評估結果只有「60 分鐘內偵測到幾件」 |
 | 第二張表：照真實事故排 | 每多提前偵測一件，告警最少的那一組。事故 10 件以上才自動印；少的時候多半是運氣，要看就加 `--menu real` |
-| 每一件事故 | 第一次告警是什麼時候、前置時間、哪條規則先告警 |
+| 每一件事故 | 第一次告警是什麼時候、前置時間、和靜態門檻差幾分鐘、哪條規則先告警 |
 | 已告警，但沒有事故紀錄 | 請人看過再標。備註寫「真的超過界限」的，多半是沒記到的事故 |
 
 ### 各策略在這份資料上的結果、三級告警上限的候選
@@ -183,7 +185,7 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
   - 三批種子都沒有漏報，解除最慢的 10% 都不超過 30 分鐘。候選在另外兩批種子有漏報就不列；這包含「告警在事故開始前就亮著」這種計分上的漏報，所以這個條件偏嚴。
 - **再和基線規則比**：三批模擬種子（調校、驗收、最後一批）都要多提前超過 3 件。好幾個單位時，單位像的**每一種情境**都要，不是看平均。只看一批不夠：從兩千組裡挑最高的，多幾件可能只是運氣。獨立覆核試過，CPU 有一組在調校種子多 4 件，換一批就一件都沒多。**驗收和最後一批現在也拿來當關卡（提前件數、漏報、解除慢、誤報都看），所以不再是沒看過的證據。**
 - 剩下的，取調校種子提前偵測最多的；一樣多取這份資料上告警少的，再取模擬誤報少的，最後取規則少的。同分的有幾組會寫。
-- 沒有一組過關，就寫**「維持基線規則」**和原因。資料和每一種模擬都差超過 1 格（好幾個單位時，超過一半的單位），也一律維持，不依模擬排名。
+- 沒有一組過關，就寫**「沒有更好的候選，基線規則不變」**和原因。**說的不是你們現在線上的告警**：基線規則是本專案的這組規則，這一級只和其他候選比。資料和每一種模擬都差超過 1 格（好幾個單位時，超過一半的單位），寫「無法和候選比較」，基線規則不變，不依模擬排名。
 - 原因那一欄把好處和代價放在一起，寫「之前 → 之後」。**Queue 會先問：這些事故要不要從 notify 改成 page。** 模擬的基線規則裡有 notify 規則，多提前 page 的那幾件，多半會 notify。**好幾個單位時，寫出的 `rules.yml` 只有 page 規則，沒有 notify，照這份檔上線就不會有這個通知。**
 - **3 件怎麼來的**：`experiments/allstrategies` 的獨立覆核，換一批種子，差 3 件左右的名次會反過來。
 - **可靠度提醒**印在候選上面，有才印：和模擬都不像、資料不到 21 天、真實事故不到 10 件（沒有紀錄的話，真的事故引起的告警也會算進次數）、突波濾除啟動比例高、候選的策略沒在真實資料上跑過、這裡沒算 notify。
@@ -258,12 +260,17 @@ node backtest/cli.js --data txn.json --type counter --direction low --incidents 
 | `core.js` | 全部的計算。Node 和瀏覽器共用，不連網路、不讀檔案 |
 | `cli.js` | 命令列。讀檔、印表、寫檔；`--prom` 只在這裡 |
 | `multi.js` | 好幾個單位一起看：分層、分事故、共用的候選規則集、報告。每個單位的評估結果都呼叫 `core.js` |
-| `config.example.json` | 設定檔範例，好幾個單位、四種指標 |
+| `config.example.json` | 設定檔範例：直接問 Prometheus，好幾個單位、四種指標 |
+| `config.example-files.json` | 設定檔範例：資料已經匯出成檔案，好幾個單位 |
 | `strategies.js` | 各種策略的比較、三級告警上限的候選。`core.js` 和 `multi.js` 算完之後呼叫它 |
 | `sim-table.js` | 每一個候選規則在模擬裡的評估結果：提前偵測幾件、誤報幾次、漏報幾件，約 2.4 MB。工具自己帶著，不用連網路、不用 experiments |
 | `build-sim-table.js` | 重做 `sim-table.js`。要先有 `experiments/tradeoff/results-candidates-*.json`；Latency 用 `experiments/both` 的程式現場算。怎麼從 1,286 萬種縮到 4,608 種，寫在檔案開頭。平時不用跑。只重做各種策略那一塊：加 `--strategies` |
-| `check-families.js`、`check-promql.js`、`check-*.json`、`family-seeds.json` | **只有開發用，跑回測用不到，zip 裡可能沒有。** 對帳和三批種子的成績，`build-sim-table.js` 會讀。改了 `site/extra.js` 或 `strategies.js` 的規則才要重跑。`check-families.js` 只能在開發用的資料夾跑：它要 `experiments/sustained/_snapshot`，那個不進 git，zip 也沒有，缺了會直接說。`check-promql.js` 要自己先下載 Prometheus |
+| `check-families.js`、`check-promql.js`、`check-*.json`、`family-seeds.json` | **只有開發用，跑回測用不到。缺了也能跑，自我檢查的那幾項會寫「跳過」。** 對帳和三批種子的成績，`build-sim-table.js` 會讀。改了 `site/extra.js` 或 `strategies.js` 的規則才要重跑。`check-families.js` 只能在開發用的資料夾跑：它要 `experiments/sustained/_snapshot`，那個不進 git，缺了會直接說。`check-promql.js` 要自己先下載 Prometheus |
 | `../site/try.js` | 頁面。改了 `core.js`、`multi.js`、`strategies.js` 或 `sim-table.js`，要跑 `node tools/sync_backtest.js` 複製進 `site/` |
 | `selftest.js`、`selftest-multi.js`、`selftest-strategies.js` | 自我檢查。要 `experiments/` 和 `tools/` 才能跑；開發用的檔不在時，那幾項寫「跳過」。`selftest-golden.json` 是單條序列輸出的指紋 |
 
 打包最少要帶：`backtest/core.js`、`multi.js`、`strategies.js`、`cli.js`、`sim-table.js`，加上 `site/engine.js`、`site/extra.js`、`rules/merged.json`、`rules/merged-2026-12-27.json`、`rules/baseline-static.json`。資料夾的位置要一樣。少了 `sim-table.js` 還是能跑，只是候選規則集的「模擬裡」留空，改照真實事故排，也沒有各種策略那兩張表。用頁面的話，只要帶整個 `site/`。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

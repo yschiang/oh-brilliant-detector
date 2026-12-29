@@ -20,7 +20,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
 <body>
 <header class="brand">
   <h1>提早偵測實驗室</h1><span class="badge">第一階段，全部是模擬資料</span>
-  <p class="who" aria-label="兩種偵測方式的定義"><span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg><b>基線規則</b> 以自身基線為主</span><span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg><b>靜態門檻</b> 與固定值比較</span></p>
+  <p class="who" aria-label="兩種偵測方式的定義"><span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg><b>基線規則</b> 以自身基線為主</span><span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg><b>靜態門檻</b> 固定值，對照組</span></p>
 </header>
 <nav class="layers" aria-label="四層">
   <div class="layers-in">
@@ -41,41 +41,57 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
     <li><a href="#understand" data-goto="u-4">異常型態</a></li>
     <li><a href="#understand" data-goto="u-5">驗證方法</a></li>
     <li><a href="#understand" data-goto="u-6">輸入需求</a></li>
-    <li><a href="#understand" data-goto="u-7">後續操作</a></li>
+    <li><a href="#understand" data-goto="u-7">接下來看哪一頁</a></li>
   </ol></nav>
 
   <section>
-    <div class="uh"><h2 data-n="1" id="u-1" tabindex="-1">問題陳述：靜態門檻為何偵測太晚</h2></div>
+    <div class="uh"><h2 data-n="1" id="u-1" tabindex="-1">問題陳述：靜態門檻為何偵測太晚</h2><p>告警越早，值班人員越有時間處理。本站試的做法，是跟指標自己平時的樣子比。</p></div>
     <p class="u-prob"><b>異常常未被偵測，或演變成事故後才被偵測。</b>靜態門檻設得高，觸及時往往所剩時間不多；若門檻就設在規格上（如 Latency），觸及時使用者已受影響。</p>
+  </section>
+
+  <section class="start" aria-label="目前狀態、結果、怎麼試">
+    <p class="st-now"><b>目前狀態</b><span class="done">✓ 模擬已完成</span><span>真實資料還沒跑過</span><span>還沒有上線</span><a href="#try" data-to=".stages">三段驗證，通過才上線</a></p>
+    <div class="st-2">
+      <div class="card st-c"><div class="st-h"><h3>結果（只有模擬）</h3><p class="st-big" id="goals-verdict" aria-live="polite">計算中…</p></div>
+        <table class="st-t" id="goals-mini" aria-label="提前偵測和誤報：基線規則與靜態門檻，同一種情境並排"></table>
+        <p id="goals-why"> <a href="#play-score">完整評估報告</a></p>
+        <p>另外搜尋過 <span data-strat="n"></span> 種策略 × <span data-strat="metrics"></span> 個指標：<a href="#play-score" data-to="#strat-answer">沒有找到明顯該換掉基線規則的理由</a>。</p>
+        <p class="st-foot"><span id="goals-foot"></span> <small id="goals-src"></small></p></div>
+      <div class="card st-c"><h3>想在自己的系統試？</h3>
+        <ul><li><b>需要：</b>歷史資料（建議 28 天，14 天可試跑）、異常方向、界限。事故紀錄選填，有才能算提前多久。</li>
+          <li><b>工具：</b>「<a href="#try">回測</a>」頁，在瀏覽器裡算；內部資料用離線版 zip（含命令列版）。<b>會拿到</b>一份只有數字的摘要。</li>
+          <li><b>順序：</b>真實資料回測 → 影子上線（只記錄）→ 通過才 page（呼叫值班），見「<a href="#use">上線</a>」。</li>
+          <li><b>由誰做、何時做，本站沒有寫。</b>要工具、有問題，請找傳連結給你的人。</li></ul></div>
+    </div>
   </section>
 
   <section>
     <div class="uh"><h2 data-n="2" id="u-2" tabindex="-1">兩種偵測方式：動態基線與靜態門檻</h2></div>
     <div class="duo">
       <div class="duo-l">
-        <div class="card way"><h3><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg>動態基線規則 <small lang="en">Dynamic baseline</small></h3><p>以指標<b>自身的基線</b>為主：偏離達設定幅度即告警，部分規則須持續一段時間。基線（baseline）＝前 1、7、14 天同時段的中位數。Queue 另看低點上移（趨勢斜率僅用於 notify）；各指標都保留靜態門檻保底，突升由它偵測。以下簡稱基線規則。</p><p class="way-t" id="hero-new">計算中…</p></div>
+        <div class="card way"><h3><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg>動態基線規則 <small lang="en">Dynamic baseline</small></h3><p>以指標<b>自身的基線</b>為主：偏離達設定幅度即告警，部分規則須持續一段時間。基線（baseline）＝前 1、7、14 天同時段的中位數。Queue 另看低點上移（趨勢斜率僅用於 notify，只通知）；各指標都保留靜態門檻保底，突升由它偵測。以下簡稱基線規則。</p><p class="way-t" id="hero-new">計算中…</p></div>
         <div class="card way"><h3><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg>靜態門檻 <small lang="en">Static threshold</small></h3><p>數值超過<b>一個固定值</b>，並持續 5～10 分鐘才告警。門檻由本站參考常見做法自訂，作為對照組。</p><p class="way-t" id="hero-old">計算中…</p></div>
       </div>
       <div class="card story">
+        <p class="story-tag">一個模擬的 Latency 例子，不是整體結果。對照組的門檻就設在規格上，無法提前。</p>
         <p class="story-big" id="hero-big" aria-live="polite">計算中…</p>
         <div class="chartbox"><canvas id="hero-chart" height="206" role="img" aria-label="一次 Latency 漂移的異常，標出基線、使用者受影響時間，以及兩種方式的告警時間"></canvas><div class="tip" id="hero-tip"></div></div>
-        <p class="story-cap">範例（模擬資料）：Latency（回應時間）漂移，規格（SLO）30 秒；此例對照組門檻＝規格。<span id="hero-cap"></span></p>
+        <p class="story-cap">Latency（回應時間）漂移，規格（SLO）30 秒。<span id="hero-cap"></span></p>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="uh"><h2 data-n="3" id="u-3" tabindex="-1">評估結果：基線規則與靜態門檻的差距</h2><p>目標：偵測每一次異常，越早越好，並減少誤報。先看有底色的主指標；「通過」＝達到合格標準。</p></div>
-    <p class="u-foot"><b id="goals-verdict" aria-live="polite">計算中…</b><span id="goals-foot"></span><small id="goals-src"></small><a href="#play-score">完整評估報告</a></p>
+  <section><details class="ufold" open>
+    <summary class="uh"><h2 data-n="3" id="u-3" tabindex="-1">評估結果：基線規則與靜態門檻的差距</h2><p>目標：偵測每一次異常，越早越好，並減少誤報。<span class="w-open">先看有底色的主指標；「通過」＝達到合格標準。</span></p></summary>
     <div class="card tablewrap"><table class="ut goals" id="goals" aria-label="必要條件、主指標、成本指標、合格標準、同分時比較的結果與定義"></table>
-      <details class="more" id="why-score"><summary>為何採用這項主指標，而非 F1</summary>
+      <p class="u-note" id="goals-note"></p>
+      <details class="more" id="why-score"><summary>為何採用這項主指標，而非 F1（綜合分數）</summary>
         <p><b>採用原因：</b>誤報與偵測是兩種不同的量，不能直接相加。因此先比提前偵測率，相同時才比誤報。</p>
         <p><b>不採用 F1 的原因：</b>F1 把偵測率（recall）與精確率（precision，告警中真正有事故的比例）合成一個數字。它會隨事故多寡變動，事故少時分數自然偏低；也無法反映偵測早晚。F1、F2（更重視偵測率的 F1）只在<a href="#play-tune" data-open-search="curve">取捨曲線</a>中作為參考。</p></details></div>
-    <p class="u-note" id="goals-note"></p>
-  </section>
+  </details></section>
 
-  <section>
-    <div class="uh"><h2 data-n="4" id="u-4" tabindex="-1">異常型態與適用指標</h2><p>依劣化方式，查詢適用的指標與是否已測試。</p></div>
+  <section><details class="ufold" open>
+    <summary class="uh"><h2 data-n="4" id="u-4" tabindex="-1">異常型態與適用指標</h2><p>依劣化方式，查詢適用的指標與是否已測試。</p></summary>
     <div class="card plan">
       <p class="sh-top"><b>7 種異常型態（pattern）：</b>6 種上升、1 種下降；另加錯誤數 2 種。已測試 4 個指標。</p>
           <table class="ut shapes" aria-label="七種異常型態，加上錯誤數兩種，各自適用的指標與已測試的指標">
@@ -88,16 +104,16 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
             <tr><td class="sh-p"><canvas data-spark="latency" role="img" aria-label="漂移的走勢，虛線是界限"></canvas></td><th scope="row">漂移（drift） <small>逐漸變慢，尚未超出規格</small></th><td class="sh-m"><ul><li>Latency（P95、P99）</li><li>處理時間</li><li>批次跑完的時間</li><li>資料同步延遲</li></ul></td><td class="sh-t"><i>已測 </i>Latency</td></tr>
             <tr><td class="sh-p"><canvas data-spark="jump" role="img" aria-label="突升的走勢，一分鐘內超過界限，虛線是界限"></canvas></td><th scope="row">突升（step） <small>一分鐘內超過界限</small></th><td class="sh-m"><small>各種指標都可能發生，常見於：</small><ul class="row"><li>Latency</li><li>錯誤數</li><li>CPU</li></ul></td><td class="sh-t"><i>已測 </i>Latency</td></tr>
             <tr class="yet"><td class="sh-p"><canvas data-spark="silence" role="img" aria-label="驟降或歸零的走勢，流量正常起伏之後降到 0，未恢復"></canvas></td><th scope="row">驟降或歸零（drop / flatline） <small>降到零或只剩一部分，未恢復</small></th><td class="sh-m"><ul class="row"><li>請求量</li><li>成功量</li><li>交易量</li><li>心跳</li></ul><small>平時就經常為 0 的指標不適用。「完成 ÷ 請求」已測試，無法偵測上游中斷，須保留無訊號計時（逾時無資料即告警）。</small></td><td class="sh-t"><span>另行測試，</span><span>不納入<wbr>主要評估</span></td></tr>
-            <tr class="yet"><td class="sh-p"><canvas data-spark="errors" role="img" aria-label="錯誤數平時就有、一段時間內增加的走勢"></canvas></td><th scope="row">平時就有、一段時間內增加</th><td class="sh-m"><ul class="row"><li>業務錯誤數</li><li>失敗比例</li></ul><small>現有規則不能直接套用。三個候選：比 14 天高點、比波動幅度（sigma）、持續偏高。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
+            <tr class="yet"><td class="sh-p"><canvas data-spark="errors" role="img" aria-label="錯誤數平時就有、一段時間內增加的走勢"></canvas></td><th scope="row">平時就有、一段時間內增加</th><td class="sh-m"><ul class="row"><li>業務錯誤數</li><li>失敗比例</li></ul><small>現有規則不能直接套用。三個候選：比 14 天高點、比平時上下跳動的大小（sigma）、持續偏高。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
             <tr class="yet"><td class="sh-p"><canvas data-spark="errors_rare" role="img" aria-label="錯誤數平時接近 0、零星轉為密集的走勢"></canvas></td><th scope="row">平時接近 0、零星轉為密集</th><td class="sh-m"><ul class="row"><li>系統錯誤數</li></ul><small>現有規則不能直接套用。三個候選：總數比 14 天高點、有錯誤的分鐘數、持續偏高。</small></td><td class="sh-t"><span>已測試，</span><span>尚無定論</span></td></tr>
             </tbody>
           </table>
       <p class="sh-not"><b>不應告警的情況：</b>尖峰回落、批次灌入、週末與假日流量、水位永久上移、超過界限不到 <span data-fill="hold">10</span> 分鐘的尖峰。</p>
     </div>
-  </section>
+  </details></section>
 
-  <section>
-    <div class="uh"><h2 data-n="5" id="u-5" tabindex="-1">驗證方法</h2><p>說明上述結果如何產生、可信到什麼程度。</p></div>
+  <section><details class="ufold" open>
+    <summary class="uh"><h2 data-n="5" id="u-5" tabindex="-1">驗證方法</h2><p>說明上述結果如何產生、可信到什麼程度。</p></summary>
       <ol class="steps" aria-label="驗證流程">
         <li><span class="chip data">模擬資料</span></li>
         <li><a class="chip" href="#play-rules"><i>1</i>偵測規則</a></li>
@@ -109,7 +125,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
       <div class="card tablewrap"><table class="ut plan exp" aria-label="驗證方法：假設、測試案例、參數搜尋、結果與限制">
         <tbody>
         <tr><th scope="row">假設</th><td>以自身基線判斷，比靜態門檻更早偵測。<span id="plan-found"></span><span class="nb"><a class="ref" href="#ref-7" data-ref="7" aria-label="參考文獻 [7]">[7]</a><a class="ref" href="#ref-8" data-ref="8" aria-label="參考文獻 [8]">[8]</a></span></td></tr>
-        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>對抗測試（Red team）<span data-fill="members">…</span> 種手法 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：事故、干擾（非事故）、正常案例。主指標另用每種資料情境 <span id="case-n">…</span> 件<span class="nb">事故。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
+        <tr><th scope="row"><a href="#play-redteam">測試案例</a></th><td>對抗測試（Red team，專找規則的弱點）<span data-fill="members">…</span> 種手法 × 3 個強度 × <span data-fill="seeds">…</span> 組資料：事故、干擾（非事故）、正常案例。主指標另用每種資料情境 <span id="case-n">…</span> 件<span class="nb">事故。<a class="ref" href="#ref-2" data-ref="2" aria-label="參考文獻 [2]">[2]</a><a class="ref" href="#ref-3" data-ref="3" aria-label="參考文獻 [3]">[3]</a></span></td></tr>
         <tr><th scope="row"><a href="#play-tune" data-open-search>參數搜尋</a></th><td>窮舉全部參數組合：<span data-search="total"></span> 組，約 <span data-search="minutes"></span> 分鐘。當時的合格條件含誤報 <span data-search="fa"></span> 次以內；合格者再比及時偵測率（含突升）。<br>結果是一條<a href="#play-tune" data-open-search="curve">取捨曲線</a>：<span data-search="result"></span>&#8288;<a class="ref" href="#ref-1" data-ref="1" aria-label="參考文獻 [1]">[1]</a></td></tr>
         <tr><th scope="row"><a href="#try">結果與限制</a></th><td>結果見第 3 節。全部為模擬資料；測試案例與規則由同一方制定；尚未以真實資料驗證。對抗測試的案例尚未對照常見的四種缺陷檢<span class="nb">查。<a class="ref" href="#ref-6" data-ref="6" aria-label="參考文獻 [6]">[6]</a></span></td></tr>
         </tbody>
@@ -145,23 +161,23 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
     </ol>
     <p class="refs-date">查閱日期：2026-12-26</p>
   </details></div>
-  </section>
+  </details></section>
 
-  <section class="inp">
-    <div class="uh"><h2 data-n="6" id="u-6" tabindex="-1">輸入需求</h2><p>套用到自己的指標時，需要提供什麼。程式無法推算的三項由人提供，其餘由資料計算。</p></div>
+  <section class="inp"><details class="ufold">
+    <summary class="uh"><h2 data-n="6" id="u-6" tabindex="-1">輸入需求：歷史資料、異常方向、界限</h2><p>套用到自己的指標時，需要提供什麼。<span class="w-open">程式無法推算的三項由人提供，其餘由資料計算。</span></p></summary>
     <div class="card">
       <table class="ut inp-t" aria-label="必填的三項輸入">
         <thead><tr><th scope="col">輸入</th><th scope="col">為何需要人工提供</th></tr></thead>
         <tbody>
         <tr><th scope="row"><span class="gt">必填</span>歷史資料<small>隨時間變化的數值。14 天可試跑，建議 28 天。</small></th><td>所有計算的來源。14 天只剩 7 天可評估，結果僅供參考。</td></tr>
         <tr><th scope="row"><span class="gt">必填</span>異常方向<small>過高或過低。一次只看一側。</small></th><td>CPU 過高才異常，交易量過低才異常。程式無法推斷。</td></tr>
-        <tr><th scope="row"><span class="gt">必填</span>界限（limit，OOS）<small>超過（或低於）此值持續 <span data-fill="hold">10</span> 分鐘以上，視為事故。</small></th><td>沒有界限，就無法定義事故，也無法評估。</td></tr>
+        <tr><th scope="row"><span class="gt">必填</span>界限（limit，又稱 OOS）<small>不能超過的值。超過（或低於）此值持續 <span data-fill="hold">10</span> 分鐘以上，視為事故。</small></th><td>沒有界限，就無法定義事故，也無法評估。</td></tr>
         </tbody>
       </table>
       <details class="more" id="inp-more"><summary>選填 4 項：提供後結果更可信</summary><table class="ut inp-t" aria-label="選填的四項輸入">
         <thead><tr><th scope="col">輸入</th><th scope="col">為何需要人工提供</th></tr></thead>
         <tbody>
-        <tr><th scope="row">OOC（現行警戒線）<small>即對照組「靜態門檻」的設定值。</small></th><td>參數調校不使用。提供後才能比較「基線規則比現行提前多久」。</td></tr>
+        <tr><th scope="row">現行告警的門檻<small>你們線上告警的數值，和持續幾分鐘。用來當對照組。</small></th><td>參數調校不使用。提供後才能比較「基線規則比現行設定提前多久」。</td></tr>
         <tr><th scope="row">過去事故的時間<small>開始與結束時間。</small></th><td>可用真實事故驗收。</td></tr>
         <tr><th scope="row">預期無訊號或異常的時段<small>維護、假日。工具尚不支援。</small></th><td>避免被學成基線，或在該時段誤報。</td></tr>
         <tr><th scope="row">可接受的誤報次數<small>工具不收，列表供人選擇。</small></th><td>每個系統的容忍度不同。</td></tr>
@@ -169,12 +185,15 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
       </table></details>
       <p class="inp-auto"><b>由程式計算：</b>基線、每日與每週週期、雜訊、規則的時間窗與倍數、無訊號多久應告警。累計值（counter，只增不減）先換算成每分鐘筆數。</p>
     </div>
-  </section>
+  </details></section>
 
   <section class="u-next">
-    <div class="uh"><h2 data-n="7" id="u-7" tabindex="-1">後續操作</h2></div>
-    <div class="next-row"><a class="btn next" href="#play">進入模擬</a><button class="btn tour-start" type="button" data-tour>操作導覽</button></div>
-    <p class="u-try">或在「<a href="#try">回測</a>」提供自己的資料計算；尚未以真實資料驗證。</p>
+    <div class="uh"><h2 data-n="7" id="u-7" tabindex="-1">接下來看哪一頁</h2></div>
+    <ul class="next-who">
+      <li><span>想看結論與限制</span><a href="#play-score">評估</a><a href="#use">上線</a></li>
+      <li><span>想看規則怎麼運作</span><a href="#play">模擬</a><button type="button" data-tour>操作導覽</button></li>
+      <li><span>想用自己的資料<small>尚未以真實資料驗證</small></span><a href="#try">回測</a></li>
+    </ul>
   </section>
 </div>
 
@@ -191,11 +210,11 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
   <!-- 規則判斷 -->
   <div class="room" id="room-rules" hidden>
     <section>
-      <div class="sec-head"><h2 data-st="1">五種緩慢劣化的異常型態</h2><p class="muted">▲ 離紅線越遠，處理時間越多。基線（baseline）＝前 1、7、14 天同時段的中位數。</p></div>
+      <div class="sec-head"><h2 data-st="1">五種緩慢劣化的異常型態</h2><p class="muted">▲ 離紅線越遠，處理時間越多。基線（baseline）＝前 1、7、14 天同時段的中位數。page＝呼叫值班；notify＝只通知。Strategy 1–8 是偵測方法的編號，頁尾有說明。sigma＝平時上下跳動的大小；突波濾除＝瞬間跳高的不算。</p></div>
       <div class="legend">
         <span><i class="lg-line"></i>監控指標</span><span><i class="lg-lim"></i>界限（limit）</span><span><i class="lg-imp"></i>使用者受影響（impact）</span>
         <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="var(--s2)"/></svg> 基線規則告警</span>
-        <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg> 靜態門檻（本站自訂）告警</span>
+        <span><svg class="lg-m" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="var(--s3)"/></svg> 靜態門檻（對照組，本站自訂）告警</span>
       </div>
       <div class="pats" id="pats"></div>
     </section>
@@ -221,16 +240,16 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
   <!-- 紅隊 -->
   <div class="room play" id="room-redteam" hidden>
     <section>
-      <div class="sec-head"><h2 data-st="2">對抗測試（Red team）</h2>
+      <div class="sec-head"><h2 data-st="2">對抗測試（Red team）<small class="src">專找規則弱點的測試。notify＝只通知，不呼叫值班</small></h2>
 </div>
       <div class="vs" role="group" aria-label="測試案例與規則集">
         <div class="vs-side vs-red"><b>測試案例</b><span>模擬事故，以及看似異常的干擾案例。</span></div>
         <span class="vs-mid" aria-hidden="true">VS</span>
-        <div class="vs-side vs-blue"><b>規則集</b><span>事故須告警，干擾案例不告警。基線規則含靜態門檻保底。</span></div>
+        <div class="vs-side vs-blue"><b>規則集</b><span>事故須告警，干擾案例不告警。對照組是本站自訂的靜態門檻。</span></div>
       </div>
       <div class="rt-prog" id="rt-prog"><span id="rt-prog-t" role="status">準備測試案例…</span><div class="bar"><i id="rt-bar"></i></div></div>
       <div class="card pad rt-result">
-        <h3>結論</h3>
+        <h3>結論<small class="src">只看本頁案例、基準情境；「評估」取七種情境中最差的，所以誤報較多</small></h3>
         <p class="rt-verdict" id="rt-verdict">全部測試完成後，在此顯示結論。</p>
         <p class="small muted" id="rt-notice" hidden></p>
         <details class="more"><summary id="rt-changes-h">對抗測試後的修正</summary>
@@ -241,7 +260,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
     </section>
     <section class="card pad" id="rt-gallery"></section>
     <section>
-      <div class="sec-head"><h2>五組規則集的結果</h2><p class="muted">合格只看本頁的案例；「評估」看七種資料情境，結論可能不同。靜態門檻為本站自訂。</p></div>
+      <div class="sec-head"><h2>五組規則集的結果</h2><p class="muted">合格只看本頁的案例；「評估」看七種資料情境，結論可能不同。靜態門檻為本站自訂。基線規則含靜態門檻保底。</p></div>
       <div class="card board" id="rt-board" role="group" aria-label="選擇規則集"></div>
       <details class="more big" id="rt-detail"><summary id="rt-detail-h">各測試案例的結果</summary>
         <p class="muted small">每種指標一組規則；Queue 只有基線規則合併計算。事故看偵測次數，干擾案例看每 14 天誤報次數。點選任一格，可看規則在該案例的告警時間。</p>
@@ -256,7 +275,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
   <!-- 打分數 -->
   <div class="room" id="room-score" hidden>
     <section class="rep">
-      <h2 data-st="3">評估報告<small class="src" id="rep-src"></small></h2>
+      <h2 data-st="3">評估報告<small class="src" id="rep-src"></small><small class="src">page＝呼叫值班；notify＝只通知</small></h2>
       <dl class="rep-meta" id="rep-meta"><dt>狀態</dt><dd>計算中…</dd></dl>
       <div id="rep-main" class="rep-main" aria-live="polite">計算中…</div>
       <p class="rep-ctl" id="rep-ctl"></p>
@@ -264,8 +283,8 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
         <table class="mtab" id="m-main" aria-label="整組規則的評估指標 M0 到 M5"></table>
       </div>
       <div class="rep-rg" id="rep-rg">
-        <div class="rg-say"><h3>依資料情境（regime）<small>紅底：最差值；誤報只加粗</small></h3><p>總結果取最差的情境，平均供參考。七種皆為模擬，真實資料可能不同。<span id="rg-over"></span></p></div>
-        <div class="card tablewrap"><table id="rg-t" aria-label="七種資料情境的結果，最後是總結果和平均"></table></div>
+        <div class="rg-say"><h3>依資料情境（regime）<small>紅底：最差值；誤報只加粗</small></h3><p>七種模擬的條件，真實資料可能不同。總結果取最差的情境，平均供參考。<span id="rg-over"></span></p><p id="rep-fa3"></p></div>
+        <details class="rg-fold" open><summary>七種資料情境的結果</summary><div class="card tablewrap"><table id="rg-t" aria-label="七種資料情境的結果，最後是總結果和平均"></table></div></details>
         <p class="rep-nt" id="rep-nt" hidden></p>
       </div>
       <div class="card rep-secs">
@@ -282,7 +301,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
           <p class="note"><b>CPU 規則的兩項注意事項：</b></p><ul class="list" id="cpu-note"></ul>
           <h3 id="m-more-h">M6–M8</h3><table class="mtab" id="m-more" aria-label="各規則和可信度的評估指標 M6 到 M8"></table></details>
         <details class="more" id="how-picked"><summary><b>3 規則的選定過程</b><span>實驗後更換三次</span></summary>
-      <p class="picked"><b>兩案合併 → 對抗測試後修正 → 參數搜尋（實驗）→ 實驗後更換三次</b><br><span id="how-changed"></span><br>搜尋：試了 <span data-search="total"></span> 組。<span data-search="result"></span><a href="#play-tune" data-open-search>看參數搜尋</a></p>
+      <p class="picked"><b>兩案合併 → 對抗測試後修正 → 參數搜尋（實驗）→ 實驗後更換三次</b><br><span id="how-changed"></span><br>搜尋：試了 <span data-search="total"></span> 組，當時的合格條件含誤報 <span data-search="fa"></span> 次以內。<span data-search="result"></span><a href="#play-tune" data-open-search>看參數搜尋</a></p>
       <div class="sec-head">
         <p class="muted">兩個 AI 模型各自設計一套規則：方案 A 是 Fable，方案 B 是 Opus 5.6，互不可見。以同一批模擬資料評估，再合併優點，成為基線規則。壓力測試是換一種條件，重新評估。</p></div>
       <div class="tabs" id="cond-tabs" role="group" aria-label="選擇條件"></div>
@@ -300,14 +319,15 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
       </div>
     </section>
     <div class="rep-end"><a class="btn next" href="#play-tune">下一步：參數調校</a>
-      <button class="btn" type="button" id="rep-run">在本裝置重新計算<small id="rep-run-s" role="status">約 20 秒到 1 分半</small></button></div>
+      <button class="btn" type="button" id="rep-run">在本裝置重新計算<small id="rep-run-s" role="status">約 20 秒到 1 分半</small></button>
+      <p class="rep-real">哪一種策略看起來好，跟著模擬的事故長相走，那是本專案自己寫的。真正重要的，是用真實資料做同樣的搜尋。</p></div>
   </div>
 
   <!-- 調規則 -->
   <div class="room play" id="room-tune" hidden>
     <div class="lab-top">
       <div class="sec-head"><h2 data-st="4">參數調校（Tuning）</h2>
-        <p class="muted">1 選異常型態 → 2 展開一條規則、調整參數 → 3 看三個指標的變化。靜態門檻是本站設定的對照組。</p></div>
+        <p class="muted">1 選異常型態 → 2 展開規則調參數 → 3 看指標。靜態門檻是本站設定的對照組。page＝呼叫值班；notify＝只通知。</p></div>
       <div class="lab-pick">
         <div class="field"><label for="lab-sc">異常型態</label><select id="lab-sc"></select></div>
         <div class="field"><label for="lab-profile">資料情境</label><select id="lab-profile"><option value="daily">日週期（基準）</option><option value="flat">流量平坦</option><option value="weekend">週末流量低（70%）</option></select></div>
@@ -324,7 +344,7 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
             <button class="btn" id="lab-copy2" type="button">複製規則</button>
           </div>
           <table class="ut rl" aria-label="目前規則集，一條規則一列">
-            <thead><tr><th scope="col">啟用</th><th scope="col">規則<small>點選展開參數</small></th><th scope="col" title="page＝需要立即處理（呼叫值班）；notify＝只通知。">等級</th><th scope="col" class="n">最先告警件數<small id="lab-first-n"></small></th><th scope="col" class="n">誤報數<small>每 14 天</small></th></tr></thead>
+            <thead><tr><th scope="col">啟用</th><th scope="col">規則<small>點選展開參數；Strategy＝方法編號</small></th><th scope="col" title="page＝需要立即處理（呼叫值班）；notify＝只通知。">等級</th><th scope="col" class="n">最先告警件數<small id="lab-first-n"></small></th><th scope="col" class="n">誤報數<small>每 14 天</small></th></tr></thead>
             <tbody id="lab-rules"></tbody>
           </table>
           <div class="rl-f">
@@ -429,6 +449,12 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
   <section>
     <div class="sec-head"><h2>回測：使用自己的資料</h2>
       <p>回測（Backtest）＝重播歷史資料，看規則當時是否告警。<b>全部在這台電腦的瀏覽器裡計算，不會上傳。</b><span id="try-hosted" hidden>內部環境的資料請用離線版（zip 解開後打開 site/index.html），不要用這個公開網頁。</span></p></div>
+    <details class="try-stages" id="try-stages" open><summary><h3>三段驗證，通過才上線</h3></summary>
+    <ol class="stages card">
+      <li class="now"><span class="tag">第一階段，目前的結果都來自這裡</span><b>模擬</b><span>驗證規則能區分事故與非事故，評估方式也正確。</span></li>
+      <li><span class="tag">第二階段，工具可用，尚未以真實資料驗證</span><b>回測</b><span>重播真實的歷史資料，看規則當時是否告警，即下方的工具。</span></li>
+      <li><span class="tag">第三階段，尚未執行</span><b>上線</b><span>先只記錄、不 page，執行數週並核對。再於測試環境演練一次故障。都通過才正式 page。</span></li>
+    </ol></details>
     <form class="card pad try-f" id="try-form" autocomplete="off" novalidate>
       <div class="try-demos"><button class="btn try-demo" type="button" id="try-demo">以模擬資料示範</button><button class="btn try-demo" type="button" id="try-demo2">示範多個單位</button></div>
       <div class="field"><label for="try-data"><span><i class="gt">必填</i><b>資料檔</b>：Prometheus 匯出的 JSON 或 CSV，可選多個</span></label>
@@ -486,19 +512,11 @@ done</pre>
   </section>
   <div id="try-out" hidden></div>
   <section>
-    <div class="sec-head"><h2>三段驗證，通過才上線</h2></div>
-    <ol class="stages card">
-      <li class="now"><span class="tag">第一階段，目前的結果都來自這裡</span><b>模擬</b><span>驗證規則能區分事故與非事故，評估方式也正確。</span></li>
-      <li><span class="tag">第二階段，工具可用，尚未以真實資料驗證</span><b>回測</b><span>重播真實的歷史資料，看規則當時是否告警，即上方的工具。</span></li>
-      <li><span class="tag">第三階段，尚未執行</span><b>上線</b><span>先只記錄、不 page，執行數週並核對。再於測試環境演練一次故障。都通過才正式 page。</span></li>
-    </ol>
-  </section>
-  <section>
     <div class="sec-head"><h2>尚未驗證的項目</h2></div>
     <ul class="list">
       <li>本工具只用模擬資料驗證過，尚未使用真實資料。</li>
       <li>「過低」測試較少。成功率（成功的比例）的規則尚未驗證，本頁未提供。</li>
-      <li>本頁採每分鐘平均，線上的 Prometheus 採自己取樣的點。告警時間可能不同：模擬中多數差 0 到 2 分鐘，最多差 2 小時多。</li>
+      <li>本頁採每分鐘平均，線上的 Prometheus 採自己取樣的點。告警時間可能不同：模擬中多數差 0 到 2 分鐘；雜訊很大（3 倍）時最多差 2 小時多。</li>
     </ul>
     <details class="more"><summary>「模擬」評估結果的限制</summary><ul class="list" id="caveats"></ul></details>
   </section>
@@ -509,41 +527,42 @@ done</pre>
   <section>
     <div class="notyet"><h2>上線（Rollout）</h2>
       <p><b>要回答的問題：</b>實際上線是否會誤報。</p>
-      <p><b>狀態：</b>尚未執行。先完成「<a href="#try">回測</a>」。</p></div>
+      <p><b>狀態：</b>尚未執行。先完成「<a href="#try">回測</a>」。由誰做、何時做，本站沒有寫。</p></div>
   </section>
   <section>
-    <h2>做法（建議）</h2>
+    <h2>要做的三步</h2>
     <ol class="usteps">
-      <li><b>先只記錄、不 page</b><span>基線規則和靜態門檻並行數週。</span></li>
+      <li><b>影子上線：先只記錄、不 page</b><span>page＝呼叫值班。基線規則和靜態門檻並行數週。</span></li>
       <li><b>值班人員標記每次告警</b><span>事故、非事故、接近事故。</span></li>
-      <li><b>全部達到合格標準，才 page</b><span>未通過就重新調校，再執行一次。</span></li>
+      <li><b>全部合格，也演練過故障，才 page</b><span>在測試環境演練。沒過就重新調校、重做。</span></li>
     </ol>
   </section>
-  <section>
-    <h2>上線前：模擬已驗證的結論</h2>
+  <section><details class="ufold use-f" open>
+    <summary><h2>模擬裡已經回答的 8 件事（還沒有真實資料）</h2><p class="small">例如：每個單位各自偵測；共用一組參數；歷史資料盡量提供 28 天。</p></summary>
     <p class="muted small">「單位」是最細標籤的一條序列。「提前」＝早於使用者受影響 15 分鐘以上。「166、165」是兩批新資料的結果。</p>
-    <div class="card tablewrap"><table class="ut use-t" role="table" aria-label="上線前，模擬已驗證的八項結論">
+    <div class="card tablewrap"><table class="ut use-t" role="table" aria-label="模擬裡已經回答的八件事，還沒有真實資料">
         <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">做法<small>報告出處</small></th><th scope="col" role="columnheader">依據</th></tr></thead>
         <tbody role="rowgroup">
         <tr role="row"><th scope="row" role="rowheader">每個單位各自偵測，不以加總或平均取代<small>多站點，第 1 節</small></th><td role="cell">只有小站點發生事故（Latency，約 215 件）：各自偵測，提前 166、165 件；加權平均調校後，也只有 38、40 件。</td></tr>
-        <tr role="row"><th scope="row" role="rowheader">共用一組參數，基線各自計算<small>多站點，第 2 節</small></th><td role="cell">波動幅度（sigma）也各自計算，界限各自填；Queue 的門檻設為各自界限的比例。Latency 共用一組，提前 86.1%、85.8%；各站點自行調校，86.1%、85.9%（事故資料很多時）。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">共用一組參數，基線各自計算<small>多站點，第 2 節</small></th><td role="cell">sigma（平時的上下跳動）也各自計算，界限各自填；Queue 的門檻＝各自界限的比例。Latency 共用一組，提前 86.1%、85.8%；各站點自行調校，86.1%、85.9%（事故資料很多時）。</td></tr>
         <tr role="row"><th scope="row" role="rowheader">CPU、Latency 的請求量、其他單位：只加註，不抑制<small>加上請求量，第 2、4 節；多站點，第 3 節</small></th><td role="cell">CPU 除以請求量：流量造成的事故 280 件，漏報 81 到 159 件（11 組設定），不除是 0 件。把「全體同時上升」視為正常：全部站點同時異常的 CPU 144 件，52、45 件未告警。</td></tr>
         <tr role="row"><th scope="row" role="rowheader">三層標籤：最細層 page，中間層僅供查看<small>三層標籤，第 1 節</small></th><td role="cell">Queue、CPU：中間層也告警，提前偵測多 0 件。Latency 看各單位每分鐘請求數：夠多時，約 1,500 件只多 7 到 25 件，14 天（3 段繁忙）多告警約 90 次；很少時尚無定論。</td></tr>
         <tr role="row"><th scope="row" role="rowheader">告警併成一組時，每則含新告警的更新都要提示<small>三層標籤，第 4 節</small></th><td role="cell">同一組兩件不相關的 Latency 事故，相隔 30 分鐘到 4 小時。只在新增一組時提示：後一件 71 件有 53 件、72 件有 50 件未提示。每則都提示：0 件。</td></tr>
         <tr role="row"><th scope="row" role="rowheader">錯誤數：數量、比例任一成立就告警，種類分開<small>一般化與錯誤數，第 3、5 節</small></th><td role="cell">事故時流量剛好剩一半（216 件，和 14 天高點比，60 分鐘算受影響）：只看數量提前 27、23 件，只看比例 142、137 件。請求量缺資料時，比例不告警。種類混著看，量少的會被掩蓋。</td></tr>
         <tr role="row"><th scope="row" role="rowheader">歷史資料盡量提供 28 天，14 天效果差<small>三層標籤，第 7 節</small></th><td role="cell">前一週同時段發生過相同事故（Latency，24 件）：28 天提前 20、20 件，14 天只有 4、5 件。前一週放假：14 天的 Latency 誤報約變四倍。</td></tr>
-        <tr role="row"><th scope="row" role="rowheader">全部策略都搜尋過，沒有找到明顯該換掉現行規則的理由<small>全策略搜尋</small></th><td role="cell"><span data-strat="n"></span> 種策略 × <span data-strat="metrics"></span> 個指標，每種 <span data-strat="lo"></span> 到 <span data-strat="hi"></span> 組設定。Queue 可更早 page 一部分快速堆積，但大起大落時多很多告警；Latency 有一個候選誤報較少，但參數動一格就可能變差。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">全部策略都搜尋過，沒有找到明顯該換掉基線規則的理由<small>全策略搜尋</small></th><td role="cell"><span data-strat="n"></span> 種策略 × <span data-strat="metrics"></span> 個指標，每種 <span data-strat="lo"></span> 到 <span data-strat="hi"></span> 組設定。Queue 可更早 page 一部分快速堆積，但大起大落時多很多告警；Latency 有一個候選誤報較少，但參數動一格就可能變差。</td></tr>
         </tbody>
     </table></div>
+    </details>
     <h3>尚無定論（不可作為建議）</h3>
     <ul class="list small">
-      <li><b>與其他單位比較的規則：</b>與 3 個同層單位比較會持續誤報，不要啟用。其他比法測試不足。</li>
-      <li><b>分 page、notify 兩級：</b>部分事故會太晚才 page。</li>
+      <li><b>與其他單位比較的規則：</b>與 3 個同層單位比，已知會持續誤報，不適用。其他比法測試不足。</li>
+      <li><b>分 page、notify（只通知）兩級：</b>部分事故會太晚才 page。</li>
       <li><b>中間層加一條慢速規則，偵測整組一起漂移：</b>真實的漂移型態尚不清楚。</li>
-      <li><b>錯誤數「連續幾分鐘都偏高才告警」（第三個候選）：</b>可用，但非明顯贏家。門檻用 14 天最高，事故後會變鈍（再發生常偵測不到）；第二高的一天、99% 分位數、同時段基線、sigma 大多不會。持續時間（搭配短平均）決定短突波是否告警。哪條最好，待 28 天真實資料量測平時比例。<small>「持續偏高」報告</small></li>
-      <li><b>未調校的指標依型態套用：</b>完全成功的只有一個。</li>
+      <li><b>錯誤數三個候選的第三個，「連續幾分鐘都偏高才告警」：</b>可用，但非明顯贏家。門檻用 14 天最高，事故後會變鈍（再發生常偵測不到）；第二高的一天、99% 分位數、同時段基線、sigma 大多不會。持續時間（搭配短平均）決定短突波是否告警。哪條最好，待 28 天真實資料量測平時比例。<small>「持續偏高」報告</small></li>
+      <li><b>未調校的指標依型態套用：</b>試了 3 種指標，完全成功的只有連線數，它的資料是照 CPU 寫的。</li>
     </ul>
-    <p class="small">以上全部為模擬。有真實資料時，先看最細的單位每分鐘幾筆請求（自行查詢），以及突波濾除（spike filter）抑制規則多少時間（「<a href="#try">回測</a>」會列出）。</p>
+    <p class="small">以上全部為模擬。有真實資料時，先看最細的單位每分鐘幾筆請求（自行查詢），以及突波濾除（spike filter，瞬間跳高的不算）抑制規則多少時間（「<a href="#try">回測</a>」會列出）。</p>
   </section>
 </div>
 </main>

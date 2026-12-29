@@ -30,3 +30,7 @@ node experiments/cusum/run.js --all       # 前四步加寫表，一個核心約
 | `results-candidates-*.json` | 每一個候選的調參成績，共約 85 MB，不進版控，重跑就有。`--check` 的 c1 要用 |
 
 種子：調參 1–20、401–408；驗收 101–120、301–308；新資料 1101–1120、1201–1208。只要 Node，不用裝套件。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

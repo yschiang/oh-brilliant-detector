@@ -4,6 +4,17 @@
 
 在使用者受影響（impact）的至少 15 分鐘前，先知道系統在劣化。這個 repo 是 demo site 和它背後的程式。
 
+## 整包下載（Base64）
+
+整個資料夾打包成一個純文字檔。每次提交前用 `sh tools/make_dist.sh` 重做，所以和程式是同一個 commit：
+
+- [`dist/early-detection-lab.zip.b64`](dist/early-detection-lab.zip.b64)：整個資料夾的 zip，轉成 Base64 文字。
+- [`dist/README.md`](dist/README.md)：這一版的大小、SHA-256、還原方法。
+
+還原：`base64 -d early-detection-lab.zip.b64 > early-detection-lab.zip`（Windows：`certutil -decode early-detection-lab.zip.b64 early-detection-lab.zip`）。
+
+zip 裡是這個資料夾的全部檔案，只少 `dist/` 自己（它不能包住自己），所以解開後的資料夾裡，上面兩個連結是空的。
+
 ## 裡面有什麼
 
 | 路徑 | 用途 |

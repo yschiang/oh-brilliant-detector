@@ -31,3 +31,7 @@ node --max-old-space-size=5000 experiments/both/run.js --all       # 前四步�
 | `results-candidates-*.json` | 每一個單邊候選、精算過的合併候選，不進版控，重跑就有。`--check` 的 c4 要用 |
 
 種子：調參 1–20、401–408；驗收 101–120、301–308；1101 組 1101–1120、1201–1208；全新 1301–1320、1401–1408。只要 Node，不用裝套件。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

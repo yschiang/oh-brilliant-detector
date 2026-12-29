@@ -27,3 +27,7 @@ node report.js --write; node check.js                                 # 表寫�
 | `follow*.js`、`side*.js`、`picks-follow.json`、`picks-pool.json` | 覆核之後補考的題目、補調的候選、補充數字 |
 | `prom.js`、`rules-errors.yml` | Prometheus |
 | `report.js`、`check.js`、`dump.js`、`indep.js`、`indep.py` | 表、對帳、獨立重算 |
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

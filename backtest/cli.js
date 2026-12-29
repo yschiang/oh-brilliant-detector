@@ -24,7 +24,8 @@ const HELP = `
   --warn <數字>        警戒線（OOC），有就給，會多列一行比較
   --current-thr <數字> --current-for <分鐘>
                        現行設定（靜態門檻）：超過多少、持續幾分鐘。沒給，那一列只是本專案自訂的對照組
-  --incidents <檔案>   過去的事故：CSV 或 JSON，欄位 noticed（發現時間）、end、start，後兩個可以不寫
+  --incidents <檔案>   過去的事故：CSV 或 JSON。noticed 發現的時間（大概就好）；end 恢復正常的時間；
+                       start 開始變差的時間。後兩個可以不寫。沒寫時區的，當成 --tz
   --labels <檔案>      人看過的標記：欄位 start、end、label（fine 非事故／problem 有問題）
   --type gauge|counter gauge：當下的數字（預設）；counter：只會往上的累計值，例如 xxx_total
   --pick <點>          細看哪一組：current（基線規則，預設）、previous（基線規則的前一版，只有 Latency）、baseline（靜態門檻）、warn、候選規則集的 A 到 H（第二張表是 R1 到 R8）、
@@ -80,13 +81,20 @@ const HELP = `
   --middle max         不能加的數字（Latency、CPU、Memory），中間層沒有自己的序列時，用每分鐘最高的那個單位代替
   --counts             太低的方向：這些是筆數，中間層可以加起來（成功率、百分比不要加這個）
   --query-middle <PromQL>  中間層自己的查詢。和 --prom 一起用會去抓；和 --expr 一起用會寫進 rules.yml
-  --pick               這時只決定 rules-pick.yml 用哪一組（rules.yml 固定是基線規則）：current、A 到 H、P1、P2、T1 到 T3、F1 到 F15
+  --pick               這時只決定 rules-pick.yml 用哪一組（rules.yml 固定是基線規則）：current、A 到 H、P1、P2、T1 到 T3、F1 到 F15。
+                       不會列出那一組每一件事故的前置時間；跑完會說怎麼看
 
-設定檔（範例：backtest/config.example.json）。欄名和上面一樣，去掉 --。裡面的檔案路徑從設定檔的位置算起。
+設定檔（範例：直接問 Prometheus 用 backtest/config.example.json；已經匯出成檔案用 backtest/config.example-files.json）。欄名和上面一樣，去掉 --。裡面的檔案路徑從設定檔的位置算起。
 命令列也有寫的，用命令列的。裡面有你們的名稱，留在本機：
   { "out": "out", "series": [
       { "data": ["q1.json", "q2.json"], "kind": "queue", "limit": 5000, "incidents": "incidents.csv" },
       { "data": "cpu.csv", "kind": "cpu", "limit": 92, "pick": "B" } ] }
+
+設定檔，好幾個單位、已經匯出成檔案（最細層和中間層的檔放在同一個 data，工具看標籤分）：
+  { "tz": "+08:00", "levels": ["site", "subsite", "unit"], "incidents": "incidents.csv", "out": "out/first",
+    "kind": "cpu", "data": ["unit-4.json", "unit-3.json", "unit-2.json", "unit-1.json",
+                            "mid-4.json", "mid-3.json", "mid-2.json", "mid-1.json"],
+    "limit": 92, "current-thr": 85, "current-for": 10 }
 `.trim();
 
 const FLAGS = ['help', 'missing-is-zero', 'no-menu', 'no-strategies', 'with-sim-missed', 'force', 'same-limit', 'counts'], KEYS = ['config', 'data', 'limit', 'out', 'direction', 'kind', 'warn', 'current-thr', 'current-for', 'menu', 'incidents', 'labels', 'type', 'pick', 'expr', 'series', 'match', 'time-col', 'value-col', 'tz', 'gap', 'lookback', 'base', 'rules', 'prom', 'query', 'days', 'step', 'success', 'min-rate', 'hold', 'min-requests', 'success-expr', 'levels', 'middle', 'query-middle', 'budgets', 'tag'];
@@ -107,8 +115,13 @@ const strategies = c => { const on = ['strategies.js', 'multi.js'].every(f => fs
 const tierRules = (res, f) => { if (res.strategies) Object.defineProperty(res, 'tierRules', { value: res.strategies.tiers.map(t => [t, f(t.code, require('./strategies.js').tagOf(t))]), enumerable: false }); };
 /* --pick 選的那一組另外寫一份，不蓋過 rules.yml。severity 也是 shadow */
 const pickRules = (res, code, f) => { const id = String(code || '').trim(), P = B.parts; if (P.isAdopted(res, id) || res.refused || !res.promql) return; const q = f(id, P.pickTag(id)); if (q) Object.defineProperty(res, 'pickRules', { value: { head: P.headOf(res, id), q }, enumerable: false }); };
-const pickFiles = (res, write) => { let n = 0; res.forEach((r, i) => { if (!r.pickRules) return; n++; const { head, q } = r.pickRules; write(`rules-pick${res.length > 1 ? '-' + (i + 1) : ''}.yml`, head + q.notes.map(v => '# ' + v + '\n').join('') + q.yaml); }); return n ? '、rules-pick*.yml（--pick 選的那一組，只記錄用，留在本機；rules.yml 還是基線規則）' : ''; };
-const tierFiles = (res, write) => { const p = pickFiles(res, write); if (!res.some(r => r.tierRules)) return p; const by = require('./strategies.js'); res.forEach((r, i) => (r.tierRules || []).forEach(([t, q]) => write(`rules-${t.file}${res.length > 1 ? '-' + (i + 1) : ''}.yml`, by.fileHead(t, r.multi) + q.notes.map(n => '# ' + n + '\n').join('') + q.yaml))); return '、rules-conservative／balanced／aggressive*.yml（三級候選，只記錄用，留在本機）' + p; };
+const sfxOf = (res, i) => res.length > 1 ? '-' + (i + 1) : ''; // 好幾條序列時，檔名後面的編號
+const pickFiles = (res, write) => { let n = 0; res.forEach((r, i) => { if (!r.pickRules) return; n++; const { head, q } = r.pickRules; write(`rules-pick${sfxOf(res, i)}.yml`, head + q.notes.map(v => '# ' + v + '\n').join('') + q.yaml); }); return n ? '、rules-pick*.yml（--pick 選的那一組，只記錄用，留在本機；rules.yml 還是基線規則）' : ''; };
+const tierFiles = (res, write) => { const p = pickFiles(res, write); if (!res.some(r => r.tierRules)) return p; const by = require('./strategies.js'); res.forEach((r, i) => (r.tierRules || []).forEach(([t, q]) => write(`rules-${t.file}${sfxOf(res, i)}.yml`, by.fileHead(t, r.multi) + q.notes.map(n => '# ' + n + '\n').join('') + q.yaml))); return '、rules-conservative／balanced／aggressive*.yml（三級候選，只記錄用，留在本機）' + p; };
+/* 跑完最後說的話：rules.yml 是 page 規則；事故檔的時區可能寫錯 */
+/* 基線規則那一份的檔名：只有一份叫 rules.yml，好幾份是 rules-1.yml、rules-2.yml（只數有規則的） */
+const pageFile = (res, i) => { const l = res.filter(r => r.promql); return l.length > 1 ? `rules-${l.indexOf(res[i]) + 1}.yml` : 'rules.yml'; };
+const lastWords = res => { const t = res.map((r, i) => { if (!r.promql || !r.promql.yaml.includes('severity: page')) return null; const k = r.strategies && r.strategies.tiers.find(q => q.keep); return [pageFile(res, i), k ? `rules-${k.file}${sfxOf(res, i)}.yml` : '']; }).filter(Boolean), same = t.filter(q => q[1]), rest = t.filter(q => !q[1]); if (t.length) console.log(`注意：${t.map(q => q[0]).join('、')} 是 page 規則，照這樣載入就會叫人。先影子上線的話，` + (!same.length ? '要自己改：' : t.length === 1 ? `用 ${same[0][1]}：這次它就是同一組規則，severity 已經寫成 shadow。或者自己改：` : `每一份要換的不一樣：${same.map(q => `${q[0]} 換成 ${q[1]}`).join('，')}（同一組規則，severity 已經寫成 shadow）${rest.length ? `；${rest.map(q => q[0]).join('、')} 沒有同一組的，要自己改` : ''}。自己改的話：`) + '每一條 labels 裡的 severity，和 ALERTS{…} 裡面的 severity，都改成 shadow。'); const w = res.map(r => r.multi ? multi().clockOf(r) : B.parts.clockOf(r)).filter(Boolean); if (w.length) console.log(w.map(c => '提醒：' + c.text).join('\n') + '\n可攜出的只有這一句：' + w[0].safe); };
 const parseOne = (texts, po) => { try { return B.parseMany(texts, po); } catch (e) { if (e.friendly && /條序列，請指定/.test(e.message)) { const g = multi().guessLevels(multi().peek(texts)); e.message += g.length ? `\n要全部一起看，請加 --levels ${g.join(',')}（由粗到細，順序請自己確認）。` : ''; } throw e; } };
 
 /* ---------- 只有這裡會連網路 ---------- */
@@ -163,12 +176,14 @@ function fromConfig(a) {
   const list = items.map(s => { const o = Object.assign({}, many ? top : {}, s); if (flags.data) { delete o.prom; delete o.query; delete o.days; } if (flags.prom) delete o.data; return Object.assign(o, flags); });
   return { list, dir, out: out || (j.out && path.resolve(dir, j.out)) };
 }
+/* 好幾個單位一起看時，--pick 不多印每件的前置時間。說清楚，也說怎麼看 */
+const PICKSAY = (res, asked) => { const l = [...new Set(asked.filter((p, i) => p && res[i].multi && !res[i].refused && !B.parts.isAdopted(res[i], String(p).trim())).map(p => String(p).trim().toUpperCase()))]; if (l.length) console.log(`注意：好幾個單位一起看時，不會列出 --pick ${l.join('、')} 每一件事故的前置時間；每一件的那張表，是基線規則和靜態門檻的。要看的話，用 --match 挑一個單位、不寫 --levels，再跑一次。那時候選會重新挑，同一個代號可能是另一組，P1、P2 也沒有：先找「規則」那一欄寫得一樣的，再用它的代號加 --pick。不一定找得到。`); };
 function finishSeveral(res, picks, out) {
-  const M = multi(), nm = i => String.fromCharCode(65 + i), one = res.length === 1; picks = picks.map((p, i) => res[i].multi || res[i].refused ? undefined : p); res.forEach((r, i) => console.log(r.multi ? M.render(r, { inside: true, name: one ? '' : nm(i), maxAlerts: 20 }) : B.render(r, { inside: true, name: nm(i), pick: picks[i], maxAlerts: 20 })));
-  const sum = M.summary(res, picks), write = save(out); folder(out); write('result.json', JSON.stringify({ warning: '這份有標籤、當地時間和原本的門檻，留在本機。可攜出的是 summary.md，或這份裡的 summary。', series: res.map((r, i) => Object.assign({ name: nm(i) }, r.multi ? M.toJson(r) : r)), summary: sum.data }) + '\n'); write('summary.md', sum.markdown);
-  const y = res.map((r, i) => r.promql ? `# 序列 ${nm(i)}\n` + r.promql.notes.map(n => '# ' + n + '\n').join('') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s)); const tiers = tierFiles(res, write); if (res.some(r => r.multi && r.notes.some(n => n.id === 'noRules'))) console.log('「太低」的規則，好幾個單位一起看時還不會寫成 rules.yml。\n');
+  const asked = picks, M = multi(), nm = i => String.fromCharCode(65 + i), one = res.length === 1; picks = picks.map((p, i) => res[i].multi || res[i].refused ? undefined : p); res.forEach((r, i) => console.log(r.multi ? M.render(r, { inside: true, name: one ? '' : nm(i), maxAlerts: 20 }) : B.render(r, { inside: true, name: nm(i), pick: picks[i], maxAlerts: 20 })));
+  const sum = M.summary(res, picks), write = save(out); folder(out); write('result.json', JSON.stringify({ warning: '這份有標籤、當地時間和原本的門檻，留在本機。可攜出的只有 summary.md。', series: res.map((r, i) => Object.assign({ name: nm(i) }, r.multi ? M.toJson(r) : r)), summary: sum.data }) + '\n'); write('summary.md', sum.markdown);
+  const y = res.map((r, i) => r.promql ? `# 序列 ${nm(i)}\n` + B.parts.pageHead(r, sfxOf(res, i)) + r.promql.notes.map(n => '# ' + n + '\n').join('') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s)); const tiers = tierFiles(res, write); if (res.some(r => r.multi && r.notes.some(n => n.id === 'noRules'))) console.log('「太低」的規則，好幾個單位一起看時還不會寫成 rules.yml。\n');
   res.forEach((r, i) => { if (r.multi && r.promql && r.promql.noLimit.length) console.log(`注意：${one ? '' : `序列 ${nm(i)}，`}rules.yml 裡沒有界限、線上不會被偵測的，有 ${r.promql.noLimit.length} 個：${r.promql.noLimit.join('；')}。請補上 ${r.promql.ns}:limit。\n`); });
-  console.log(`寫好了：${path.join(out, 'summary.md')}（可攜出）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢和名稱，留在本機）` : '') + tiers);
+  console.log(`寫好了：${path.join(out, 'summary.md')}（可攜出）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢和名稱，留在本機）` : '') + tiers); PICKSAY(res, asked); lastWords(res);
 }
 async function main() {
   const a = argsOf(process.argv.slice(2)); if (a.help || process.argv.length < 3) { console.log(HELP); return; }
@@ -180,8 +195,8 @@ async function main() {
   if (res.some(r => r.multi)) return finishSeveral(res, list.map(c => c.pick), out);
   const picks = list.map(c => c.pick); res.forEach((r, i) => { console.log(B.render(r, { inside: true, name: String.fromCharCode(65 + i), pick: r.refused ? undefined : picks[i], maxAlerts: 20 })); });
   const sum = B.summary(res, picks.map((p, i) => res[i].refused ? undefined : p)); folder(out);
-  const write = save(out); write('result.json', JSON.stringify({ warning: '這份有當地時間和原本的門檻，留在本機。可攜出的是 summary.md，或這份裡的 summary。', series: res.map((r, i) => Object.assign({ name: String.fromCharCode(65 + i), detail: r.refused ? null : B.pick(r, picks[i] || (r.sets.find(s => s.id === 'current') || r.sets.find(s => s.id === 'suggest') || r.sets[0]).id) }, r)), summary: sum.data }, null, 1) + '\n'); write('summary.md', sum.markdown);
-  const y = res.map((r, i) => r.promql ? `# 序列 ${String.fromCharCode(65 + i)}\n` + r.promql.notes.map(n => '# ' + n).join('\n') + (r.promql.notes.length ? '\n' : '') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s)); const tiers = tierFiles(res, write);
-  console.log(`寫好了：${path.join(out, 'summary.md')}（可攜出）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢，留在本機）` : '') + tiers);
+  const write = save(out); write('result.json', JSON.stringify({ warning: '這份有當地時間和原本的門檻，留在本機。可攜出的只有 summary.md。', series: res.map((r, i) => Object.assign({ name: String.fromCharCode(65 + i), detail: r.refused ? null : B.pick(r, picks[i] || (r.sets.find(s => s.id === 'current') || r.sets.find(s => s.id === 'suggest') || r.sets[0]).id) }, r)), summary: sum.data }, null, 1) + '\n'); write('summary.md', sum.markdown);
+  const y = res.map((r, i) => r.promql ? `# 序列 ${String.fromCharCode(65 + i)}\n` + B.parts.pageHead(r, sfxOf(res, i)) + r.promql.notes.map(n => '# ' + n).join('\n') + (r.promql.notes.length ? '\n' : '') + r.promql.yaml : '').filter(Boolean); y.forEach((s, i) => write(y.length > 1 ? `rules-${i + 1}.yml` : 'rules.yml', s)); const tiers = tierFiles(res, write);
+  console.log(`寫好了：${path.join(out, 'summary.md')}（可攜出）、${path.join(out, 'result.json')}（留在本機）` + (y.length ? `、rules${y.length > 1 ? '-*' : ''}.yml（有你們的查詢，留在本機）` : '') + tiers); lastWords(res);
 }
 main().catch(e => { if (e && e.friendly) console.error('無法計算：' + e.message); else { console.error('程式發生錯誤，不是資料格式的問題：' + (e && e.message)); if (process.env.BACKTEST_DEBUG) console.error(e.stack); else console.error('想看細節，加上環境變數 BACKTEST_DEBUG=1 再跑一次。'); } let safe = null; try { safe = multi().safeError(e); } catch (_) { /* 沒有帶 multi.js */ } console.error('上面的訊息可能含有內部名稱，請留在本機。' + (safe ? '\n可攜出的只有這一句：' + safe : '')); process.exitCode = 1; });

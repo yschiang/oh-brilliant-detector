@@ -33,7 +33,7 @@
       enter: function () { $('lab-adv').open = true; pick('lab-sc', 'memory'); pick('lab-profile', 'weekend'); },
       title: '關閉「基線取中位數」',
       body: '這個選項在規則表下方的「進階」。基線（baseline）是歷史同時段的值，預設取前 1、7、14 天的中位數。關閉後，只取前 1 天。',
-      act: { label: '關閉', run: function () { median(false); }, target: function () { return document.querySelector('.lab-live'); },
+      act: { label: '關閉這個選項', run: function () { median(false); }, target: function () { return document.querySelector('.lab-live'); },
         after: '提前偵測變紅，表示有漏報；誤報也增加。原因是週一以週日為基線，週日流量低，所以週一整天都像偏高，規則持續誤報；告警一直沒解除，真正的事故就沒有新的告警。這就是取中位數的理由。' } },
     { hash: 'play-tune', target: function () { var one = window.matchMedia('(max-width:820px)').matches && $('p-ratio'); return one ? one.parentNode : $('lab-params'); }, // 手機只框要拉的那一條，說明框才不會蓋住它
       enter: function () { median(true); var b = document.querySelector('#lab-rules [data-main] .rl-b'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); },
@@ -44,7 +44,7 @@
       body: '共 ' + window.Engine.REDTEAM.MEMBERS.length + ' 種手法，各有容易、中等、困難三個強度。有的是事故，有的是看似異常、其實非事故的干擾案例。這一頁需要幾秒計算。完成後，框起來的地方是結論：基線規則被測出哪些問題、改了什麼、代價是什麼。再往下，可看各測試案例的走勢，以及五組規則集的結果。' },
     { hash: 'play-score', target: function () { return $('rep-main'); },
       title: '評估報告：先看結論',
-      body: '框起來的是結論：基線規則是否合格，以及主指標和誤報。每項取七種資料情境中最差的。下面的表依序是：必要條件（每件都要告警）、主指標（提前偵測率）、誤報、合格標準、同分時比較。主指標越高越好；誤報是成本指標，只列次數，不影響合格。再往下是各資料情境的結果，以及測試案例、計算方式和限制。導覽到這裡結束。要再看一次，回到「模擬」最上面按「操作導覽」。' }
+      body: '框起來的是結論：在模擬資料上，基線規則有沒有通過本站自訂的合格標準，以及主指標和誤報。它不代表可以上線。每項取七種資料情境中最差的。下面的表依序是：必要條件（每件都要告警）、主指標（提前偵測率）、誤報、合格標準、同分時比較。主指標越高越好；誤報是成本指標，只列次數，不影響合格。再往下是各資料情境的結果，以及測試案例、計算方式和限制。導覽到這裡結束。要再看一次，回到「模擬」最上面按「操作導覽」。' }
   ];
 
   var card = null, idx = -1, focused = null, timer = null;
@@ -60,7 +60,9 @@
     card = el('div', 'tour'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '導覽');
     var head = el('div', 'tour-head'), count = el('span', 'tour-count'), close = el('button', 'tour-x', '結束導覽');
     close.type = 'button'; close.addEventListener('click', end);
-    head.appendChild(count); head.appendChild(close); card.appendChild(head);
+    var more = el('button', 'tour-x tour-more', '看全文'); more.type = 'button'; // 手機：說明先只露兩行，才不會蓋住後面的結果
+    more.addEventListener('click', function () { full(!card.classList.contains('full')); });
+    head.appendChild(count); head.appendChild(more); head.appendChild(close); card.appendChild(head);
     var title = el('h3', 'tour-title'), body = el('p', 'tour-body'); body.setAttribute('aria-live', 'polite');
     card.appendChild(title); card.appendChild(body);
     var act = el('button', 'btn tour-act'); act.type = 'button'; card.appendChild(act);
@@ -69,17 +71,25 @@
     prev.addEventListener('click', function () { go(idx - 1); }); next.addEventListener('click', function () { if (idx >= STEPS.length - 1) end(); else go(idx + 1); });
     nav.appendChild(prev); nav.appendChild(next); card.appendChild(nav);
     document.body.appendChild(card);
-    card._ = { count: count, title: title, body: body, act: act, prev: prev, next: next };
+    card._ = { count: count, title: title, body: body, act: act, prev: prev, next: next, more: more };
+  }
+  function full(on) { card.classList.toggle('full', on); card._.more.textContent = on ? '收短' : '看全文'; card._.more.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  function say(text) { // 手機先露整句：前面幾句在兩行左右，其餘按「看全文」。桌機兩段都看得到
+    var u = card._, parts = text.match(/[^。]+。(?:）)?|[^。]+$/g), n = 1, lead;
+    while (n < parts.length && parts.slice(0, n + 1).join('').length <= 50) n++;
+    lead = parts.slice(0, n).join(''); u.body.textContent = lead;
+    if (n < parts.length) u.body.appendChild(el('span', 'tour-rest', parts.slice(n).join('')));
+    u.more.hidden = n >= parts.length;
   }
   function show(step) {
-    var u = card._;
+    var u = card._; full(false);
     u.count.textContent = '導覽 ' + (idx + 1) + ' / ' + STEPS.length;
-    u.title.textContent = step.title; u.body.textContent = step.body;
+    u.title.textContent = step.title; say(step.body);
     u.prev.disabled = idx === 0; u.next.textContent = idx === STEPS.length - 1 ? '結束' : '下一步';
     if (step.act) {
       u.act.hidden = false; u.act.textContent = step.act.label;
       u.act.onclick = function () {
-        step.act.run(); u.act.hidden = true; u.body.textContent = step.act.after;
+        step.act.run(); u.act.hidden = true; say(step.act.after);
         clearTimeout(timer); timer = setTimeout(function () { focus(step.act.target ? step.act.target() : step.target()); }, 350);
       };
     } else { u.act.hidden = true; u.act.onclick = null; }

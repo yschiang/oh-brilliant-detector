@@ -5,7 +5,8 @@
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), http = require('http'), { spawn } = require('child_process'), ROOT = path.join(__dirname, '..');
 const E = require('../site/engine.js'); require('../site/extra.js'); const B = require('./core.js'), TR = require('../experiments/tradeoff/lib.js'), L = require('../experiments/silence/lib.js'), SS = require('../experiments/silence/search.js'), SIM = require('./sim-table.js'), BT = require('./build-sim-table.js'), BO = require('../experiments/both/lib.js'), BR = require('../experiments/both/run.js');
 const load = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), merged = load('rules/merged.json'), baseline = load('rules/baseline-static.json'), prev = load(`rules/merged-${B.PREVIOUS}.json`), CORE = fs.readFileSync(path.join(__dirname, 'core.js'), 'utf8'), DAY = 1440, HIST = E.HIST;
-const rows = [], T0 = Date.now(), ok = (g, name, pass, more) => { rows.push({ g, name, pass: !!pass, more }); console.log(`| ${rows.length} | ${g} | ${name} | ${pass ? '通過' : '**未通過**'} | ${more || ''} |`); };
+const TOTAL = 171; // 一共幾項，只用來印進度。加減項目時一起改，HANDOFF.md 也有寫
+const rows = [], T0 = Date.now(), ok = (g, name, pass, more) => { const skip = !!pass && /^跳過：/.test(more || ''); rows.push({ g, name, pass: !!pass, skip, more }); console.log(`| 第 ${rows.length}／${TOTAL} 項 | ${g} | ${name} | ${!pass ? '**未通過**' : skip ? '跳過' : '通過'} | ${more || ''} |`); }; // 跳過：開發用的檔不在，沒有檢查，不算通過也不算未通過
 const J = v => JSON.stringify(v, (k, x) => x === Infinity ? 'inf' : x === -Infinity ? '-inf' : x), range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), KIND = { queue_steady: 'queue', queue_zigzag: 'queue', memory: 'memory', cpu: 'cpu', latency: 'latency' }, reg = id => E.REGIMES.find(r => r.id === id).opt;
 
 /* ---------- 匯出：每分鐘的線 → Prometheus JSON 或 CSV ---------- */
@@ -171,6 +172,6 @@ async function main() {
   await require('./selftest-multi.js').run(ok);
   /* 16 各種策略的比較、三級建議 */
   require('./selftest-strategies.js').run(ok);
-  const bad = rows.filter(r => !r.pass); console.log(`\n${rows.length} 項檢查，花 ${((Date.now() - T0) / 1000).toFixed(0)} 秒。未通過的有 ${bad.length} 項。` + bad.map(b => '\n- ' + b.g + '：' + b.name).join('')); if (bad.length) process.exitCode = 1;
+  const bad = rows.filter(r => !r.pass), off = rows.filter(r => r.skip).length; console.log(`\n${rows.length} 項檢查，花 ${((Date.now() - T0) / 1000).toFixed(0)} 秒：通過 ${rows.length - bad.length - off}、跳過 ${off}。未通過的有 ${bad.length} 項。` + bad.map(b => '\n- ' + b.g + '：' + b.name).join('')); if (bad.length) process.exitCode = 1;
 }
 main().catch(e => { console.error('自我檢查中斷：', e.stack); process.exitCode = 1; }).finally(() => fs.rmSync ? fs.rmSync(tmp, { recursive: true, force: true }) : fs.rmdirSync(tmp, { recursive: true }));

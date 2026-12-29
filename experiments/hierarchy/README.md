@@ -38,3 +38,7 @@ node check.js                   # 對帳；--all 重跑主要那一批
 | `dump.js`、`indep.py`、`results-indep.json` | 獨立重算 |
 | `check.js` | 對帳 |
 | `frozen-before-final.sha1` | 讀最後那一批之前，程式和參數的指紋 |
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

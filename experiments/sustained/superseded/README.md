@@ -30,3 +30,7 @@ node report.js --write; node check.js                          # 表寫進報告
 | `report.js` | 表 |
 
 格子檔（`results-grid-*.json`，約 160 MB）不進版控。沒有它，`check.js` 會跳過「重新挑一次」。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

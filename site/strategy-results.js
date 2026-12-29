@@ -1,11 +1,12 @@
 /* 由 tools/export_strategy_results.js 產生，不要手改。每一對數字是 [驗收, 最後一批]；全部是模擬。
  * base 提前（基準情境）、worst 提前（最差情境）、miss 漏報、fa 誤報／14 天（網站的算法）、reset 解除（分鐘，最慢 10%）、step 突升 [15 分鐘內告警, 全部]
  * noise 差幾件以內視為雜訊；preAlert 現行 Latency 那一件，告警比事故開始早幾分鐘
- * over 新資料的誤報超過 level；badReset、badStep 不合格；unproven PromQL 尚未驗證；left 沒有列入回測工具的原因；scoring 漏報是計分效果；stepScoring 突升沒過是計分效果；real 真的漏報；none 調校時沒有符合的設定 */
-window.STRATEGY_RESULTS = {"families":15,"settings":[1925,3072],"level":3,"resetMin":30,"answer":"把每一種策略都搜尋過，沒有找到明顯該換掉現行規則的理由。有找到東西的地方，都有代價：Queue 可以更早 page 一部分快速堆積，但大起大落時會多很多告警；Latency 有一個候選，誤報比較少，提前差不多，但參數動一格就可能變差。哪一種策略看起來好，跟著模擬的事故長相走，那是本專案自己寫的。所以真正重要的，是用真實資料做同樣的搜尋。","overall":"把範圍放大，沒有找到明顯該換掉現行規則的理由。","noise":3,"preAlert":"1 到 2","seeds":{"tuning":[11001,11020],"check":[11101,11120],"final":[11201,11220]},"metrics":[
-{"id":"queue","name":"Queue","n":100,"say":"Queue：可以更早 page 一部分快速堆積，代價是大起大落時多很多告警。這種事故現行規則已經會 notify。","rows":[
-{"group":"sets","label":"基線規則（現行，page）","base":[80,80],"worst":[80,80],"miss":[0,0],"fa":[1.25,0.875],"reset":[0,0],"step":[[336,336],[336,336]]},
-{"group":"sets","label":"基線規則（現行，notify 也算）","base":[100,100],"worst":[100,100],"miss":[0,0],"fa":[13.5,12.625],"reset":[2,3],"step":[[336,336],[336,336]]},
+ * over 新資料的誤報超過 level；badReset、badStep 不合格；unproven PromQL 尚未驗證；left 沒有列入回測工具的原因；scoring 漏報是計分效果；stepScoring 突升沒過是計分效果；real 真的漏報；none 調校時沒有符合的設定
+ * pages 頁面文字用的數字：base 基準情境的提前偵測 [件數, 全部]，all 四個指標、rest 不含 Latency；redteam、demo 對抗測試和回測示範的誤報／14 天 */
+window.STRATEGY_RESULTS = {"families":15,"settings":[1925,3072],"level":3,"resetMin":30,"answer":"把每一種策略都搜尋過，沒有找到明顯該換掉基線規則的理由。有找到東西的地方，都有代價：Queue 可以更早 page 一部分快速堆積，但大起大落時會多很多告警；Latency 有一個候選，誤報比較少，提前差不多，但參數動一格就可能變差。哪一種策略看起來好，跟著模擬的事故長相走，那是本專案自己寫的。所以真正重要的，是用真實資料做同樣的搜尋。","overall":"把範圍放大，沒有找到明顯該換掉基線規則的理由。","noise":3,"preAlert":"1 到 2","seeds":{"tuning":[11001,11020],"check":[11101,11120],"final":[11201,11220]},"metrics":[
+{"id":"queue","name":"Queue","n":100,"say":"Queue：可以更早 page 一部分快速堆積，代價是大起大落時多很多告警。這種事故基線規則已經會 notify。","rows":[
+{"group":"sets","label":"基線規則（只算 page）","base":[80,80],"worst":[80,80],"miss":[0,0],"fa":[1.25,0.875],"reset":[0,0],"step":[[336,336],[336,336]]},
+{"group":"sets","label":"基線規則（notify 也算）","base":[100,100],"worst":[100,100],"miss":[0,0],"fa":[13.5,12.625],"reset":[2,3],"step":[[336,336],[336,336]]},
 {"group":"sets","label":"靜態門檻（對照組）","base":[71,74],"worst":[70,69],"miss":[0,0],"fa":[4.25,2.5],"reset":[0,0],"step":[[336,336],[336,336]]},
 {"group":"cand","label":"Q4：保底＋漸進升高（含突波濾除）","base":[85,86],"worst":[84,85],"miss":[0,0],"fa":[15,15],"reset":[0,0],"step":[[336,336],[336,336]]},
 {"group":"alone","label":"Strategy 1 靜態門檻","base":[78,79],"worst":[78,79],"miss":[0,0],"fa":[2,2.25],"reset":[0,0],"step":[[0,336],[0,336]],"badStep":1},
@@ -23,8 +24,8 @@ window.STRATEGY_RESULTS = {"families":15,"settings":[1925,3072],"level":3,"reset
 {"group":"alone","label":"累積和（CUSUM）","base":[70,71],"worst":[59,57],"miss":[0,0],"fa":[3.125,3],"reset":[33,32],"step":[[26,336],[18,336]],"badReset":1,"badStep":1,"over":1},
 {"group":"alone","label":"指數加權平均（EWMA）","base":[68,68],"worst":[54,55],"miss":[0,0],"fa":[1.75,2.125],"reset":[0,0],"step":[[0,336],[0,336]],"badStep":1},
 {"group":"alone","label":"持續高於分位數線","base":[80,80],"worst":[80,79],"miss":[0,0],"fa":[3.375,3.625],"reset":[0,0],"step":[[0,336],[0,336]],"badStep":1,"over":1}]},
-{"id":"memory","name":"Memory","n":40,"say":"Memory：現行規則在這個模擬裡全部提前，沒有誤報（照定義排除了少數幾組）。這個模擬太簡單。","rows":[
-{"group":"sets","label":"基線規則（現行，page）","base":[40,40],"worst":[40,40],"miss":[0,0],"fa":[0,0],"reset":[4,4],"step":[[336,336],[336,336]]},
+{"id":"memory","name":"Memory","n":40,"say":"Memory：基線規則在這個模擬裡全部提前，沒有誤報（照定義排除了少數幾組）。這個模擬太簡單。","rows":[
+{"group":"sets","label":"基線規則（只算 page）","base":[40,40],"worst":[40,40],"miss":[0,0],"fa":[0,0],"reset":[4,4],"step":[[336,336],[336,336]]},
 {"group":"sets","label":"靜態門檻（對照組）","base":[40,40],"worst":[39,39],"miss":[0,0],"fa":[2.353,2.333],"reset":[0,0],"step":[[336,336],[336,336]]},
 {"group":"alone","label":"Strategy 1 靜態門檻","base":[40,40],"worst":[40,40],"miss":[0,0],"fa":[0,0.125],"reset":[0,0],"step":[[0,336],[0,336]],"badStep":1},
 {"group":"alone","label":"Strategy 2 偏離基線（倍數）","base":[40,40],"worst":[40,40],"miss":[0,0],"fa":[0,0],"reset":[8,8],"step":[[0,336],[0,336]],"badStep":1},
@@ -42,7 +43,7 @@ window.STRATEGY_RESULTS = {"families":15,"settings":[1925,3072],"level":3,"reset
 {"group":"alone","label":"指數加權平均（EWMA）","base":[40,40],"worst":[40,40],"miss":[0,0],"fa":[0,0],"reset":[4,5],"step":[[0,336],[0,336]],"badStep":1},
 {"group":"alone","label":"持續高於分位數線","base":[40,40],"worst":[40,40],"miss":[0,0],"fa":[0,0.125],"reset":[0,4],"step":[[0,336],[0,336]],"badStep":1}]},
 {"id":"cpu","name":"CPU","n":40,"say":"CPU：沒有找到清楚更好的。","rows":[
-{"group":"sets","label":"基線規則（現行，page）","base":[40,40],"worst":[35,36],"miss":[0,0],"fa":[9.8,8.8],"reset":[29,28],"step":[[336,336],[336,336]]},
+{"group":"sets","label":"基線規則（只算 page）","base":[40,40],"worst":[35,36],"miss":[0,0],"fa":[9.8,8.8],"reset":[29,28],"step":[[336,336],[336,336]]},
 {"group":"sets","label":"靜態門檻（對照組）","base":[36,33],"worst":[1,1],"miss":[18,13],"fa":[13.6,12.2],"reset":[0,0],"step":[[336,336],[336,336]]},
 {"group":"alone","label":"Strategy 1 靜態門檻","none":1},
 {"group":"alone","label":"Strategy 2 偏離基線（倍數）","none":1},
@@ -60,7 +61,7 @@ window.STRATEGY_RESULTS = {"families":15,"settings":[1925,3072],"level":3,"reset
 {"group":"alone","label":"指數加權平均（EWMA）","none":1},
 {"group":"alone","label":"持續高於分位數線","none":1}]},
 {"id":"latency","name":"Latency","n":60,"say":"Latency：有一個候選（L5），提前差不多，誤報比較少。參數動一格就可能變差。","rows":[
-{"group":"sets","label":"基線規則（現行，page）","base":[47,51],"worst":[30,28],"miss":[1,0],"fa":[3.125,2.5],"reset":[2,2],"step":[[334,336],[336,336]],"badStep":1,"scoring":1,"stepScoring":1},
+{"group":"sets","label":"基線規則（只算 page）","base":[47,51],"worst":[30,28],"miss":[1,0],"fa":[3.125,2.5],"reset":[2,2],"step":[[334,336],[336,336]],"badStep":1,"scoring":1,"stepScoring":1},
 {"group":"sets","label":"靜態門檻（對照組）","base":[0,0],"worst":[0,0],"miss":[0,0],"fa":[6,6],"reset":[0,0],"step":[[336,336],[336,336]]},
 {"group":"cand","label":"L5：保底＋指數加權平均（EWMA）","base":[47,51],"worst":[31,31],"miss":[1,0],"fa":[2.875,2.5],"reset":[3,3],"step":[[336,336],[336,336]],"scoring":1},
 {"group":"alone","label":"Strategy 1 靜態門檻","base":[32,39],"worst":[16,17],"miss":[0,0],"fa":[2.1,2.75],"reset":[1,1],"step":[[0,336],[0,336]],"badStep":1},
@@ -77,4 +78,4 @@ window.STRATEGY_RESULTS = {"families":15,"settings":[1925,3072],"level":3,"reset
 {"group":"alone","label":"漸進升高（含突波濾除）","base":[38,38],"worst":[34,30],"miss":[1,0],"fa":[3.125,3.167],"reset":[0,0],"step":[[0,336],[0,336]],"badStep":1,"scoring":1,"over":1},
 {"group":"alone","label":"累積和（CUSUM）","base":[45,51],"worst":[28,31],"miss":[0,0],"fa":[2.125,2.167],"reset":[0,0],"step":[[0,336],[0,336]],"badStep":1},
 {"group":"alone","label":"指數加權平均（EWMA）","base":[47,51],"worst":[31,31],"miss":[1,0],"fa":[2.875,2.5],"reset":[3,3],"step":[[0,336],[0,336]],"badStep":1,"scoring":1},
-{"group":"alone","label":"持續高於分位數線","base":[40,40],"worst":[30,27],"miss":[0,0],"fa":[1.5,1.667],"reset":[4,4],"step":[[0,336],[0,336]],"badStep":1}]}]};
+{"group":"alone","label":"持續高於分位數線","base":[40,40],"worst":[30,27],"miss":[0,0],"fa":[1.5,1.667],"reset":[4,4],"step":[[0,336],[0,336]],"badStep":1}]}],"pages":{"base":{"merged":{"all":[214,240],"rest":[160,180]},"baseline":{"all":[152,240],"rest":[152,180]}},"redteam":1,"demo":3.2}};

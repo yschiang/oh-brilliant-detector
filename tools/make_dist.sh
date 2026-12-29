@@ -16,7 +16,7 @@ mb() { awk "BEGIN{printf \"%.2f\", $1/1048576}"; }
 cat > dist/README.md <<EOT
 # Base64 版本
 
-\`early-detection-lab.zip.b64\` 是整包工具的 zip，轉成純文字（Base64，每行 76 個字）。
+[\`early-detection-lab.zip.b64\`](early-detection-lab.zip.b64) 是整個資料夾的 zip（只少 dist/ 自己），轉成純文字（Base64，每行 76 個字）。
 
 | 項目 | 數字 |
 |---|---|

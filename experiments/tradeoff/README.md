@@ -22,3 +22,7 @@ node experiments/tradeoff/run.js --tables --write   # 把表寫進 REPORT.md 的
 | `results-check.json` | 對帳結果 |
 
 種子：調參 1–20、401–408；驗收 101–120、301–308；新資料 701–720、901–908。只要 Node，不用裝套件，重跑結果一樣。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

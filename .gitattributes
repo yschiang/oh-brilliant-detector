@@ -1,12 +1,1 @@
 dist/ export-ignore
-experiments/sustained/results-*.json export-ignore
-experiments/sustained/superseded/ export-ignore
-experiments/allstrategies/* export-ignore
-experiments/allstrategies/QUICK.md -export-ignore
-experiments/allstrategies/README.md -export-ignore
-experiments/allstrategies/REPORT.md -export-ignore
-backtest/family-seeds.json export-ignore
-backtest/check-promql.js export-ignore
-backtest/check-promql.json export-ignore
-backtest/check-families.js export-ignore
-backtest/check-families.json export-ignore

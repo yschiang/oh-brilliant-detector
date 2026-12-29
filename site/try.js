@@ -4,18 +4,25 @@
  */
 (function () {
   'use strict';
-  var A = window.APP, $ = A.$, el = A.el, E = A.E, B = window.Backtest, M = window.BacktestMulti, HOME = 'try';
+  var A = window.APP, $ = A.$, E = A.E, B = window.Backtest, M = window.BacktestMulti, HOME = 'try';
   var SHOW = 20, MOST = 60000; // 一次列幾筆告警；圖最多拿幾格（28 天每分鐘一點是 40,320）
   var form = { files: [], dir: 'high', demo: false }; // files：[{ name, text }]，只在記憶體裡
   var S = null; // 這次的結果：{ res, pick, labels, simMissed, zoom, shown, look, expr, open }
   var busy = false, main = null, small = null;
 
+  /* 示範用的模擬資料，不能叫「真實」。算的和命令列同一份，只在畫到頁面上時換字；說「還沒用真實資料驗證過」的句子不換 */
+  function demoWords(s) {
+    if (!(S && S.demo) || s === null || s === undefined) return s;
+    return String(s).replace('# 真實資料回測摘要', '# 示範資料回測摘要（模擬資料，不是真實資料）').replace(/真實事故/g, '示範事故').replace(/「真實」那幾欄/g, '「示範」那幾欄').replace(/真實：/g, '示範：').replace(/真實每件/g, '示範每件').replace(/這裡真實資料的數字/g, '這裡示範資料的數字');
+  }
+  function el(tag, cls, text) { return A.el(tag, cls, demoWords(text)); }
+  function txt(s) { return document.createTextNode(demoWords(s)); }
   function later() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
   function val(id) { return $(id).value.trim(); }
   function numOf(id, what) { var v = val(id); if ($(id).validity && $(id).validity.badInput) throw new B.BacktestError(what + '要是一個數字。'); return v === '' ? undefined : Number(v); }
   function each(list, f) { Array.prototype.forEach.call(list, f); }
   function button(text, cls, f) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (f) b.addEventListener('click', f); return b; }
-  function rich(node, s) { s.split('**').forEach(function (t, i) { if (t) node.appendChild(i % 2 ? el('b', null, t) : document.createTextNode(t)); }); return node; } // 核心的 **粗體**
+  function rich(node, s) { s.split('**').forEach(function (t, i) { if (t) node.appendChild(i % 2 ? el('b', null, t) : txt(t)); }); return node; } // 核心的 **粗體**
 
   /* ---------- 模擬成績表（約 2 MB）和策略比較：打開這一頁才載入，不拖慢別頁 ---------- */
   var table = null, more = document.createElement('script'); // 策略比較（backtest-strategies.js）：沒有這個檔也能算，只是少兩張表
@@ -37,7 +44,7 @@
   function setFiles(files, demo) {
     form.files = files; form.demo = !!demo; if (S) S.stale = true; // 換了資料，舊的標記不能沿用
     $('try-files').hidden = !files.length; $('try-files').textContent = files.map(function (f) { return f.name; }).join('、');
-    $('try-out').hidden = true; $('try-limits').value = ''; $('try-same').checked = false; form.units = null; form.levels = ''; var sel = $('try-series'); sel.hidden = true; sel.innerHTML = ''; fail(null); showMulti(); if (!files.length) return;
+    shown($('try-out'), false); $('try-limits').value = ''; $('try-same').checked = false; form.units = null; form.levels = ''; var sel = $('try-series'); sel.hidden = true; sel.innerHTML = ''; fail(null); showMulti(); if (!files.length) return;
     try {
       form.list = B.listSeries(files[0].text); findUnits(files); if (form.list.length < 2 && !form.units) return;
       if (form.units && form.list[0].valueCol !== undefined) return; // CSV 長格式：一列寫一個單位，只能一起看
@@ -93,7 +100,7 @@
   function lock(on) { busy = on; ['try-run', 'try-demo', 'try-demo2'].forEach(function (id) { $(id).disabled = on; }); each($('try-out').querySelectorAll('button,input'), function (b) { b.disabled = on; }); }
   function run() {
     if (busy) return Promise.resolve();
-    fail(null); var q; try { q = setup(); } catch (e) { $('try-out').hidden = true; fail(e); return Promise.resolve(); }
+    fail(null); var q; try { q = setup(); } catch (e) { shown($('try-out'), false); fail(e); return Promise.resolve(); }
     if (isMulti()) return runMany(q); var keep = S && !S.multi && !S.stale ? S.labels : [], expr = S ? S.expr : '', texts = q.texts || form.files.map(function (f) { return f.text; }), isDemo = form.demo; lock(true); progress(0, '讀取資料');
     return later().then(function () { return simTable(); }).then(function (t) { q.opts.sim = t; q.opts.strategies = window.BacktestStrategies; return later(); })
       .then(function () { var p = B.parseMany(texts, q.parse); return later().then(function () { return p; }); })
@@ -101,14 +108,14 @@
       .then(function (s) { return B.analyseAsync(E, s, q.opts, function (p) { progress(p.fraction, p.text); }); })
       .then(function (res) { res.notes = res.notes.concat(q.extra); S = { extra: q.extra, res: res, pick: first(res), labels: keep, simMissed: false, zoom: 'all', shown: SHOW, look: null, expr: expr, open: {}, demo: isDemo }; return later(); })
       .then(function () { lock(false); progress(null); draw(); $('try-out').scrollIntoView({ block: 'start' }); })
-      .catch(function (e) { lock(false); progress(null); S = null; $('try-out').hidden = true; fail(e); });
+      .catch(function (e) { lock(false); progress(null); S = null; shown($('try-out'), false); fail(e); });
   }
   function runMany(q) {
     var texts = form.files.map(function (f) { return f.obj || f.text; }), isDemo = form.demo, old = S && S.multi ? S : {}; lock(true); progress(0, '讀取資料');
     return later().then(simTable).then(function (t) { q.opts.sim = t; q.opts.strategies = window.BacktestStrategies; return later(); }).then(function () { return M.analyseAsync(E, texts, q.opts, function (p) { progress(p.fraction, p.text); }); })
       .then(function (res) { S = { multi: true, res: res, shown: SHOW, open: {}, demo: isDemo, expr: old.expr || '', middle: old.middle || '', pick: 'current' }; return later(); })
       .then(function () { lock(false); progress(null); drawMany(); $('try-out').scrollIntoView({ block: 'start' }); })
-      .catch(function (e) { lock(false); progress(null); S = null; $('try-out').hidden = true; fail(e); });
+      .catch(function (e) { lock(false); progress(null); S = null; shown($('try-out'), false); fail(e); });
   }
   function first(res) { var ids = res.sets.map(function (s) { return s.id; }); return ids.indexOf('current') >= 0 ? 'current' : ids.indexOf('suggest') >= 0 ? 'suggest' : ids[0]; }
   function rowOf(res, tag) { return (res.menu ? res.menu.rows : []).concat(res.menuReal ? res.menuReal.rows : []).filter(function (r) { return r.tag === tag; })[0]; }
@@ -164,18 +171,19 @@
   function fold(id, title, node) { var d = el('details', 'more'), s = el('summary', null, title); d.open = !!S.open[id]; d.addEventListener('toggle', function () { S.open[id] = d.open; }); d.appendChild(s); d.appendChild(node); return d; }
 
   /* 一張表的樣子：第一欄是名字，中間是數字，其他的字放最後一格。手機上最後一格換到下一行，不用橫向捲 */
-  var L = {
+  var L = { // 數字是欄位的順序，要和 core.js、multi.js 的表一起改
     like: { label: function (r) { return r[0]; }, cols: [1, 2, 3], more: function (r) { return [r[4]]; } },
-    now: { cols: [2, 3, 4], more: function (r) { return [r[1], '隨機命中約 ' + r[5] + ' 件']; } },
+    now: { cols: [2, 4, 5, 6], more: function (r) { return [r[1], (r[3] === '—' ? '' : '對應到事故的 ' + r[3] + ' 次；') + '隨機命中約 ' + r[7] + ' 件']; } },
     menu: { cols: [2, 3, 5, 6], more: function (r) { return [r[1], '真實每件：' + r[7] + '；隨機命中 ' + r[8] + ' 件' + (r[4] ? '。模擬中誤報每 14 天 ' + r[4] + ' 次' : '')]; } },
     real: { cols: [2, 3, 4, 7], more: function (r) { return [r[1], '每件：' + r[5] + '；隨機命中 ' + r[6] + ' 件']; } },
     /* 好幾個單位一起看 */
-    levels: { cols: [2, 4, 5], more: function (r) { return [r[6] === '—' ? null : '隨機命中約 ' + r[6] + ' 件' + (r[7] === '—' ? '' : '；兩層都偵測到（重複）' + r[7]), r[1] + ' 個單位；每個單位最少／中間／最多 ' + r[3] + ' 次']; } },
-    minc: { cols: [1, 2, 3], more: function (r) { return [r[9] + '。' + (r[8] === '1 個' ? '' : r[8] + '。') + '隨機命中機率：最細層 ' + r[6] + '、中間 ' + r[7], '最細層：' + r[4], '中間層：' + r[5]]; } },
+    levels: { cols: [2, 4, 6, 7], more: function (r) { return [r[8] === '—' ? null : '對應到事故的 ' + r[3] + ' 次；隨機命中約 ' + r[8] + ' 件' + (r[9] === '—' ? '' : '；兩層都偵測到 ' + r[9]), r[1] + ' 個單位；無事故紀錄的，每個單位最少／中間／最多 ' + r[5] + ' 次']; } },
+    minc: { cols: [1, 2, 3], more: function (r) { return ['和靜態門檻比：' + r[4] + '。中間層：' + r[5], r[11] + '。' + (r[10] === '1 個' ? '' : r[10] + '。') + '隨機命中機率：最細層 ' + r[8] + '、中間 ' + r[9], '最細層：' + r[6], '中間層：' + r[7]]; } },
     picks: { cols: [2, 4, 6, 7], more: function (r) { return [r[1], '每個單位最少／最多 ' + r[3] + ' 次；中間層告警 ' + r[5] + ' 次' + (r[8] === '—' ? '' : '；隨機命中 ' + r[8] + ' 件') + (r[9] ? '；突波濾除啟動 70% 以上時間的單位 ' + r[9] : '')]; } },
     units: { cols: [2, 3, 4], more: function (r) { return [r[6] === '—' ? null : '事故，' + (S.res.direction === 'low' ? '驟降或歸零建議' : '基線規則') + '：' + r[6] + '。靜態門檻：' + r[7], r[1] + '；最像「' + r[5].replace('，', '」，') + '；資料 ' + r[8] + '；' + r[9] + (r[10] ? '；突波濾除啟動中 ' + r[10] : '')]; } },
     together: { cols: [1, 2, 3], more: function (r) { return [null, r[5] + '；持續 ' + r[4] + ' 分鐘']; } },
-    incidents: { cols: [1, 2, 3], more: function (r) { return [r[4], '隨機命中機率：' + r[5]]; } },
+    incidents: { cols: [1, 3, 4], more: function (r) { return ['和靜態門檻比：' + r[5] + '。第一次告警：' + r[2], r[6], '隨機命中機率：' + r[7]]; } },
+    mfa: { cols: [2, 3, 4], more: function (r) { return [r[1], r[5]]; } },
     alerts: { cols: [1, 2, 4], more: function (r) { return [r[3], r[5]]; } }
   };
   L.mmenu = L.picks;
@@ -184,7 +192,7 @@
   function faOf(v) { var m = /（(.*)）/.exec(v); return m ? '模擬誤報：' + m[1] : ''; }
   function flat(b) { return { table: b.table + (S.multi ? 'M' : ''), title: b.table === 'strat' ? '各策略在這份資料上的結果' : '三級告警上限的候選', picks: b.picks, head: [b.table === 'strat' ? '策略' : '級別'].concat(b.head.slice(2)), rows: b.rows.map(function (r) { return [(r[0] === '—' ? '' : r[0] + ' ') + r[1].replace(/\*\*/g, '')].concat(r.slice(2)); }) }; }
   /* ---------- 結論、三級告警上限、各策略：先看結論，數字在中間，細的收起來。數字都來自 res.strategies，和命令列印的是同一份 ---------- */
-  var f1 = B.parts.f1, REASON = { far: '和模擬差太遠，不排名', none: '沒有一組全部符合', version: '版本不同，不能比', same: '沒有比基線規則多', noise: '差距在雜訊範圍內', seeds: '不是三批種子都過', regimes: '不是每一種情境都過' };
+  var f1 = B.parts.f1, BS = function () { return S.res.stratBy || S.res.st.by; }, REASON = { far: '和模擬差太遠，不排名', none: '沒有一組全部符合', version: '版本不同，不能比', same: '沒有比基線規則多', noise: '差距在雜訊範圍內', seeds: '不是三批種子都過', regimes: '不是每一種情境都過' };
   function whole(v) { return Number.isInteger(v) ? String(v) : f1(v); }
   function chip(text, cls) { return el('span', 'try-chip' + (cls ? ' ' + cls : ''), text); }
   function detail(id, title, nodes) { var d = fold(id, title, el('div')); d.className = 'try-d'; nodes.forEach(function (n) { if (n) d.lastChild.appendChild(n); }); return d; }
@@ -194,39 +202,39 @@
   function earlyOf(a, b) { return a.sim ? move(whole(a.sim.early), b && whole(b.sim.early)) + '／' + a.sim.n : '—'; }
   function goTo(id) { var n = $(id); if (!n) return; n.scrollIntoView({ block: 'start' }); n.setAttribute('tabindex', '-1'); n.focus({ preventScroll: true }); }
   function partOf(t, id) { var p = t.parts.filter(function (q) { return q[0] === id; })[0]; return p ? p[1] : ''; }
-  /* 小卡上的字：維持的寫原因；列出來的，好處和代價都寫。基線規則自己超過上限的也要寫，不然「≤ 1 次，維持」會被看成「有做到 ≤ 1 次」 */
+  /* 小卡上的字：維持的寫原因；列出來的，好處和代價都寫。基線規則自己超過上限的也要寫，不然「≤ 1 次，基線規則不變」會被看成「有做到 ≤ 1 次」 */
   function cardLines(t, a) {
     var b = t.best, l = [], over = partOf(t, 'over'); if (t.keep) l.push(REASON[t.reason]); else {
       l.push('模擬提前 ' + earlyOf(a, b)); if (t.noticed) l.push('多提前的 ' + whole(t.gain) + ' 件' + (t.noticed >= t.gain - 1e-6 ? '，' : '裡，至少 ' + whole(t.noticed) + ' 件') + (S.multi ? '在模擬的基線規則裡會 notify' : '基線規則已經會 notify'));
-      l.push('代價：這份資料的告警 ' + move(f1(a.per), f1(b.per)) + '；模擬誤報（三批最高）' + move(simOf(a, 'top'), simOf(b, 'top')) + (S.multi ? '，最差的情境 ' + move(simOf(a, 'worst'), simOf(b, 'worst')) : '')); if (b.early < a.early) l.push('真實事故提前偵測變少：' + move(a.early, b.early) + ' 件'); if (partOf(t, 'silent')) l.push(partOf(t, 'silent')); }
-    if (over) l.push('基線規則自己超過這一級：' + over.slice(over.indexOf('：') + 1)); return l;
+      l.push('代價：這份資料無事故紀錄的告警 ' + move(f1(a.per), f1(b.per)) + '；模擬誤報（三批最高）' + move(simOf(a, 'top'), simOf(b, 'top')) + (S.multi ? '，最差的情境 ' + move(simOf(a, 'worst'), simOf(b, 'worst')) : '')); if (b.early < a.early) l.push('真實事故提前偵測變少：' + move(a.early, b.early) + ' 件'); if (partOf(t, 'silent')) l.push(partOf(t, 'silent')); }
+    if (over) l.push(over); return l;
   }
   var LEGEND = '基線＝本專案的基線規則；底色＝目前檢視的那一列';
   /* 最上面那一塊。每張小卡跳到三級表的那一列 */
   function nowBlock() {
     var st = S.res.strategies; if (!st) return null; var s = block('now2', '結論'), a = st.refs[0], g = el('div', 'try-tiers'), foot = el('p', 'try-foot');
-    s.appendChild(rich(el('p', 'small'), '**基線規則**：這份資料每 14 天告警 ' + f1(a.per) + ' 次' + (S.multi ? '（' + st.units + ' 個單位的平均）' : '') + (st.n ? '，真實事故提前偵測 ' + a.early + '/' + st.n + ' 件。' : '。沒有事故紀錄。')));
+    s.appendChild(rich(el('p', 'small'), '**基線規則**：' + (S.multi ? '每 14 天 ' : '這份資料每 14 天有 ') + f1(a.per) + ' 次無事故紀錄的告警' + (S.multi ? '（' + st.units + ' 個單位平均，合計 ' + f1(a.total) + ' 次）' : '') + (st.n ? '，真實事故提前偵測 ' + a.early + '/' + st.n + ' 件。' : '。沒有事故紀錄。')));
     st.tiers.forEach(function (t) {
-      var b = el('button', 'try-tier' + (t.keep ? ' here' : '')), top = el('span', 'try-tier-h'); b.type = 'button'; top.appendChild(el('b', null, t.name)); top.appendChild(el('span', null, '≤ ' + (+t.budget) + ' 次')); top.appendChild(t.keep ? chip('基線', 'here') : chip('要你決定', 'ask')); b.appendChild(top);
-      b.appendChild(el('strong', null, t.keep ? '維持基線規則' : t.best.names.join('＋'))); cardLines(t, a).forEach(function (x) { b.appendChild(el('small', null, x)); }); b.addEventListener('click', function () { goTo('try-tier-' + t.code); }); g.appendChild(b);
-    }); s.appendChild(g); foot.appendChild(el('b', null, '不是建議採用。先影子上線，由人決定。')); foot.appendChild(document.createTextNode(' 上限是每 14 天的告警次數。'));
+      var b = el('button', 'try-tier' + (t.keep ? ' here' : '')), top = el('span', 'try-tier-h'); b.type = 'button'; top.appendChild(el('b', null, t.name)); top.appendChild(el('span', null, '≤ ' + (+t.budget) + ' 次')); top.appendChild(t.keep ? chip(BS().KEPT, 'here') : chip('要你決定', 'ask')); b.appendChild(top);
+      b.appendChild(el('strong', null, t.keep ? BS().keepWord(t) : t.best.names.join('＋'))); cardLines(t, a).forEach(function (x) { b.appendChild(el('small', null, x)); }); b.addEventListener('click', function () { goTo('try-tier-' + t.code); }); g.appendChild(b);
+    }); s.appendChild(g); foot.appendChild(el('b', null, '不是建議採用。先影子上線，由人決定。')); foot.appendChild(txt(' 上限是每 14 天無事故紀錄的告警次數。這裡只比基線規則和候選，沒有和你們現在線上的告警比。'));
     if (st.reminders.length) { var r = el('button', 'try-pick', '先看 ' + st.reminders.length + ' 則提醒'); r.type = 'button'; r.addEventListener('click', function () { goTo('try-rem'); }); foot.appendChild(r); } s.appendChild(foot); return s;
   }
   /* 兩張表的骨架：一列一個 tr；每一格帶著欄名，手機上欄名寫在數字上面 */
-  function frame(t, cls, heads) { var w = el('div', 'tablewrap'), tb = el('table', 'ut try-t ' + cls + (S.multi ? '' : ' sel')), tr = el('tr'), th = el('thead'), body = el('tbody'); heads.forEach(function (h, i) { var c = el('th', h === '備註和規則' ? 'd' : i > (cls === 'tiers' ? 1 : 0) ? 'n' : null, h); c.scope = 'col'; tr.appendChild(c); }); th.appendChild(tr); tb.appendChild(th); tb.appendChild(body); tb.setAttribute('aria-label', t.title); w.appendChild(tb); return { box: w, body: body, heads: heads }; }
-  function cell(lines, head) { var d = el('td', 'n'); if (head) d.setAttribute('data-l', head); lines.forEach(function (x, i) { if (x) d.appendChild(typeof x === 'string' ? el(i ? 'small' : 'span', null, x) : x); }); return d; }
+  function frame(t, cls, heads) { var w = el('div', 'tablewrap'), tb = el('table', 'ut try-t ' + cls + (S.multi ? '' : ' sel')), tr = el('tr'), th = el('thead'), body = el('tbody'); heads.forEach(function (h, i) { var c = el('th', h === '備註和規則' ? 'd' : i > (cls === 'tiers' ? 1 : 0) ? 'n' : null, h); c.scope = 'col'; tr.appendChild(c); }); th.appendChild(tr); tb.appendChild(th); tb.appendChild(body); tb.setAttribute('aria-label', demoWords(t.title)); w.appendChild(tb); return { box: w, body: body, heads: heads }; }
+  function cell(lines, head) { var d = el('td', 'n'); if (head) d.setAttribute('data-l', demoWords(head)); lines.forEach(function (x, i) { if (x) d.appendChild(typeof x === 'string' ? el(i ? 'small' : 'span', null, x) : x); }); return d; }
   function nameCell(row, text, i, o, pick) { // 可以點的（單條序列）：點了換成看那一組
     var h = el('th'); h.scope = 'row'; if (!o.act || !pick) { h.appendChild(document.createTextNode(text)); return h; }
     var act = o.act(i), b = el('button', 'try-pick', text), on = o.on(i); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.dataset.key = o.key + i; h.appendChild(b); if (on) row.className += ' on'; row.className += ' tap'; row.addEventListener('click', function (e) { if (busy || (e.target.closest('button,details') && e.target !== b)) return; act('' + o.key + i); }); return h;
   }
   function realLines(a, b) { var one = function (r) { return [r.early, r.caught - r.early, r.lit, r.silent]; }, x = one(a), y = b && one(b); return ['提前', '有告警、不算提前', '更早已在告警', '未告警'].map(function (w, i) { return w + ' ' + move(x[i], y ? y[i] : null); }); }
   function tierTable(t, o) {
-    var st = S.res.strategies, a = st.refs[0], many = !!S.multi, heads = ['級別', '結果', '模擬提前', '這份資料的告警' + (many ? '（平均）' : ''), '模擬誤報（三批最高）'].concat(many ? ['最多的單位／最差的情境'] : [], ['真實事故']), f = frame(t, 'tiers', heads), k = many ? 8 : 6;
+    var st = S.res.strategies, a = st.refs[0], many = !!S.multi, heads = ['級別', '結果', '模擬提前', '無事故紀錄的告警' + (many ? '（平均）' : ''), '模擬誤報（三批最高）'].concat(many ? ['最多的單位／最差的情境'] : [], ['真實事故']), f = frame(t, 'tiers', heads), k = many ? 8 : 6;
     st.tiers.forEach(function (q, i) {
       var r = t.rows[i], b = q.keep ? null : q.best, x = b || a, row = el('tr', 'try-r'), under = el('tr', 'try-u'), d = el('td'), show = q.keep ? [q.reason, 'over'] : ['silent', 'ask', 'gain', 'over'], part = function (inside) { return q.parts.filter(function (p) { return (show.indexOf(p[0]) >= 0) === inside; }).map(function (p) { return p[1] + '。'; }); }, notes = st.remarksOf(q), adopted = notes.filter(function (n) { return n.length > 30; });
-      row.id = 'try-tier-' + q.code; row.appendChild(nameCell(row, q.code + ' ' + q.name + ' ≤ ' + (+q.budget) + ' 次', i, o, t.picks && t.picks[i])); var res = el('td', 'try-res'); res.setAttribute('data-l', heads[1]); res.appendChild(el('b', null, r[1].replace(/\*\*/g, ''))); if (q.keep) { res.className += ' here'; res.appendChild(chip('基線', 'here')); } else res.appendChild(chip('要你決定', 'ask')); row.appendChild(res);
+      row.id = 'try-tier-' + q.code; row.appendChild(nameCell(row, q.code + ' ' + q.name + ' ≤ ' + (+q.budget) + ' 次', i, o, t.picks && t.picks[i])); var res = el('td', 'try-res'); res.setAttribute('data-l', heads[1]); res.appendChild(el('b', null, q.keep ? BS().keepWord(q) : r[1].replace(/\*\*/g, ''))); if (q.keep) { res.className += ' here'; res.appendChild(chip(BS().KEPT, 'here')); } else res.appendChild(chip('要你決定', 'ask')); row.appendChild(res);
       row.appendChild(cell([earlyOf(a, b), x.sim ? bar(x.sim) : null, x.sim ? r[k - 2] : null], heads[2])); row.appendChild(cell([move(f1(a.per), b && f1(b.per))], heads[3])); row.appendChild(cell([move(simOf(a, 'top'), b && simOf(b, 'top'))], heads[4]));
-      if (many) row.appendChild(cell([move(a.worstUnit + ' ' + f1(a.worst), b && b.worstUnit + ' ' + f1(b.worst)), x.sim ? '情境：' + move(simOf(a, 'worst'), b && simOf(b, 'worst')) + '（' + x.sim.worstIn + '，' + x.sim.worstUnits + ' 個單位）' : null], heads[5]));
+      if (many) row.appendChild(cell([move(BS().worstOf(a), b && BS().worstOf(b)), x.sim ? '情境：' + move(simOf(a, 'worst'), b && simOf(b, 'worst')) + '（' + x.sim.worstIn + '，' + x.sim.worstUnits + ' 個單位）' : null], heads[5]));
       row.appendChild(st.n ? cell([el('span', 'try-real')].map(function (w) { realLines(a, b).forEach(function (v) { w.appendChild(el('span', null, v)); }); return w; }), '真實事故（共 ' + st.n + ' 件）') : cell(['沒有事故紀錄'], '真實事故')); f.body.appendChild(row);
       d.colSpan = heads.length; if (row.classList.contains('on')) under.className += ' on'; var say = el('p', 'try-say'); part(true).forEach(function (v, z) { say.appendChild(el(/^要你決定|^有 \d+ 件真實/.test(v) ? 'b' : 'span', null, v)); }); if (say.firstChild) d.appendChild(say);
       var line = el('div', 'try-line'); notes.filter(function (n) { return n.length <= 30; }).forEach(function (n) { line.appendChild(chip(n)); });
@@ -245,19 +253,20 @@
     });
     var n = st.families.length, b = button('', null, function () { S.allStrat = !S.allStrat; turn(); say.textContent = S.allStrat ? '已顯示全部 ' + n + ' 種策略。' : '已收起，剩 ' + (n - hide.length) + ' 種策略。'; }), say = el('span', 'small muted'); b.id = 'try-all'; f.box.id = 'try-strat-t'; b.setAttribute('aria-controls', 'try-strat-t'); say.setAttribute('role', 'status');
     function turn() { hide.forEach(function (r) { r.hidden = !S.allStrat; }); b.textContent = S.allStrat ? '收起其他策略' : '顯示全部 ' + n + ' 種策略'; b.setAttribute('aria-expanded', S.allStrat ? 'true' : 'false'); }
-    turn(); if (o.act) w.appendChild(el('p', 'small', LEGEND)); w.appendChild(f.box); w.appendChild(el('p', 'small', '下面三級表的模擬誤報是三批種子裡最高的，所以通常會比這一欄大。')); if (hide.length) { var p = el('p', 'try-foot'); p.appendChild(b); p.appendChild(say); w.appendChild(p); } return w;
+    turn(); if (o.act) w.appendChild(el('p', 'small', LEGEND)); w.appendChild(f.box); w.appendChild(el('p', 'small', '告警較少的不一定列進三級表：要三批模擬種子都多提前超過 ' + st.margin.incidents + ' 件。三級表的誤報取三批最高的。')); if (hide.length) { var p = el('p', 'try-foot'); p.appendChild(b); p.appendChild(say); w.appendChild(p); } return w;
   }
   function stratCard(s, id, items, o) { // 兩種模式共用
-    items.forEach(function (b) { var t;
-      if (b.p) s.appendChild(para(b.p)); else if (isStrat(b)) { t = flat(b); if (id === 'suggest') s.appendChild(el('p', 'small', '上限是每 14 天幾次。' + (S.multi ? '四個條件都要符合：這份資料每個單位平均在上限以內、最多的單位在上限的 3 倍以內，模擬誤報每個單位平均在上限以內、最差的情境在上限的 3 倍以內。' : '兩個條件都要符合：這份資料平均在上限以內，模擬誤報也在上限以內。') + '箭頭是「基線規則 → 候選」。' + (S.multi ? '' : LEGEND + '。'))); s.appendChild((id === 'strat' ? stratTable : tierTable)(t, o(t, b.table))); }
-      else if (b.remind) { t = reminders(b.list); t.id = 'try-rem'; s.appendChild(t); } else s.appendChild(fold(id, id === 'strat' ? '怎麼讀這張表' : '怎麼挑出來的', bullets(b.list)));
+    var keep = items.filter(function (b) { return b.p && b.p.indexOf('**「沒有更好的候選') === 0; }), why = items.filter(function (b) { return b.why; }).map(function (b) { return b.p; }); // 結論那一塊已經寫了，這裡收進「怎麼挑出來的」
+    items.forEach(function (b) { var t; if (keep.indexOf(b) >= 0 || b.why) return;
+      if (b.p) s.appendChild(para(b.p)); else if (isStrat(b)) { t = flat(b); if (id === 'suggest') s.appendChild(el('p', 'small', '上限是每 14 天幾次。' + (S.multi ? '這份資料和模擬誤報，每個單位平均都要在上限以內；最多的單位、最差的情境，都要在上限的 3 倍以內。' : '這份資料和模擬誤報，都要在上限以內。') + '箭頭是「基線規則 → 候選」。' + (S.multi ? '' : LEGEND + '。'))); s.appendChild((id === 'strat' ? stratTable : tierTable)(t, o(t, b.table))); }
+      else if (b.remind) { t = reminders(b.list); t.id = 'try-rem'; s.appendChild(t); } else s.appendChild(fold(id, id === 'strat' ? '怎麼讀這張表' : '怎麼挑出來的', bullets(keep.map(function (q) { return q.p; }).concat(why, b.list))));
     });
   }
   function isStrat(b) { return /^(strat|suggest)M?$/.test(b.table); }
   function reminders(l) { var w = el('div', 'try-rem'); w.appendChild(el('b', null, '看之前先注意')); w.appendChild(bullets(l.map(function (t) { return t.replace(/\*\*/g, ''); }))); return w; }
   function drawTable(t, o) { // o：{ act 每一列第一格按了做什麼, on 哪一列是選中的, key, after 每一列最後再加的東西, most }
     var isMenu = t.table === 'menu' || t.table === 'menuReal', kind = isMenu ? t.head.length === 9 ? 'menu' : 'real' : t.table, f = L[kind], cols = f.cols.filter(function (c) { return c < t.head.length; }), tb = el('table', 'ut try-t n' + cols.length + ' ' + kind), th = el('thead'), tr = el('tr'), body = el('tbody');
-    [0].concat(cols).forEach(function (c) { var h = el('th', c ? 'n' : null, t.head[c]); h.scope = 'col'; tr.appendChild(h); }); var hm = el('th', 'd', t.table === 'like' ? '意思' : '規則和細節'); hm.scope = 'col'; tr.appendChild(hm); th.appendChild(tr); tb.appendChild(th); tb.setAttribute('aria-label', t.title);
+    [0].concat(cols).forEach(function (c) { var h = el('th', c ? 'n' : null, t.head[c]); h.scope = 'col'; tr.appendChild(h); }); var hm = el('th', 'd', t.table === 'like' ? '意思' : '規則和細節'); hm.scope = 'col'; tr.appendChild(hm); th.appendChild(tr); tb.appendChild(th); tb.setAttribute('aria-label', demoWords(t.title));
     t.rows.slice(0, o.most || t.rows.length).forEach(function (r, i) {
       var row = el('tr'), h = el('th'), act = o.act && (!t.picks || t.picks[i]) ? o.act(i) : null; h.scope = 'row';
       if (act) { var on = o.on(i), b = el('button', 'try-pick', String(r[0]).replace(/\*\*/g, '')); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.dataset.key = o.key + i; h.appendChild(b); if (on) row.className = 'on'; row.classList.add('tap'); row.addEventListener('click', function (e) { if (busy || (e.target.closest('button,details') && e.target !== b)) return; act('' + o.key + i); }); }
@@ -299,8 +308,8 @@
   }
 
   /* 現行的規則照原樣寫；細看的別組，名字帶著代號、severity 是 shadow、標頭寫明是候選 */
-  function promText(res, id, make) { var P = B.parts, own = P.isAdopted(res, id), q = make(own ? {} : { tag: P.pickTag(id), severity: 'shadow' }); return { notes: q.notes, text: (own ? '# 序列 A\n' : P.headOf(res, id)) + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml }; }
-  var PROMSAY = '輸入後才會產生內容。基線規則以外的，都只記錄（shadow），不是建議採用。這一頁不能加 --tag，要加的話用命令列。語法已檢查，尚未在實際的 Prometheus 上執行。';
+  function promText(res, id, make) { var P = B.parts, own = P.isAdopted(res, id), q = make(own ? {} : { tag: P.pickTag(id), severity: 'shadow' }); return { notes: q.notes, text: (own ? '# 序列 A\n' + P.pageHead(res, '', true) : P.headOf(res, id)) + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml }; }
+  var PROMSAY = '輸入後才會產生內容。基線規則以外的，都只記錄（shadow），不是建議採用。這一頁不能加 --tag，要加的話用命令列。語法已檢查；這一份沒有在 Prometheus 上執行過。';
   function promBlock(p) {
     var s = block('promql', 'PromQL（' + p.name + '）'), f = el('div', 'field'), lab = el('label', null, '指標或查詢，結果須剛好一條序列'), inp = el('input'), say = el('ul', 'list try-l'), pre = el('pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); });
     inp.type = 'text'; inp.id = 'try-expr'; inp.placeholder = 'sum(queue_depth{app="x"})'; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off'); inp.value = S.expr; lab.htmlFor = 'try-expr'; f.appendChild(lab); f.appendChild(inp); s.appendChild(f); s.appendChild(say); s.appendChild(pre); s.appendChild(cp);
@@ -309,25 +318,27 @@
     s.appendChild(el('p', 'small muted', PROMSAY)); return s;
   }
   function summaryBlock() {
-    var s = block('summary', '摘要', true), md = S.multi ? M.summary(S.res).markdown : B.summary(S.res, [S.pick]).markdown, pre = el('pre', 'try-pre', md), w = el('div', 'tabs'), cp = button('複製摘要', null, function () { A.copyText(cp, md); });
+    var s = block('summary', '摘要', true), md = demoWords(S.multi ? M.summary(S.res).markdown : B.summary(S.res, [S.pick]).markdown), pre = el('pre', 'try-pre', md), w = el('div', 'tabs'), cp = button('複製摘要', null, function () { A.copyText(cp, md); });
     s.appendChild(el('p', 'small', '只有數字和規則，沒有指標名稱、標籤、日期、原始數值。攜出前請再檢查一次。')); s.appendChild(pre); w.appendChild(cp);
     w.appendChild(button('下載 summary.md', null, function () { var u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), a = el('a'); a.href = u; a.download = 'summary.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); })); s.appendChild(w); return s;
   }
   /* ---------- 好幾個單位一起看：先總覽，細節都收起來 ---------- */
+  function shown(out, on) { if (out.hidden === on) $('try-stages').open = !on; out.hidden = !on; } // 三段驗證那一塊：有結果就收成一行，沒有結果就打開。自己打開的，重畫時不動
   function drawMany() {
     var out = $('try-out'), res = S.res, gs = group(M.report(res, { inside: true, page: true, maxAlerts: Infinity })), by = {}, frag = document.createDocumentFragment(); main = small = null; gs.forEach(function (g) { by[g.id] = g; });
     var head = el('div', 'sec-head'); head.appendChild(el('h2', null, '結果：' + by.top.title)); head.appendChild(el('p', 'muted', (S.demo ? '這是模擬資料，僅供示範。' : '') + '只有頁尾的「摘要」可攜出，其他都留在本機。')); frag.appendChild(head); var now = nowBlock(); if (now) frag.appendChild(now);
     var tableOf = function (g, more) { var t = g.items.filter(function (b) { return b.table; })[0]; t.title = g.title; return drawTable(t, more || {}); }, list = function (g) { return [].concat.apply([], g.items.map(function (b) { return b.list || []; })); }, loud = function (t) { return t.indexOf('**') === 0; };
-    var s = block('levels', by.levels.title), notes = list(by.top), l = list(by.levels), n = res.levelRows.length; notes.filter(loud).forEach(function (t) { s.appendChild(para(t)); }); s.appendChild(tableOf(by.levels)); s.appendChild(bullets(l.slice(0, n))); s.appendChild(fold('how', '計算方式與讀取結果', bullets(l.slice(n).concat(notes.filter(function (t) { return !loud(t); }))))); by.levels.items.forEach(function (b) { if (b.p) s.appendChild(para(b.p)); }); frag.appendChild(s);
-    if (by.incidents) { s = block('incidents', by.incidents.title); var inc = list(by.incidents), said = function (t) { return t.indexOf('page 用最細層') >= 0; }; s.appendChild(tableOf(by.incidents)); s.appendChild(bullets(inc.filter(said))); s.appendChild(fold('minc', '怎麼讀這張表', bullets(inc.filter(function (t) { return !said(t); })))); frag.appendChild(s); }
-    if (by.picks) { s = block('picks', by.picks.title); var pk = el('div', 'try-more'); pk.appendChild(tableOf(by.picks)); pk.appendChild(bullets(list(by.picks))); s.appendChild(bullets(by.picks.items.filter(function (b) { return b.table; })[0].rows.map(function (r) { return '**' + r[0].replace(/\*\*/g, '') + '**：每 14 天告警 ' + r[2] + ' 次（全部單位加總），真實事故提前偵測 ' + r[7] + (r[8] === '—' ? '' : '，隨機命中 ' + r[8] + ' 件'); }))); s.appendChild(fold('picks', '看這張表和說明', pk)); frag.appendChild(s); }
+    var s = block('levels', by.levels.title), notes = list(by.top), l = list(by.levels), n = res.levelRows.length; notes.filter(loud).forEach(function (t) { s.appendChild(para(t)); }); s.appendChild(tableOf(by.levels)); var bad = l.slice(0, n).filter(function (t) { return t.indexOf('沒有一個雜訊大到') < 0; }), fine = l.slice(0, n).filter(function (t) { return bad.indexOf(t) < 0; }); if (bad.length) s.appendChild(bullets(bad)); var ps = by.levels.items.filter(function (b) { return b.p; }).map(function (b) { return b.p; }); s.appendChild(fold('how', '計算方式與讀取結果', bullets(ps.filter(function (t) { return !loud(t); }).concat(fine, l.slice(n), notes.filter(function (t) { return !loud(t); }))))); ps.filter(loud).forEach(function (t) { s.appendChild(para(t)); }); frag.appendChild(s);
+    if (by.incidents) { s = block('incidents', by.incidents.title); var inc = list(by.incidents), said = function (t) { return /page 用最細層|^\*\*.*比，\d+ 件裡：|^\*\*事故 #/.test(t); }; s.appendChild(tableOf(by.incidents)); s.appendChild(bullets(inc.filter(said))); s.appendChild(fold('minc', '怎麼讀這張表', bullets(inc.filter(function (t) { return !said(t); })))); frag.appendChild(s); }
+    if (by.picks) { s = block('picks', by.picks.title); var pk = el('div', 'try-more'), tip = by.picks.items.filter(function (b) { return b.p && b.p.indexOf('**挑候選看') === 0; })[0]; if (tip) pk.appendChild(el('p', 'small', tip.p.split('**')[2])); pk.appendChild(tableOf(by.picks)); pk.appendChild(bullets(list(by.picks))); s.appendChild(bullets((tip ? ['**' + tip.p.split('**')[1] + '**'] : []).concat(by.picks.items.filter(function (b) { return b.table; })[0].rows.map(function (r) { return '**' + r[0].replace(/\*\*/g, '') + '**：無事故紀錄的告警共 ' + r[2] + ' 次（每 14 天），真實事故提前偵測 ' + r[7] + (r[8] === '—' ? '' : '，隨機命中 ' + r[8] + ' 件'); })))); s.appendChild(fold('picks', '看這張表和說明', pk)); frag.appendChild(s); }
     ['strat', 'suggest'].forEach(function (id) { if (!by[id]) return; s = block(id, by[id].title); stratCard(s, id, by[id].items, function () { return {}; }); frag.appendChild(s); });
     s = block('more', '細節'); var box = function (id, title, nodes) { var w = el('div', 'try-more'); nodes.forEach(function (q) { if (q) w.appendChild(q); }); s.appendChild(fold(id, title, w)); };
     if (by.menu) box('menu', by.menu.title, [tableOf(by.menu)].concat(by.menu.items.filter(function (b) { return b.p; }).map(function (b) { return para(b.p); }), [bullets(list(by.menu))]));
     box('units', '每個單位（' + (res.units.length + res.mids.length) + ' 個）', [tableOf(by.units)]); var a = res.alerts.length;
     box('together', by.together.title + '（' + a + ' 次）', [bullets(list(by.together)), a ? tableOf(by.together, { most: S.shown }) : null, a > S.shown ? button('還有 ' + (a - S.shown) + ' 次，再列 ' + Math.min(SHOW, a - S.shown) + ' 次', null, function () { var y = window.scrollY; S.shown += SHOW; drawMany(); window.scrollTo(0, y); }) : null]);
+    if (by.alerts) box('mfa', '已告警，但沒有事故紀錄（請人標記）', by.alerts.items.map(function (b) { if (b.table) b.title = by.alerts.title; return b.table ? drawTable(b, {}) : para(b.p); }));
     box('off', by.off.title, [bullets(list(by.off))]); if (res.direction !== 'low') box('promql', 'PromQL：共用一份規則，保留全部標籤', [promMany()]); frag.appendChild(s);
-    frag.appendChild(summaryBlock()); out.innerHTML = ''; out.appendChild(frag); out.hidden = false;
+    frag.appendChild(summaryBlock()); out.innerHTML = ''; out.appendChild(frag); shown(out, true);
   }
   function promMany() {
     var w = el('div', 'try-more'), res = S.res, say = el('ul', 'list try-l'), pre = el('pre', 'try-pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); }), field = function (id, label, hint, key) { var f = el('div', 'field'), lab = el('label', null, label), i = el('input'); i.type = 'text'; i.id = id; i.placeholder = hint; i.spellcheck = false; i.setAttribute('autocomplete', 'off'); i.value = S[key]; i.addEventListener('input', function () { S[key] = i.value; fill(); }); lab.htmlFor = id; f.appendChild(lab); f.appendChild(i); w.appendChild(f); };
@@ -348,9 +359,9 @@
       var s = block(g.id, g.id === 'top' ? '讀取結果：' + g.title.replace(/^\S{1,3} A：/, '') : g.title);
       if (g.id === 'alerts') alertsBlock(s, g, p); else if (g.id === 'strat' || g.id === 'suggest') { stratCard(s, g.id, g.items, sets); s.insertBefore(el('p', 'small muted', '點選一列，圖和下方明細會切換到該組。'), s.querySelector('.tablewrap') && s.children[1]); }
       else { var fresh = true; g.items.forEach(function (b) {
-        if (b.p) s.appendChild(para(b.p));
+        if (b.p && b.p.indexOf('「全部告警」') === 0) s.appendChild(fold('now', '怎麼讀這張表', para(b.p))); else if (b.p) s.appendChild(para(b.p));
         else if (b.table === 'like' || b.table === 'menu') { if (b.table === 'menu') { var ab = b.rows.filter(function (r) { return /^[A-H]$/.test(r[0].replace(/\*\*/g, '')); }), z = ab[ab.length - 1]; if (z) s.appendChild(el('p', 'small', ab[0][0] + (ab.length > 1 ? ' 到 ' + z[0] : '') + '：' + [2, 3].map(function (c) { return b.head[c] + ' ' + ab[0][c] + (ab.length > 1 ? ' 到 ' + z[c] : ''); }).join('；') + '。')); } s.appendChild(fold('t-' + b.table, b.table === 'like' ? '看四項比較' : '看整張表（' + b.rows.length + ' 列）', drawTable(b, b.picks ? sets(b, b.table) : {}))); }
-        else if (g.id === 'incidents' && b.list) s.appendChild(fold('inc', '怎麼讀這張表', bullets(b.list)));
+        else if (g.id === 'incidents' && b.list) { var loud = b.list.filter(function (t) { return t.indexOf('**') === 0; }); if (loud.length) s.appendChild(bullets(loud)); s.appendChild(fold('inc', '怎麼讀這張表', bullets(b.list.filter(function (t) { return t.indexOf('**') !== 0; })))); }
         else if (b.table) s.appendChild(drawTable(b, b.table === 'incidents' ? { key: 'i', on: function () { return false; }, act: function (i) { return function () { zoom('i' + p.ev.incidents[i].no); $('try-b-chart').scrollIntoView({ block: 'start' }); }; } } : b.picks ? sets(b, b.table) : {}));
         else if (g.id === 'menu' || g.id === 'menuReal') { var keep = b.list.filter(function (t, i) { return i === 0 || /(放進來|納入)比|「漏.? n 件」|「約」|不在取捨線上/.test(t); }), rest = b.list.filter(function (t) { return keep.indexOf(t) < 0; }); s.appendChild(bullets(keep)); var c = missBox(g.id); if (c) s.appendChild(c); s.appendChild(fold(g.id, '排序與判讀方式', bullets(rest))); }
         else s.appendChild(bullets(b.list));
@@ -359,13 +370,13 @@
       frag.appendChild(s); if (g.id === 'top') frag.appendChild(chartBlock(p, S.d));
     });
     if (p) frag.appendChild(promBlock(p)); frag.appendChild(summaryBlock());
-    out.innerHTML = ''; out.appendChild(frag); out.hidden = false; zoom(S.d.data.incidents.some(function (q) { return 'i' + q.no === S.zoom; }) ? S.zoom : 'all');
+    out.innerHTML = ''; out.appendChild(frag); shown(out, true); zoom(S.d.data.incidents.some(function (q) { return 'i' + q.no === S.zoom; }) ? S.zoom : 'all');
     if (small) { if (S.look === null) S.look = 0; peek(); var on = out.querySelectorAll('#try-b-alerts tbody tr')[S.look]; if (on) { on.classList.add('on'); on.querySelector('.try-pick').setAttribute('aria-pressed', 'true'); } }
     var now = key && out.querySelector('[data-key="' + key + '"]'); if (now) { window.scrollBy(0, now.getBoundingClientRect().top - y); now.focus({ preventScroll: true }); }
   }
 
   /* ---------- 接線 ---------- */
-  window.TryView = { show: function (res) { S = { multi: !!res.multi, extra: [], res: res, pick: res.multi ? 'current' : first(res), labels: [], simMissed: false, zoom: 'all', shown: SHOW, look: null, expr: '', middle: '', open: {}, demo: false }; if (res.multi) drawMany(); else draw(); } }; // 自我檢查用：直接畫一份算好的結果
+  window.TryView = { show: function (res, demo) { S = { multi: !!res.multi, extra: [], res: res, pick: res.multi ? 'current' : first(res), labels: [], simMissed: false, zoom: 'all', shown: SHOW, look: null, expr: '', middle: '', open: {}, demo: !!demo }; if (res.multi) drawMany(); else draw(); } }; // 自我檢查用：直接畫一份算好的結果
   var badge = document.querySelector('.badge'), badgeText = badge.textContent;
   function route() { var here = location.hash.slice(1) === HOME; badge.textContent = here ? '工具可用，尚未以真實資料驗證' : badgeText; if (here) { simTable(); if (main && S) { main.draw(); if (small) small.draw(); } } }
   window.addEventListener('hashchange', route); route();

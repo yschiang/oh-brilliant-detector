@@ -2,14 +2,14 @@
 /* 對帳＋重算：回測工具跑得出來的每一種策略，在三批種子上的成績。
  * 用法：node backtest/check-families.js        兩個核心約一小時。寫 family-seeds.json（全部的成績）和 check-families.json（對帳結果）
  *       CHECK_CACHE=<資料夾> node …            一段一段存，中斷了可以接著跑
- *   只能在開發用的資料夾跑：要 experiments/sustained/_snapshot（不進 git，zip 也沒有）。平時不用跑，工具也用不到。
+ *   只能在開發用的資料夾跑：要 experiments/sustained/_snapshot（不進 git，可能沒有）。平時不用跑，工具也用不到。
  *   規則：strategies.js 的 toRule 轉成工具的寫法。告警：multi.js 的 quick（工具真的在用的那一條路）。計分：實驗的 tally。
  *   對帳：調校種子和 candidates.json 比（每一個候選、每一種情境的提前、漏報、一般誤報、最差誤報）；三批種子都和 results-read-*.json 比（組合、基線規則、對照組）。
  *   誤報分兩種：o 一般資料（事故資料的空檔、完全正常的資料，取差的）、d 干擾案例（取最差的一種）。告警解除最慢的 10% 超過 30 分鐘的也記下來。
  */
 'use strict';
 const fs = require('fs'), path = require('path'), E0 = require('../site/engine.js'); require('../site/extra.js'); const MINE = Object.assign({}, E0.METHODS), X = '../experiments/allstrategies/';
-let L, Quiet; try { L = require(X + 'lib.js'); ({ Quiet } = require(X + 'sweep.js')); } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'MODULE_NOT_FOUND') throw e; const m = 'check-families.js 只能在開發用的資料夾跑：這裡沒有 experiments/sustained/_snapshot（不進 git，zip 也沒有）或 experiments/allstrategies。工具本身用不到它。'; if (require.main === module) { console.error(m); process.exit(1); } throw Object.assign(new Error(m), { code: 'NO_DEV_FILES' }); }
+let L, Quiet; try { L = require(X + 'lib.js'); ({ Quiet } = require(X + 'sweep.js')); } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'MODULE_NOT_FOUND') throw e; const m = 'check-families.js 只能在開發用的資料夾跑：這裡沒有 experiments/sustained/_snapshot（不進 git，可能沒有）或 experiments/allstrategies。工具本身用不到它。'; if (require.main === module) { console.error(m); process.exit(1); } throw Object.assign(new Error(m), { code: 'NO_DEV_FILES' }); }
 const B = require('./core.js'), M = require('./multi.js'), S = require('./strategies.js'), { listOf } = require('./build-sim-table.js'), E = L.E, SETS = ['tuning', 'check', 'final'];
 Object.assign(E0.METHODS, MINE); // 實驗的 lib.js 會把自己的 cusum、ewma、sustained 掛進同一個引擎。這裡要驗的是 site/extra.js 的，換回來
 const pct = (l, p) => { l.sort((a, b) => a - b); return l.length ? l[Math.min(l.length - 1, Math.max(0, Math.round(p * (l.length - 1))))] : null; }, r3 = v => +v.toFixed(3), KEEP = process.env.CHECK_CACHE;

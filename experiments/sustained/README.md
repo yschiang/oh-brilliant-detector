@@ -17,7 +17,7 @@ node report.js --write; node check.js  # 表寫進報告；對帳約 1 分鐘
 node check.js --redo=check             # 從頭重跑：check、final 各約 10 分鐘，world 約 25 分鐘，special 約 45 分鐘
 ```
 
-交接用的 zip（`dist/`）裡沒有 `results-*.json` 和 `superseded/`，只有報告、規則檔和量測腳本；要重跑對帳，請從 git 取完整的資料夾。
+交接用的 zip（`dist/`）是整個資料夾，`results-*.json` 和 `superseded/` 都在裡面，可以直接重跑對帳。
 
 種子：調校 8001–8012，驗收 8101–8112，最後 9501–9512，特別案例 9601–9612。
 
@@ -33,3 +33,7 @@ node check.js --redo=check             # 從頭重跑：check、final 各約 10 
 | `report.js`、`check.js`、`claims.js`、`indep.js`、`indep.py`、`dump.js` | 表和對帳 |
 
 格子檔（`results-grid-*`）不進版控。沒有它，`check.js` 會跳過「重新挑一次」。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。

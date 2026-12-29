@@ -25,3 +25,7 @@ node experiments/paired/run.js --tables --write                     # 重寫 REP
 | `results-candidates-*` | 每一個候選，不進版控，重跑就有 |
 
 種子：調參 1–20、401–408，貼地 5001–5012；看過的 101–120、301–308，6101–6112；全新 1501–1520、1601–1608，6401–6412。
+
+---
+
+整包下載（Base64，整個資料夾）：[`dist/early-detection-lab.zip.b64`](../../dist/early-detection-lab.zip.b64)，大小和還原方法見 [`dist/README.md`](../../dist/README.md)。這兩個檔只在 repo 裡；解開的 zip 裡沒有。
