@@ -780,7 +780,7 @@
     var fw = [a, b].map(function (o) { return at(o.faClean) + '，' + o.faClean.row.faClean.metric; }), one = fw[0] === fw[1], h = el('thead'), r1 = el('tr'), r2 = el('tr'), bd = el('tbody'), t = $('goals-mini');
     var c0 = el('td', 'c0', '靜態門檻是對照組，本站自訂'); c0.rowSpan = 2; r1.appendChild(c0);
     [['提前偵測', '早 ' + T.minLead + ' 分鐘以上', 3], ['誤報', '每 14 天幾次', 2]].forEach(function (x) { var c = el('th', 'g', x[0]); c.colSpan = x[2]; c.scope = 'colgroup'; c.appendChild(el('small', null, x[1])); r1.appendChild(c); });
-    [[['各自', '最差'], 1], [['基準', '情境']], [['基準情境，', '不含 Latency']], [one ? ['最差：'].concat(fw[0].split(/(?<=，)/)) : ['各自', '最差'], 1], [['基準', '情境']]].forEach(function (x, i) { // 一段一段不拆開，窄的時候才換行
+    [[['各自', '最差'], 1], [['基準', '情境']], [['基準情境，', '不含 Latency']], [one ? ['最差：'].concat(fw[0].split('，').map(function (s, i, a) { return i < a.length - 1 ? s + '，' : s; })) : ['各自', '最差'], 1], [['基準', '情境']]].forEach(function (x, i) { // 一段一段不拆開，窄的時候才換行
       var c = el('th', x[1] ? 'g' : null); c.scope = 'col'; x[0].forEach(function (s) { c.appendChild(el('span', 'nb', s)); c.appendChild(document.createElement('wbr')); }); r2.appendChild(c);
     });
     [[a, 'merged', '基線規則', '▲ '], [b, 'baseline', '靜態門檻', '■ ']].forEach(function (x, i) {
