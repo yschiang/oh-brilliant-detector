@@ -6,9 +6,9 @@
 
 ## 三條規矩
 
-1. **真實的資料和名稱不離開內部環境。** 包含數字、指標名稱、主機和站點名稱、設定檔、`result.json`、`rules.yml`。
+1. **真實的資料和名稱不離開內部環境。** 包含數字、指標名稱、主機和站點名稱、設定檔、`result.json`、`rules*.yml`。
 2. **可攜出的只有 `summary.md`**，它只有數字。攜出前，要有人看過。由人帶，不是你送。
-3. **不要改規則、評分方式、模擬評估結果表**（`rules/`、`site/engine.js`、`site/extra.js`、`backtest/core.js`、`backtest/multi.js`、`backtest/sim-table.js`）。覺得哪裡不對，寫下來回報。
+3. **不要改規則、評分方式、模擬評估結果表**（`rules/`、`site/engine.js`、`site/extra.js`、`backtest/core.js`、`backtest/multi.js`、`backtest/strategies.js`、`backtest/sim-table.js`）。覺得哪裡不對，寫下來回報。
 
 不確定能不能做的，先停下來問請你做事的人。
 
@@ -18,7 +18,7 @@
 node backtest/selftest.js
 ```
 
-約 2 到 4 分鐘。最後一行要寫「未通過的有 0 項」。有未通過的就停，回報那一列。
+約 4 到 6 分鐘。最後一行要寫「未通過的有 0 項」。有未通過的就停，回報那一列。
 
 ## 第一次跑
 

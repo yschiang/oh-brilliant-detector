@@ -425,6 +425,51 @@
     });
   }
 
+  /* ---------- 各策略評比：數字和結論的句子全部來自 strategy-results.js（tools/export_strategy_results.js 產生） ---------- */
+  var ST = window.STRATEGY_RESULTS, stratId = 'queue', STRAT_G = { sets: '兩組規則', cand: '候選，不是建議', alone: '單獨使用：每種一組，調校時誤報 ≤ ' };
+  function buildStrat() {
+    var host = $('strat-tabs'), fill = { n: ST.families, scope: ST.families + ' 種 × ' + ST.metrics.length + ' 個指標', metrics: ST.metrics.length, lo: int(ST.settings[0]), hi: int(ST.settings[1]) };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-strat]'), function (s) { s.textContent = fill[s.getAttribute('data-strat')]; });
+    $('strat-answer').textContent = ST.answer;
+    ST.metrics.forEach(function (m) {
+      var b = el('button', 'btn', m.name); b.type = 'button'; b.setAttribute('aria-controls', 'strat-t'); host.appendChild(b);
+      b.addEventListener('click', function () { stratId = m.id; renderStrat(); });
+    });
+    renderStrat();
+  }
+  function renderStrat() {
+    var m = ST.metrics.filter(function (x) { return x.id === stratId; })[0], t = $('strat-t'), last = null, heads = ['規則', '提前偵測', '提前偵測', '漏報', '誤報／14 天', '解除與突升'], subs = ['', '基準情境', '最差情境', '', '', '是否合格'];
+    function pair(a, f) { return a.map(f || String).join(' → '); }
+    function f2(x) { return x.toFixed(2); }
+    function span(a) { return a.join('–'); }
+    ST.metrics.forEach(function (x, i) { $('strat-tabs').children[i].setAttribute('aria-pressed', x.id === stratId ? 'true' : 'false'); });
+    $('strat-key').textContent = m.name + ' 每批 ' + m.n + ' 件事故。每格是「驗收 → 最後一批」，都是選定後才產生的新資料。漏報、誤報取最差的情境；誤報含干擾案例。';
+    var tb = tableHead(t, heads); t.setAttribute('aria-label', m.name + '：各策略評比'); // 手機把列改成格線，表格的角色要自己寫
+    t.tHead.setAttribute('role', 'rowgroup'); t.tHead.rows[0].setAttribute('role', 'row'); tb.setAttribute('role', 'rowgroup');
+    Array.prototype.forEach.call(t.tHead.rows[0].cells, function (c, i) { c.setAttribute('role', 'columnheader'); if (subs[i]) c.appendChild(el('small', null, subs[i])); });
+    m.rows.forEach(function (r) {
+      if (r.group !== last) { var g = el('tr', 'strat-g'), gh = el('th', null, STRAT_G[r.group] + (r.group === 'alone' ? ST.level : '')); g.setAttribute('role', 'row'); gh.setAttribute('role', 'rowheader'); gh.colSpan = 6; gh.scope = 'colgroup'; g.appendChild(gh); tb.appendChild(g); last = r.group; }
+      var tr = el('tr'), th = el('th', null, r.label); tr.setAttribute('role', 'row'); th.scope = 'row'; th.setAttribute('role', 'rowheader'); if (r.unproven || r.left) th.appendChild(el('small', null, r.left || '尚未驗證，不能上線')); tr.appendChild(th);
+      function cell(text, cls, sub) { var d = el('td', cls, text); d.setAttribute('role', 'cell'); if (sub) d.appendChild(el('small', null, sub)); tr.appendChild(d); return d; }
+      if (r.none) { cell('沒有：調校時找不到符合的設定', 'none').colSpan = 5; tb.appendChild(tr); return; }
+      cell(pair(r.base), 'n'); cell(pair(r.worst), 'n'); cell(pair(r.miss), 'n', r.scoring ? '（計分效果，見下）' : ''); cell(pair(r.fa, f2) + (r.over ? ' △' : ''), 'n');
+      var bad = [r.badReset && '解除', r.badStep && '突升'].filter(Boolean).join('、');
+      if (r.stepScoring && r.badStep && !r.badReset) cell(r.step.map(function (x) { return x.join('/'); }).join(' → '), 'v', '（計分效果，見下）'); // 不是真的沒過，不標紅
+      else cell(bad ? '不合格：' + bad + (r.group === 'alone' ? (r.badStep ? ' ＊' : '') + (r.badReset ? ' ✕' : '') : '') : '合格', bad ? 'v no' : 'v'); tb.appendChild(tr);
+    });
+    var n = $('strat-notes'), q = m.rows.filter(function (r) { return r.group === 'cand'; })[0], ad = m.rows[0]; n.innerHTML = '';
+    function named(k, f) { return m.rows.filter(function (r) { return r[k] && r !== ad; }).map(f || function (r) { return r.label.split('：')[0]; }).join('、'); }
+    var real = named('real', function (r) { return r.label + ' ' + pair(r.miss); });
+    n.appendChild(el('p', 'strat-say', m.say + ST.overall));
+    n.appendChild(el('p', null, '△ 新資料的誤報超過 ' + ST.level + '。＊ 沒有保底，突升不合格。✕ 解除（最慢 10%）超過 ' + ST.resetMin + ' 分鐘，不合格。'));
+    if (m.id === 'queue') n.appendChild(el('p', null, 'Q4 的 ' + q.fa[1] + '：困難的鋸齒剛好有 ' + q.fa[1] + ' 個高點，全部告警。不是每 14 天誤報 ' + q.fa[1] + ' 次。'));
+    if (ad.scoring) n.appendChild(el('p', null, '現行規則漏報 ' + pair(ad.miss) + '、突升 ' + ad.step.map(function (x) { return x.join('/'); }).join(' → ') + '，是計分效果，不是漏報：告警在事故開始前 ' + ST.preAlert + ' 分鐘就響，一直響到事故結束。' + named('scoring') + ' 的漏報也一樣。所以漏報比較少，不能當成別的組合的優點。' + (real ? '真的漏報只有：' + real + '。' : '')));
+    else if (real) n.appendChild(el('p', null, '真的漏報只有：' + real + '。'));
+    n.appendChild(el('p', null, 'PromQL 已用乾淨的模擬資料抽幾組，在 Prometheus 上逐分鐘比過，和本站一樣。缺資料、剛啟用時和 Prometheus 會有出入（見回測工具的說明）。都沒有碰過真實資料。'));
+    n.appendChild(el('p', null, '限制：全部是模擬；哪一種策略看起來好，跟著模擬的事故長相走；差 ' + ST.noise + ' 件以內視為雜訊；沒有任何一列是建議採用。'));
+    n.appendChild(el('p', 'muted', '來源：「全策略搜尋」報告。每種 ' + int(ST.settings[0]) + ' 到 ' + int(ST.settings[1]) + ' 組設定。種子：調校 ' + span(ST.seeds.tuning) + '，驗收 ' + span(ST.seeds.check) + '，最後一批 ' + span(ST.seeds.final) + '。'));
+  }
+
   function buildHero() {
     var sc = getSim('latency', SEEDS[0]), sr = scoreRules(sc, RS.merged.rules.latency), sb = scoreRules(sc, RS.baseline.rules.latency);
     var pick = 0; sc.incidents.forEach(function (inc, k) { if (inc.kind === 'slow') pick = k; });
@@ -1407,7 +1452,7 @@
     $('rep-run').addEventListener('click', compute);
     $('rep-base').addEventListener('toggle', function () { if (this.open) { ensureBase(); ensureAblation(); } }); // 打開才算
     $('how-picked').addEventListener('toggle', function () { if (this.open) { ensureBase(); ensureCompare(); } });
-    fillPlan(); buildSearch(); $('how-changed').textContent = window.COPY.changed;
+    fillPlan(); buildSearch(); buildStrat(); $('how-changed').textContent = window.COPY.changed;
     bindRefs(); bindCompare();
     window.addEventListener('hashchange', route);
     route(true); bindToc();

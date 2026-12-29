@@ -226,7 +226,9 @@
       case 'static': case 'gradual': case 'silence_timer': case 'floor_line': return [];
       case 'slope': case 'predict': return [[0, w]];
       case 'floor_rise': return [[0, w], [w, w]];
-      case 'spc': return [[0, p.pointMin * p.nPoints], [p.offsetMin || DAY, p.pointMin * p.nPoints]];
+      case 'spc': case 'spc_points': return [[0, p.pointMin * p.nPoints], [p.offsetMin || DAY, p.pointMin * p.nPoints]];
+      case 'avg_two': return [[0, p.longMin]];
+      case 'ratio_two': return [[0, p.longMin]].concat(refs(p.base).map(q => [q[0], p.longMin]));
       default: return p.base ? [[0, w]].concat(refs(p.base)) : w ? [[0, w]] : [];
     }
   }
@@ -250,7 +252,7 @@
   function condOf(cx, rule) { // 條件由引擎的手法算。forMin 不影響條件，所以同一個條件只算一次
     const p = Object.assign({}, rule.params), m = cx.E.METHODS[rule.method]; if (!m) fail(`沒有「${rule.method}」這種規則。`); if (m.ratio) fail(`「${rule.method}」要用「異常比例」那種資料，這個工具還不支援。`);
     delete p.forMin; delete p.keepMin; let clear = null; if (rule.method === 'ratio_height') { clear = p.clear; p.clear = Infinity; }
-    const once = q => { const k = 'c' + rule.method + JSON.stringify(q, (_, v) => v === Infinity ? 'inf' : v === -Infinity ? '-inf' : v); return cx.memo[k] || (cx.memo[k] = m.fn(rule.method === 'sigma_nojump' ? sigmaSc(cx, rule) : cx.sc, Object.assign({ forMin: 0 }, q), cx.x)); };
+    const once = q => { const k = 'c' + rule.method + JSON.stringify(q, (_, v) => v === Infinity ? 'inf' : v === -Infinity ? '-inf' : v); return cx.memo[k] || (cx.memo[k] = m.fn(rule.method === 'sigma_nojump' || m.skips ? sigmaSc(cx, rule) : cx.sc, Object.assign({ forMin: 0 }, q), cx.x)); };
     return { c: once(p), hold: clear === null ? null : once(Object.assign({}, p, { ratio: clear, height: -Infinity })) }; // 撐住的條件 = 只看倍數有沒有高過解除的線，不看高度
   }
   /* 用 sigma 量的規則：缺的分鐘、沒有「平常」可比的分鐘，不拿來算那 3 天的中位數。剩下不到 360 分鐘，sigma 就算不出來，那一分鐘這條規則不看 */
@@ -446,7 +448,7 @@
   const BUCKET = { global: '全週一個數字', hod: '分 24 小時', how: '分一週 168 小時', mix: '分 24 小時，每週固定的例外另外算' };
   const sayRule = (r, o) => rawSay(r, o).replace(/ +([，；（])/g, '$1').trim();
   function rawSay(r, o) { // o.pctOf：給了極限，就把跟極限有關的數字寫成「極限的幾成」，不露出原本的數字
-    const p = r.params, L = o && o.pctOf, q = v => L === 'hide' ? '一條固定值' : L ? `界限的 ${+(v / L * 100).toFixed(1)}% ` : ` ${v} `, hold = (p.forMin ? `，持續 ${p.forMin} 分鐘就告警` : '，立即告警') + (p.keepMin ? `，至少維持 ${p.keepMin} 分鐘` : ''), B = { d1: '前 1 天同時段', w1: '前 7 天同時段', med3: '基線' }[p.base], up = v => `${v} 倍`;
+    const p = r.params, L = o && o.pctOf, q = v => L === 'hide' ? '一條固定值' : L ? `界限的 ${+(v / L * 100).toFixed(1)}% ` : ` ${v} `, hold = (p.forMin ? `，持續 ${p.forMin} 分鐘就告警` : '，立即告警') + (p.keepMin ? `，至少維持 ${p.keepMin} 分鐘` : ''), B = { d1: '前 1 天同時段', w1: '前 7 天同時段', med3: '基線' }[p.base], up = v => `${v} 倍`, dev = p.unit === 'z' ? '幾個 sigma' : '高出幾倍', gated = p.jump ? `；${p.lookMin} 分鐘內有突波（一分鐘內升到 ${p.jump} 倍以上）的不算` : '';
     switch (r.method) {
       case 'static': return `超過${q(p.thr)}${hold}`;
       case 'ratio_base': return `到${B}的 ${up(p.ratio)}（${p.winMin} 分鐘平均）${hold}`;
@@ -462,6 +464,12 @@
       case 'gradual': return `超過${q(p.thr)}，而且最近 ${p.lookMin} 分鐘沒有突波（一分鐘內升到 ${p.jump} 倍以上）${hold}`;
       case 'predict': return `照最近 ${p.winMin} 分鐘的趨勢，${p.aheadMin} 分鐘後會超過${q(p.limit)}${hold}`;
       case 'spc': return `每 ${p.pointMin} 分鐘一點，連續 ${p.nPoints} 點都比前 1 天同時段高 ${p.k} 個標準差（平時上下變動的幅度）就告警`;
+      case 'spc_points': return `每 ${p.pointMin} 分鐘一點，連續 ${p.nPoints} 點都比前 ${p.offsetMin / DAY} 天同時段高 ${p.k} 個標準差${hold}`;
+      case 'avg_two': return `最近 ${p.longMin} 分鐘和最近 ${p.shortMin} 分鐘的平均，都超過${q(p.thr)}${hold}`;
+      case 'ratio_two': return `最近 ${p.longMin} 分鐘和最近 ${p.shortMin} 分鐘的平均，都到${B}的 ${up(p.ratio)}${hold}${gated}`;
+      case 'ewma': return `偏離${B}的程度（${dev}，${p.winMin} 分鐘平均）做指數加權平均，最新一分鐘占 ${+(p.a * 100).toFixed(1)}%，超過 ${p.h}${hold}${gated}`;
+      case 'cusum': return `偏離${B}的程度（${dev}，${p.winMin} 分鐘平均）每分鐘扣掉 ${p.k} 再累加${p.top ? `（最多加到 ${+(p.top * p.h).toFixed(4)}）` : ''}，超過 ${p.h}${hold}${gated}`;
+      case 'sustained': return `最近 ${p.n} 分鐘裡有 ${p.m} 分鐘（${p.winMin} 分鐘平均）高過「過去 14 天第 ${+(p.q * 100).toFixed(1)} 百分位的 ${up(p.ratio)}」就告警`;
       default: return r.method + (L ? '' : ' ' + JSON.stringify(p));
     }
   }
@@ -474,7 +482,7 @@
   const drain = g => { for (;;) { const r = g.next(); if (r.done) return r.value; } };
   const analyse = (E, series, opts) => drain(analyseGen(E, series, opts));
   /* 和 analyse 一樣，但是切成小段，中間讓瀏覽器喘口氣。回傳 Promise。onProgress({ fraction 0–1, text })。opts.sliceMs：一段最多做幾毫秒（預設 25） */
-  const STAGE = { look: [0, 0.08, '看資料像哪一種'], rules: [0.08, 0.1, '算基線規則'], try: [0.1, 0.85, '一組一組試規則'], sort: [0.85, 1, '排候選規則集'] };
+  const STAGE = { look: [0, 0.08, '看資料像哪一種'], rules: [0.08, 0.1, '算基線規則'], try: [0.1, 0.85, '一組一組試規則'], sort: [0.85, 0.9, '排候選規則集'], strat: [0.9, 1, '比各種策略'] };
   const analyseAsync = (E, series, opts, onProgress) => slices(() => analyseGen(E, series, opts), opts, onProgress);
   function slices(start, opts, onProgress) {
     const later = opts && opts.defer || (typeof setTimeout === 'function' ? f => setTimeout(f, 0) : null), ms = opts && opts.sliceMs || 25; let at = 0;
@@ -501,7 +509,8 @@
     yield ['rules', 1, 2]; const real = currentSet(cx, opts); if (real) sets.push(real); else if (opts.baseline) sets.push({ id: 'baseline', name: '靜態門檻（對照組，本專案自訂）', ev: evaluate(cx, fitRules(E, opts.baseline[SCENARIO[kind]], kind, limit, base)) });
     if (given(opts.warn)) { if (!(+opts.warn > 0)) fail('警戒線要是大於 0 的數字。'); if (+opts.warn > limit) fail('警戒線比界限還高。異常方向是過高的話，警戒線要比界限低。'); sets.push({ id: 'warn', name: '警戒線（OOC）持續 5 分鐘', ev: evaluate(cx, [{ method: 'static', params: { thr: +opts.warn, forMin: 5 } }]) }); }
     yield ['rules', 2, 2]; const m = opts.menu === false ? {} : yield* menuGen(cx, kind, { table: opts.sim, regime: reg.closest.id, current: inUse, ask: opts.menu, keepMissed: opts.simMissed });
-    return finish(cx, { redo: (l, more) => analyseGen(E, series, Object.assign({}, opts, more, { labels: l }), cache), direction: 'high', kind, suggested: sug, limit, warn: opts.warn || null, regime: reg, sets, notify: nt.length ? evaluate(cx, nt, 'notify') : null, sigma, menu: m.main || null, menuReal: m.real || null, simGiven: !!opts.sim, notes, inUse, gate });
+    const st = opts.strategies && opts.menu !== false && opts.sim && opts.sim.strategies && opts.merged ? yield* opts.strategies.one(E, cx, { kind, table: opts.sim.strategies, merged: opts.merged[SCENARIO[kind]], budgets: opts.budgets, regime: reg.closest, now: (q => q && { name: q.name, real: !!q.real, ev: q.ev })(sets.find(q => q.id === 'baseline')) }) : null; // 各種策略的比較、三級建議（strategies.js）。沒有給就和以前一樣
+    return finish(cx, { st: st && { data: st, by: opts.strategies, adopted: fitRules(E, opts.merged[SCENARIO[kind]], kind, limit, base) }, redo: (l, more) => analyseGen(E, series, Object.assign({}, opts, more, { labels: l }), cache), direction: 'high', kind, suggested: sug, limit, warn: opts.warn || null, regime: reg, sets, notify: nt.length ? evaluate(cx, nt, 'notify') : null, sigma, menu: m.main || null, menuReal: m.real || null, simGiven: !!opts.sim, notes, inUse, gate });
   }
   function* analyseLow(E, series, opts, cache) {
     cache = cache || { ivs: new Map() }; const redo = (l, more) => analyseGen(E, series, Object.assign({}, opts, more, { labels: l }), cache), o = Object.assign({}, opts, { kind: 'volume', ivs: cache.ivs }), cx = adapt(E, series, o), at = t => Math.floor((t - cx.s.t0) / 60); if (cx.from < DAY) fail('歷史不到一天。');
@@ -523,8 +532,9 @@
     return finish(cx, { redo: function* (l) { return analyseSuccess(E, req, suc, p, Object.assign({}, opts, { labels: l })); }, direction: 'low', kind: 'success', unverified: true, limit: null, sets: [{ id: 'success', name: '成功率（還沒驗證）', ev }], menu: null, notes });
   }
   function finish(cx, o) {
-    const redo = o.redo, gate = o.gate; delete o.redo; delete o.gate; cx.memo = {}; // 大的暫存丟掉，只留告警區間
-    return Object.assign(hide(o, { cx, redo }), { basis: cx.basis, data: { days: cx.n / DAY, scoreDays: cx.scoreDays, filled: cx.s.stats.filled, missing: cx.s.stats.missing, zeroed: cx.s.stats.zeroed || 0, resets: cx.s.stats.resets || 0, intervalSec: cx.s.stats.intervalSec, noRef: cx.noRef, missingInScore: cx.missingInScore, gapMin: cx.s.stats.gapMin, jumpClosed: gate || undefined }, lookbackMin: cx.lookback, incidentCount: cx.incidents.length, skipped: cx.skipped, evidence: evidence(cx) });
+    const redo = o.redo, gate = o.gate, st = o.st; delete o.redo; delete o.gate; delete o.st; cx.memo = {}; // 大的暫存丟掉，只留告警區間
+    if (st) o.strategies = st.data;
+    return Object.assign(hide(o, { cx, redo, st }), { basis: cx.basis, data: { days: cx.n / DAY, scoreDays: cx.scoreDays, filled: cx.s.stats.filled, missing: cx.s.stats.missing, zeroed: cx.s.stats.zeroed || 0, resets: cx.s.stats.resets || 0, intervalSec: cx.s.stats.intervalSec, noRef: cx.noRef, missingInScore: cx.missingInScore, gapMin: cx.s.stats.gapMin, jumpClosed: gate || undefined }, lookbackMin: cx.lookback, incidentCount: cx.incidents.length, skipped: cx.skipped, evidence: evidence(cx) });
   }
   function evidence(cx) { const n = cx.incidents.length; if (!n) return '沒有事故紀錄，所以不知道能不能偵測到，只看得到告警次數。'; const lo = cx.E.wilsonLo; return (n < DEFAULTS.realMenuMin ? `只有 ${n} 件事故，「提前偵測幾件」是很弱的證據。` : `有 ${n} 件事故。`) + `就算 ${n} 件全部提前偵測，也只能說真正的提前偵測率大概在 ${Math.round(lo(n, n) * 100)}% 以上；一組規則贏另一組一件，可能只是運氣。`; }
 
@@ -535,7 +545,8 @@
   function pick(res, id) {
     const own = res.sets.find(s => s.id === id); if (own) return { id, name: own.name, rules: id === 'current' && res.inUse ? res.inUse : own.ev.rules, ev: own.ev };
     const all = [].concat(res.menu ? res.menu.rows : [], res.menuReal ? res.menuReal.rows : []), row = all.find(r => r.tag === String(id).toUpperCase()); if (row) return { id: row.tag, name: '候選 ' + row.tag, rules: row.rules, ev: evaluate(res.cx, row.rules) };
-    return fail(`沒有「${id}」這個選項。可以選：${res.sets.map(s => s.id).concat(all.map(r => r.tag)).join('、')}。`);
+    const st = res.st, s = st && st.data.find(id); if (s) { const rules = s.current ? st.adopted : st.data.rulesAt(s.template, res.cx.limit, res.cx.basis.base); return { id: String(id).toUpperCase(), name: s.name, rules, ev: evaluate(res.cx, rules) }; }
+    return fail(`沒有「${id}」這個選項。可以選：${res.sets.map(s => s.id).concat(all.map(r => r.tag), st ? st.data.codes : []).join('、')}。`);
   }
   const defaultPick = res => res.sets.length ? pick(res, res.sets.some(s => s.id === 'current') ? 'current' : res.sets.some(s => s.id === 'suggest') ? 'suggest' : res.sets[0].id) : null;
   const leadWord = l => !l.caught ? l.lit ? '更早已在告警' : '未告警' : l.lead === null ? '有告警' : l.lead > 0 ? '提前 ' + l.lead : l.lead === 0 ? '同時' : '落後 ' + -l.lead;
@@ -547,7 +558,7 @@
       regime: g ? { closest: g.closest.id, closestName: g.closest.name, distance: r2(g.closest.distance), level: r2(g.traits.level), noise: g.traits.noise === null ? null : +g.traits.noise.toFixed(4), weekend: r2(g.traits.weekend), swing: r2(g.traits.swing), note: g.note, lines: g.lines.map(l => [l[0], l[1], l[2], r2(l[3]), l[4]]) } : null,
       suitability: res.suitability ? { ok: res.suitability.ok, zeroShare: r2(res.suitability.zeroShare), blindShare: r2(res.suitability.blindShare) } : undefined, sets: res.sets.map(s => set(s.id, s.name, s.ev)), notify: res.notify ? set('notify', 'notify 層', res.notify) : null,
       menu: menuOut(res.menu), menuReal: menuOut(res.menuReal),
-      picked: c ? { id: c.id, name: c.name, incidents: c.ev.incidents.map(i => ({ no: i.no, caught: i.caught, lit: i.lit, early: i.early, lead: i.lead, noticed: at(i.noticed), firstAlert: at(i.firstAlert), rules: i.rules.map(q => say(c.ev.rules[q])), missingMin: i.missingMin, openBefore: i.openBefore, chance: i.chance ? { p: r2(i.chance.p), windowMin: i.chance.windowMin, elsewhere: i.chance.elsewhere } : null })), alerts: c.ev.alerts.map(a => ({ at: at(a.start), durationMin: a.durationMin, rules: a.rules.map(q => say(c.ev.rules[q])), label: a.label, counted: a.counted, overLimit: a.overLimit, intoIncident: a.intoIncident })) } : null, notes: res.notes };
+      picked: c ? { id: c.id, name: c.name, incidents: c.ev.incidents.map(i => ({ no: i.no, caught: i.caught, lit: i.lit, early: i.early, lead: i.lead, noticed: at(i.noticed), firstAlert: at(i.firstAlert), rules: i.rules.map(q => say(c.ev.rules[q])), missingMin: i.missingMin, openBefore: i.openBefore, chance: i.chance ? { p: r2(i.chance.p), windowMin: i.chance.windowMin, elsewhere: i.chance.elsewhere } : null })), alerts: c.ev.alerts.map(a => ({ at: at(a.start), durationMin: a.durationMin, rules: a.rules.map(q => say(c.ev.rules[q])), label: a.label, counted: a.counted, overLimit: a.overLimit, intoIncident: a.intoIncident })) } : null, notes: res.notes, strategies: res.st ? res.st.by.strip(res.strategies) : undefined };
   }
   /* 一條線的報告（Markdown）。o.inside：給自己看，有當地時間、有原本的數字。不寫就是可以帶走的版本 */
   const render = (res, o) => report(res, o).map(b => (b.h ? '#'.repeat(b.level) + ' ' + b.h : b.table ? table(b.head, b.rows) : b.list ? b.list.map(l => '- ' + l).join('\n') : b.p) + '\n').join('\n');
@@ -563,6 +574,7 @@
     const inc = res.incidentCount > 0, cnt = (a, n) => inc ? `${a}/${n}` : '—';
     H('now', '各規則集在這份資料上的結果'); P(T('now', ['規則集', '規則', '無事故紀錄的告警，每 14 天', '有偵測到', '提前 15 分鐘以上', '隨機命中（chance）件數，約'], res.sets.concat(res.notify ? [{ name: 'notify 層（另外計算）', ev: res.notify }] : []).map((s, i) => [s.name, inside ? say(s.ev.rules) : d.sets[i] ? orJoin(d.sets[i].rules) : orJoin(d.notify.rules), f1(s.ev.per14d), cnt(s.ev.caught, s.ev.n), cnt(s.ev.early, s.ev.n), f1(s.ev.luck)]), res.sets.map(s => s.id)));
     if (res.sets.some(s => s.id === 'baseline' && !s.real)) P((res.sets.some(s => s.name === '基線規則') ? '「基線規則」是動態基線規則（Dynamic baseline）的簡稱：以自身基線為主，另留靜態門檻保底。' : '') + '「對照組」的門檻是本專案參考常見做法自訂、照你的界限換算的，不是現行設定。想和真的比，請' + W.real + '。');
+    if (res.st) P(...res.st.by.blocks(res.strategies, { inside, page: o.page }));
     const simCell = q => q ? `${q.approx ? '約 ' : ''}${Math.round(q.early / q.n * 100)}%（${q.early}/${q.n}）${q.missed ? `，漏報 ${q.missed} 件` : ''}` : '', simFa = q => q ? f1(q.per14d) : '', leadsCell = l => !l.length ? '—' : l.slice(0, 12).map(q => `#${q.no} ${leadWord(q)}`).join('、') + (l.length > 12 ? `…（共 ${l.length} 件）` : ''), rulesCell = (m, dm, i) => inside ? say(m.rows[i].rules) : orJoin(dm.rows[i].rules), low = res.kind === 'volume';
     const others = m => res.sets.filter(q => q.id !== 'previous' && !(q.id === 'current' && m.rows.some(r => r.isCurrent))).map(q => ({ tag: '**' + q.name + '**', pick: q.id, rules: '（見上表）', per: q.ev.per14d, caught: q.ev.caught, early: q.ev.early, leads: q.ev.incidents, luck: q.ev.luck, sim: q.id === 'current' && m.current ? m.current.sim : null }));
     const showMenu = (m, dm, id, title) => { H(id, title); if (m.note) P(m.note); if (!m.rows.length) return; const list = m.rows.map((r, i) => ({ tag: r.tag + (r.isCurrent ? '（基線規則）' : ''), pick: r.tag, rules: rulesCell(m, dm, i), per: r.per14d, caught: r.caught, early: r.early, leads: r.leads, luck: r.luck, sim: r.sim })).concat(others(m)), A = '無事故紀錄的告警，每 14 天', S = low ? '模擬裡 60 分鐘內偵測到' : '模擬裡提前偵測率', simCols = m.axis === 'sim';
@@ -595,25 +607,38 @@
 
   /* ================= 13. PromQL ================= */
   /* rules：選好的一組。expr：你們自己的查詢，原封不動放進去。寫法用引擎每個手法自己的 promql()。貼地的照 experiments/silence/REPORT.md */
+  /* 名字 = backtest ＋ 指標種類 ＋ opts.tag（--tag、第幾條序列、哪一級或哪個代號）。群組、先存的線、告警都用它。好幾個檔一起載入時，名字一樣會互相影響：先存的線會重複，「維持告警」的規則會讀到別人的 ALERTS。
+   * opts.severity：全部改成這個（候選用 shadow）。候選一律先存成每分鐘一個點再讀：有的規則要數點，直接讀原本的指標，抓資料的間隔不一樣就會數錯 */
+  const KIND_TAG = { queue: 'Queue', memory: 'Memory', cpu: 'Cpu', latency: 'Latency', volume: 'Low', success: 'Success' }, fullTag = (kind, tag) => (KIND_TAG[kind] || 'Other') + (tag || '');
+  const LOADNOTE = '同一個 Prometheus 裡載入兩次同一種指標的輸出時，用 --tag 分開，或把幾個指標寫在同一份設定檔。不然名字會重複。', SHADOWNOTE = days => `這一份讀的是先存的序列，rules.yml 直接讀你們的指標。先存的序列要滿 ${days} 天才有歷史，${days} 天以前不要拿兩邊的告警來比。`;
+  const SHADOW = '先影子上線（只記錄、不 page），由人決定。', SHADOWHEAD = `# 不是建議採用。${SHADOW}severity 寫成 shadow，通知那邊不要送出去。\n`;
+  /* 細看的那一組（--pick，或網頁上點的那一列）：自己的名字、自己的標頭、severity 是 shadow。現行的基線規則不算 */
+  const isAdopted = (res, id) => !id || id === (res.multi || !res.sets || !res.sets.length ? 'current' : ['current', 'suggest'].find(d => res.sets.some(s => s.id === d)) || res.sets[0].id), pickTag = id => id[0].toUpperCase() + id.slice(1).toLowerCase() + 'Pick', pickHead = name => `# 候選（選來細看的一組）：${name}\n${SHADOWHEAD}`;
+  function headOf(res, id) { const st = res.strategies, t = st && st.tiers.find(q => q.code === String(id).toUpperCase()), f = st && st.find && st.find(id); return t && st.headOf ? st.headOf(t) : pickHead(f ? f.name : ((res.sets || []).find(s => s.id === id) || {}).name || '候選規則集的 ' + String(id).toUpperCase()); }
+  function userTag(v) { if (v === undefined || v === null || v === '') return ''; const t = String(v); if (!/^[A-Za-z0-9]{1,20}$/.test(t)) fail('--tag 只能用英文字母和數字，最多 20 個字，例如 --tag west。'); if (/(conservative|balanced|aggressive|pick|mid|middle|s\d+)$/i.test(t)) fail('--tag 的結尾和工具自己用的名字一樣（conservative、balanced、aggressive、pick、mid、middle、s 加數字）。請換一個。'); return t[0].toUpperCase() + t.slice(1).toLowerCase(); }
+  const HOLDNOTE = '有「維持告警」的規則（掉到解除倍數以下才解除）會讀自己的 ALERTS，裡面寫了 severity。要改 severity 的話，那裡也要一起改，不然會提早解除。';
+  const nsOf = tag => 'backtest' + String(tag || '').toLowerCase(), groupOf = tag => 'backtest' + (tag ? '-' + String(tag).toLowerCase() : '');
   function promql(res, rules, expr, opts) {
+    const tag = fullTag(res.kind, opts && opts.tag), shadow = !!(opts && opts.severity), sev = r => opts && opts.severity || E.tierOf(r), IN = nsOf(tag) + ':input:1m';
     const E = res.cx.E, s = res.cx.s, X = String(expr || '').trim(), notes = []; if (!X) fail('請給你們的 PromQL，例如 sum(queue_depth{app="x"})。'); if (res.kind === 'success') return successQl(res, rules, X, opts);
     const plain = /^[a-zA-Z_:][a-zA-Z0-9_:]*$/.test(X), sel = plain || /^[a-zA-Z_:][a-zA-Z0-9_:]*\s*\{[^{}]*\}$/.test(X), recs = [], alerts = []; let M = X;
     const rec = (record, e) => { if (!recs.some(r => r.record === record)) recs.push({ record, expr: e }); };
-    if (s.type === 'counter' && sel) { M = 'backtest:input:1m'; const w = s.stats.intervalSec <= 30 ? 1 : 2; rec(M, `increase(${X}[${w}m])` + (w > 1 ? ' / ' + w : '')); notes.push('你給的是累計值，先換成每分鐘增加多少。有好幾條序列的話，請自己包 sum(...)，再把整段給進來。'); }
-    else if (!plain || res.direction === 'low') { M = 'backtest:input:1m'; rec(M, sel && s.type === 'gauge' && s.stats.intervalSec < 60 && res.direction !== 'low' ? `avg_over_time(${X}[1m])` : X); }
+    if (s.type === 'counter' && sel) { M = IN; const w = s.stats.intervalSec <= 30 ? 1 : 2; rec(M, `increase(${X}[${w}m])` + (w > 1 ? ' / ' + w : '')); notes.push('你給的是累計值，先換成每分鐘增加多少。有好幾條序列的話，請自己包 sum(...)，再把整段給進來。'); }
+    else if (!plain || res.direction === 'low' || shadow) { M = IN; if (plain && res.direction !== 'low') notes.push(SHADOWNOTE(res.basis.scoreFrom / DAY)); rec(M, sel && s.type === 'gauge' && s.stats.intervalSec < 60 && res.direction !== 'low' ? `avg_over_time(${X}[1m])` : X); }
     else if (s.stats.intervalSec < 60) notes.push('回測先把一分鐘內的點平均。線上的靜態門檻看的是單一個點，會稍微敏感一點。');
-    if (M !== X) notes.push('先用 backtest:input:1m 存成一條序列（recording rule），規則才能回看前 1 天、前 7 天同時段。剛上線時沒有歷史：偏離基線的規則要等 ' + (res.basis.scoreFrom / DAY) + ' 天才準，或請平台的人回填。'); if (!sel || s.type === 'counter') notes.push('查詢的結果要剛好一條序列。');
-    const add = (e, r, i, more) => { const a = { alert: `Backtest${i + 1}${more || ''}`, expr: e, for: r.params.forMin || r.params.F || 0, keep: r.params.keepMin || 0, tier: E.tierOf(r), say: sayRule(r) }; alerts.push(a); };
+    if (M !== X) notes.push('先用 ' + IN + ' 存成一條序列（recording rule），規則才能回看前 1 天、前 7 天同時段。剛上線時沒有歷史：偏離基線的規則要等 ' + (res.basis.scoreFrom / DAY) + ' 天才準，或請平台的人回填。'); if (!sel || s.type === 'counter') notes.push('查詢的結果要剛好一條序列。');
+    const add = (e, r, i, more) => { const a = { alert: `Backtest${tag}${i + 1}${more || ''}`, expr: e, for: r.params.forMin || r.params.F || 0, keep: r.params.keepMin || 0, tier: sev(r), say: sayRule(r) }; alerts.push(a); };
     rules.forEach((r, i) => { const p = r.params, m = E.METHODS[r.method];
       if (r.method === 'floor_line') return add(`${M} < ${p.thr}`, r, i); if (r.method === 'low_ratio') { const b = E.util.baseExpr(M, p.W, p.base); return add(`avg_over_time(${M}[${p.W}m])\n  < ${p.r} * ${b}\n  and\n${b} >= ${nice(MIN_COUNT / p.W)}`, r, i); }
       if (r.method === 'silence_timer') { const D = dTable(quiet(res.cx), p), start = localMin(s) / 60, by = new Map(); if (s.tz % 60) notes.push('時區不是整點，時段會差半小時，請自己調。'); D.forEach((d, b) => { const u = ((b + start - Math.round(s.tz / 60)) % 168 + 168) % 168; if (!by.has(d)) by.set(d, []); by.get(d).push(u); }); [...by.keys()].sort((a, b) => a - b).forEach((d, k) => { const h = by.get(d).sort((a, b) => a - b), rs = []; h.forEach(u => { const l = rs[rs.length - 1]; if (l && l[1] === u) l[1] = u + 1; else rs.push([u, u + 1]); }); add(`max_over_time(${M}[${d + 1}m]) == 0` + (h.length === 168 ? '' : '\n  and on ()\n(' + rs.map(q => `(day_of_week() * 24 + hour()) >= ${q[0]} < ${q[1]}`).join('\n  or ') + ')'), r, i, by.size > 1 ? 'Slot' + (k + 1) : ''); }); notes.push('時段是 UTC：day_of_week() × 24 + hour()，0 = 週日 00:00 UTC。整條序列消失時，這條不會告警，要另外加 absent_over_time。'); return undefined; }
-      if (!m) fail(`沒有「${r.method}」的 PromQL。`); if (m.records) m.records(p, M).forEach(q => rec(q.record, q.expr)); if (r.method === 'sigma_nojump') notes.push(`依 sigma 的規則要多存 3 條序列，其中一條每分鐘掃 3 天，比別的規則重。剛上線要滿 ${E.SIGMA.minPts / 60} 小時才會開始告警，滿 3 天才準。`); return add(m.promql(p, M, { alert: `Backtest${i + 1}` }), r, i); });
-    return { yaml: yamlOf(recs, alerts), records: recs, alerts, notes: notes.filter((v, i) => notes.indexOf(v) === i) };
+      if (!m) fail(`沒有「${r.method}」的 PromQL。`); if (m.records) m.records(p, M).forEach(q => rec(q.record, q.expr)); if (r.method === 'ratio_height') notes.push(HOLDNOTE); if (r.method === 'sigma_nojump') notes.push(`依 sigma 的規則要多存 3 條序列，其中一條每分鐘掃 3 天，比別的規則重。剛上線要滿 ${E.SIGMA.minPts / 60} 小時才會開始告警，滿 3 天才準。`); return add((m.exactQl || m.promql).call(m, p, M, { alert: `Backtest${tag}${i + 1}`, severity: sev(r) }), r, i); });
+    if (M === X) { const names = recs.map(r => r.record), own = n => nsOf(tag) + n.slice(n.indexOf(':')), fix = t => t.replace(/[a-zA-Z_:][a-zA-Z0-9_:]*/g, w => names.includes(w) ? own(w) : w); recs.forEach(r => { r.expr = fix(r.expr); r.record = own(r.record); }); alerts.forEach(a => { a.expr = fix(a.expr); }); } // 直接讀原本的指標時，中間那幾條的名字是照指標取的，換成自己的
+    notes.push(LOADNOTE); return { yaml: yamlOf(recs, alerts, groupOf(tag)), records: recs, alerts, notes: notes.filter((v, i) => notes.indexOf(v) === i) };
   }
-  function successQl(res, rules, X, opts) { const Y = String(opts && opts.success || '').trim(), p = rules[0].params; if (!Y) fail('成功率要兩段 PromQL：總數和成功數。'); const recs = [{ record: 'backtest:requests:1m', expr: X }, { record: 'backtest:successes:1m', expr: Y }], alerts = [{ alert: 'Backtest1', expr: `backtest:successes:1m / backtest:requests:1m < ${p.r}\n  and\nbacktest:requests:1m >= ${p.m}`, for: p.F, keep: 0, tier: 'page', say: sayRule(rules[0]) }]; return { yaml: yamlOf(recs, alerts), records: recs, alerts, notes: ['還沒驗證。兩段查詢的標籤要一樣，不然對不起來。'] }; }
-  function yamlOf(recs, alerts) { const block = (e, n) => '|-\n' + e.split('\n').map(l => ' '.repeat(n) + l).join('\n'); return ['groups:', '- name: backtest', '  interval: 1m', '  rules:'].concat(recs.map(r => `  - record: ${r.record}\n    expr: ${block(r.expr, 6)}`), alerts.map(a => `  # ${a.say}\n  - alert: ${a.alert}\n    expr: ${block(a.expr, 6)}\n` + (a.for ? `    for: ${a.for}m\n` : '') + (a.keep ? `    keep_firing_for: ${a.keep}m\n` : '') + `    labels:\n      severity: ${a.tier}`)).join('\n') + '\n'; }
+  function successQl(res, rules, X, opts) { const Y = String(opts && opts.success || '').trim(), p = rules[0].params, tag = fullTag('success', opts && opts.tag), ns = nsOf(tag); if (!Y) fail('成功率要兩段 PromQL：總數和成功數。'); const recs = [{ record: ns + ':requests:1m', expr: X }, { record: ns + ':successes:1m', expr: Y }], alerts = [{ alert: `Backtest${tag}1`, expr: `${ns}:successes:1m / ${ns}:requests:1m < ${p.r}\n  and\n${ns}:requests:1m >= ${p.m}`, for: p.F, keep: 0, tier: opts && opts.severity || 'page', say: sayRule(rules[0]) }]; return { yaml: yamlOf(recs, alerts, groupOf(tag)), records: recs, alerts, notes: ['還沒驗證。兩段查詢的標籤要一樣，不然對不起來。', LOADNOTE] }; }
+  function yamlOf(recs, alerts, group) { const block = (e, n) => '|-\n' + e.split('\n').map(l => ' '.repeat(n) + l).join('\n'); return ['groups:', '- name: ' + (group || 'backtest'), '  interval: 1m', '  rules:'].concat(recs.map(r => `  - record: ${r.record}\n    expr: ${block(r.expr, 6)}`), alerts.map(a => `  # ${a.say}\n  - alert: ${a.alert}\n    expr: ${block(a.expr, 6)}\n` + (a.for ? `    for: ${a.for}m\n` : '') + (a.keep ? `    keep_firing_for: ${a.keep}m\n` : '') + `    labels:\n      severity: ${a.tier}`)).join('\n') + '\n'; }
 
 
   return { PREVIOUS, DEFAULTS, LOOKBACK, GRID, LOW_GRID, SIM_N, SCENARIO, KIND_NAME, BASE_NAME, SUIT, BacktestError, listSeries, parse, parseMany, parseTime, tzMinutes, parseIncidents, parseLabels, normalise, basisOf, adapt, intervals, judgeable, evaluate, fast, combosOf, traits, regime, suggestKind, suitability, quiet, dTable, fitRules, simTable, sayRule, sayAll, analyse, analyseAsync, analyseSuccess, relabel, relabelAsync, pick, report, render, summary, chartSeries, promql, firingOf, union, local,
-    parts: { DAY, LAG, REFS, fail, nice, isNum, isBlank, showLabels, tableOf, csvRows, condOf, mergeIv, sigmaSc, simRefs: (E, kind) => drain(simRefGen(E, kind)), analyseGen, suggestGen, netRule, ruleKey, frontier, thin, leadWord, jumpClosed, gateOf, gatePct, gateRule, gateList, gateLeft, sayRise, GATE, chanceOf, outside, table, f1, pct0, yamlOf } }; // parts：給 multi.js（好幾個單位一起看）用的零件，算法只有這一份
+    parts: { fullTag, userTag, LOADNOTE, SHADOW, SHADOWHEAD, isAdopted, pickTag, headOf, DAY, LAG, REFS, fail, nice, isNum, isBlank, showLabels, tableOf, csvRows, condOf, mergeIv, sigmaSc, simRefs: (E, kind) => drain(simRefGen(E, kind)), analyseGen, suggestGen, netRule, ruleKey, frontier, thin, leadWord, jumpClosed, gateOf, gatePct, gateRule, gateList, gateLeft, sayRise, GATE, chanceOf, outside, table, f1, pct0, yamlOf, nsOf, groupOf, HOLDNOTE } }; // parts：給 multi.js（好幾個單位一起看）用的零件，算法只有這一份
 });

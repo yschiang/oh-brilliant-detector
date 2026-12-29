@@ -291,6 +291,12 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
       <p class="swipe-hint">表格放不下時可以左右滑。</p>
       <ul class="list" id="committee-why"></ul>
         </details>
+        <details class="more" id="strat"><summary><b>4 各策略評比（模擬）</b><span data-strat="scope"></span></summary>
+          <p class="note" id="strat-answer"></p>
+          <div class="tabs" id="strat-tabs" role="group" aria-label="選擇指標"></div>
+          <p class="muted small" id="strat-key"></p>
+          <div class="card tablewrap"><table class="ut strat-t" id="strat-t" role="table"></table></div>
+          <div id="strat-notes" class="strat-n" aria-live="polite"></div></details>
       </div>
     </section>
     <div class="rep-end"><a class="btn next" href="#play-tune">下一步：參數調校</a>
@@ -516,16 +522,17 @@ done</pre>
   <section>
     <h2>上線前：模擬已驗證的結論</h2>
     <p class="muted small">「單位」是最細標籤的一條序列。「提前」＝早於使用者受影響 15 分鐘以上。「166、165」是兩批新資料的結果。</p>
-    <div class="card tablewrap"><table class="ut use-t" aria-label="上線前，模擬已驗證的七項結論">
-        <thead><tr><th scope="col">做法<small>報告出處</small></th><th scope="col">依據</th></tr></thead>
-        <tbody>
-        <tr><th scope="row">每個單位各自偵測，不以加總或平均取代<small>多站點，第 1 節</small></th><td>只有小站點發生事故（Latency，約 215 件）：各自偵測，提前 166、165 件；加權平均調校後，也只有 38、40 件。</td></tr>
-        <tr><th scope="row">共用一組參數，基線各自計算<small>多站點，第 2 節</small></th><td>波動幅度（sigma）也各自計算，界限各自填；Queue 的門檻設為各自界限的比例。Latency 共用一組，提前 86.1%、85.8%；各站點自行調校，86.1%、85.9%（事故資料很多時）。</td></tr>
-        <tr><th scope="row">CPU、Latency 的請求量和其他單位的情況，只加註，不抑制告警<small>加上請求量，第 2、4 節；多站點，第 3 節</small></th><td>CPU 除以請求量：流量造成的事故 280 件，漏報 81 到 159 件（11 組設定），不除是 0 件。把「全體同時上升」視為正常：全部站點同時異常的 CPU 144 件，52、45 件未告警。</td></tr>
-        <tr><th scope="row">三層標籤：最細層 page，中間層僅供查看<small>三層標籤，第 1 節</small></th><td>Queue、CPU：中間層也告警，提前偵測多 0 件。Latency 看各單位每分鐘請求數：夠多時，約 1,500 件只多 7 到 25 件，14 天（3 段繁忙）多告警約 90 次；很少時尚無定論。</td></tr>
-        <tr><th scope="row">告警併成一組時，每則含新告警的更新都要提示<small>三層標籤，第 4 節</small></th><td>同一組兩件不相關的 Latency 事故，相隔 30 分鐘到 4 小時。只在新增一組時提示：後一件 71 件有 53 件、72 件有 50 件未提示。每則都提示：0 件。</td></tr>
-        <tr><th scope="row">錯誤數：數量和比例都看，任一條成立就告警；錯誤種類分開看<small>一般化與錯誤數，第 3、5 節</small></th><td>事故時流量剛好剩一半（216 件，與 14 天高點比較，事故 60 分鐘視為受影響）：只看數量提前 27、23 件，只看比例 142、137 件。請求量缺資料時，換成比例不告警。種類混在一起，量少的會被掩蓋。</td></tr>
-        <tr><th scope="row">歷史資料盡量提供 28 天，14 天效果差<small>三層標籤，第 7 節</small></th><td>前一週同時段發生過相同事故（Latency，24 件）：28 天提前 20、20 件，14 天只有 4、5 件。前一週放假：14 天的 Latency 誤報約變四倍。</td></tr>
+    <div class="card tablewrap"><table class="ut use-t" role="table" aria-label="上線前，模擬已驗證的八項結論">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">做法<small>報告出處</small></th><th scope="col" role="columnheader">依據</th></tr></thead>
+        <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader">每個單位各自偵測，不以加總或平均取代<small>多站點，第 1 節</small></th><td role="cell">只有小站點發生事故（Latency，約 215 件）：各自偵測，提前 166、165 件；加權平均調校後，也只有 38、40 件。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">共用一組參數，基線各自計算<small>多站點，第 2 節</small></th><td role="cell">波動幅度（sigma）也各自計算，界限各自填；Queue 的門檻設為各自界限的比例。Latency 共用一組，提前 86.1%、85.8%；各站點自行調校，86.1%、85.9%（事故資料很多時）。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">CPU、Latency 的請求量、其他單位：只加註，不抑制<small>加上請求量，第 2、4 節；多站點，第 3 節</small></th><td role="cell">CPU 除以請求量：流量造成的事故 280 件，漏報 81 到 159 件（11 組設定），不除是 0 件。把「全體同時上升」視為正常：全部站點同時異常的 CPU 144 件，52、45 件未告警。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">三層標籤：最細層 page，中間層僅供查看<small>三層標籤，第 1 節</small></th><td role="cell">Queue、CPU：中間層也告警，提前偵測多 0 件。Latency 看各單位每分鐘請求數：夠多時，約 1,500 件只多 7 到 25 件，14 天（3 段繁忙）多告警約 90 次；很少時尚無定論。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">告警併成一組時，每則含新告警的更新都要提示<small>三層標籤，第 4 節</small></th><td role="cell">同一組兩件不相關的 Latency 事故，相隔 30 分鐘到 4 小時。只在新增一組時提示：後一件 71 件有 53 件、72 件有 50 件未提示。每則都提示：0 件。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">錯誤數：數量、比例任一成立就告警，種類分開<small>一般化與錯誤數，第 3、5 節</small></th><td role="cell">事故時流量剛好剩一半（216 件，和 14 天高點比，60 分鐘算受影響）：只看數量提前 27、23 件，只看比例 142、137 件。請求量缺資料時，比例不告警。種類混著看，量少的會被掩蓋。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">歷史資料盡量提供 28 天，14 天效果差<small>三層標籤，第 7 節</small></th><td role="cell">前一週同時段發生過相同事故（Latency，24 件）：28 天提前 20、20 件，14 天只有 4、5 件。前一週放假：14 天的 Latency 誤報約變四倍。</td></tr>
+        <tr role="row"><th scope="row" role="rowheader">全部策略都搜尋過，沒有找到明顯該換掉現行規則的理由<small>全策略搜尋</small></th><td role="cell"><span data-strat="n"></span> 種策略 × <span data-strat="metrics"></span> 個指標，每種 <span data-strat="lo"></span> 到 <span data-strat="hi"></span> 組設定。Queue 可更早 page 一部分快速堆積，但大起大落時多很多告警；Latency 有一個候選誤報較少，但參數動一格就可能變差。</td></tr>
         </tbody>
     </table></div>
     <h3>尚無定論（不可作為建議）</h3>
@@ -533,7 +540,7 @@ done</pre>
       <li><b>與其他單位比較的規則：</b>與 3 個同層單位比較會持續誤報，不要啟用。其他比法測試不足。</li>
       <li><b>分 page、notify 兩級：</b>部分事故會太晚才 page。</li>
       <li><b>中間層加一條慢速規則，偵測整組一起漂移：</b>真實的漂移型態尚不清楚。</li>
-      <li><b>錯誤數「連續幾分鐘都偏高才告警」（第三個候選）：</b>可用，但非明顯贏家。門檻決定事故後是否變鈍（再發生時常偵測不到）：14 天最高會；第二高的一天、99% 分位數、同時段基線、sigma 大多不會。持續時間（加短平均）決定短突波是否告警。數量、比例都要看。哪條最好，看平時比例是否自行持續偏高，待 28 天真實資料量測。<small>「持續偏高」報告</small></li>
+      <li><b>錯誤數「連續幾分鐘都偏高才告警」（第三個候選）：</b>可用，但非明顯贏家。門檻用 14 天最高，事故後會變鈍（再發生常偵測不到）；第二高的一天、99% 分位數、同時段基線、sigma 大多不會。持續時間（搭配短平均）決定短突波是否告警。哪條最好，待 28 天真實資料量測平時比例。<small>「持續偏高」報告</small></li>
       <li><b>未調校的指標依型態套用：</b>完全成功的只有一個。</li>
     </ul>
     <p class="small">以上全部為模擬。有真實資料時，先看最細的單位每分鐘幾筆請求（自行查詢），以及突波濾除（spike filter）抑制規則多少時間（「<a href="#try">回測</a>」會列出）。</p>
@@ -548,6 +555,7 @@ done</pre>
 <script src="copy.js"></script>
 <script src="search-results.js"></script>
 <script src="regime-results.js"></script>
+<script src="strategy-results.js"></script>
 <script src="app.js"></script>
 <script src="redteam-view.js"></script>
 <script src="curve.js"></script>

@@ -818,3 +818,36 @@ table.grid thead th{background:var(--head)}
   .goals .gt{display:block;width:fit-content}.shapes i{display:inline}.goals thead small{white-space:nowrap}
 }
 #view-use .list.small,#view-use .list.small+.small{max-width:none}#view-use .list.small{font-size:14px;gap:6px}.list.small li small{color:var(--ink-2)} /* 上線頁的「尚無定論」：項目較長，用滿寬度 */
+
+/* ===== 回測：各策略的比較、三級建議（2026-12-29）開始 ===== */
+.try-rem{border:1px dashed var(--ink-2);border-radius:4px;padding:6px 12px;margin:0 0 8px;font-size:14px}
+.try-rem ul{margin-top:2px}
+@media (min-width:821px){.try-t.strat th:first-child,.try-t.stratM th:first-child,.try-t.suggest th:first-child,.try-t.suggestM th:first-child{width:196px}.try-t.strat thead th.n,.try-t.stratM thead th.n,.try-t.suggest thead th.n,.try-t.suggestM thead th.n{width:92px}}
+@media (max-width:820px){.try-t.strat tr,.try-t.suggest tr{grid-template-columns:124px minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.8fr)}.try-t.stratM tr,.try-t.suggestM tr{grid-template-columns:80px minmax(0,.6fr) minmax(0,.85fr) 116px minmax(0,.6fr)}}
+/* ===== 回測：各策略的比較、三級建議 結束 ===== */
+
+/* ===== 評估：各策略評比（2026-12-29）開始 ===== */
+#strat>.note{margin:0 0 10px;max-width:none}#strat-key{margin:8px 0 6px}
+.strat-t th,.strat-t td{padding:4px 10px;font-size:14px;line-height:1.45;vertical-align:top}.strat-t tbody th{font-weight:500;white-space:normal}.strat-t thead th{font-size:12.5px}
+.strat-t .n{font-variant-numeric:tabular-nums;white-space:nowrap}.strat-t .n small{white-space:normal}.strat-t small{line-height:1.35}
+.strat-t .no{color:var(--crit-ink)}.strat-t .no small,.strat-t .none{color:var(--ink-2)}
+.strat-t .strat-g th{background:var(--head);font-weight:700;font-size:13px}
+.strat-n{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px;line-height:1.55}.strat-n .strat-say{font-size:15px;font-weight:600}
+@media (min-width:821px){.strat-t{table-layout:fixed}.strat-t thead th:first-child{width:32%}.strat-t thead th:nth-child(4){width:10%}.strat-t thead th:nth-child(5){width:15%}.strat-t thead th:last-child{width:19%}}
+@media (max-width:820px){
+  /* 第 3、4 節收起來時並排，頁面才不會變長；打開的那一節佔滿一列 */
+  .rep-secs{display:grid;grid-template-columns:1fr 1fr}.rep-secs>details{grid-column:1/-1;min-width:0}
+  .rep-secs>#how-picked:not([open]),.rep-secs>#strat:not([open]){grid-column:auto;padding:0 2px 0 9px}.rep-secs>#strat:not([open]){border-left:1px solid var(--line)}
+  #how-picked:not([open])>summary,#strat:not([open])>summary{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-content:center;line-height:1.3;font-size:13.5px;letter-spacing:-.03em;white-space:nowrap}#how-picked:not([open])>summary span,#strat:not([open])>summary span{grid-column:2;font-size:12px}
+  /* 上線頁的表：手機改成上下排，字變寬、頁面比較短 */
+  .use-t,.use-t tbody,.use-t tr,.use-t tbody th,.use-t td{display:block}.use-t thead{display:none}.use-t th:first-child{width:auto}.use-t tbody tr{border-bottom:1px solid var(--line)}.use-t tbody tr:last-child,.use-t tr>*{border:0}
+  .use-t tbody th{padding-bottom:0}.use-t tbody td{padding-top:0}.use-t small{display:inline;margin-left:5px;letter-spacing:-.05em}
+  #strat-tabs{gap:6px}#strat-tabs .btn{flex:1 1 0;padding:6px 2px}
+  .strat-t,.strat-t thead,.strat-t tbody{display:block}
+  .strat-t tr{display:grid;grid-template-columns:1fr 1fr .85fr 1.45fr;border-bottom:1px solid var(--line)}
+  .strat-t tr>*{border:0;padding:3px 4px 5px 6px;font-size:13px;min-width:0}.strat-t thead th{font-size:11.5px;line-height:1.35;white-space:normal}.strat-t thead th:first-child{display:none}
+  .strat-t tbody th,.strat-t .none{grid-column:1/-1}.strat-t tbody th{padding-bottom:0;font-weight:600}.strat-t tbody th small{display:inline;margin-left:8px}.strat-t .strat-g th{padding:4px 6px}
+  .strat-t tr>td{padding-bottom:0;padding-right:0}.strat-t td.n{word-spacing:-.12em;letter-spacing:-.02em}.strat-t td small{font-size:11.5px}
+  .strat-t thead th:last-child{display:none}.strat-t tr>td:last-child{grid-column:1/-1;padding-top:0;padding-bottom:5px}.strat-t td.v small{display:inline;margin-left:6px}.strat-t td.v::before{content:"解除與突升：";color:var(--ink-2)}
+}
+/* ===== 評估：各策略評比 結束 ===== */

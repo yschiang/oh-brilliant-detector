@@ -17,12 +17,13 @@
   function button(text, cls, f) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (f) b.addEventListener('click', f); return b; }
   function rich(node, s) { s.split('**').forEach(function (t, i) { if (t) node.appendChild(i % 2 ? el('b', null, t) : document.createTextNode(t)); }); return node; } // 核心的 **粗體**
 
-  /* ---------- 模擬成績表（1.5 MB）：打開這一頁才載入，不拖慢別頁 ---------- */
-  var table = null;
+  /* ---------- 模擬成績表（約 2 MB）和策略比較：打開這一頁才載入，不拖慢別頁 ---------- */
+  var table = null, more = document.createElement('script'); // 策略比較（backtest-strategies.js）：沒有這個檔也能算，只是少兩張表
+  more.src = 'backtest-strategies.js';
   function simTable() {
     return table || (table = new Promise(function (ok) {
       var s = document.createElement('script'); s.src = 'sim-table.js'; s.onload = function () { ok(window.BacktestSim || null); }; s.onerror = function () { table = null; ok(null); }; // 沒有這個檔也能算，「模擬裡」那幾欄留空
-      document.head.appendChild(s);
+      if (more.parentNode) document.head.appendChild(s); else { more.onload = more.onerror = function () { document.head.appendChild(s); }; document.head.appendChild(more); }
     }));
   }
 
@@ -94,7 +95,7 @@
     if (busy) return Promise.resolve();
     fail(null); var q; try { q = setup(); } catch (e) { $('try-out').hidden = true; fail(e); return Promise.resolve(); }
     if (isMulti()) return runMany(q); var keep = S && !S.multi && !S.stale ? S.labels : [], expr = S ? S.expr : '', texts = q.texts || form.files.map(function (f) { return f.text; }), isDemo = form.demo; lock(true); progress(0, '讀取資料');
-    return later().then(function () { return simTable(); }).then(function (t) { q.opts.sim = t; return later(); })
+    return later().then(function () { return simTable(); }).then(function (t) { q.opts.sim = t; q.opts.strategies = window.BacktestStrategies; return later(); })
       .then(function () { var p = B.parseMany(texts, q.parse); return later().then(function () { return p; }); })
       .then(function (p) { var s = B.normalise(p, q.norm); q.opts.labels = B.parseLabels(keep, q.norm.tz); return later().then(function () { return s; }); })
       .then(function (s) { return B.analyseAsync(E, s, q.opts, function (p) { progress(p.fraction, p.text); }); })
@@ -104,7 +105,7 @@
   }
   function runMany(q) {
     var texts = form.files.map(function (f) { return f.obj || f.text; }), isDemo = form.demo, old = S && S.multi ? S : {}; lock(true); progress(0, '讀取資料');
-    return later().then(simTable).then(function (t) { q.opts.sim = t; return later(); }).then(function () { return M.analyseAsync(E, texts, q.opts, function (p) { progress(p.fraction, p.text); }); })
+    return later().then(simTable).then(function (t) { q.opts.sim = t; q.opts.strategies = window.BacktestStrategies; return later(); }).then(function () { return M.analyseAsync(E, texts, q.opts, function (p) { progress(p.fraction, p.text); }); })
       .then(function (res) { S = { multi: true, res: res, shown: SHOW, open: {}, demo: isDemo, expr: old.expr || '', middle: old.middle || '', pick: 'current' }; return later(); })
       .then(function () { lock(false); progress(null); drawMany(); $('try-out').scrollIntoView({ block: 'start' }); })
       .catch(function (e) { lock(false); progress(null); S = null; $('try-out').hidden = true; fail(e); });
@@ -113,10 +114,11 @@
   function rowOf(res, tag) { return (res.menu ? res.menu.rows : []).concat(res.menuReal ? res.menuReal.rows : []).filter(function (r) { return r.tag === tag; })[0]; }
   /* 換標記，或把「模擬裡有漏抓」的放回來：規則不用重跑，菜單會重排。選好的那一組照規則找，不照代號找 */
   function redo(key) {
-    if (busy) return Promise.resolve(); lock(true); var old = rowOf(S.res, S.pick), rules = old && JSON.stringify(old.rules); S.say = '';
+    if (busy) return Promise.resolve(); lock(true); var old = rowOf(S.res, S.pick), rules = old && JSON.stringify(old.rules), tier = /^[TF]\d/.test(S.pick) ? JSON.stringify(B.pick(S.res, S.pick).rules) : null; S.say = '';
     return later().then(function () { return B.relabelAsync(S.res, B.parseLabels(S.labels), { simMissed: S.simMissed }); }).then(function (res) {
       res.notes = res.notes.concat(S.extra); S.res = res;
       if (old) { var tags = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'].filter(function (t) { var r = rowOf(res, t); return r && JSON.stringify(r.rules) === rules; }); if (tags.length) S.pick = tags[0]; else { S.pick = first(res); S.say = '候選規則集已重排，原本那一組不在表上，改看「' + B.pick(res, S.pick).name + '」。'; } }
+      if (tier && JSON.stringify(B.pick(res, S.pick).rules) !== tier) S.say = '標記改變了告警次數，「' + S.pick + '」現在是另一組規則。';
       lock(false); draw(key);
     }).catch(function (e) { lock(false); draw(key); fail(e); });
   }
@@ -148,7 +150,7 @@
       case 'ratio_base': return '偏離基線（Strategy 2）'; case 'ratio_nojump': return '偏離基線（倍數，Strategy 2）'; case 'sigma_nojump': return '偏離基線（sigma，Strategy 2）';
       case 'slope': return '趨勢斜率（Strategy 3）'; case 'floor_rise': return '低點上移（Strategy 4）';
       case 'ratio_height': return '偏離基線＋絕對高度（Strategy 5+7）';
-      case 'silence_timer': return '無訊號計時（驟降或歸零用）'; case 'low_ratio': return '低於基線（驟降或歸零用）'; default: return '靜態下限';
+      case 'silence_timer': return '無訊號計時（驟降或歸零用）'; case 'low_ratio': return '低於基線（驟降或歸零用）'; case 'floor_line': case 'success_rate': return '靜態下限'; default: return E.METHODS[r.method] ? E.METHODS[r.method].name : '靜態下限';
     }
   }
 
@@ -177,6 +179,16 @@
     alerts: { cols: [1, 2, 4], more: function (r) { return [r[3], r[5]]; } }
   };
   L.mmenu = L.picks;
+  /* 各策略的比較、三級告警上限的候選。欄位順序見 flat()；好幾個單位時多兩欄：全部加總、最多的單位 */
+  function realOf(t, r, k) { return r[k] === '—' ? '沒有事故紀錄' : t.head[k].split('：')[0] + '：' + t.head[k].split('：')[1].split('／').map(function (w, i) { return w + ' ' + r[k].split('／')[i]; }).join('、') + '；隨機命中 ' + r[k + 1] + ' 件'; } // k：真實事故那一欄
+  function faOf(v) { var m = /（(.*)）/.exec(v); return m ? '模擬誤報：' + m[1] : ''; }
+  function stratMore(k, multi) { return function (r) { var t = this; if (r[1] === '—') return [r[r.length - 1]]; return [r[r.length - 1] === '—' ? null : r[r.length - 1], r[1] + '。' + (multi ? '全部單位加總 ' + r[3] + ' 次。' : '') + '模擬中漏報 ' + r[k - 2] + ' 件。' + faOf(r[k - 1]) + '。' + realOf(t, r, k)]; }; }
+  function tierMore(k, multi) { return function (r) { var t = this, note = r[r.length - 1]; return [r[1].replace(/\*\*/g, '') + (note === '—' ? '' : '（' + note + '）'), r[r.length - 2], r[2] + '。' + (multi ? '全部單位加總 ' + r[4] + ' 次。' : '') + realOf(t, r, k)]; }; }
+  L.strat = { cols: [2, 3, 5], more: stratMore(6) }; L.stratM = { cols: [2, 4, 5, 7], more: stratMore(8, true) };
+  L.suggest = { cols: [3, 4, 5], more: tierMore(6) }; L.suggestM = { cols: [3, 5, 6, 7], more: tierMore(8, true) };
+  function flat(b) { return { table: b.table + (S.multi ? 'M' : ''), title: b.table === 'strat' ? '各策略在這份資料上的結果' : '三級告警上限的候選', picks: b.picks, head: [b.table === 'strat' ? '策略' : '級別'].concat(b.head.slice(2)), rows: b.rows.map(function (r) { return [(r[0] === '—' ? '' : r[0] + ' ') + r[1].replace(/\*\*/g, '')].concat(r.slice(2)); }) }; }
+  function isStrat(b) { return /^(strat|suggest)M?$/.test(b.table); }
+  function reminders(l) { var w = el('div', 'try-rem'); w.appendChild(el('b', null, '看之前先注意')); w.appendChild(bullets(l.map(function (t) { return t.replace(/\*\*/g, ''); }))); return w; }
   function drawTable(t, o) { // o：{ act 每一列第一格按了做什麼, on 哪一列是選中的, key, after 每一列最後再加的東西, most }
     var isMenu = t.table === 'menu' || t.table === 'menuReal', kind = isMenu ? t.head.length === 9 ? 'menu' : 'real' : t.table, f = L[kind], cols = f.cols.filter(function (c) { return c < t.head.length; }), tb = el('table', 'ut try-t n' + cols.length + ' ' + kind), th = el('thead'), tr = el('tr'), body = el('tbody');
     [0].concat(cols).forEach(function (c) { var h = el('th', c ? 'n' : null, t.head[c]); h.scope = 'col'; tr.appendChild(h); }); var hm = el('th', 'd', t.table === 'like' ? '意思' : '規則和細節'); hm.scope = 'col'; tr.appendChild(hm); th.appendChild(tr); tb.appendChild(th); tb.setAttribute('aria-label', t.title);
@@ -184,8 +196,8 @@
       var row = el('tr'), h = el('th'), act = o.act && (!t.picks || t.picks[i]) ? o.act(i) : null; h.scope = 'row';
       if (act) { var on = o.on(i), b = el('button', 'try-pick', String(r[0]).replace(/\*\*/g, '')); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.dataset.key = o.key + i; h.appendChild(b); if (on) row.className = 'on'; row.classList.add('tap'); row.addEventListener('click', function (e) { if (busy || (e.target.closest('button') && e.target !== b)) return; act('' + o.key + i); }); }
       else rich(h, String(r[0])); row.appendChild(h);
-      cols.forEach(function (c) { var m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)$/.exec(r[c]), n = el('td', 'n', m ? null : r[c]); if (m) { n.appendChild(el('span', 'nb', m[1])); n.appendChild(document.createTextNode(' ')); n.appendChild(el('span', 'nb', m[2])); } row.appendChild(n); }); // 日期和時間各自不斷行
-      var d = el('td', 'd'); f.more(r).forEach(function (s, k) { if (s) d.appendChild(el(k ? 'small' : 'span', null, s)); }); if (o.after) d.appendChild(o.after(i)); row.appendChild(d); body.appendChild(row);
+      cols.forEach(function (c) { if (isStrat(t) && /（一般/.test(r[c])) r = r.map(function (v, k) { return k === c ? v.replace(/（一般.*）/, '') : v; }); var m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)$/.exec(r[c]), n = el('td', 'n', m ? null : r[c]); if (m) { n.appendChild(el('span', 'nb', m[1])); n.appendChild(document.createTextNode(' ')); n.appendChild(el('span', 'nb', m[2])); } row.appendChild(n); }); // 日期和時間各自不斷行
+      var d = el('td', 'd'); f.more.call(t, t.rows[i]).forEach(function (s, k) { if (s) d.appendChild(el(k ? 'small' : 'span', null, s)); }); if (o.after) d.appendChild(o.after(i)); row.appendChild(d); body.appendChild(row);
     }); tb.appendChild(body); var w = el('div', 'tablewrap'); w.appendChild(tb); return w;
   }
 
@@ -220,12 +232,15 @@
     S.labels = S.labels.filter(function (l) { return !(l.start < b && l.end >= a); }); if (!off) S.labels.push({ start: a, end: b, label: label }); S.look = i; redo('l' + i + label);
   }
 
+  /* 現行的規則照原樣寫；細看的別組，名字帶著代號、severity 是 shadow、標頭寫明是候選 */
+  function promText(res, id, make) { var P = B.parts, own = P.isAdopted(res, id), q = make(own ? {} : { tag: P.pickTag(id), severity: 'shadow' }); return { notes: q.notes, text: (own ? '# 序列 A\n' : P.headOf(res, id)) + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml }; }
+  var PROMSAY = '輸入後才會產生內容。基線規則以外的，都只記錄（shadow），不是建議採用。這一頁不能加 --tag，要加的話用命令列。語法已檢查，尚未在實際的 Prometheus 上執行。';
   function promBlock(p) {
     var s = block('promql', 'PromQL（' + p.name + '）'), f = el('div', 'field'), lab = el('label', null, '指標或查詢，結果須剛好一條序列'), inp = el('input'), say = el('ul', 'list try-l'), pre = el('pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); });
     inp.type = 'text'; inp.id = 'try-expr'; inp.placeholder = 'sum(queue_depth{app="x"})'; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off'); inp.value = S.expr; lab.htmlFor = 'try-expr'; f.appendChild(lab); f.appendChild(inp); s.appendChild(f); s.appendChild(say); s.appendChild(pre); s.appendChild(cp);
-    function fill() { S.expr = inp.value; say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = B.promql(S.res, p.rules, S.expr); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = '# 序列 A\n' + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
+    function fill() { S.expr = inp.value; say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = promText(S.res, p.id, function (o) { return B.promql(S.res, p.rules, S.expr, o); }); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = q.text; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
     pre.className = 'try-pre'; inp.addEventListener('input', fill); fill();
-    s.appendChild(el('p', 'small muted', '輸入後才會產生內容。語法已檢查，尚未在實際的 Prometheus 上執行。')); return s;
+    s.appendChild(el('p', 'small muted', PROMSAY)); return s;
   }
   function summaryBlock() {
     var s = block('summary', '摘要', true), md = S.multi ? M.summary(S.res).markdown : B.summary(S.res, [S.pick]).markdown, pre = el('pre', 'try-pre', md), w = el('div', 'tabs'), cp = button('複製摘要', null, function () { A.copyText(cp, md); });
@@ -240,6 +255,7 @@
     var s = block('levels', by.levels.title), notes = list(by.top), l = list(by.levels), n = res.levelRows.length; notes.filter(loud).forEach(function (t) { s.appendChild(para(t)); }); s.appendChild(tableOf(by.levels)); s.appendChild(bullets(l.slice(0, n))); s.appendChild(fold('how', '計算方式與讀取結果', bullets(l.slice(n).concat(notes.filter(function (t) { return !loud(t); }))))); by.levels.items.forEach(function (b) { if (b.p) s.appendChild(para(b.p)); }); frag.appendChild(s);
     if (by.incidents) { s = block('incidents', by.incidents.title); s.appendChild(tableOf(by.incidents)); s.appendChild(bullets(list(by.incidents))); frag.appendChild(s); }
     if (by.picks) { s = block('picks', by.picks.title); s.appendChild(tableOf(by.picks)); s.appendChild(bullets(list(by.picks))); frag.appendChild(s); }
+    ['strat', 'suggest'].forEach(function (id) { if (!by[id]) return; s = block(id, by[id].title); by[id].items.forEach(function (b) { s.appendChild(b.p ? para(b.p) : isStrat(b) ? drawTable(flat(b), {}) : b.remind ? reminders(b.list) : fold(id, id === 'strat' ? '怎麼讀這張表' : '怎麼挑出來的', bullets(b.list))); }); frag.appendChild(s); });
     s = block('more', '細節'); var box = function (id, title, nodes) { var w = el('div', 'try-more'); nodes.forEach(function (q) { if (q) w.appendChild(q); }); s.appendChild(fold(id, title, w)); };
     if (by.menu) box('menu', by.menu.title, [tableOf(by.menu)].concat(by.menu.items.filter(function (b) { return b.p; }).map(function (b) { return para(b.p); }), [bullets(list(by.menu))]));
     box('units', '每個單位（' + (res.units.length + res.mids.length) + ' 個）', [tableOf(by.units)]); var a = res.alerts.length;
@@ -250,9 +266,9 @@
   function promMany() {
     var w = el('div', 'try-more'), res = S.res, say = el('ul', 'list try-l'), pre = el('pre', 'try-pre'), cp = button('複製 PromQL', null, function () { A.copyText(cp, pre.textContent); }), field = function (id, label, hint, key) { var f = el('div', 'field'), lab = el('label', null, label), i = el('input'); i.type = 'text'; i.id = id; i.placeholder = hint; i.spellcheck = false; i.setAttribute('autocomplete', 'off'); i.value = S[key]; i.addEventListener('input', function () { S[key] = i.value; fill(); }); lab.htmlFor = id; f.appendChild(lab); f.appendChild(i); w.appendChild(f); };
     field('try-expr', '最細層的查詢，每個單位一條序列', 'sum by (' + res.levels.join(', ') + ') (queue_depth)', 'expr'); if (res.how.given) field('try-expr2', '中間層的查詢', '結果須為中間層，每個一條序列', 'middle');
-    var f = el('div', 'field'), lab = el('label', null, '選擇規則集'), sel = el('select'), m = res.menu; sel.id = 'try-mpick'; lab.htmlFor = sel.id; [['current', '基線規則']].concat(m ? m.rows.map(function (r) { return [r.tag, '候選 ' + r.tag]; }).concat((m.picks || []).map(function (r) { return [r.tag, r.tag]; })) : []).forEach(function (q) { var o = el('option', null, q[1]); o.value = q[0]; sel.appendChild(o); }); sel.value = S.pick; sel.addEventListener('change', function () { S.pick = sel.value; fill(); }); f.appendChild(lab); f.appendChild(sel); w.appendChild(f);
-    function fill() { say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = M.promql(res, S.expr, { middle: S.middle, pick: S.pick }); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = '# 序列 A\n' + q.notes.map(function (n) { return '# ' + n + '\n'; }).join('') + q.yaml; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
-    w.appendChild(say); w.appendChild(pre); w.appendChild(cp); fill(); w.appendChild(el('p', 'small muted', '輸入後才會產生內容。語法已檢查，尚未在實際的 Prometheus 上執行。')); return w;
+    var f = el('div', 'field'), lab = el('label', null, '選擇規則集'), sel = el('select'), m = res.menu; sel.id = 'try-mpick'; lab.htmlFor = sel.id; [['current', '基線規則']].concat(m ? m.rows.map(function (r) { return [r.tag, '候選 ' + r.tag]; }).concat((m.picks || []).map(function (r) { return [r.tag, r.tag]; })) : [], res.strategies ? res.strategies.codes.map(function (c) { return [c, res.strategies.find(c).name.replace(/^(?!F\d)/, c + ' ')]; }) : []).forEach(function (q) { var o = el('option', null, q[1]); o.value = q[0]; sel.appendChild(o); }); sel.value = S.pick; sel.addEventListener('change', function () { S.pick = sel.value; fill(); }); f.appendChild(lab); f.appendChild(sel); w.appendChild(f);
+    function fill() { say.innerHTML = ''; pre.hidden = cp.hidden = true; if (!S.expr.trim()) return; try { var q = promText(res, S.pick, function (o) { return M.promql(res, S.expr, { middle: S.middle, pick: S.pick, tag: o.tag, severity: o.severity }); }); q.notes.forEach(function (n) { say.appendChild(el('li', null, n)); }); pre.textContent = q.text; pre.hidden = cp.hidden = false; } catch (e) { say.appendChild(el('li', null, e.message)); } }
+    w.appendChild(say); w.appendChild(pre); w.appendChild(cp); fill(); w.appendChild(el('p', 'small muted', PROMSAY)); return w;
   }
   function missBox(id) { // 菜單下面的開關
     var m = S.res[id], q = m && m.simMissed; if (!q || !q.count) return null; var w = el('div', 'switch'), l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = S.simMissed; c.dataset.key = 'miss-' + id;
@@ -267,6 +283,9 @@
       if (g.id === 'alerts') alertsBlock(s, g, p);
       else { var fresh = true; g.items.forEach(function (b) {
         if (b.p) s.appendChild(para(b.p));
+        else if (isStrat(b)) { var fb = flat(b); s.appendChild(drawTable(fb, sets(fb, b.table))); }
+        else if (b.remind) s.appendChild(reminders(b.list));
+        else if (g.id === 'strat' || g.id === 'suggest') s.appendChild(fold(g.id, g.id === 'strat' ? '怎麼讀這張表' : '怎麼挑出來的', bullets(b.list)));
         else if (b.table) s.appendChild(drawTable(b, b.table === 'incidents' ? { key: 'i', on: function () { return false; }, act: function (i) { return function () { zoom('i' + p.ev.incidents[i].no); $('try-b-chart').scrollIntoView({ block: 'start' }); }; } } : b.picks ? sets(b, b.table) : {}));
         else if (g.id === 'menu' || g.id === 'menuReal') { var keep = b.list.filter(function (t, i) { return i === 0 || /(放進來|納入)比|「漏.? n 件」|「約」|不在取捨線上/.test(t); }), rest = b.list.filter(function (t) { return keep.indexOf(t) < 0; }); s.appendChild(bullets(keep)); var c = missBox(g.id); if (c) s.appendChild(c); s.appendChild(fold(g.id, '排序與判讀方式', bullets(rest))); }
         else s.appendChild(bullets(b.list));

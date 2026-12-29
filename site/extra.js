@@ -131,10 +131,99 @@
       return c;
     },
     records: function (p, M) { return [{ record: recName(p, M), expr: 'avg_over_time(' + M + '[' + p.winMin + 'm])\n  / ' + U.baseExpr(M, p.winMin, p.base) }]; }, // 倍數先算好、存起來
-    promql: function (p, M, opt) { // ALERTS 是 Prometheus 自己記的「現在哪些告警在叫」。opt.alert 要和告警名稱一樣
+    promql: function (p, M, opt) { // ALERTS 是 Prometheus 自己記的「現在哪些告警在叫」。opt.alert 要和告警名稱一樣；opt.severity（回測工具會給）要和自己的 severity 一樣，才不會讀到別的檔的告警
       var r = recName(p, M);
       return '(\n' + r + ' > ' + p.ratio + '\n  and\navg_over_time(' + M + '[' + p.winMin + 'm]) > ' + p.height + '\n)\nor\n(\n' + r + ' > ' + p.clear +
-        '\n  and ignoring (alertname, alertstate, severity)\nALERTS{alertname="' + ((opt && opt.alert) || 'RatioHeight') + '", alertstate="firing"}\n)';
+        '\n  and ignoring (alertname, alertstate, severity)\nALERTS{alertname="' + ((opt && opt.alert) || 'RatioHeight') + '", alertstate="firing"' + (opt && opt.severity ? ', severity="' + opt.severity + '"' : '') + '}\n)';
     }
   };
+  /* ---------- 只給回測工具用的手法（2026-12-29）。都沒有 defaults，所以「參數調校」的清單不會出現 ----------
+   * 條件和 experiments/allstrategies 一樣（backtest/check-families.js 逐一對帳）；PromQL 用 promtool 或真的 Prometheus 逐分鐘比過（backtest/check-promql.js）。
+   * 從 sc.scoreFrom（可以評估的第一分鐘）開始累積。sc.skip[i] = 1：這一分鐘缺資料，不累積；缺超過 14 分鐘就從頭累積（和下面 PromQL 的 [15m] 一樣）。 */
+  var LAST = { x: null, skip: null, m: {} }; // 同一條線的中間結果，只留最後一條線的
+  function keep(sc, x, key, fn) { if (LAST.x !== x || LAST.skip !== sc.skip || LAST.from !== sc.scoreFrom) LAST = { x: x, skip: sc.skip, from: sc.scoreFrom, m: {} }; return LAST.m[key] || (LAST.m[key] = fn()); }
+  function avgK(sc, x, w) { return keep(sc, x, 'a' + w, function () { return U.rollAvg(x, U.wpts(sc, w)); }); }
+  function ratioK(sc, x, w, base) { return keep(sc, x, 'r' + w + base, function () { var a = avgK(sc, x, w), b = U.baseline(sc, a, base), o = new Float64Array(x.length); for (var i = 0; i < x.length; i++) o[i] = b[i] > 0 ? a[i] / b[i] : NaN; return o; }); }
+  function gateK(sc, x, look, jump) { return keep(sc, x, 'g' + look + '|' + jump, function () { return jumpGate(sc, x, look, jump); }); }
+  function andGate(sc, x, p, c) { if (p.jump) { var ok = gateK(sc, x, p.lookMin, p.jump); for (var i = 0; i < c.length; i++) c[i] &= ok[i]; } return c; }
+  function devK(sc, x, p) { // 偏離：倍數 − 1，或高出幾個 sigma。算不出來、sigma 是 0 的，是 NaN
+    return keep(sc, x, 'd' + p.unit + p.winMin + p.base, function () { var n = x.length, o = new Float64Array(n).fill(NaN), i;
+      if (p.unit === 'ratio') { var r = ratioK(sc, x, p.winMin, p.base); for (i = 0; i < n; i++) o[i] = r[i] - 1; }
+      else { var q = sigmaOf(sc, x, { winMin: p.winMin, base: p.base }); for (i = 0; i < n; i++) if (q.sigma[i] > 0) o[i] = q.z[i]; }
+      return o; });
+  }
+  function accLine(sc, x, p, step, key) { return keep(sc, x, 'l' + key + p.unit + p.winMin + p.base, function () { var y = devK(sc, x, p), n = x.length, o = new Float64Array(n), s = 0, off = 0; for (var i = sc.scoreFrom || 0; i < n; i++) { if (sc.skip && sc.skip[i]) { off++; o[i] = s; continue; } if (off > 14) s = 0; off = 0; o[i] = s = step(s, y[i] === y[i] ? y[i] : 0); } return o; }); }
+  function overH(sc, x, p, s) { var c = new Uint8Array(x.length), h = p.h + 1e-9; for (var i = 0; i < x.length; i++) c[i] = s[i] > h ? 1 : 0; return andGate(sc, x, p, c); }
+  function r6(v) { return +v.toFixed(6); }
+  function tag(v) { return String(v).replace(/\./g, '_'); }
+  function head(M) { return M.split(/[_:]/)[0]; }
+  function win(m) { return m > 1 ? (m - 1) + 'm30s' : '30s'; } // 存好的線剛好每分鐘一點，這樣寫剛好 m 點
+  function devRecords(p, M) { // 偏離那條線要先存哪幾條。最後一條就是它
+    if (p.unit === 'ratio') { var n = recName(p, M); return E.METHODS.ratio_height.records(p, M).concat({ record: head(M) + ':deviation' + (p.base === 'med3' ? '' : '_' + p.base) + ':' + p.winMin + 'm', expr: n + ' - 1' }); }
+    var r = sigmaNames(p, M); return E.METHODS.sigma_nojump.records(p, M).concat({ record: head(M) + ':sigmas_above_normal' + (p.base === 'med3' ? '' : '_' + p.base) + ':' + p.winMin + 'm', expr: '(avg_over_time(' + M + '[' + p.winMin + 'm]) - ' + r.normal + ')\n  / (' + r.sigma + ' > 0)' });
+  }
+  function withGate(p, M, e) { return p.jump ? e + '\n  and\n' + noJumpQl(p, M) : e; }
+  function lastOf(records) { return records[records.length - 1].record; }
+  var P_BASE = { k: 'base', label: '基線取法', options: E.BASES }, P_FOR = { k: 'forMin', label: '持續時間（分鐘）' }, P_JUMP = [{ k: 'jump', label: '突波濾除：倍數門檻' }, { k: 'lookMin', label: '突波濾除：回看視窗（分鐘）' }], ACC = [P_BASE, { k: 'unit', label: '偏離的單位' }, { k: 'winMin', label: '平均視窗（分鐘）' }];
+
+  E.METHODS.ewma = {
+    name: '指數加權平均（EWMA）', idea: '把偏離基線的程度做指數加權平均，越近的分鐘權重越大；平均超過門檻才告警。', skips: true,
+    params: ACC.concat([{ k: 'a', label: '最新一分鐘的權重' }, { k: 'h', label: '門檻' }], P_JUMP, P_FOR),
+    fn: function (sc, p, x) { var a = p.a, b = 1 - a; return overH(sc, x, p, accLine(sc, x, p, function (s, y) { return a * y + b * s; }, 'e' + a)); },
+    records: function (p, M) { var d = devRecords(p, M), y = lastOf(d), n = head(M) + ':ewma_' + p.unit + (p.base === 'med3' ? '' : '_' + p.base) + '_a' + tag(p.a) + ':' + p.winMin + 'm'; return d.concat({ record: n, expr: p.a + ' * ' + y + '\n  + ' + r6(1 - p.a) + ' * last_over_time(' + n + '[15m] offset 1m)\nor\n' + p.a + ' * ' + y }); },
+    promql: function (p, M) { return withGate(p, M, lastOf(this.records(p, M)) + ' > ' + p.h); }
+  };
+  E.METHODS.cusum = {
+    name: '累積和（CUSUM）', idea: '每分鐘把偏離基線超出容許量的部分累加起來，低於容許量就往下扣；累積超過門檻才告警。', skips: true,
+    params: ACC.concat([{ k: 'k', label: '每分鐘容許的偏離' }, { k: 'h', label: '門檻' }, { k: 'top', label: '封頂（門檻的幾倍）' }], P_JUMP, P_FOR),
+    fn: function (sc, p, x) { var k = p.k, lim = p.top ? p.top * p.h : Infinity; return overH(sc, x, p, accLine(sc, x, p, function (s, y) { s += y - k; return s < 0 ? 0 : s > lim ? lim : s; }, 'c' + k + '|' + lim)); },
+    records: function (p, M) { var d = devRecords(p, M), y = lastOf(d), n = head(M) + ':cusum_' + p.unit + (p.base === 'med3' ? '' : '_' + p.base) + '_k' + tag(p.k) + (p.top ? '_max' + tag(r6(p.top * p.h)) : '') + ':' + p.winMin + 'm', top = function (e) { return p.top ? 'clamp_max(' + e + ', ' + r6(p.top * p.h) + ')' : e; };
+      return d.concat({ record: n, expr: top('clamp_min(last_over_time(' + n + '[15m] offset 1m) + ' + y + ' - ' + p.k + ', 0)') + '\nor\n' + top('clamp_min(' + y + ' - ' + p.k + ', 0)') }); },
+    promql: function (p, M) { return withGate(p, M, lastOf(this.records(p, M)) + ' > ' + p.h); }
+  };
+  E.METHODS.ratio_two = {
+    name: 'Strategy 6 長短視窗，跟基線比', idea: '長視窗和短視窗的平均，都要超過各自基線的指定倍數才告警。長的排除瞬間，短的確認還在發生。',
+    params: [P_BASE, { k: 'longMin', label: '長視窗（分鐘）' }, { k: 'shortMin', label: '短視窗（分鐘）' }, { k: 'ratio', label: '相對基線倍數' }].concat(P_JUMP, P_FOR),
+    fn: function (sc, p, x) { var a = ratioK(sc, x, p.longMin, p.base), b = ratioK(sc, x, p.shortMin, p.base), c = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) c[i] = a[i] > p.ratio && b[i] > p.ratio ? 1 : 0; return andGate(sc, x, p, c); },
+    records: function (p, M) { return [p.longMin, p.shortMin].reduce(function (l, w) { return l.concat(E.METHODS.ratio_height.records({ base: p.base, winMin: w }, M)); }, []); },
+    promql: function (p, M) { return withGate(p, M, recName({ base: p.base, winMin: p.longMin }, M) + ' > ' + p.ratio + '\n  and\n' + recName({ base: p.base, winMin: p.shortMin }, M) + ' > ' + p.ratio); }
+  };
+  /* 分位數線：過去 14 天（往前挪 1 小時）每分鐘的平均，排在第幾 %。至少要有一半的分鐘。內插和 quantile_over_time 一樣 */
+  var LINE = { days: 14, offMin: 60, qs: [0.75, 0.9, 0.95, 0.99, 0.999] };
+  function quantLines(sc, x, w) {
+    return keep(sc, x, 'q' + w, function () {
+      var n = x.length, span = LINE.days * 1440, off = LINE.offMin, a = avgK(sc, x, w), out = LINE.qs.map(function () { return new Float64Array(n).fill(NaN); }), from = sc.scoreFrom || 0, ids = [], i, z;
+      for (i = 0; i < n; i++) if (a[i] === a[i] && !(sc.skip && sc.skip[i])) ids.push(i); if (!ids.length) return out;
+      var srt = Float64Array.from(ids, function (j) { return a[j]; }).sort(), m = 0; for (i = 0; i < srt.length; i++) if (!i || srt[i] !== srt[m - 1]) srt[m++] = srt[i];
+      var rank = new Int32Array(n), tree = new Int32Array(m + 1), top = 1, c = 0; while (top * 2 <= m) top *= 2;
+      ids.forEach(function (j) { var lo = 0, hi = m - 1, v = a[j]; while (lo < hi) { var h = (lo + hi) >> 1; if (srt[h] < v) lo = h + 1; else hi = h; } rank[j] = lo + 1; });
+      function put(r, s) { for (; r <= m; r += r & -r) tree[r] += s; }
+      function kth(k) { var p = 0; for (var b = top; b; b >>= 1) if (p + b <= m && tree[p + b] < k) { p += b; k -= tree[p]; } return srt[p]; }
+      for (i = 0; i + off < n; i++) { if (rank[i]) { put(rank[i], 1); c++; } var j = i - span; if (j >= 0 && rank[j]) { put(rank[j], -1); c--; } var t = i + off; if (t < from || c < span / 2) continue;
+        for (z = 0; z < LINE.qs.length; z++) { var h = LINE.qs[z] * (c - 1), lo = Math.floor(h + 1e-9), g = h - lo, A = kth(lo + 1); out[z][t] = g > 1e-9 ? A + (kth(lo + 2) - A) * g : A; } }
+      return out;
+    });
+  }
+  E.METHODS.sustained = {
+    name: '持續高於分位數線', idea: '門檻是過去 14 天的分位數乘上倍數。最近 N 分鐘裡，有 M 分鐘高過它才告警。', skips: true,
+    params: [{ k: 'winMin', label: '平均視窗（分鐘）' }, { k: 'q', label: '分位數' }, { k: 'ratio', label: '倍數' }, { k: 'm', label: '至少幾分鐘' }, { k: 'n', label: '最近幾分鐘' }],
+    fn: function (sc, p, x) { var a = avgK(sc, x, p.winMin), l = quantLines(sc, x, p.winMin)[LINE.qs.indexOf(p.q)], n = x.length, b = new Uint8Array(n), c = new Uint8Array(n), k = 0, from = sc.scoreFrom || 0; for (var i = from; i < n; i++) { b[i] = !(sc.skip && sc.skip[i]) && a[i] > p.ratio * l[i] * (1 + 1e-9) ? 1 : 0; k += b[i]; if (i - p.n >= from) k -= b[i - p.n]; c[i] = k >= p.m ? 1 : 0; } return c; },
+    records: function (p, M) { var h = head(M), w = ':' + p.winMin + 'm', a = h + ':avg' + w, l = h + ':q' + tag(p.q) + '_14d' + w, r = '[' + (LINE.days - 1) + 'd23h59m30s] offset ' + LINE.offMin + 'm';
+      return [{ record: a, expr: 'avg_over_time(' + M + '[' + p.winMin + 'm])' }, { record: l, expr: 'quantile_over_time(' + p.q + ', ' + a + r + ')\n  and count_over_time(' + a + r + ') >= ' + LINE.days * 720 }, { record: h + ':above_q' + tag(p.q) + '_x' + tag(p.ratio) + w, expr: a + ' > bool ' + p.ratio + ' * ' + l }]; },
+    promql: function (p, M) { return 'sum_over_time(' + lastOf(this.records(p, M)) + '[' + win(p.n) + ']) >= ' + p.m; }
+  };
+  /* 引擎已經有、但 PromQL 不能直接貼進規則檔的三種，補上可以直接用的寫法。條件和引擎一樣 */
+  E.METHODS.avg_two = { // 引擎的 burn 看「壞的比例」；這一種看指標本身
+    name: 'Strategy 6 長短視窗', idea: '長視窗和短視窗的平均都超過同一個門檻才告警。', params: [{ k: 'longMin', label: '長視窗（分鐘）' }, { k: 'shortMin', label: '短視窗（分鐘）' }, { k: 'thr', label: '門檻', rel: 'limit' }, P_FOR],
+    fn: function (sc, p, x) { return E.METHODS.burn.fn(sc, { longMin: p.longMin, shortMin: p.shortMin, factor: 1, budget: p.thr }, x); },
+    promql: function (p, M) { return 'avg_over_time(' + M + '[' + p.longMin + 'm]) > ' + p.thr + '\n  and\navg_over_time(' + M + '[' + p.shortMin + 'm]) > ' + p.thr; }
+  };
+  E.METHODS.spc_points = {
+    name: '連續點規則', idea: '每隔幾分鐘取一點，連續幾點都比前 1 天或前 7 天同時段高出幾個標準差才告警。', params: E.METHODS.spc.params.concat([{ k: 'offsetMin', label: '跟多久以前比（分鐘）' }, P_FOR]),
+    fn: function (sc, p, x) { return E.METHODS.spc.fn(sc, p, x); },
+    records: function (p, M) { var h = head(M), w = ':' + p.pointMin + 'm', d = p.offsetMin / 1440 + 'd', r = h + ':diff_' + d + w, a = 'avg_over_time(' + M + '[' + p.pointMin + 'm]', s = r + '[23h59m30s]'; return [{ record: r, expr: a + ') - ' + a + ' offset ' + d + ')' }, { record: h + ':above_diff_' + d + '_k' + tag(p.k) + w, expr: '(' + r + ' > bool ' + p.k + ' * stddev_over_time(' + s + '))\n  and count_over_time(' + s + ') >= 360' }]; },
+    promql: function (p, M) { var r = lastOf(this.records(p, M)), l = []; for (var q = 0; q < p.nPoints; q++) l.push(r + (q ? ' offset ' + q * p.pointMin + 'm' : '') + ' == 1'); return l.join('\n  and\n'); }
+  };
+  E.METHODS.predict.exactQl = function (p, M) { return 'predict_linear(' + M + '[' + p.winMin + 'm], ' + (p.aheadMin * 60 - 30) + ') > ' + p.limit; }; // predict_linear 從評估的時刻往後推；引擎從最後一個取樣點推。每分鐘取一點，平均早半分鐘，所以少推 30 秒
+  E.METHODS.gradual.exactQl = function (p, M) { return M + ' > ' + p.thr + '\n  and\n' + noJumpQl(p, M); }; // 回測工具用這個：剛好看 lookMin 分鐘。上面的 promql 會多看一分鐘
 })(typeof module === 'object' && module.exports ? require('./engine.js') : self.Engine);

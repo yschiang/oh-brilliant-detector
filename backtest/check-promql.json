@@ -1,0 +1,1925 @@
+{
+ "version": "promtool, version 2.53.2 (branch: HEAD, revision: 6e971a7dc905696d4bc4ffa150bf282fcfac5fa9)",
+ "when": "2026-12-29T02:45:26.689Z",
+ "syntax": {
+  "queue": {
+   "rules": 2425,
+   "records": 312,
+   "ok": true,
+   "clash": 0
+  },
+  "memory": {
+   "rules": 1892,
+   "records": 156,
+   "ok": true,
+   "clash": 0
+  },
+  "cpu": {
+   "rules": 2135,
+   "records": 242,
+   "ok": true,
+   "clash": 0
+  },
+  "latency": {
+   "rules": 1878,
+   "records": 194,
+   "ok": true,
+   "clash": 0
+  }
+ },
+ "families": {
+  "predict": [
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "aheadMin": 15,
+     "forMin": 10,
+     "limit": 4000,
+     "winMin": 10
+    },
+    "minutes": 1439,
+    "firing": 99,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "aheadMin": 5,
+     "forMin": 30,
+     "limit": 78.4,
+     "winMin": 15
+    },
+    "minutes": 1439,
+    "firing": 226,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "aheadMin": 15,
+     "forMin": 20,
+     "limit": 24,
+     "winMin": 30
+    },
+    "minutes": 1439,
+    "firing": 323,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "aheadMin": 30,
+     "forMin": 5,
+     "limit": 73.6,
+     "winMin": 120
+    },
+    "minutes": 1439,
+    "firing": 104,
+    "mismatched": 0
+   }
+  ],
+  "static": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "forMin": 10,
+     "thr": 21.5
+    },
+    "minutes": 1439,
+    "firing": 372,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "forMin": 120,
+     "thr": 72
+    },
+    "minutes": 1439,
+    "firing": 205,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "forMin": 10,
+     "thr": 3100
+    },
+    "minutes": 1439,
+    "firing": 123,
+    "mismatched": 0
+   }
+  ],
+  "ratio_base": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 45,
+     "ratio": 1.1,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 392,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 90,
+     "ratio": 1.03,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 425,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 90,
+     "ratio": 2,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 122,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "ratio": 1.08,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 361,
+    "mismatched": 0
+   }
+  ],
+  "ratio_nojump": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "jump": 2,
+     "lookMin": 15,
+     "ratio": 1.2,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 385,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 60,
+     "jump": 1.05,
+     "lookMin": 15,
+     "ratio": 1.05,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 431,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 60,
+     "jump": 1.1,
+     "lookMin": 15,
+     "ratio": 3,
+     "winMin": 3
+    },
+    "minutes": 1439,
+    "firing": 130,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "jump": 1.25,
+     "lookMin": 15,
+     "ratio": 1.1,
+     "winMin": 3
+    },
+    "minutes": 1439,
+    "firing": 393,
+    "mismatched": 0
+   }
+  ],
+  "sigma_nojump": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "d1",
+     "forMin": 0,
+     "jump": 1.7,
+     "lookMin": 15,
+     "sigma": 4.5,
+     "winMin": 3
+    },
+    "minutes": 1439,
+    "firing": 415,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "jump": 1.05,
+     "lookMin": 15,
+     "sigma": 2,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 486,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 120,
+     "jump": 2,
+     "lookMin": 15,
+     "sigma": 2,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 109,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 15,
+     "jump": 1.4,
+     "lookMin": 15,
+     "sigma": 1.5,
+     "winMin": 3
+    },
+    "minutes": 1439,
+    "firing": 440,
+    "mismatched": 0
+   }
+  ],
+  "slope": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "forMin": 60,
+     "perHour": 3,
+     "winMin": 90
+    },
+    "minutes": 1439,
+    "firing": 218,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "forMin": 60,
+     "perHour": 1.25,
+     "winMin": 480
+    },
+    "minutes": 1439,
+    "firing": 446,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "forMin": 0,
+     "perHour": 300,
+     "winMin": 480
+    },
+    "minutes": 1439,
+    "firing": 202,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "forMin": 90,
+     "perHour": 2,
+     "winMin": 1440
+    },
+    "minutes": 1439,
+    "firing": 70,
+    "mismatched": 0
+   }
+  ],
+  "floor_rise": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "forMin": 0,
+     "rise": 5,
+     "winMin": 90
+    },
+    "minutes": 1439,
+    "firing": 251,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "forMin": 120,
+     "rise": 1.5,
+     "winMin": 90
+    },
+    "minutes": 1439,
+    "firing": 377,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "forMin": 5,
+     "rise": 600,
+     "winMin": 75
+    },
+    "minutes": 1439,
+    "firing": 133,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "forMin": 30,
+     "rise": 3,
+     "winMin": 720
+    },
+    "minutes": 1439,
+    "firing": 443,
+    "mismatched": 0
+   }
+  ],
+  "ratio_height": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "d1",
+     "clear": 1.05,
+     "forMin": 10,
+     "height": 21,
+     "ratio": 1.2,
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 383,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "clear": 1.02,
+     "forMin": 30,
+     "height": 60,
+     "ratio": 1.05,
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 436,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "clear": 1.2,
+     "forMin": 0,
+     "height": 3000,
+     "ratio": 1.5,
+     "winMin": 30
+    },
+    "minutes": 1439,
+    "firing": 150,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "clear": 1.02,
+     "forMin": 15,
+     "height": 70,
+     "ratio": 1.12,
+     "winMin": 15
+    },
+    "minutes": 1439,
+    "firing": 406,
+    "mismatched": 0
+   }
+  ],
+  "multiwin": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "longMin": 20,
+     "ratio": 1.2,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 385,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "longMin": 20,
+     "ratio": 1.15,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 397,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "d1",
+     "forMin": 30,
+     "longMin": 20,
+     "ratio": 1.2,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 385,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "jump": 1.5,
+     "longMin": 20,
+     "lookMin": 30,
+     "ratio": 1.2,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 385,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "d1",
+     "forMin": 30,
+     "longMin": 20,
+     "ratio": 1.15,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 397,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "jump": 1.5,
+     "longMin": 20,
+     "lookMin": 30,
+     "ratio": 1.15,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 397,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "d1",
+     "forMin": 10,
+     "jump": 1.5,
+     "longMin": 10,
+     "lookMin": 30,
+     "ratio": 1.3,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 387,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "d1",
+     "forMin": 10,
+     "jump": 1.5,
+     "longMin": 10,
+     "lookMin": 30,
+     "ratio": 1.2,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 405,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 60,
+     "longMin": 10,
+     "ratio": 1.05,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 430,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "d1",
+     "forMin": 60,
+     "longMin": 10,
+     "ratio": 1.05,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 431,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 60,
+     "longMin": 20,
+     "ratio": 1.05,
+     "shortMin": 4
+    },
+    "minutes": 1439,
+    "firing": 431,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "d1",
+     "forMin": 30,
+     "longMin": 20,
+     "ratio": 1.2,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 352,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 60,
+     "longMin": 10,
+     "ratio": 4,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 103,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 60,
+     "longMin": 10,
+     "ratio": 3,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 124,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "d1",
+     "forMin": 60,
+     "longMin": 10,
+     "ratio": 4,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 95,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "d1",
+     "forMin": 60,
+     "longMin": 10,
+     "ratio": 3,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 124,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "w1",
+     "forMin": 60,
+     "longMin": 20,
+     "ratio": 4,
+     "shortMin": 2
+    },
+    "minutes": 1439,
+    "firing": 100,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "w1",
+     "forMin": 60,
+     "longMin": 20,
+     "ratio": 6,
+     "shortMin": 4
+    },
+    "minutes": 1439,
+    "firing": 67,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 30,
+     "longMin": 10,
+     "ratio": 1.08,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 361,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 15,
+     "longMin": 10,
+     "ratio": 1.12,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 384,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "d1",
+     "forMin": 30,
+     "longMin": 10,
+     "ratio": 1.08,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 299,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "d1",
+     "forMin": 15,
+     "longMin": 10,
+     "ratio": 1.12,
+     "shortMin": 1
+    },
+    "minutes": 1439,
+    "firing": 348,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "w1",
+     "forMin": 60,
+     "longMin": 30,
+     "ratio": 1.05,
+     "shortMin": 6
+    },
+    "minutes": 1439,
+    "firing": 382,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "w1",
+     "forMin": 60,
+     "longMin": 60,
+     "ratio": 1.08,
+     "shortMin": 12
+    },
+    "minutes": 1439,
+    "firing": 363,
+    "mismatched": 0
+   }
+  ],
+  "spc": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "forMin": 10,
+     "k": 2,
+     "nPoints": 4,
+     "offsetMin": 10080,
+     "pointMin": 2
+    },
+    "minutes": 1439,
+    "firing": 404,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "forMin": 10,
+     "k": 2,
+     "nPoints": 2,
+     "offsetMin": 1440,
+     "pointMin": 2
+    },
+    "minutes": 1439,
+    "firing": 415,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "forMin": 60,
+     "k": 2.5,
+     "nPoints": 2,
+     "offsetMin": 1440,
+     "pointMin": 2
+    },
+    "minutes": 1439,
+    "firing": 452,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "forMin": 60,
+     "k": 2.5,
+     "nPoints": 2,
+     "offsetMin": 10080,
+     "pointMin": 2
+    },
+    "minutes": 1439,
+    "firing": 430,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "forMin": 60,
+     "k": 2,
+     "nPoints": 12,
+     "offsetMin": 1440,
+     "pointMin": 1
+    },
+    "minutes": 1439,
+    "firing": 152,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "forMin": 60,
+     "k": 2,
+     "nPoints": 12,
+     "offsetMin": 10080,
+     "pointMin": 1
+    },
+    "minutes": 1439,
+    "firing": 158,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "forMin": 0,
+     "k": 2.5,
+     "nPoints": 3,
+     "offsetMin": 1440,
+     "pointMin": 5
+    },
+    "minutes": 1439,
+    "firing": 304,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "forMin": 0,
+     "k": 2.5,
+     "nPoints": 3,
+     "offsetMin": 10080,
+     "pointMin": 5
+    },
+    "minutes": 1439,
+    "firing": 301,
+    "mismatched": 0
+   }
+  ],
+  "gradual": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "forMin": 5,
+     "jump": 1.4,
+     "lookMin": 15,
+     "thr": 22
+    },
+    "minutes": 1439,
+    "firing": 373,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "forMin": 120,
+     "jump": 1.05,
+     "lookMin": 5,
+     "thr": 72
+    },
+    "minutes": 1439,
+    "firing": 205,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "forMin": 0,
+     "jump": 1.1,
+     "lookMin": 10,
+     "thr": 3500
+    },
+    "minutes": 1439,
+    "firing": 114,
+    "mismatched": 0
+   }
+  ],
+  "cusum": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 10,
+     "jump": 1.7,
+     "k": 3,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 414,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 3,
+     "jump": 1.7,
+     "k": 3,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 430,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 10,
+     "jump": 1.7,
+     "k": 3,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 653,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 3,
+     "jump": 1.7,
+     "k": 3,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 669,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 60,
+     "k": 3,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 400,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 10,
+     "k": 3,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 414,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 1.5,
+     "jump": 1.1,
+     "k": 0.12,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 402,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 1.5,
+     "jump": 1.1,
+     "k": 0.08,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 429,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 1.5,
+     "jump": 1.1,
+     "k": 0.12,
+     "lookMin": 30,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 591,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 1.5,
+     "k": 0.12,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 402,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 150,
+     "k": 3,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 97,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 300,
+     "k": 2,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 106,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 150,
+     "k": 3,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 254,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 150,
+     "jump": 1.3,
+     "k": 3,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 97,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 300,
+     "k": 2,
+     "unit": "ratio",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 335,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 300,
+     "jump": 1.3,
+     "k": 2,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "ratio",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 106,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 5000,
+     "k": 12,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 148,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 5000,
+     "k": 12,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 154,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 10,
+     "jump": 1.4,
+     "k": 1.5,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 486,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 60,
+     "jump": 1.4,
+     "k": 1.5,
+     "lookMin": 30,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 492,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 10,
+     "jump": 1.4,
+     "k": 1.5,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 604,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 60,
+     "jump": 1.4,
+     "k": 1.5,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 604,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 3,
+     "k": 2,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 409,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 250,
+     "k": 1,
+     "top": 1.2,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 451,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 0,
+     "h": 400,
+     "k": 1.5,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 476,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "forMin": 10,
+     "h": 400,
+     "k": 2,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 432,
+    "mismatched": 0
+   }
+  ],
+  "ewma": [
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 2,
+     "h": 4,
+     "jump": 1.7,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 414,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 0,
+     "h": 4,
+     "jump": 1.7,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 416,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "a": 0.15,
+     "forMin": 5,
+     "h": 4,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 417,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "latency",
+    "params": {
+     "base": "med3",
+     "a": 0.3,
+     "forMin": 0,
+     "h": 4,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 417,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 0.07,
+     "jump": 1.1,
+     "lookMin": 30,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 459,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 0.1,
+     "jump": 1.1,
+     "lookMin": 30,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 435,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 0.07,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 459,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 0.1,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 435,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 3,
+     "jump": 1.1,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 487,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 3,
+     "jump": 1.15,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 487,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 5,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 460,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 30,
+     "h": 6,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 456,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.2,
+     "forMin": 60,
+     "h": 4,
+     "jump": 1.5,
+     "lookMin": 30,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 91,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 60,
+     "h": 3,
+     "jump": 1.5,
+     "lookMin": 30,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 109,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 60,
+     "h": 5,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 68,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 60,
+     "h": 1.5,
+     "unit": "ratio",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 139,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 60,
+     "h": 20,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 135,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 60,
+     "h": 30,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 114,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 0,
+     "h": 60,
+     "jump": 1.5,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 5
+    },
+    "minutes": 1439,
+    "firing": 114,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "base": "med3",
+     "a": 0.2,
+     "forMin": 60,
+     "h": 20,
+     "jump": 1.3,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 134,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 15,
+     "h": 1.5,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 438,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 15,
+     "h": 1,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 490,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 15,
+     "h": 1.5,
+     "jump": 1.25,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 438,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "cpu",
+    "params": {
+     "base": "med3",
+     "a": 0.5,
+     "forMin": 15,
+     "h": 1.5,
+     "jump": 1.4,
+     "lookMin": 30,
+     "unit": "z",
+     "winMin": 1
+    },
+    "minutes": 1439,
+    "firing": 438,
+    "mismatched": 0
+   }
+  ],
+  "sustained": [
+   {
+    "by": "prometheus",
+    "metric": "queue",
+    "params": {
+     "m": 90,
+     "n": 90,
+     "q": 0.9,
+     "ratio": 1.25,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 771,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "queue",
+    "params": {
+     "m": 60,
+     "n": 60,
+     "q": 0.75,
+     "ratio": 2.5,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 766,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "memory",
+    "params": {
+     "m": 60,
+     "n": 60,
+     "q": 0.75,
+     "ratio": 1.04,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 1963,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "memory",
+    "params": {
+     "m": 60,
+     "n": 60,
+     "q": 0.9,
+     "ratio": 1.04,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 1941,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "cpu",
+    "params": {
+     "m": 12,
+     "n": 15,
+     "q": 0.95,
+     "ratio": 1.04,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 819,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "cpu",
+    "params": {
+     "m": 12,
+     "n": 15,
+     "q": 0.9,
+     "ratio": 1.04,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 916,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "latency",
+    "params": {
+     "m": 24,
+     "n": 30,
+     "q": 0.9,
+     "ratio": 1.1,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 937,
+    "mismatched": 0
+   },
+   {
+    "by": "prometheus",
+    "metric": "latency",
+    "params": {
+     "m": 10,
+     "n": 10,
+     "q": 0.95,
+     "ratio": 1.1,
+     "winMin": 1
+    },
+    "minutes": 20160,
+    "firing": 942,
+    "mismatched": 0
+   }
+  ],
+  "burn": [
+   {
+    "by": "promtool",
+    "metric": "memory",
+    "params": {
+     "longMin": 10,
+     "shortMin": 1,
+     "thr": 74.48,
+     "forMin": 30
+    },
+    "minutes": 1439,
+    "firing": 265,
+    "mismatched": 0
+   },
+   {
+    "by": "promtool",
+    "metric": "queue",
+    "params": {
+     "longMin": 10,
+     "shortMin": 1,
+     "thr": 3250,
+     "forMin": 0
+    },
+    "minutes": 1439,
+    "firing": 121,
+    "mismatched": 0
+   }
+  ]
+ }
+}

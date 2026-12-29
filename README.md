@@ -10,14 +10,14 @@
 |---|---|
 | `site/index.html` | demo site，分四頁：概觀 Overview（`#understand`）、模擬 Simulation（`#play`）、回測 Backtest（`#try`，可以匯入自己的檔案算；還沒用真實資料跑過）、上線 Rollout（`#use`，還沒做）。直接用 Chrome 或 Edge 打開檔案就能用，不連任何外面的網址；也可以用靜態伺服器：`cd site && python3 -m http.server 8000` |
 | `site/engine.js` | 共用引擎：模擬資料、偵測方法（每個對應一段 PromQL）、計分。頁面和回測用同一份 |
-| `site/extra.js` | 後來加的偵測方法：突波濾除（委員會）、`ratio_height`（Strategy 5+7，出自 `experiments/strategies/`）、`sigma_nojump`（Strategy 2 用 sigma 衡量，出自 `experiments/both/`） |
+| `site/extra.js` | 後來加的偵測方法：突波濾除（委員會）、`ratio_height`（Strategy 5+7，出自 `experiments/strategies/`）、`sigma_nojump`（Strategy 2 用 sigma 衡量，出自 `experiments/both/`）。另有只給回測工具用的六種（EWMA、CUSUM、長短視窗、分位數線、連續點，出自 `experiments/allstrategies/`），參數調校頁不會出現 |
 | `site/ablation.js` | 規則的固定名字（Strategy 1–8），還有逐條拿掉規則：哪條先告警、少了它及時偵測減少幾次、它帶來幾次誤報 |
 | `site/rules.js` | 規則組：靜態門檻、方案 A、方案 B、合併版；還有頁面上的說明文字 |
 | `site/app.js` | 頁面邏輯和圖：四頁的切換、評估報告、參數調校 |
 | `site/redteam-view.js` | 「對抗測試（Red team）」那一區的畫面 |
-| `site/try.js` | 「回測 Backtest」那一頁：讀檔、表單、把報告畫成表和圖、標記。計算全部在 `backtest-core.js` 和 `backtest-multi.js`（好幾個單位一起看），所以數字和 `backtest/cli.js` 一樣 |
-| `site/backtest-core.js`、`site/sim-table.js` | 從 `backtest/` 複製來的，不要手改。由 `tools/sync_backtest.js` 產生 |
-| `backtest/` | 真實資料回測：核心、命令列、設定檔範例、自我檢查。說明在 `backtest/README.md` |
+| `site/try.js` | 「回測 Backtest」那一頁：讀檔、表單、把報告畫成表和圖、標記。計算全部在 `backtest-core.js`、`backtest-multi.js`（好幾個單位一起看）和 `backtest-strategies.js`（各種策略的比較），所以數字和 `backtest/cli.js` 一樣 |
+| `site/backtest-*.js`、`site/sim-table.js` | 從 `backtest/` 複製來的，不要手改。由 `tools/sync_backtest.js` 產生 |
+| `backtest/` | 真實資料回測：核心、命令列、設定檔範例、自我檢查。除了候選規則集，還會印兩張表：「各策略在這份資料上的結果」（15 種策略各一列），和「三級告警上限：可以影子上線比較的候選（不是建議採用）」。選項 `--budgets` 改上限、`--pick T1`–`T3` 或 `F1`–`F15` 細看、`--no-strategies` 不印。給 `--expr` 會寫規則檔：`rules.yml` 是基線規則，候選另外成檔、只記錄。`--tag` 把兩次輸出的名字分開。說明在 `backtest/README.md` |
 | `HANDOFF.md`、`CLAUDE.md`、`AGENTS.md` | 給在內部環境執行的人或 agent：怎麼用真實資料跑回測。後兩份內容一樣，要一起改 |
 | `site/copy.js`、`site/style.css` | 說明文字、樣式 |
 | `site/tour.js` | 操作導覽：八步。只會換頁、選選單、按按鈕，不碰引擎 |
@@ -188,13 +188,13 @@ M0 和 M1 用同一批慢變事故算；突升的案例只用在 M4。
 ## 已知的限制
 
 - 資料全是模擬的。真的證明要等第二階段放進真實的 Prometheus 資料（14 天試跑，28 天正式）。
-- PromQL 語法檢查過；Latency 的三條用 promtool（Prometheus 的檢查工具）和引擎每分鐘比過，一樣。還沒在真的 Prometheus 上跑過。
+- PromQL 語法檢查過；Latency 的三條用 promtool（Prometheus 的檢查工具）和引擎每分鐘比過，一樣。回測工具的 15 種策略，用模擬資料抽幾組在 Prometheus 2.53.2 上逐分鐘比過，也一樣。都還沒在真實環境的 Prometheus 上跑過。
 - sigma 是 0 的時候（一半以上的時間與基線相同，例如很粗的整數），高一點點就會告警。模擬裡沒有這種序列。
 - 其他限制寫在頁面最下面。
 
 ## 第二階段要加的
 
-- 已經有的：匯入 Prometheus 資料、放進事故時間、評估、排候選規則集、標記沒有紀錄的告警。頁面是「回測 Backtest」，命令列是 `backtest/cli.js`。只用模擬資料驗過，還沒用真實資料跑過
+- 已經有的：匯入 Prometheus 資料、放進事故時間、評估、排候選規則集、標記沒有紀錄的告警。各種策略的比較和三級候選。頁面是「回測 Backtest」，命令列是 `backtest/cli.js`。只用模擬資料驗過，還沒用真實資料跑過
 - 留一段資料只驗不調。現在是在同一份資料上挑、同一份資料上算，會偏樂觀
 - 閉環：用真實資料自動掃參數，每個系統找出最合的規則組合。搜尋程式已經有了（`optimize.js`），目前只跑過模擬資料
 - 獨立的對抗測試資料產生器
