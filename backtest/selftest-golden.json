@@ -1,0 +1,15 @@
+{
+ "note": "五種單條序列輸入和一份設定檔的輸出指紋。哪幾個重做過、怎麼重做，寫在 selftest-multi.js 開頭。",
+ "env": {
+  "node": "v22",
+  "arch": "x64"
+ },
+ "run": {
+  "latency": "0:7bc9ae13af0ddef143c9f81d406da6f08e6ccefaa62cd0e110c4803135520289",
+  "queue": "0:e0af49e2ce6eecf46e0c2ab58d2b31f07a8243c465c2ed07e1d44fb99947735b",
+  "cpu": "0:8b1159b382aaa7261aef2b1644e330c6cedb34023af53fd17536986207600227",
+  "memory": "0:202890d857702bd9232394dae27fd644d1c09a4548e40cbb96c71f47dadb1945",
+  "low": "0:935a48af166d2f9bb6f8d4b5bad35377bb5ef5e19abe921fde3627b53ebafd82",
+  "two": "0:519bf651d0088a39f611bb2370e88836c579c1e3d70a360fb50e27c0ee8bf5ae"
+ }
+}

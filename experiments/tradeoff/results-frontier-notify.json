@@ -1,0 +1,2494 @@
+{
+ "group": "notify",
+ "title": "Queue（通知層）",
+ "grid": [
+  {
+   "method": "ratio_base",
+   "ratio": [
+    1.1,
+    1.25,
+    1.5,
+    2.5,
+    5
+   ],
+   "forMin": [
+    20,
+    45,
+    120,
+    240
+   ],
+   "base": "med3",
+   "winMin": 5
+  },
+  {
+   "method": "slope",
+   "winMin": [
+    3,
+    5,
+    10,
+    20
+   ],
+   "perHour": [
+    1500,
+    2400,
+    3600,
+    6000,
+    10000
+   ],
+   "forMin": [
+    5,
+    10,
+    20
+   ]
+  },
+  {
+   "method": "floor_rise",
+   "winMin": [
+    60,
+    90,
+    120
+   ],
+   "rise": [
+    250,
+    400,
+    700,
+    1200
+   ],
+   "forMin": 10
+  }
+ ],
+ "tried": 14400,
+ "passCounts": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  14400
+ ],
+ "poolPass": 7,
+ "pool": 14400,
+ "blockedBy": {},
+ "line": [
+  {
+   "k": 13302,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 5,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 5,
+      "perHour": 10000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 700
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 560,
+    "worstEarly": 80,
+    "nEach": 100,
+    "fa": 0,
+    "faBase": 0,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 80,
+     "fa": 0,
+     "at": "",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 64,
+   "steps": 7
+  },
+  {
+   "k": 13086,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 5,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 3,
+      "perHour": 6000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 700
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 573,
+    "worstEarly": 81,
+    "nEach": 100,
+    "fa": 3.125,
+    "faBase": 3.125,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 3.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 3.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 3.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 3.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 3.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 3.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 81,
+     "fa": 1,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 10,
+   "steps": 7
+  },
+  {
+   "k": 13266,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 5,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 5,
+      "perHour": 6000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 700
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 580,
+    "worstEarly": 82,
+    "nEach": 100,
+    "fa": 3.875,
+    "faBase": 3.875,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 83,
+     "fa": 3.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 83,
+     "fa": 3.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 83,
+     "fa": 3.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 83,
+     "fa": 3.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 83,
+     "fa": 3.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 83,
+     "fa": 3.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 82,
+     "fa": 2.625,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 10,
+   "steps": 6
+  },
+  {
+   "k": 4805,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.25,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 10,
+      "perHour": 6000,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 400
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 600,
+    "worstEarly": 85,
+    "nEach": 100,
+    "fa": 4.625,
+    "faBase": 4.5,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 86,
+     "fa": 4.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 86,
+     "fa": 4.625,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 86,
+     "fa": 4.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 85,
+     "fa": 4.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 86,
+     "fa": 4.625,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 86,
+     "fa": 4.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 85,
+     "fa": 4.375,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 7,
+   "steps": 5
+  },
+  {
+   "k": 1541,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.1,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 3,
+      "perHour": 3600,
+      "forMin": 20
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 400
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 657,
+    "worstEarly": 81,
+    "nEach": 100,
+    "fa": 6.125,
+    "faBase": 6,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 96,
+     "fa": 6,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 96,
+     "fa": 6.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 96,
+     "fa": 5.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 96,
+     "fa": 5.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 96,
+     "fa": 6.125,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 96,
+     "fa": 5.875,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 81,
+     "fa": 4.35,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 7,
+   "steps": 6
+  },
+  {
+   "k": 1718,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.1,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 5,
+      "perHour": 3600,
+      "forMin": 20
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 60,
+      "rise": 700
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 676,
+    "worstEarly": 88,
+    "nEach": 100,
+    "fa": 6.5,
+    "faBase": 6.5,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 98,
+     "fa": 6.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 98,
+     "fa": 6.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 98,
+     "fa": 6.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 98,
+     "fa": 6.5,
+     "at": "忽上忽下，但有掉回來，普通",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 98,
+     "fa": 6.5,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 98,
+     "fa": 6.375,
+     "at": "忽上忽下，但有掉回來，刁鑽",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 88,
+     "fa": 5.5,
+     "at": "忽上忽下，但有掉回來，普通",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 7
+  },
+  {
+   "k": 1529,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.1,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 3,
+      "perHour": 3600,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 400
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 693,
+    "worstEarly": 93,
+    "nEach": 100,
+    "fa": 6.9,
+    "faBase": 6.5,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.5,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.55,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.9,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.85,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.7,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.6,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 93,
+     "fa": 5.625,
+     "at": "忽上忽下，但有掉回來，普通",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 8,
+   "steps": 5
+  },
+  {
+   "k": 1709,
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "base": "med3",
+      "winMin": 5,
+      "ratio": 1.1,
+      "forMin": 120
+     }
+    },
+    {
+     "method": "slope",
+     "params": {
+      "winMin": 5,
+      "perHour": 3600,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "floor_rise",
+     "params": {
+      "forMin": 10,
+      "winMin": 90,
+      "rise": 400
+     }
+    }
+   ],
+   "total": {
+    "n": 700,
+    "early": 700,
+    "worstEarly": 100,
+    "nEach": 100,
+    "fa": 7.624999999999999,
+    "faBase": 6.75,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 0,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.75,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.75,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 7.1,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 7.1,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.9,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 6.85,
+     "at": "Queue 忽上忽下（事故題的空檔）",
+     "reset": 0,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 100,
+     "missed": 0,
+     "early": 100,
+     "fa": 7.624999999999999,
+     "at": "忽上忽下，但有掉回來，普通",
+     "reset": 0,
+     "jump": null,
+     "lead": 5,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    }
+   ],
+   "tied": 7,
+   "steps": 4
+  }
+ ],
+ "report": [
+  13302,
+  13086,
+  13266,
+  4805,
+  1541,
+  1718,
+  1529,
+  1709
+ ],
+ "nearest": 1709,
+ "edges": {
+  "ratio_base.ratio": {
+   "low": 4,
+   "high": 3
+  },
+  "ratio_base.forMin": {
+   "low": 0,
+   "high": 0
+  },
+  "slope.winMin": {
+   "low": 3,
+   "high": 0
+  },
+  "slope.perHour": {
+   "low": 0,
+   "high": 1
+  },
+  "slope.forMin": {
+   "low": 0,
+   "high": 2
+  },
+  "floor_rise.winMin": {
+   "low": 1,
+   "high": 0
+  },
+  "floor_rise.rise": {
+   "low": 0,
+   "high": 0
+  }
+ },
+ "worst": {
+  "line": [
+   {
+    "k": 13302,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 5,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 5,
+       "perHour": 10000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 700
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 560,
+     "worstEarly": 80,
+     "nEach": 100,
+     "fa": 0,
+     "faBase": 0,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 80,
+      "fa": 0,
+      "at": "",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 64,
+    "steps": 7
+   },
+   {
+    "k": 13086,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 5,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 3,
+       "perHour": 6000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 700
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 573,
+     "worstEarly": 81,
+     "nEach": 100,
+     "fa": 3.125,
+     "faBase": 3.125,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 3.125,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 3.125,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 3.125,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 3.125,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 3.125,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 3.125,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 81,
+      "fa": 1,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 10,
+    "steps": 7
+   },
+   {
+    "k": 13266,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 5,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 5,
+       "perHour": 6000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 700
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 580,
+     "worstEarly": 82,
+     "nEach": 100,
+     "fa": 3.875,
+     "faBase": 3.875,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 83,
+      "fa": 3.875,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 83,
+      "fa": 3.875,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 83,
+      "fa": 3.875,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 83,
+      "fa": 3.875,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 83,
+      "fa": 3.875,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 83,
+      "fa": 3.875,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 82,
+      "fa": 2.625,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 10,
+    "steps": 6
+   },
+   {
+    "k": 4805,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 1.25,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 10,
+       "perHour": 6000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 400
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 600,
+     "worstEarly": 85,
+     "nEach": 100,
+     "fa": 4.625,
+     "faBase": 4.5,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 86,
+      "fa": 4.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 86,
+      "fa": 4.625,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 86,
+      "fa": 4.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 85,
+      "fa": 4.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 86,
+      "fa": 4.625,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 86,
+      "fa": 4.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 85,
+      "fa": 4.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 7,
+    "steps": 5
+   },
+   {
+    "k": 1718,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 1.1,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 5,
+       "perHour": 3600,
+       "forMin": 20
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 60,
+       "rise": 700
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 676,
+     "worstEarly": 88,
+     "nEach": 100,
+     "fa": 6.5,
+     "faBase": 6.5,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 88,
+      "fa": 5.5,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 1,
+    "steps": 7
+   },
+   {
+    "k": 2081,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 1.1,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 20,
+       "perHour": 3600,
+       "forMin": 20
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 400
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 658,
+     "worstEarly": 93,
+     "nEach": 100,
+     "fa": 6.625,
+     "faBase": 6.375,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 94,
+      "fa": 6.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 95,
+      "fa": 6.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 94,
+      "fa": 6.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 93,
+      "fa": 6.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 95,
+      "fa": 6.375,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 94,
+      "fa": 6.25,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 93,
+      "fa": 6.625,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 7,
+    "steps": 7
+   },
+   {
+    "k": 1901,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 1.1,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 10,
+       "perHour": 3600,
+       "forMin": 20
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 400
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 687,
+     "worstEarly": 95,
+     "nEach": 100,
+     "fa": 7.250000000000001,
+     "faBase": 6.625,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 99,
+      "fa": 6.625,
+      "at": "忽上忽下，但有掉回來，刁鑽",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 99,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 99,
+      "fa": 6.875,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 7.250000000000001,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 98,
+      "fa": 6.625,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 99,
+      "fa": 6.5,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 95,
+      "fa": 6.875,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 7,
+    "steps": 6
+   },
+   {
+    "k": 1709,
+    "rules": [
+     {
+      "method": "ratio_base",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 1.1,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 5,
+       "perHour": 3600,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "forMin": 10,
+       "winMin": 90,
+       "rise": 400
+      }
+     }
+    ],
+    "total": {
+     "n": 700,
+     "early": 700,
+     "worstEarly": 100,
+     "nEach": 100,
+     "fa": 7.624999999999999,
+     "faBase": 6.75,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 0,
+     "jump": null,
+     "lead": 4
+    },
+    "cells": [
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 6.75,
+      "at": "Queue 忽上忽下（事故題的空檔）",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 6.75,
+      "at": "Queue 忽上忽下（事故題的空檔）",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 7.1,
+      "at": "Queue 忽上忽下（事故題的空檔）",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 7.1,
+      "at": "Queue 忽上忽下（事故題的空檔）",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 6.9,
+      "at": "Queue 忽上忽下（事故題的空檔）",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 6.85,
+      "at": "Queue 忽上忽下（事故題的空檔）",
+      "reset": 0,
+      "jump": null,
+      "lead": 4,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 100,
+      "missed": 0,
+      "early": 100,
+      "fa": 7.624999999999999,
+      "at": "忽上忽下，但有掉回來，普通",
+      "reset": 0,
+      "jump": null,
+      "lead": 5,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     }
+    ],
+    "tied": 7,
+    "steps": 4
+   }
+  ],
+  "report": [
+   13302,
+   13086,
+   4805,
+   1718,
+   2081,
+   1709
+  ]
+ },
+ "current": {
+  "k": 6713,
+  "rules": [
+   {
+    "method": "ratio_base",
+    "params": {
+     "base": "med3",
+     "winMin": 5,
+     "ratio": 1.5,
+     "forMin": 45
+    }
+   },
+   {
+    "method": "slope",
+    "params": {
+     "winMin": 5,
+     "perHour": 2400,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "floor_rise",
+    "params": {
+     "forMin": 10,
+     "winMin": 90,
+     "rise": 400
+    }
+   }
+  ],
+  "total": {
+   "n": 700,
+   "early": 700,
+   "worstEarly": 100,
+   "nEach": 100,
+   "fa": 12.799999999999999,
+   "faBase": 12.125,
+   "missed": 0,
+   "lit": 0,
+   "nPass": 7,
+   "reset": 0,
+   "jump": null,
+   "lead": 4
+  },
+  "cells": [
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 12.125,
+    "at": "忽上忽下，但有掉回來，好抓",
+    "reset": 0,
+    "jump": null,
+    "lead": 4,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 12,
+    "at": "忽上忽下，但有掉回來，好抓",
+    "reset": 0,
+    "jump": null,
+    "lead": 4,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 12.125,
+    "at": "忽上忽下，但有掉回來，好抓",
+    "reset": 0,
+    "jump": null,
+    "lead": 5,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 11.625,
+    "at": "忽上忽下，但有掉回來，好抓",
+    "reset": 0,
+    "jump": null,
+    "lead": 4,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 12.125,
+    "at": "忽上忽下，但有掉回來，好抓",
+    "reset": 0,
+    "jump": null,
+    "lead": 4,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 11.75,
+    "at": "忽上忽下，但有掉回來，好抓",
+    "reset": 0,
+    "jump": null,
+    "lead": 4,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 100,
+    "missed": 0,
+    "early": 100,
+    "fa": 12.799999999999999,
+    "at": "Queue 忽上忽下（事故題的空檔）",
+    "reset": 0,
+    "jump": null,
+    "lead": 5,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   }
+  ],
+  "steps": 0,
+  "onLine": false,
+  "saferSameEarly": 1709,
+  "moreSameFa": 1709
+ }
+}

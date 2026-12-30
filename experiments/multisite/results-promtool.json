@@ -1,0 +1,84 @@
+{
+ "version": "promtool, version 2.53.2 (branch: HEAD, revision: 6e971a7dc905696d4bc4ffa150bf282fcfac5fa9)",
+ "file": "SUCCESS: 26 rules found",
+ "allOpen": "SUCCESS: 46 rules found",
+ "tests": [
+  {
+   "metric": "latency",
+   "K": 3,
+   "scen": "all",
+   "seed": 7001,
+   "minutes": 3454,
+   "compared": 31086,
+   "firing": {
+    "site": 1194,
+    "tier": 537,
+    "away": 189
+   },
+   "mismatched": 0,
+   "seconds": 586
+  },
+  {
+   "metric": "cpu",
+   "K": 3,
+   "scen": "all",
+   "seed": 7002,
+   "minutes": 2282,
+   "compared": 20538,
+   "firing": {
+    "site": 554,
+    "tier": 552,
+    "away": 0
+   },
+   "mismatched": 0,
+   "seconds": 381
+  },
+  {
+   "metric": "queue",
+   "K": 3,
+   "scen": "all",
+   "seed": 7002,
+   "minutes": 3306,
+   "compared": 39672,
+   "firing": {
+    "site": 1912,
+    "tier": 1346,
+    "away": 0,
+    "notify": 2561
+   },
+   "mismatched": 0,
+   "seconds": 310
+  },
+  {
+   "metric": "queue",
+   "K": 6,
+   "scen": "one",
+   "seed": 7001,
+   "minutes": 1066,
+   "compared": 25584,
+   "firing": {
+    "site": 469,
+    "tier": 459,
+    "away": 430,
+    "notify": 629
+   },
+   "mismatched": 0,
+   "seconds": 258
+  },
+  {
+   "metric": "cpu",
+   "K": 6,
+   "scen": "one",
+   "seed": 7001,
+   "minutes": 2125,
+   "compared": 38250,
+   "firing": {
+    "site": 1282,
+    "tier": 1282,
+    "away": 1124
+   },
+   "mismatched": 0,
+   "seconds": 276
+  }
+ ]
+}

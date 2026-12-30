@@ -1,0 +1,19 @@
+{
+  "note": "範例：資料已經匯出成檔案，好幾個單位一起看。複製一份，改檔名、標籤名稱和數字，不用的序列刪掉。檔案路徑從這個設定檔的位置算。levels 是你們的標籤名稱，由粗到細。最細層和中間層的檔放在同一個 data，順序不拘，工具看標籤分是哪一層。CPU、Memory、Latency 的中間層要另外匯出，底下的加不回去；Queue 不用給中間層。limit 是界限，current-thr、current-for 是現在線上告警的門檻和持續幾分鐘。tz 是事故檔沒寫時區時用的時區。要寫出規則檔，就在每條序列加 \"expr\"（最細層的 PromQL 查詢，原封不動），CPU、Memory、Latency 再加 \"query-middle\"（中間層的查詢）；不加，數字一樣，只是沒有規則檔。這個檔有你們的名稱，留在本機。",
+  "tz": "+08:00",
+  "levels": ["site", "subsite", "unit"],
+  "incidents": "incidents.csv",
+  "out": "out/first",
+  "series": [
+    { "kind": "cpu",
+      "data": ["cpu-unit-1.json", "cpu-unit-2.json", "cpu-unit-3.json", "cpu-unit-4.json", "cpu-mid-1.json", "cpu-mid-2.json", "cpu-mid-3.json", "cpu-mid-4.json"],
+      "limit": 92, "current-thr": 85, "current-for": 10 },
+    { "kind": "queue",
+      "data": ["queue-unit-1.json", "queue-unit-2.json", "queue-unit-3.json", "queue-unit-4.json"],
+      "limit": { "*": 5000, "u2": 800 }, "current-thr": { "*": 4500, "u2": 700 }, "current-for": 5 },
+    { "note": "交易量（全部收到的）和成功量，看驟降或歸零。quiet-for 是你自己定的：連續歸零幾分鐘就告警；數字只是範例，不是建議。好幾個單位時不寫規則檔。",
+      "direction": "low", "counts": true, "quiet-for": 20,
+      "data": ["txn-unit-1.json", "txn-unit-2.json", "txn-unit-3.json", "txn-unit-4.json"],
+      "success": ["success-unit-1.json", "success-unit-2.json", "success-unit-3.json", "success-unit-4.json"] }
+  ]
+}

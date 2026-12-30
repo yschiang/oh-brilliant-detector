@@ -1,0 +1,92 @@
+{
+  "queue_steady": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 5000,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "floor_rise",
+      "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 20
+      }
+    }
+  ],
+  "queue_zigzag": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 5000,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "floor_rise",
+      "params": {
+        "winMin": 60,
+        "rise": 400,
+        "forMin": 20
+      }
+    }
+  ],
+  "memory": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 98,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 1.05,
+        "forMin": 30
+      }
+    }
+  ],
+  "cpu": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 92,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 120
+      }
+    }
+  ],
+  "latency": [
+    {
+      "method": "static",
+      "params": {
+        "thr": 30,
+        "forMin": 10
+      }
+    },
+    {
+      "method": "ratio_nojump",
+      "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.35,
+        "jump": 1.5,
+        "lookMin": 60,
+        "forMin": 2
+      }
+    }
+  ]
+}

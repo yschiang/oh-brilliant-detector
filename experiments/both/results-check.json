@@ -1,0 +1,235 @@
+{
+ "checks": {
+  "a 跟 judge.js --regimes 印出來的一樣：有叫到": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a 跟 judge.js --regimes 印出來的一樣：提早抓到": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a 跟 judge.js --regimes 印出來的一樣：誤報": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "b1 快的計分 = Engine.score（抽樣；sigma 用慢的那一份）：倍數家族": {
+   "comparisons": 168,
+   "mismatched": 0,
+   "withAlert": 125
+  },
+  "b1 快的計分 = Engine.score（抽樣；sigma 用慢的那一份）：sigma": {
+   "comparisons": 42,
+   "mismatched": 0,
+   "withAlert": 34
+  },
+  "b1 快的計分 = Engine.score（抽樣；sigma 用慢的那一份）：一起用": {
+   "comparisons": 42,
+   "mismatched": 0,
+   "withAlert": 33
+  },
+  "b2 sigma 每分鐘 = 慢的那一份（2 萬分鐘 × 幾條線）": {
+   "comparisons": 30,
+   "mismatched": 0,
+   "withAlert": 30
+  },
+  "b3 一次算很多組的成績 = 引擎的 regimeRow": {
+   "comparisons": 147,
+   "mismatched": 0,
+   "withAlert": 147
+  },
+  "c1 家族的點 = experiments/tradeoff 存的（latency，調參）": {
+   "comparisons": 20,
+   "mismatched": 0,
+   "withAlert": 20
+  },
+  "c2 家族的點 = experiments/cusum 存的（latency，調參）": {
+   "comparisons": 30,
+   "mismatched": 0,
+   "withAlert": 30
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（latency，調參）": {
+   "comparisons": 19,
+   "mismatched": 0,
+   "withAlert": 19
+  },
+  "c1 家族的點 = experiments/tradeoff 存的（latency，驗收）": {
+   "comparisons": 20,
+   "mismatched": 0,
+   "withAlert": 20
+  },
+  "c2 家族的點 = experiments/cusum 存的（latency，驗收）": {
+   "comparisons": 30,
+   "mismatched": 0,
+   "withAlert": 30
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（latency，驗收）": {
+   "comparisons": 19,
+   "mismatched": 0,
+   "withAlert": 19
+  },
+  "c2 家族的點 = experiments/cusum 存的（latency，1101 組）": {
+   "comparisons": 30,
+   "mismatched": 0,
+   "withAlert": 30
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（latency，1101 組）": {
+   "comparisons": 19,
+   "mismatched": 0,
+   "withAlert": 19
+  },
+  "c4 整個格子（latency，調參）= cusum 的大檔：hold": {
+   "comparisons": 1323,
+   "mismatched": 0,
+   "withAlert": 1323
+  },
+  "c4 整個格子（latency，調參）= cusum 的大檔：family": {
+   "comparisons": 7056,
+   "mismatched": 0,
+   "withAlert": 7056
+  },
+  "c1 家族的點 = experiments/tradeoff 存的（cpu，調參）": {
+   "comparisons": 9,
+   "mismatched": 0,
+   "withAlert": 9
+  },
+  "c2 家族的點 = experiments/cusum 存的（cpu，調參）": {
+   "comparisons": 25,
+   "mismatched": 0,
+   "withAlert": 25
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（cpu，調參）": {
+   "comparisons": 21,
+   "mismatched": 0,
+   "withAlert": 21
+  },
+  "c1 家族的點 = experiments/tradeoff 存的（cpu，驗收）": {
+   "comparisons": 9,
+   "mismatched": 0,
+   "withAlert": 9
+  },
+  "c2 家族的點 = experiments/cusum 存的（cpu，驗收）": {
+   "comparisons": 25,
+   "mismatched": 0,
+   "withAlert": 25
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（cpu，驗收）": {
+   "comparisons": 21,
+   "mismatched": 0,
+   "withAlert": 21
+  },
+  "c2 家族的點 = experiments/cusum 存的（cpu，1101 組）": {
+   "comparisons": 25,
+   "mismatched": 0,
+   "withAlert": 25
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（cpu，1101 組）": {
+   "comparisons": 21,
+   "mismatched": 0,
+   "withAlert": 21
+  },
+  "c4 整個格子（cpu，調參）= cusum 的大檔：hold": {
+   "comparisons": 7360,
+   "mismatched": 0,
+   "withAlert": 7360
+  },
+  "c4 整個格子（cpu，調參）= cusum 的大檔：family": {
+   "comparisons": 6912,
+   "mismatched": 0,
+   "withAlert": 6912
+  },
+  "c1 家族的點 = experiments/tradeoff 存的（queue，調參）": {
+   "comparisons": 9,
+   "mismatched": 0,
+   "withAlert": 9
+  },
+  "c2 家族的點 = experiments/cusum 存的（queue，調參）": {
+   "comparisons": 22,
+   "mismatched": 0,
+   "withAlert": 22
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（queue，調參）": {
+   "comparisons": 16,
+   "mismatched": 0,
+   "withAlert": 16
+  },
+  "c1 家族的點 = experiments/tradeoff 存的（queue，驗收）": {
+   "comparisons": 9,
+   "mismatched": 0,
+   "withAlert": 9
+  },
+  "c2 家族的點 = experiments/cusum 存的（queue，驗收）": {
+   "comparisons": 22,
+   "mismatched": 0,
+   "withAlert": 22
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（queue，驗收）": {
+   "comparisons": 16,
+   "mismatched": 0,
+   "withAlert": 16
+  },
+  "c2 家族的點 = experiments/cusum 存的（queue，1101 組）": {
+   "comparisons": 22,
+   "mismatched": 0,
+   "withAlert": 22
+  },
+  "c3 只有 sigma 的點 = experiments/cusum 存的 H（queue，1101 組）": {
+   "comparisons": 16,
+   "mismatched": 0,
+   "withAlert": 16
+  },
+  "d 交辦人先試過的數字（提早/誤報）": {
+   "comparisons": 4,
+   "mismatched": 0,
+   "withAlert": 4
+  },
+  "d 8 天飄完 56 件全部提早、沒有漏": {
+   "comparisons": 4,
+   "mismatched": 0,
+   "withAlert": 4
+  },
+  "e 這個資料夾以外都沒變": {
+   "comparisons": 1,
+   "mismatched": 0,
+   "withAlert": 1
+  },
+  "e HEAD 沒變": {
+   "comparisons": 1,
+   "mismatched": 0,
+   "withAlert": 1
+  },
+  "f 從交叉格子隨便抽 20000 組，贏過線的有幾組（latency）": {
+   "comparisons": 1,
+   "mismatched": 0,
+   "withAlert": 1
+  },
+  "f 從交叉格子隨便抽 20000 組，贏過線的有幾組（cpu）": {
+   "comparisons": 1,
+   "mismatched": 0,
+   "withAlert": 1
+  },
+  "f 從交叉格子隨便抽 20000 組，贏過線的有幾組（queue）": {
+   "comparisons": 1,
+   "mismatched": 0,
+   "withAlert": 1
+  }
+ },
+ "note": {
+  "c4 latency": 8379,
+  "c4 cpu": 14272,
+  "f latency": {
+   "bad": 0,
+   "worst": 0
+  },
+  "f cpu": {
+   "bad": 0,
+   "worst": 0
+  },
+  "f queue": {
+   "bad": 0,
+   "worst": 0
+  }
+ }
+}

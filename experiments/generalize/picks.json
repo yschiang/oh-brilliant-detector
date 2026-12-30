@@ -1,0 +1,1622 @@
+{
+ "err": [
+  {
+   "id": "base",
+   "name": "固定門檻：過去最高的 1.2 倍",
+   "rules": [
+    {
+     "method": "hmax",
+     "params": {
+      "W": 5,
+      "k": 1.2,
+      "F": 5
+     }
+    }
+   ],
+   "mid": true
+  },
+  {
+   "id": "asis",
+   "name": "新做法的 Latency 規則，參數不動",
+   "rules": [
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "winMin": 1,
+      "ratio": 1.4,
+      "jump": 1.5,
+      "lookMin": 15,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "sigma_nojump",
+     "params": {
+      "winMin": 3,
+      "sigma": 4.5,
+      "jump": 1.4,
+      "lookMin": 30,
+      "forMin": 0
+     }
+    }
+   ],
+   "mid": true
+  },
+  {
+   "id": "cr-a",
+   "name": "數量，幾倍",
+   "rules": [
+    {
+     "method": "cr",
+     "params": {
+      "W": 30,
+      "r": 3,
+      "F": 20
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 168,
+    "miss": 531,
+    "luck": 0.74,
+    "faWorst": 1,
+    "where": "0.1|harmless|holiday|2|noisy",
+    "faMean": 0.116,
+    "surge": 0.7569444444444444
+   }
+  },
+  {
+   "id": "cr-b",
+   "name": "數量，幾倍",
+   "rules": [
+    {
+     "method": "cr",
+     "params": {
+      "W": 30,
+      "r": 2.5,
+      "F": 20
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 235,
+    "miss": 439,
+    "luck": 4.13,
+    "faWorst": 3.583,
+    "where": "0.1|harmless|holiday|1|noisy",
+    "faMean": 0.567,
+    "surge": 1.5868055555555556
+   }
+  },
+  {
+   "id": "cs-a",
+   "name": "數量，幾個 sigma",
+   "rules": [
+    {
+     "method": "cs",
+     "params": {
+      "W": 30,
+      "h": 4.5,
+      "F": 30
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 308,
+    "miss": 224,
+    "luck": 0.88,
+    "faWorst": 0.667,
+    "where": "0.1|harmless|holiday|0|noisy",
+    "faMean": 0.149,
+    "surge": 1.9895833333333333
+   },
+   "prom": true
+  },
+  {
+   "id": "cs-b",
+   "name": "數量，幾個 sigma",
+   "rules": [
+    {
+     "method": "cs",
+     "params": {
+      "W": 30,
+      "h": 3.5,
+      "F": 30
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 384,
+    "miss": 128,
+    "luck": 7.46,
+    "faWorst": 2.583,
+    "where": "0.1|quiet|quiet|0|noisy",
+    "faMean": 0.763,
+    "surge": 3.0659722222222223
+   },
+   "prom": true
+  },
+  {
+   "id": "wq-a",
+   "name": "數量，比歷史高點",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 10,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 20
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 369,
+    "miss": 215,
+    "luck": 1.48,
+    "faWorst": 0.583,
+    "where": "0.01|quiet|quiet|0|noisy",
+    "faMean": 0.19,
+    "surge": 1.1701388888888888
+   },
+   "mid": true,
+   "prom": true
+  },
+  {
+   "id": "wq-b",
+   "name": "數量，比歷史高點",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 30,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 511,
+    "miss": 127,
+    "luck": 16.42,
+    "faWorst": 3.083,
+    "where": "0.01|harmless|burst|1|flat",
+    "faMean": 1.957,
+    "surge": 2.2534722222222223
+   },
+   "prom": true
+  },
+  {
+   "id": "rr-a",
+   "name": "比例，幾倍",
+   "rules": [
+    {
+     "method": "rr",
+     "params": {
+      "W": 10,
+      "r": 3,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 203,
+    "miss": 508,
+    "luck": 1.44,
+    "faWorst": 1,
+    "where": "0.1|harmless|holiday|2|noisy",
+    "faMean": 0.158,
+    "surge": 0.1527777777777778
+   }
+  },
+  {
+   "id": "rr-b",
+   "name": "比例，幾倍",
+   "rules": [
+    {
+     "method": "rr",
+     "params": {
+      "W": 10,
+      "r": 2.5,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 292,
+    "miss": 419,
+    "luck": 6.83,
+    "faWorst": 3.75,
+    "where": "0.1|harmless|holiday|2|noisy",
+    "faMean": 0.775,
+    "surge": 0.7673611111111112
+   }
+  },
+  {
+   "id": "rs-a",
+   "name": "比例，幾個 sigma",
+   "rules": [
+    {
+     "method": "rs",
+     "params": {
+      "W": 30,
+      "h": 4,
+      "F": 30
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 325,
+    "miss": 188,
+    "luck": 0.94,
+    "faWorst": 0.667,
+    "where": "0.1|quiet|quiet|0|noisy",
+    "faMean": 0.08,
+    "surge": 0.0798611111111111
+   },
+   "prom": true
+  },
+  {
+   "id": "rs-b",
+   "name": "比例，幾個 sigma",
+   "rules": [
+    {
+     "method": "rs",
+     "params": {
+      "W": 30,
+      "h": 3.5,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 559,
+    "miss": 102,
+    "luck": 6.98,
+    "faWorst": 3.75,
+    "where": "0.1|harmless|burst|2|flat",
+    "faMean": 1.196,
+    "surge": 0.6979166666666666
+   },
+   "prom": true
+  },
+  {
+   "id": "sq-a",
+   "name": "比例，比歷史高點",
+   "rules": [
+    {
+     "method": "sq",
+     "params": {
+      "W": 10,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 20
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 497,
+    "miss": 146,
+    "luck": 1.81,
+    "faWorst": 0.583,
+    "where": "0.1|quiet|quiet|0|noisy",
+    "faMean": 0.18,
+    "surge": 0.19791666666666666
+   },
+   "prom": true
+  },
+  {
+   "id": "sq-b",
+   "name": "比例，比歷史高點",
+   "rules": [
+    {
+     "method": "sq",
+     "params": {
+      "W": 30,
+      "Q": 1,
+      "k": 1,
+      "m": 5,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 637,
+    "miss": 63,
+    "luck": 8.77,
+    "faWorst": 2.25,
+    "where": "0.1|harmless|burst|1|weekend",
+    "faMean": 1.269,
+    "surge": 0.9409722222222222
+   },
+   "prom": true
+  },
+  {
+   "id": "fs-a",
+   "name": "比例，固定的線",
+   "rules": [
+    {
+     "method": "fs",
+     "params": {
+      "W": 10,
+      "thr": 0.3,
+      "F": 15
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 95,
+    "miss": 700,
+    "luck": 0,
+    "faWorst": 0,
+    "where": null,
+    "faMean": 0,
+    "surge": 0
+   }
+  },
+  {
+   "id": "fs-b",
+   "name": "比例，固定的線",
+   "rules": [
+    {
+     "method": "fs",
+     "params": {
+      "W": 10,
+      "thr": 0.02,
+      "F": 15
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 170,
+    "miss": 573,
+    "luck": 3.17,
+    "faWorst": 3.083,
+    "where": "0.01|harmless|holiday|0|noisy",
+    "faMean": 0.875,
+    "surge": 0.8715277777777778
+   }
+  },
+  {
+   "id": "cs+rs-a",
+   "name": "數量或比例，都用 sigma",
+   "rules": [
+    {
+     "method": "cs",
+     "params": {
+      "W": 10,
+      "h": 5,
+      "F": 20
+     }
+    },
+    {
+     "method": "rs",
+     "params": {
+      "W": 30,
+      "h": 4,
+      "F": 30
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 376,
+    "miss": 175,
+    "luck": 1.26,
+    "faWorst": 1,
+    "where": "0.1|harmless|holiday|0|noisy",
+    "faMean": 0.137,
+    "surge": 1.7118055555555556
+   },
+   "mid": true,
+   "prom": true
+  },
+  {
+   "id": "cs+rs-b",
+   "name": "數量或比例，都用 sigma",
+   "rules": [
+    {
+     "method": "cs",
+     "params": {
+      "W": 30,
+      "h": 3.5,
+      "F": 30
+     }
+    },
+    {
+     "method": "rs",
+     "params": {
+      "W": 10,
+      "h": 3.5,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 564,
+    "miss": 88,
+    "luck": 9.87,
+    "faWorst": 3.083,
+    "where": "0.1|quiet|quiet|0|noisy",
+    "faMean": 1.003,
+    "surge": 3.298611111111111
+   },
+   "prom": true
+  },
+  {
+   "id": "wq+rs-a",
+   "name": "數量比歷史高點，或比例用 sigma",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 10,
+      "Q": 1,
+      "k": 1,
+      "m": 5,
+      "F": 10
+     }
+    },
+    {
+     "method": "rs",
+     "params": {
+      "W": 30,
+      "h": 4,
+      "F": 30
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 441,
+    "miss": 128,
+    "luck": 2.68,
+    "faWorst": 1,
+    "where": "0.1|quiet|quiet|0|noisy",
+    "faMean": 0.222,
+    "surge": 1.15625
+   },
+   "prom": true
+  },
+  {
+   "id": "wq+rs-b",
+   "name": "數量比歷史高點，或比例用 sigma",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 30,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 0
+     }
+    },
+    {
+     "method": "rs",
+     "params": {
+      "W": 10,
+      "h": 3.5,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 634,
+    "miss": 67,
+    "luck": 20.11,
+    "faWorst": 3.833,
+    "where": "0.1|harmless|burst|2|noisy",
+    "faMean": 2.351,
+    "surge": 2.6909722222222223
+   },
+   "prom": true
+  },
+  {
+   "id": "wq+cs-a",
+   "name": "數量，歷史高點或 sigma",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 10,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 20
+     }
+    },
+    {
+     "method": "cs",
+     "params": {
+      "W": 10,
+      "h": 5,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 448,
+    "miss": 174,
+    "luck": 2.13,
+    "faWorst": 0.833,
+    "where": "0.1|harmless|holiday|0|noisy",
+    "faMean": 0.307,
+    "surge": 2.2222222222222223
+   },
+   "prom": true
+  },
+  {
+   "id": "wq+cs-b",
+   "name": "數量，歷史高點或 sigma",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 30,
+      "Q": 1,
+      "k": 1,
+      "m": 5,
+      "F": 0
+     }
+    },
+    {
+     "method": "cs",
+     "params": {
+      "W": 30,
+      "h": 3.5,
+      "F": 30
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 516,
+    "miss": 97,
+    "luck": 13.78,
+    "faWorst": 3.833,
+    "where": "0.1|harmless|burst|2|noisy",
+    "faMean": 1.679,
+    "surge": 3.4166666666666665
+   },
+   "prom": true
+  },
+  {
+   "id": "wq+sq-a",
+   "name": "數量或比例，都比歷史高點",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 10,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 20
+     }
+    },
+    {
+     "method": "sq",
+     "params": {
+      "W": 10,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 20
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 510,
+    "miss": 126,
+    "luck": 2.87,
+    "faWorst": 0.833,
+    "where": "0.01|harmless|holiday|2|noisy",
+    "faMean": 0.313,
+    "surge": 1.3125
+   },
+   "mid": true,
+   "prom": true,
+   "show": true
+  },
+  {
+   "id": "wq+sq-b",
+   "name": "數量或比例，都比歷史高點",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 30,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 0
+     }
+    },
+    {
+     "method": "sq",
+     "params": {
+      "W": 30,
+      "Q": 0.999,
+      "k": 1,
+      "m": 5,
+      "F": 10
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 664,
+    "miss": 53,
+    "luck": 21.96,
+    "faWorst": 3.917,
+    "where": "0.01|harmless|burst|1|weekend",
+    "faMean": 2.646,
+    "surge": 2.9756944444444446
+   },
+   "prom": true
+  }
+ ],
+ "zero": [
+  {
+   "id": "zbase",
+   "name": "固定門檻：過去最高的 1.2 倍",
+   "rules": [
+    {
+     "method": "hmax",
+     "params": {
+      "W": 5,
+      "k": 1.2,
+      "F": 5
+     }
+    }
+   ],
+   "prom": false
+  },
+  {
+   "id": "zasis",
+   "name": "新做法的 Latency 規則，參數不動",
+   "rules": [
+    {
+     "method": "ratio_nojump",
+     "params": {
+      "winMin": 1,
+      "ratio": 1.4,
+      "jump": 1.5,
+      "lookMin": 15,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "sigma_nojump",
+     "params": {
+      "winMin": 3,
+      "sigma": 4.5,
+      "jump": 1.4,
+      "lookMin": 30,
+      "forMin": 0
+     }
+    }
+   ],
+   "prom": false
+  },
+  {
+   "id": "zratio",
+   "name": "新做法的 Memory 規則（幾倍），參數不動",
+   "rules": [
+    {
+     "method": "ratio_base",
+     "params": {
+      "winMin": 5,
+      "ratio": 1.1,
+      "forMin": 45
+     }
+    }
+   ],
+   "prom": false
+  },
+  {
+   "id": "sum",
+   "name": "一段時間的總數，比歷史高點",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 60,
+      "Q": 1,
+      "k": 1.5,
+      "m": 3,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 432,
+    "early": 427,
+    "miss": 0,
+    "luck": 0.02,
+    "faWorst": 1,
+    "where": "|harmless|burst|0|base",
+    "faMean": 0.488,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "sumH",
+   "name": "一段時間的總數，連難題一起挑",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 60,
+      "Q": 1,
+      "k": 1,
+      "m": 5,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 757,
+    "miss": 69,
+    "luck": 0.34,
+    "faWorst": 2,
+    "where": "|harmless|burst|1|base~busier",
+    "faMean": 0.69,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "min",
+   "name": "有錯的分鐘數，固定幾分鐘",
+   "rules": [
+    {
+     "method": "me",
+     "params": {
+      "W": 60,
+      "n": 5,
+      "Q": 0,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 432,
+    "early": 314,
+    "miss": 0,
+    "luck": 0,
+    "faWorst": 0.333,
+    "where": "|harmless|badday|2|flat",
+    "faMean": 0.036,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "minQ",
+   "name": "有錯的分鐘數，也要超過歷史高點",
+   "rules": [
+    {
+     "method": "me",
+     "params": {
+      "W": 60,
+      "n": 4,
+      "Q": 1,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 432,
+    "early": 424,
+    "miss": 0,
+    "luck": 0,
+    "faWorst": 0.917,
+    "where": "|harmless|badday|2|base",
+    "faMean": 0.158,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "share",
+   "name": "錯誤 ÷ 請求，比歷史高點",
+   "rules": [
+    {
+     "method": "sq",
+     "params": {
+      "W": 60,
+      "Q": 0.999,
+      "k": 2,
+      "m": 3,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 432,
+    "early": 414,
+    "miss": 1,
+    "luck": 0.04,
+    "faWorst": 1,
+    "where": "|harmless|burst|0|base",
+    "faMean": 0.488,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "sum+min",
+   "name": "總數或分鐘數，任一條",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 10,
+      "Q": 1,
+      "k": 1.5,
+      "m": 12,
+      "F": 0
+     }
+    },
+    {
+     "method": "me",
+     "params": {
+      "W": 60,
+      "n": 4,
+      "Q": 1,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 432,
+    "early": 426,
+    "miss": 0,
+    "luck": 0,
+    "faWorst": 1,
+    "where": "|harmless|burst|1|base",
+    "faMean": 0.443,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "sum+minH",
+   "name": "總數或分鐘數，連難題一起挑",
+   "rules": [
+    {
+     "method": "wq",
+     "params": {
+      "W": 30,
+      "Q": 0.999,
+      "k": 1.5,
+      "m": 5,
+      "F": 0
+     }
+    },
+    {
+     "method": "me",
+     "params": {
+      "W": 120,
+      "n": 5,
+      "Q": 1,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 753,
+    "miss": 55,
+    "luck": 0.22,
+    "faWorst": 1.583,
+    "where": "|harmless|burst|0|base~busier",
+    "faMean": 0.622,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "min+share",
+   "name": "分鐘數或比例，連難題一起挑",
+   "rules": [
+    {
+     "method": "me",
+     "params": {
+      "W": 120,
+      "n": 5,
+      "Q": 1,
+      "F": 0
+     }
+    },
+    {
+     "method": "sq",
+     "params": {
+      "W": 30,
+      "Q": 0.999,
+      "k": 1.5,
+      "m": 5,
+      "F": 0
+     }
+    }
+   ],
+   "tuned": {
+    "n": 864,
+    "early": 754,
+    "miss": 57,
+    "luck": 0.26,
+    "faWorst": 1.833,
+    "where": "|harmless|burst|0|base~busier",
+    "faMean": 0.664,
+    "surge": null
+   },
+   "prom": true
+  },
+  {
+   "id": "fixmin+sum",
+   "name": "固定幾分鐘，或總數比歷史高點",
+   "rules": [
+    {
+     "method": "me",
+     "params": {
+      "W": 60,
+      "n": 5,
+      "Q": 0,
+      "F": 0
+     }
+    },
+    {
+     "method": "wq",
+     "params": {
+      "W": 60,
+      "Q": 1,
+      "k": 1.5,
+      "m": 3,
+      "F": 0
+     }
+    }
+   ],
+   "mid": true,
+   "prom": true,
+   "show": true
+  }
+ ],
+ "limit": {
+  "disk": [
+   {
+    "id": "base",
+    "name": "現在的做法",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 90,
+       "forMin": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "asis",
+    "name": "照形狀套，參數不動",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 98,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 5,
+       "ratio": 1.1,
+       "forMin": 45
+      }
+     }
+    ]
+   },
+   {
+    "id": "same",
+    "name": "同樣形式重調，誤報不比照套多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 98,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 60,
+       "ratio": 1.05,
+       "forMin": 0
+      }
+     }
+    ],
+    "tuned": {
+     "n": 756,
+     "early": 756,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 3,
+     "where": "|harmless|lateclean|0|base",
+     "faMean": 2.076,
+     "surge": null
+    }
+   },
+   {
+    "id": "sameMax",
+    "name": "同樣形式重調，提早最多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 98,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 60,
+       "ratio": 1.05,
+       "forMin": 0
+      }
+     }
+    ],
+    "tuned": {
+     "n": 756,
+     "early": 756,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 3,
+     "where": "|harmless|lateclean|0|base",
+     "faMean": 2.076,
+     "surge": null
+    }
+   },
+   {
+    "id": "any",
+    "name": "任何形式重調，誤報不比照套多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 98,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 93.1,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 30,
+       "perHour": 9.8,
+       "forMin": 30
+      }
+     }
+    ],
+    "tuned": {
+     "n": 756,
+     "early": 756,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 1.167,
+     "where": "|harmless|bigfile|2|level130",
+     "faMean": 0.017,
+     "surge": null
+    }
+   },
+   {
+    "id": "anyMax",
+    "name": "任何形式重調，提早最多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 98,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 93.1,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "slope",
+      "params": {
+       "winMin": 30,
+       "perHour": 9.8,
+       "forMin": 30
+      }
+     }
+    ],
+    "tuned": {
+     "n": 756,
+     "early": 756,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 1.167,
+     "where": "|harmless|bigfile|2|level130",
+     "faMean": 0.017,
+     "surge": null
+    }
+   }
+  ],
+  "conns": [
+   {
+    "id": "base",
+    "name": "現在的做法",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 923.913,
+       "forMin": 10
+      }
+     }
+    ]
+   },
+   {
+    "id": "asis",
+    "name": "照形狀套，參數不動",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 1000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "winMin": 30,
+       "ratio": 1.12,
+       "height": 815.217,
+       "forMin": 5,
+       "clear": 1.1
+      }
+     }
+    ]
+   },
+   {
+    "id": "same",
+    "name": "同樣形式重調，誤報不比照套多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 1000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "winMin": 30,
+       "ratio": 1.12,
+       "height": 815,
+       "forMin": 5,
+       "clear": 1.102
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 502,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 1.583,
+     "where": "|harmless|shift|2|noisy",
+     "faMean": 0.071,
+     "surge": null
+    }
+   },
+   {
+    "id": "sameMax",
+    "name": "同樣形式重調，提早最多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 1000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "winMin": 30,
+       "ratio": 1.12,
+       "height": 750,
+       "forMin": 15,
+       "clear": 1.102
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 504,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 4.417,
+     "where": "|harmless|shift|2|noisy",
+     "faMean": 0.182,
+     "surge": null
+    }
+   },
+   {
+    "id": "any",
+    "name": "任何形式重調，誤報不比照套多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 1000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "winMin": 30,
+       "ratio": 1.12,
+       "height": 815,
+       "forMin": 5,
+       "clear": 1.102
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 502,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 1.583,
+     "where": "|harmless|shift|2|noisy",
+     "faMean": 0.071,
+     "surge": null
+    }
+   },
+   {
+    "id": "anyMax",
+    "name": "任何形式重調，提早最多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 1000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "winMin": 30,
+       "ratio": 1.12,
+       "height": 750,
+       "forMin": 15,
+       "clear": 1.102
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 504,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 4.417,
+     "where": "|harmless|shift|2|noisy",
+     "faMean": 0.182,
+     "surge": null
+    }
+   }
+  ],
+  "lag": [
+   {
+    "id": "base",
+    "name": "現在的做法",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 80000,
+       "forMin": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "asis",
+    "name": "照形狀套，參數不動",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 100000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 92000,
+       "forMin": 0
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 5,
+       "ratio": 4,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "winMin": 60,
+       "rise": 16000,
+       "forMin": 10
+      }
+     }
+    ]
+   },
+   {
+    "id": "same",
+    "name": "同樣形式重調，誤報不比照套多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 100000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 90000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 5,
+       "ratio": 2,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "winMin": 60,
+       "rise": 16000,
+       "forMin": 10
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 420,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 1,
+     "where": "|harmless|swing|2|noisy",
+     "faMean": 0.107,
+     "surge": null
+    }
+   },
+   {
+    "id": "sameMax",
+    "name": "同樣形式重調，提早最多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 100000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 60000,
+       "forMin": 0
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 60,
+       "ratio": 1.5,
+       "forMin": 15
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 504,
+     "miss": 0,
+     "luck": 1.4,
+     "faWorst": 5.083,
+     "where": "|harmless|batch|1|noisy",
+     "faMean": 2.98,
+     "surge": null
+    }
+   },
+   {
+    "id": "any",
+    "name": "任何形式重調，誤報不比照套多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 100000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 90000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_base",
+      "params": {
+       "winMin": 5,
+       "ratio": 2,
+       "forMin": 120
+      }
+     },
+     {
+      "method": "floor_rise",
+      "params": {
+       "winMin": 60,
+       "rise": 16000,
+       "forMin": 10
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 420,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 1,
+     "where": "|harmless|swing|2|noisy",
+     "faMean": 0.107,
+     "surge": null
+    }
+   },
+   {
+    "id": "anyMax",
+    "name": "任何形式重調，提早最多",
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 100000,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "static",
+      "params": {
+       "thr": 60000,
+       "forMin": 0
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "winMin": 30,
+       "ratio": 1.05,
+       "height": 50000,
+       "forMin": 5,
+       "clear": 1.042
+      }
+     }
+    ],
+    "tuned": {
+     "n": 504,
+     "early": 504,
+     "miss": 0,
+     "luck": 0,
+     "faWorst": 4,
+     "where": "|harmless|batch|2|base",
+     "faMean": 1.77,
+     "surge": null
+    }
+   }
+  ]
+ },
+ "mix": {
+  "big": [
+   {
+    "method": "wq",
+    "params": {
+     "W": 10,
+     "Q": 0.999,
+     "k": 1,
+     "m": 5,
+     "F": 20
+    }
+   },
+   {
+    "method": "sq",
+    "params": {
+     "W": 10,
+     "Q": 0.999,
+     "k": 1,
+     "m": 5,
+     "F": 20
+    }
+   }
+  ],
+  "small": [
+   {
+    "method": "me",
+    "params": {
+     "W": 60,
+     "n": 5,
+     "Q": 0,
+     "F": 0
+    }
+   },
+   {
+    "method": "wq",
+    "params": {
+     "W": 60,
+     "Q": 1,
+     "k": 1.5,
+     "m": 3,
+     "F": 0
+    }
+   }
+  ]
+ }
+}

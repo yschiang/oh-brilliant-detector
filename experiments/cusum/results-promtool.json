@@ -1,0 +1,248 @@
+{
+ "version": "promtool, version 2.53.2 (branch: HEAD, revision: 6e971a7dc905696d4bc4ffa150bf282fcfac5fa9)",
+ "checked": {
+  "latency": {
+   "rows": 29,
+   "ok": true,
+   "found": "166"
+  },
+  "cpu": {
+   "rows": 20,
+   "ok": true,
+   "found": "130"
+  },
+  "queue": {
+   "rows": 26,
+   "ok": true,
+   "found": "118"
+  }
+ },
+ "tests": [
+  {
+   "tag": "latency_0",
+   "metric": "latency",
+   "params": {
+    "unit": "z",
+    "form": "excess",
+    "win": 1,
+    "k": 2,
+    "W": 15,
+    "h": 1.5,
+    "jump": 1.4,
+    "look": 60
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 428,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 53
+  },
+  {
+   "tag": "latency_0_gap",
+   "metric": "latency",
+   "params": {
+    "unit": "z",
+    "form": "excess",
+    "win": 1,
+    "k": 2,
+    "W": 15,
+    "h": 1.5,
+    "jump": 1.4,
+    "look": 60
+   },
+   "gapMin": 3,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 429,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 52
+  },
+  {
+   "tag": "latency_1",
+   "metric": "latency",
+   "params": {
+    "unit": "z",
+    "form": "ewma",
+    "win": 1,
+    "a": 0.5,
+    "h": 5,
+    "jump": 1.4,
+    "look": 30
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 412,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 52
+  },
+  {
+   "tag": "latency_1_gap",
+   "metric": "latency",
+   "params": {
+    "unit": "z",
+    "form": "ewma",
+    "win": 1,
+    "a": 0.5,
+    "h": 5,
+    "jump": 1.4,
+    "look": 30
+   },
+   "gapMin": 3,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 412,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 51
+  },
+  {
+   "tag": "latency_13",
+   "metric": "latency",
+   "params": {
+    "unit": "z",
+    "form": "hold",
+    "win": 5,
+    "h": 6,
+    "forMin": 0,
+    "jump": 1.4,
+    "look": 30
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 413,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 48
+  },
+  {
+   "tag": "latency_21",
+   "metric": "latency",
+   "params": {
+    "unit": "z",
+    "form": "cusum",
+    "win": 1,
+    "k": 3,
+    "top": 1.2,
+    "h": 15,
+    "jump": 1.4,
+    "look": 60
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 411,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 52
+  },
+  {
+   "tag": "cpu_0",
+   "metric": "cpu",
+   "params": {
+    "unit": "z",
+    "form": "ewma",
+    "win": 5,
+    "a": 0.03,
+    "h": 2.5,
+    "now": 1,
+    "height": 75,
+    "clear": 1.1,
+    "hw": 30
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 0,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 58
+  },
+  {
+   "tag": "cpu_2",
+   "metric": "cpu",
+   "params": {
+    "unit": "z",
+    "form": "excess",
+    "win": 5,
+    "k": 0.5,
+    "cap": 3,
+    "W": 15,
+    "h": 2.5,
+    "height": 70,
+    "clear": 1.04,
+    "hw": 10
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 488,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 59
+  },
+  {
+   "tag": "queue_0",
+   "metric": "queue",
+   "params": {
+    "unit": "ratio",
+    "form": "ewma",
+    "win": 1,
+    "a": 0.2,
+    "cap": 2,
+    "h": 2
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 0,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 11
+  },
+  {
+   "tag": "queue_2",
+   "metric": "queue",
+   "params": {
+    "unit": "ratio",
+    "form": "excess",
+    "win": 5,
+    "now": 0.25,
+    "k": 3,
+    "W": 60,
+    "h": 6
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 11,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 10
+  },
+  {
+   "tag": "queue_4",
+   "metric": "queue",
+   "params": {
+    "unit": "z",
+    "form": "mean",
+    "win": 1,
+    "W": 120,
+    "h": 6,
+    "now": 4
+   },
+   "gapMin": 0,
+   "syntax": true,
+   "minutes": 1439,
+   "firingMinutes": 183,
+   "mismatchedMinutes": 0,
+   "same": true,
+   "seconds": 49
+  }
+ ]
+}

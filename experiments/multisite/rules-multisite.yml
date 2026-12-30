@@ -1,0 +1,278 @@
+# 多站點規則。每個站點一條線，標籤 site。數字是模擬資料挑的，還沒用真實資料確認。
+# 輸入：txn:p95_seconds、queue_depth、queue_limit（每個站點自己的極限）、cpu:used_percent（每個站點自己的百分比）。上一層的標籤會一路留著。站點的名字在全部裡面不可以重複。
+# 前面有 # 的規則是選用的，預設關掉。
+#
+# 通知那一端（Alertmanager）用這一份，和 REPORT.md 一樣：
+#   route:
+#     group_by: [symptom, site, severity]
+#     group_wait: 30s
+#     group_interval: 5m
+#     repeat_interval: 4h
+#   收的那一端，每一則更新都要響。severity 要放進 group_by，叫人的才不會變成通知那一組的更新。
+#
+# keep_firing_for: 30m（熄了再亮 30 分鐘）只加在 Latency，忽亮忽滅不會一直重響。
+# CpuSite2 不要加：它會看自己有沒有在叫，加了之後解除會更慢。
+groups:
+- name: latency
+  interval: 1m
+  rules:
+  - record: txn:normal:3m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(txn:p95_seconds[3m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[3m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[3m] offset 14d), "ref", "d14", "", ""))
+  - record: txn:above_normal_abs:3m
+    expr: |-
+      abs(avg_over_time(txn:p95_seconds[3m]) - txn:normal:3m)
+  - record: txn:sigma:3m
+    expr: |-
+      1.4826 * quantile_over_time(0.5, txn:above_normal_abs:3m[71h59m30s])
+        and count_over_time(txn:above_normal_abs:3m[71h59m30s]) >= 360
+  - record: txn:normal:5m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(txn:p95_seconds[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[5m] offset 14d), "ref", "d14", "", ""))
+  - record: txn:ratio:5m
+    expr: |-
+      avg_over_time(txn:p95_seconds[5m]) / txn:normal:5m
+  - record: txn:peer_ratio:5m
+    expr: |-
+      quantile without (site) (0.5, txn:ratio:5m)
+  # - record: txn:ratio:3m
+  #   expr: |-
+  #     avg_over_time(txn:p95_seconds[3m]) / txn:normal:3m
+  # - record: txn:peer_ratio:3m
+  #   expr: |-
+  #     quantile without (site) (0.5, txn:ratio:3m)
+  # - record: txn:away:3m
+  #   expr: |-
+  #     ln(txn:ratio:3m) - ignoring (site) group_left () ln(txn:peer_ratio:3m)
+  # - record: txn:away_abs:3m
+  #   expr: |-
+  #     abs(txn:away:3m)
+  # - record: txn:away_sigma:3m
+  #   expr: |-
+  #     1.4826 * quantile_over_time(0.5, txn:away_abs:3m[71h59m30s])
+  #       and count_over_time(txn:away_abs:3m[71h59m30s]) >= 360
+  - alert: TxnLatencySite1
+    expr: |-
+      txn:p95_seconds > 30
+    for: 10m
+    keep_firing_for: 30m
+    labels: { severity: page, symptom: latency }
+  - alert: TxnLatencySite2
+    expr: |-
+      avg_over_time(txn:p95_seconds[1m])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(txn:p95_seconds[1m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[1m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(txn:p95_seconds[1m] offset 14d), "ref", "d14", "", ""))
+        > 1.4
+        and
+      max_over_time((txn:p95_seconds / (txn:p95_seconds offset 1m))[14m30s:1m]) < 1.5
+    for: 10m
+    keep_firing_for: 30m
+    labels: { severity: page, symptom: latency }
+  - alert: TxnLatencySite3
+    expr: |-
+      (avg_over_time(txn:p95_seconds[3m]) - txn:normal:3m)
+        / txn:sigma:3m
+        > 4.5
+        and
+      max_over_time((txn:p95_seconds / (txn:p95_seconds offset 1m))[29m30s:1m]) < 1.4
+    keep_firing_for: 30m
+    labels: { severity: page, symptom: latency }
+  # 選用：分級。打開它的時候，要把上面 Site1…N 的 severity 改成 notify，不然會叫兩次。代價：大家一起忙的時候出事，會晚叫人
+  # - alert: TxnLatencyPageTiered
+  #   expr: |-
+  #     max without (alertname, alertstate, severity, symptom) (ALERTS{alertname=~"TxnLatencySite[0-9]+", alertstate="firing"})
+  #     unless on (site)
+  #     (
+  #       avg_over_time(txn:p95_seconds[5m]) < 21
+  #       and txn:p95_seconds < 21
+  #       and ignoring (site) txn:peer_ratio:5m > 1.1
+  #     )
+  #   labels: { severity: page, symptom: latency }
+  # 選用：這個站點跟別的站點不一樣。同一群不到 6 個站點不要打開：3 個站點的時候，Latency 每個站點每 14 天會多叫約 70 次。symptom 和上面不一樣，才不會跟原本的告警併在同一組
+  # - alert: TxnLatencyAwayFromPeers
+  #   expr: |-
+  #     txn:away:3m / txn:away_sigma:3m > 5
+  #       and
+  #     max_over_time((txn:p95_seconds / (txn:p95_seconds offset 1m))[29m30s:1m]) < 1.4
+  #   for: 2m
+  #   labels: { severity: page, symptom: latency_away }
+- name: queue
+  interval: 1m
+  rules:
+  - record: queue:of_limit
+    expr: |-
+      queue_depth / on (site) group_left () queue_limit
+  - record: queue:normal:5m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(queue:of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+  - record: queue:ratio:5m
+    expr: |-
+      avg_over_time(queue:of_limit[4m30s]) / queue:normal:5m
+  - record: queue:peer_ratio:5m
+    expr: |-
+      quantile without (site) (0.5, queue:ratio:5m)
+  # - record: queue:away:5m
+  #   expr: |-
+  #     ln(queue:ratio:5m) - ignoring (site) group_left () ln(queue:peer_ratio:5m)
+  # - record: queue:away_abs:5m
+  #   expr: |-
+  #     abs(queue:away:5m)
+  # - record: queue:away_sigma:5m
+  #   expr: |-
+  #     1.4826 * quantile_over_time(0.5, queue:away_abs:5m[71h59m30s])
+  #       and count_over_time(queue:away_abs:5m[71h59m30s]) >= 360
+  - alert: QueueSite1
+    expr: |-
+      queue:of_limit > 1
+    for: 10m
+    labels: { severity: page, symptom: queue }
+  - alert: QueueSite2
+    expr: |-
+      queue:of_limit > 0.92
+    labels: { severity: page, symptom: queue }
+  - alert: QueueSite3
+    expr: |-
+      avg_over_time(queue:of_limit[4m30s])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(queue:of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+        > 4
+    for: 120m
+    labels: { severity: page, symptom: queue }
+  - alert: QueueSite4
+    expr: |-
+      min_over_time(queue:of_limit[59m30s])
+        - min_over_time(queue:of_limit[59m30s] offset 60m) > 0.16
+    for: 10m
+    labels: { severity: page, symptom: queue }
+  - alert: QueueSiteNotice1
+    expr: |-
+      avg_over_time(queue:of_limit[4m30s])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(queue:of_limit[4m30s] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(queue:of_limit[4m30s] offset 14d), "ref", "d14", "", ""))
+        > 1.5
+    for: 45m
+    labels: { severity: notify, symptom: queue }
+  - alert: QueueSiteNotice2
+    expr: |-
+      deriv(queue:of_limit[4m30s]) * 3600 > 0.48
+    for: 10m
+    labels: { severity: notify, symptom: queue }
+  - alert: QueueSiteNotice3
+    expr: |-
+      min_over_time(queue:of_limit[89m30s])
+        - min_over_time(queue:of_limit[89m30s] offset 90m) > 0.08
+    for: 10m
+    labels: { severity: notify, symptom: queue }
+  # 選用：分級。打開它的時候，要把上面 Site1…N 的 severity 改成 notify，不然會叫兩次。代價：大家一起忙的時候出事，會晚叫人
+  # - alert: QueuePageTiered
+  #   expr: |-
+  #     max without (alertname, alertstate, severity, symptom) (ALERTS{alertname=~"QueueSite[0-9]+", alertstate="firing"})
+  #     unless on (site)
+  #     (
+  #       avg_over_time(queue:of_limit[4m30s]) < 0.7
+  #       and queue:of_limit < 0.7
+  #       and ignoring (site) queue:peer_ratio:5m > 1.1
+  #     )
+  #   labels: { severity: page, symptom: queue }
+  # 選用：這個站點跟別的站點不一樣。同一群不到 6 個站點不要打開：3 個站點的時候，Latency 每個站點每 14 天會多叫約 70 次。symptom 和上面不一樣，才不會跟原本的告警併在同一組
+  # - alert: QueueAwayFromPeers
+  #   expr: |-
+  #     queue:away:5m / queue:away_sigma:5m > 15
+  #   for: 45m
+  #   labels: { severity: page, symptom: queue_away }
+- name: cpu
+  interval: 1m
+  rules:
+  - record: cpu:ratio_to_normal:30m
+    expr: |-
+      avg_over_time(cpu:used_percent[30m])
+        / quantile without (ref) (0.5,
+            label_replace(avg_over_time(cpu:used_percent[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[30m] offset 14d), "ref", "d14", "", ""))
+  - record: cpu:normal:5m
+    expr: |-
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(cpu:used_percent[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(cpu:used_percent[5m] offset 14d), "ref", "d14", "", ""))
+  - record: cpu:ratio:5m
+    expr: |-
+      avg_over_time(cpu:used_percent[5m]) / cpu:normal:5m
+  - record: cpu:peer_ratio:5m
+    expr: |-
+      quantile without (site) (0.5, cpu:ratio:5m)
+  # - record: cpu:normal:30m
+  #   expr: |-
+  #     quantile without (ref) (0.5,
+  #           label_replace(avg_over_time(cpu:used_percent[30m] offset 1d), "ref", "d1", "", "")
+  #        or label_replace(avg_over_time(cpu:used_percent[30m] offset 7d), "ref", "d7", "", "")
+  #        or label_replace(avg_over_time(cpu:used_percent[30m] offset 14d), "ref", "d14", "", ""))
+  # - record: cpu:ratio:30m
+  #   expr: |-
+  #     avg_over_time(cpu:used_percent[30m]) / cpu:normal:30m
+  # - record: cpu:peer_ratio:30m
+  #   expr: |-
+  #     quantile without (site) (0.5, cpu:ratio:30m)
+  # - record: cpu:away:30m
+  #   expr: |-
+  #     ln(cpu:ratio:30m) - ignoring (site) group_left () ln(cpu:peer_ratio:30m)
+  # - record: cpu:away_abs:30m
+  #   expr: |-
+  #     abs(cpu:away:30m)
+  # - record: cpu:away_sigma:30m
+  #   expr: |-
+  #     1.4826 * quantile_over_time(0.5, cpu:away_abs:30m[71h59m30s])
+  #       and count_over_time(cpu:away_abs:30m[71h59m30s]) >= 360
+  - alert: CpuSite1
+    expr: |-
+      cpu:used_percent > 92
+    for: 10m
+    labels: { severity: page, symptom: cpu }
+  - alert: CpuSite2
+    expr: |-
+      (
+      cpu:ratio_to_normal:30m > 1.12
+        and
+      avg_over_time(cpu:used_percent[30m]) > 75
+      )
+      or
+      (
+      cpu:ratio_to_normal:30m > 1.1
+        and ignoring (alertname, alertstate, severity, symptom)
+      ALERTS{alertname="CpuSite2", alertstate="firing"}
+      )
+    for: 5m
+    labels: { severity: page, symptom: cpu }
+  # 選用：分級。打開它的時候，要把上面 Site1…N 的 severity 改成 notify，不然會叫兩次。代價：大家一起忙的時候出事，會晚叫人
+  # - alert: CpuPageTiered
+  #   expr: |-
+  #     max without (alertname, alertstate, severity, symptom) (ALERTS{alertname=~"CpuSite[0-9]+", alertstate="firing"})
+  #     unless on (site)
+  #     (
+  #       avg_over_time(cpu:used_percent[5m]) < 64.4
+  #       and cpu:used_percent < 64.4
+  #       and ignoring (site) cpu:peer_ratio:5m > 1.1
+  #     )
+  #   labels: { severity: page, symptom: cpu }
+  # 選用：這個站點跟別的站點不一樣。同一群不到 6 個站點不要打開：3 個站點的時候，Latency 每個站點每 14 天會多叫約 70 次。symptom 和上面不一樣，才不會跟原本的告警併在同一組
+  # - alert: CpuAwayFromPeers
+  #   expr: |-
+  #     cpu:away:30m / cpu:away_sigma:30m > 5
+  #   for: 45m
+  #   labels: { severity: page, symptom: cpu_away }

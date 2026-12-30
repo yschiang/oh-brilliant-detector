@@ -1,0 +1,1556 @@
+# ===== floor 齊1 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[10m]) / on (service) (avg_over_time(svc:requests:per_min[10m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[10m]) * 10 >= 10
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) < 0.1 * svc:success_normal:30m
+        and
+      svc:success_normal:30m * 30 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor 齊2 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:15m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[15m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) / on (service) (avg_over_time(svc:requests:per_min[30m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[30m]) * 30 >= 10
+    for: 30m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) < 0.1 * svc:success_normal:15m
+        and
+      svc:success_normal:15m * 15 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor 齊3 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[10m]) / on (service) (avg_over_time(svc:requests:per_min[10m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[10m]) * 10 >= 10
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) < 0.65 * svc:success_normal:30m
+        and
+      svc:success_normal:30m * 30 >= 30
+    for: 45m
+    labels: { severity: page, part: low }
+
+# ===== floor 齊4 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) / on (service) (avg_over_time(svc:requests:per_min[30m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[30m]) * 30 >= 10
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) < 0.65 * svc:success_normal:30m
+        and
+      svc:success_normal:30m * 30 >= 30
+    for: 45m
+    labels: { severity: page, part: low }
+
+# ===== floor 齊5 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[10m]) / on (service) (avg_over_time(svc:requests:per_min[10m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[10m]) * 10 >= 10
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) < 0.65 * svc:success_normal:30m
+        and
+      svc:success_normal:30m * 30 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor 難1 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:15m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[15m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.7
+        and on (service)
+      avg_over_time(svc:requests:per_min[5m]) * 5 >= 60
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) < 0.1 * svc:success_normal:15m
+        and
+      svc:success_normal:15m * 15 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor 難2 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:15m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[15m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) / on (service) (avg_over_time(svc:requests:per_min[15m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[15m]) * 15 >= 10
+    for: 30m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) < 0.1 * svc:success_normal:15m
+        and
+      svc:success_normal:15m * 15 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor 難3 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:45m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[45m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[45m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[45m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) / on (service) (avg_over_time(svc:requests:per_min[30m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[30m]) * 30 >= 10
+    for: 30m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[45m]) < 0.5 * svc:success_normal:45m
+        and
+      svc:success_normal:45m * 45 >= 30
+    for: 20m
+    labels: { severity: page, part: low }
+
+# ===== floor 難4 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) / on (service) (avg_over_time(svc:requests:per_min[15m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[15m]) * 15 >= 30
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) < 0.65 * svc:success_normal:30m
+        and
+      svc:success_normal:30m * 30 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor 難5 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[30m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) / on (service) (avg_over_time(svc:requests:per_min[15m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[15m]) * 15 >= 30
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[30m]) < 0.65 * svc:success_normal:30m
+        and
+      svc:success_normal:30m * 30 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== floor P1齊 =====
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[10m]) / on (service) (avg_over_time(svc:requests:per_min[10m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[10m]) * 10 >= 10
+    for: 20m
+    labels: { severity: page, part: share }
+
+# ===== floor P1難 =====
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[5m]) * 5 >= 60
+    for: 20m
+    labels: { severity: page, part: share }
+
+# ===== floor P2齊 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[10m]) / on (service) (avg_over_time(svc:requests:per_min[10m]) > 0) < 0.8
+        and on (service)
+      avg_over_time(svc:requests:per_min[10m]) * 10 >= 10
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:requests:per_min[11m]) == 0
+    labels: { severity: page, part: req_silent }
+
+# ===== floor P2難 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[5m]) * 5 >= 60
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:requests:per_min[11m]) == 0
+    labels: { severity: page, part: req_silent }
+
+# ===== floor P3難 =====
+# 靜音計時的分鐘數這裡先寫 10 分鐘當樣子；實際要照時段換成算出來的那張表
+groups:
+- name: floor
+  interval: 1m
+  rules:
+  - record: svc:success_normal:15m
+    expr: |
+      quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:success:per_min[15m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:success:per_min[15m] offset 14d), "ref", "d14", "", ""))
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.75
+        and on (service)
+      avg_over_time(svc:requests:per_min[5m]) * 5 >= 60
+    for: 20m
+    labels: { severity: page, part: share }
+  - alert: NoSuccess
+    expr: |
+      max_over_time(svc:success:per_min[11m]) == 0
+    labels: { severity: page, part: done_silent }
+  - alert: NoSuccess
+    expr: |
+      avg_over_time(svc:success:per_min[15m]) < 0.1 * svc:success_normal:15m
+        and
+      svc:success_normal:15m * 15 >= 30
+    for: 30m
+    labels: { severity: page, part: low }
+
+# ===== cpu 齊1 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:10m
+    expr: |
+      avg_over_time(svc:cpu_percent[10m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:10m
+    expr: |
+      svc:cpu_percent_vs_normal:10m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:10m or on (service) (svc:cpu_percent_vs_normal:10m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:10m > 1.08
+        and on (service) avg_over_time(svc:cpu_percent[10m]) > 60)
+      or
+      (svc:cpu_per_request_vs_normal:10m > 1.02
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 齊2 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:10m
+    expr: |
+      avg_over_time(svc:cpu_percent[10m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:10m
+    expr: |
+      svc:cpu_percent_vs_normal:10m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:10m or on (service) (svc:cpu_percent_vs_normal:10m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:10m > 1.05
+        and on (service) avg_over_time(svc:cpu_percent[10m]) > 60)
+      or
+      (svc:cpu_per_request_vs_normal:10m > 1.02
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 齊3 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:10m
+    expr: |
+      avg_over_time(svc:cpu_percent[10m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:10m
+    expr: |
+      svc:cpu_percent_vs_normal:10m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:10m or on (service) (svc:cpu_percent_vs_normal:10m * 0 + 1), 0.2)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:10m > 1.05
+        and on (service) avg_over_time(svc:cpu_percent[10m]) > 60)
+      or
+      (svc:cpu_per_request_vs_normal:10m > 1.02
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 齊4 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:10m
+    expr: |
+      avg_over_time(svc:cpu_percent[10m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:10m
+    expr: |
+      svc:cpu_percent_vs_normal:10m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:10m or on (service) (svc:cpu_percent_vs_normal:10m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:10m > 1.08
+        and on (service) avg_over_time(svc:cpu_percent[10m]) > 70)
+      or
+      (svc:cpu_per_request_vs_normal:10m > 1.02
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 15m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 難1 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:20m
+    expr: |
+      avg_over_time(svc:cpu_percent[20m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:20m
+    expr: |
+      svc:cpu_percent_vs_normal:20m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:20m or on (service) (svc:cpu_percent_vs_normal:20m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:20m > 1.08
+        and on (service) avg_over_time(svc:cpu_percent[20m]) > 75)
+      or
+      (svc:cpu_per_request_vs_normal:20m > 1.04
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 難2 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:10m
+    expr: |
+      avg_over_time(svc:cpu_percent[10m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:10m
+    expr: |
+      svc:cpu_percent_vs_normal:10m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:10m or on (service) (svc:cpu_percent_vs_normal:10m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:10m > 1.05
+        and on (service) avg_over_time(svc:cpu_percent[10m]) > 70)
+      or
+      (svc:cpu_per_request_vs_normal:10m > 1.02
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 難3 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:20m
+    expr: |
+      avg_over_time(svc:cpu_percent[20m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:20m
+    expr: |
+      svc:cpu_percent_vs_normal:20m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:20m or on (service) (svc:cpu_percent_vs_normal:20m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:20m > 1.08
+        and on (service) avg_over_time(svc:cpu_percent[20m]) > 70)
+      or
+      (svc:cpu_per_request_vs_normal:20m > 1.04
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 難4 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:20m
+    expr: |
+      avg_over_time(svc:cpu_percent[20m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:20m
+    expr: |
+      svc:cpu_percent_vs_normal:20m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:20m or on (service) (svc:cpu_percent_vs_normal:20m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:20m > 1.05
+        and on (service) avg_over_time(svc:cpu_percent[20m]) > 70)
+      or
+      (svc:cpu_per_request_vs_normal:20m > 1.04
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 難5 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:20m
+    expr: |
+      avg_over_time(svc:cpu_percent[20m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:20m
+    expr: |
+      svc:cpu_percent_vs_normal:20m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:20m or on (service) (svc:cpu_percent_vs_normal:20m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:20m > 1.08
+        and on (service) avg_over_time(svc:cpu_percent[20m]) > 75)
+      or
+      (svc:cpu_per_request_vs_normal:20m > 1.04
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 15m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 現在÷量 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:30m
+    expr: |
+      avg_over_time(svc:cpu_percent[30m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[30m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:30m
+    expr: |
+      avg_over_time(svc:requests:per_min[30m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[30m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[30m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[30m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:30m
+    expr: |
+      svc:cpu_percent_vs_normal:30m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:30m or on (service) (svc:cpu_percent_vs_normal:30m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:30m > 1.12
+        and on (service) avg_over_time(svc:cpu_percent[30m]) > 75)
+      or
+      (svc:cpu_per_request_vs_normal:30m > 1.1
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 5m
+    labels: { severity: page, part: p1 }
+
+# ===== cpu 單A÷量 =====
+groups:
+- name: cpu
+  interval: 1m
+  rules:
+  - record: svc:cpu_percent_vs_normal:20m
+    expr: |
+      avg_over_time(svc:cpu_percent[20m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:cpu_percent[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:cpu_percent[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:cpu_per_request_vs_normal:20m
+    expr: |
+      svc:cpu_percent_vs_normal:20m
+        / on (service)
+      clamp_min(svc:requests_vs_normal:20m or on (service) (svc:cpu_percent_vs_normal:20m * 0 + 1), 1)
+  - alert: CpuAbnormal
+    expr: |
+      svc:cpu_percent > 92
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: CpuAbnormal
+    expr: |
+      (svc:cpu_per_request_vs_normal:20m > 1.12
+        and on (service) avg_over_time(svc:cpu_percent[20m]) > 70)
+      or
+      (svc:cpu_per_request_vs_normal:20m > 1.04
+        and on (service) ALERTS{alertname="CpuAbnormal", part="p1", alertstate="firing"})
+    for: 45m
+    labels: { severity: page, part: p1 }
+
+# ===== queue 齊1 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4800
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.25
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.25
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.25
+    for: 20m
+    labels: { severity: page, part: p3 }
+
+# ===== queue 齊2 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 0
+        and
+      deriv(svc:queue_depth[5m]) * 3600 > 3000
+        and on (service)
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.9
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.1
+    for: 20m
+    labels: { severity: page, part: p4 }
+
+# ===== queue 齊3 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 0
+        and
+      deriv(svc:queue_depth[5m]) * 3600 > 3000
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.1
+    for: 20m
+    labels: { severity: page, part: p4 }
+
+# ===== queue 齊4 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 1500
+        and
+      deriv(svc:queue_depth[5m]) * 3600 > 3000
+        and on (service)
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.9
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.1
+    for: 10m
+    labels: { severity: page, part: p4 }
+
+# ===== queue 齊5 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 1500
+        and
+      deriv(svc:queue_depth[10m]) * 3600 > 3000
+        and on (service)
+      avg_over_time(svc:success:per_min[10m]) / on (service) (avg_over_time(svc:requests:per_min[10m]) > 0) < 0.9
+        unless on (service)
+      svc:requests_vs_normal:10m > 1.1
+    for: 5m
+    labels: { severity: page, part: p4 }
+
+# ===== queue 難1 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 5m
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 180m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 20m
+    labels: { severity: page, part: p3 }
+
+# ===== queue 難2 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 2000
+        and
+      deriv(svc:queue_depth[20m]) * 3600 > 0
+        and on (service)
+      avg_over_time(svc:success:per_min[20m]) / on (service) (avg_over_time(svc:requests:per_min[20m]) > 0) < 0.8
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 20m
+    labels: { severity: page, part: p4 }
+
+# ===== queue 難3 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 0
+        and
+      deriv(svc:queue_depth[5m]) * 3600 > 0
+        and on (service)
+      avg_over_time(svc:success:per_min[5m]) / on (service) (avg_over_time(svc:requests:per_min[5m]) > 0) < 0.8
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.25
+    for: 10m
+    labels: { severity: page, part: p4 }
+
+# ===== queue 難4 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 3500
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 1.5
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 90m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 400
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 10m
+    labels: { severity: page, part: p3 }
+
+# ===== queue 難5 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 1000
+        and
+      deriv(svc:queue_depth[5m]) * 3600 > 3000
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.25
+    for: 5m
+    labels: { severity: page, part: p4 }
+
+# ===== queue P1齊 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:10m
+    expr: |
+      avg_over_time(svc:requests:per_min[10m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[10m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[10m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 2000
+        and
+      deriv(svc:queue_depth[10m]) * 3600 > 0
+        unless on (service)
+      svc:requests_vs_normal:10m > 1.1
+    for: 20m
+    labels: { severity: page, part: p1 }
+
+# ===== queue P1難 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:5m
+    expr: |
+      avg_over_time(svc:requests:per_min[5m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 3000
+        and
+      deriv(svc:queue_depth[5m]) * 3600 > 0
+        unless on (service)
+      svc:requests_vs_normal:5m > 1.25
+    for: 20m
+    labels: { severity: page, part: p1 }
+
+# ===== queue P2難 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+    for: 10m
+    labels: { severity: page, part: p3 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 0
+        and
+      deriv(svc:queue_depth[20m]) * 3600 > 0
+        and on (service)
+      avg_over_time(svc:success:per_min[20m]) / on (service) (avg_over_time(svc:requests:per_min[20m]) > 0) < 0.8
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 20m
+    labels: { severity: page, part: p4 }
+
+# ===== queue P3齊 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4800
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 20m
+    labels: { severity: page, part: p3 }
+
+# ===== queue P3難 =====
+groups:
+- name: queue
+  interval: 1m
+  rules:
+  - record: svc:requests_vs_normal:20m
+    expr: |
+      avg_over_time(svc:requests:per_min[20m])
+        / on (service)
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:requests:per_min[20m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:requests:per_min[20m] offset 14d), "ref", "d14", "", "")) > 0)
+  - record: svc:queue_depth_vs_normal:5m
+    expr: |
+      avg_over_time(svc:queue_depth[5m])
+        /
+      (quantile without (ref) (0.5,
+            label_replace(avg_over_time(svc:queue_depth[5m] offset 1d), "ref", "d1", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 7d), "ref", "d7", "", "")
+         or label_replace(avg_over_time(svc:queue_depth[5m] offset 14d), "ref", "d14", "", "")) > 0)
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 5000
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth > 4600
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    labels: { severity: page, part: p1 }
+  - alert: QueueAbnormal
+    expr: |
+      svc:queue_depth_vs_normal:5m > 4
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 120m
+    labels: { severity: page, part: p2 }
+  - alert: QueueAbnormal
+    expr: |
+      min_over_time(svc:queue_depth[60m]) - min_over_time(svc:queue_depth[60m] offset 60m) > 800
+        unless on (service)
+      svc:requests_vs_normal:20m > 1.25
+    for: 10m
+    labels: { severity: page, part: p3 }

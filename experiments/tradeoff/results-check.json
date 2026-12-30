@@ -1,0 +1,272 @@
+{
+ "regimes": [
+  {
+   "rules": "merged.json",
+   "regime": "base",
+   "mine": [
+    "240/240",
+    "207/240",
+    "1.00"
+   ],
+   "judge": [
+    "240/240",
+    "207/240",
+    "1.00"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level085",
+   "mine": [
+    "240/240",
+    "217/240",
+    "0.88"
+   ],
+   "judge": [
+    "240/240",
+    "217/240",
+    "0.88"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level115",
+   "mine": [
+    "240/240",
+    "201/240",
+    "6.38"
+   ],
+   "judge": [
+    "240/240",
+    "201/240",
+    "6.38"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "level130",
+   "mine": [
+    "239/240",
+    "180/240",
+    "1.25"
+   ],
+   "judge": [
+    "239/240",
+    "180/240",
+    "1.25"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "flat",
+   "mine": [
+    "240/240",
+    "207/240",
+    "0.88"
+   ],
+   "judge": [
+    "240/240",
+    "207/240",
+    "0.88"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "weekend",
+   "mine": [
+    "240/240",
+    "208/240",
+    "1.38"
+   ],
+   "judge": [
+    "240/240",
+    "208/240",
+    "1.38"
+   ]
+  },
+  {
+   "rules": "merged.json",
+   "regime": "noisy",
+   "mine": [
+    "232/240",
+    "201/240",
+    "103.13"
+   ],
+   "judge": [
+    "232/240",
+    "201/240",
+    "103.13"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "base",
+   "mine": [
+    "240/240",
+    "152/240",
+    "5.13"
+   ],
+   "judge": [
+    "240/240",
+    "152/240",
+    "5.13"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level085",
+   "mine": [
+    "240/240",
+    "147/240",
+    "2.55"
+   ],
+   "judge": [
+    "240/240",
+    "147/240",
+    "2.55"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level115",
+   "mine": [
+    "240/240",
+    "155/240",
+    "5.88"
+   ],
+   "judge": [
+    "240/240",
+    "155/240",
+    "5.88"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "level130",
+   "mine": [
+    "240/240",
+    "143/240",
+    "6.00"
+   ],
+   "judge": [
+    "240/240",
+    "143/240",
+    "6.00"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "flat",
+   "mine": [
+    "240/240",
+    "148/240",
+    "5.75"
+   ],
+   "judge": [
+    "240/240",
+    "148/240",
+    "5.75"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "weekend",
+   "mine": [
+    "240/240",
+    "151/240",
+    "3.88"
+   ],
+   "judge": [
+    "240/240",
+    "151/240",
+    "3.88"
+   ]
+  },
+  {
+   "rules": "baseline-static.json",
+   "regime": "noisy",
+   "mine": [
+    "224/240",
+    "116/240",
+    "14.20"
+   ],
+   "judge": [
+    "224/240",
+    "116/240",
+    "14.20"
+   ]
+  }
+ ],
+ "checks": {
+  "a1 跟 judge.js --regimes 印出來的一樣：有叫到": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a1 跟 judge.js --regimes 印出來的一樣：提早抓到": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a1 跟 judge.js --regimes 印出來的一樣：誤報": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "a1 跟 judge.js --regimes 印出來的一樣：提早通知": {
+   "comparisons": 7,
+   "mismatched": 0,
+   "withAlert": 7
+  },
+  "a1 跟 judge.js --regimes 印出來的一樣：通知次數": {
+   "comparisons": 7,
+   "mismatched": 0,
+   "withAlert": 7
+  },
+  "a2 跟引擎 regimeJob 的整列一樣（多比解除、跳高、最慢一成、合格、通知）": {
+   "comparisons": 14,
+   "mismatched": 0,
+   "withAlert": 14
+  },
+  "b 區間計分 = Engine.score（抽樣）": {
+   "comparisons": 1400,
+   "mismatched": 0,
+   "withAlert": 807
+  },
+  "b2 「一開始就亮著」= 從引擎的告警段數出來的": {
+   "comparisons": 1400,
+   "mismatched": 0,
+   "withAlert": 5
+  },
+  "c 規則的快算法 = 引擎的手法：static": {
+   "comparisons": 1400,
+   "mismatched": 0,
+   "withAlert": 541
+  },
+  "c 規則的快算法 = 引擎的手法：ratio_nojump": {
+   "comparisons": 280,
+   "mismatched": 0,
+   "withAlert": 122
+  },
+  "c 規則的快算法 = 引擎的手法：ratio_height": {
+   "comparisons": 280,
+   "mismatched": 0,
+   "withAlert": 109
+  },
+  "c 規則的快算法 = 引擎的手法：ratio_base": {
+   "comparisons": 840,
+   "mismatched": 0,
+   "withAlert": 490
+  },
+  "c 規則的快算法 = 引擎的手法：floor_rise": {
+   "comparisons": 560,
+   "mismatched": 0,
+   "withAlert": 299
+  },
+  "c 規則的快算法 = 引擎的手法：slope": {
+   "comparisons": 280,
+   "mismatched": 0,
+   "withAlert": 150
+  }
+ }
+}

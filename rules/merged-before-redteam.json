@@ -1,0 +1,66 @@
+{
+  "queue_steady": [
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 1.5,
+        "forMin": 45
+      }
+    },
+    {
+      "method": "slope",
+      "params": {
+        "winMin": 5,
+        "perHour": 2400,
+        "forMin": 10
+      }
+    }
+  ],
+  "queue_zigzag": [
+    {
+      "method": "floor_rise",
+      "params": {
+        "winMin": 60,
+        "rise": 250,
+        "forMin": 20
+      }
+    }
+  ],
+  "memory": [
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 5,
+        "ratio": 1.1,
+        "forMin": 45
+      }
+    }
+  ],
+  "cpu": [
+    {
+      "method": "ratio_base",
+      "params": {
+        "base": "med3",
+        "winMin": 10,
+        "ratio": 1.15,
+        "forMin": 30
+      }
+    }
+  ],
+  "latency": [
+    {
+      "method": "ratio_nojump",
+      "params": {
+        "base": "med3",
+        "winMin": 3,
+        "ratio": 1.35,
+        "jump": 1.7,
+        "lookMin": 15,
+        "forMin": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+/* 對帳。印出不一致的次數，全部要是 0。node check.js */
+'use strict';
+const fs = require('fs'), path = require('path'), G = require('./gen.js'), D = require('./detect.js'), { options } = require('./options.js'), T = require('./grid.js'), { E, HIST, N } = D;
+const out = {}, eq = (k, a, b) => { const c = out[k] = out[k] || { n: 0, bad: 0 }; c.n++; if (a !== b && !(a !== a && b !== b)) { c.bad++; if (c.bad < 3) console.log('  不一樣', k, String(a).slice(0, 80), String(b).slice(0, 80)); } };
+const arr = (k, a, b, from = HIST) => { let bad = 0, on = 0; for (let i = from; i < N; i++) { if (a[i] !== b[i]) bad++; on += a[i]; } const c = out[k] = out[k] || { n: 0, bad: 0, on: 0 }; c.n += N - from; c.bad += bad; c.on += on; };
+
+/* 1. 我的規則 = 引擎原本的 evalRules，逐分鐘 */
+const worlds = []; for (const metric of ['latency', 'queue', 'cpu']) for (const [scen, str, place] of [['one', 1, 0], ['all', 2], ['busy', 2], ['mix', 0]]) for (const coupling of ['together', 'own']) worlds.push(G.world({ metric, K: 6, coupling, scen, str, place, seed: 7001 + worlds.length % 12 }));
+worlds.forEach(w => w.sites.forEach((sc, i) => { const v = D.view(w.x[i]); D.PAGE[w.metric].concat(D.NOTE[w.metric]).forEach(r => arr('規則 = 引擎 evalRule，' + w.metric, D.fire(v, r), E.evalRule(sc, r))); }));
+
+/* 2. 完全另外寫一次：Latency 三條規則、站點自己的告警。一分鐘一分鐘用陣列切片和排序算，不用任何共用程式 */
+function slowLatency(x) { const o = new Uint8Array(N), mean = (i, w) => { let t = 0; for (let j = 0; j < w; j++) t += x[i - j]; return t / w; }, mid = l => [...l].sort((p, q) => p - q)[1], usual = (i, w) => mid([mean(i - 1440, w), mean(i - 10080, w), mean(i - 20160, w)]);
+  let r30 = 0, r14 = 0; const dif = []; for (let i = 20160; i < N; i++) { r30 = x[i] > 30 ? r30 + 1 : 0; const jump = (n, lim) => { for (let j = i; j > i - n; j--) if (x[j] / x[j - 1] >= lim) return true; return false; };
+    r14 = x[i] / usual(i, 1) > 1.4 && !jump(15, 1.5) ? r14 + 1 : 0; let s = false; if (i >= 20162) { const d = mean(i, 3) - usual(i, 3); dif.push(Math.abs(d)); if (dif.length > 4320) dif.shift(); if (dif.length >= 360 && d > 0) { if (i % 7 === 0 || !slowLatency.last || d > 3.9 * slowLatency.last) { const z = Float64Array.from(dif).sort(), n = z.length, md = n % 2 ? z[(n - 1) / 2] : (z[n / 2 - 1] + z[n / 2]) / 2; slowLatency.last = 1.4826 * md; s = d / (1.4826 * md) > 4.5 + 1e-9 && !jump(30, 1.4); } } }
+    o[i] = r30 > 10 || r14 > 10 || s ? 1 : 0; } return o; }
+worlds.filter(w => w.metric === 'latency').slice(0, 4).forEach(w => [0, 2, 5].forEach(i => { slowLatency.last = 0; const v = D.view(w.x[i]); arr('獨立重算 Latency 站點告警，逐分鐘', D.fireAll(v, D.PAGE.latency), slowLatency(w.x[i]), HIST + 2); }));
+
+/* 3. 只加不減。原本的告警用引擎重算（不用這裡的規則程式），再看分級、多加一條之後，每一分鐘、每一則通知有沒有少。
+ *    反例：同一個檢查拿去考 A，一定要抓到「少了」，才證明這個檢查不是擺設 */
+const NT = require('./notify.js'), own = JSON.parse(fs.readFileSync(path.join(__dirname, 'params.json'), 'utf8')).away, neg = { lost: 0, on: 0 }, group = { same: 0, events: 0, later: 0 };
+worlds.forEach(w => { const o = options(w, ['A', 'B', 'T70'], own[w.metric]); w.sites.forEach((sc, i) => { const e = E.evalRules(sc, D.PAGE[w.metric].map(r => ({ method: r.method, params: r.params }))), T = o.min.T70[i], near = 0.7 * w.limit; let gone = 0, nearLost = 0; for (let t = HIST; t < N; t++) if (e[t]) { neg.on++; if (!T.hi[t] && !T.lo[t]) gone++; if (w.x[i][t] >= near && !T.hi[t]) nearLost++; if (!o.min.A[i][t]) neg.lost++; } eq('分級：引擎說在叫的每一分鐘，都還在叫人或通知', gone, 0); eq('分級：離極限近（七成以上）的每一分鐘，都是叫人', nearLost, 0); });
+});
+/*    通知那一層：標籤和分組直接讀 promrules.js（規則檔和報告用的同一份），不是在這裡另外指定。
+ *    原本的每一則通知（時間、是不是開新的一組、有哪些原本的告警）都要一樣。反例一：多加的那一條用原本的 symptom；反例二：分組拿掉 severity。兩個都要抓得到 */
+const PR = require('./promrules.js'), bad3 = { same: 0, sev: 0, away: 0, tier: 0, n: 0 };
+worlds.concat([7001, 7002].map(seed => G.world({ metric: 'latency', K: 3, coupling: 'own', scen: 'busy', str: 1, seed }))).forEach(w => { const m = w.metric, AL = PR.rules(m).al, A = NT.alertsOf(w, own[m]), lab = id => id === 'away' ? AL.find(r => r.alert.endsWith('AwayFromPeers')).labels : id === 'tier' ? AL.find(r => r.alert.endsWith('PageTiered')).labels : AL.filter(r => /Site[0-9]+$/.test(r.alert))[+id.slice(1)].labels;
+  const mk = (l, over) => l.map(a => Object.assign({}, a, { lab: Object.assign({}, lab(a.id), over) })), key = by => a => by.map(k => k === 'site' ? a.site : a.lab[k]).join('|'), key0 = key(PR.GROUP_BY), pub = (l, own) => JSON.stringify(l.map(x => [x.t, x.open, x.news.filter(own).map(a => a.id + a.site).sort()]).filter(x => x[2].length)), notAway = a => a.id !== 'away', isTier = a => a.id === 'tier';
+  const base = mk(A.base), ex = mk(A.ex), want = pub(NT.simulate(base, key0), notAway); eq('多加的一條，用規則檔的標籤和分組：原本的每一則通知一模一樣', pub(NT.simulate(base.concat(ex), key0), notAway), want); bad3.n++; bad3.away += A.ex.reduce((t, a) => t + a.iv.length, 0); if (pub(NT.simulate(base.concat(mk(A.ex, { symptom: m })), key0), notAway) !== want) bad3.same++;
+  const nb = mk(A.base, { severity: 'notify' }), tr = mk(A.tr), tw = pub(NT.simulate(tr, key0), isTier); eq('分級，用規則檔的標籤和分組：叫人的每一則，不受通知那一組影響', pub(NT.simulate(nb.concat(tr), key0), isTier), tw); if (pub(NT.simulate(nb.concat(tr), key(PR.GROUP_BY.filter(k => k !== 'severity'))), isTier) !== tw) bad3.sev++; });
+eq('反例：多加的一條用原本的 symptom，抓得到通知被改', bad3.same > 0, true); eq('反例：分組拿掉 severity，抓得到通知被改', bad3.sev > 0, true); console.log(`反例：${bad3.n} 個世界裡，用原本的 symptom 有 ${bad3.same} 個被改，拿掉 severity 有 ${bad3.sev} 個被改（多加的那一條一共叫了 ${bad3.away} 段）`);
+const yml = fs.readFileSync(path.join(__dirname, 'rules-multisite.yml'), 'utf8'); eq('規則檔裡的分組 = 程式用的分組', yml.includes('group_by: [' + PR.GROUP_BY.join(', ') + ']'), true);
+eq('反例：同一個檢查考 A，抓得到少掉的分鐘', neg.lost > 0, true); console.log(`反例：A 讓 ${neg.on} 個在叫的分鐘裡少了 ${neg.lost} 個`);
+
+/* 4. 格子表 = 引擎計分（抽樣） */
+const R = E.util.mk(20261228);
+Object.keys(T.PARTS).forEach(m => { const t = T.build(m, 6, [7001 + R.int(0, 11)], 'mix', 'med3'); let ii = 0; t.qu.forEach((q, k) => { const w = G.world({ metric: m, K: 6, coupling: q.coupling, scen: 'mix', str: 0, seed: q.seed }), sc = w.sites[q.site], inc = sc.incidents, vis = inc.filter(c => c.impact >= 0).length; for (let z = 0; z < 4; z++) { const c = R.int(0, t.C - 1), s = E.score(sc, E.evalRules(sc, [D.PAGE[m][0]].concat(T.rulesOf(m, c)))); let jj = ii; inc.forEach((x, h) => { if (x.impact < 0) return; const L = t.leads[jj++][c]; eq('格子表的提早分鐘 = Engine.score，' + m, L === T.NONE ? null : L, s.incidents[h].lead); }); eq('格子表的誤報 = Engine.score，' + m, t.fas[k][c], Math.min(255, s.fa)); } ii += vis; }); });
+
+/* 5. 報告的數字：從頭重跑一部分種子，和存好的列逐列比 */
+const S = require('./sweepworlds.js'); ['latency', 'queue', 'cpu'].forEach(m => ['c', 'f'].forEach(p => { const n = `${p}q_${m}`; if (!fs.existsSync(S.file(n))) return; const d = S.load(n), sd = d.seeds[process.argv.includes('--all') ? 0 : 3], seeds = process.argv.includes('--all') ? d.seeds : [sd], r = S.runSet({ metric: m, K: d.K, seeds, want: d.want || null, away: d.away }); const old = d.rows.filter(x => seeds.includes(x.seed)); eq('重跑：列數 ' + n, r.rows.length, old.length); r.rows.forEach((x, i) => eq('重跑：每一列和存的一樣，' + n, JSON.stringify(x), JSON.stringify(old[i]))); }));
+const X = require('./extra.js'); ['latency', 'queue', 'cpu'].forEach(m => ['c', 'f'].forEach(p => Object.keys(X.SETS).forEach(k => { const n = `${p}x_${k}_${m}`; if (!fs.existsSync(S.file(n))) return; const d = S.load(n), seeds = process.argv.includes('--all') ? d.seeds : [d.seeds[2]], r = X.run(k, m, process.argv.includes('--all') ? d.seeds : [seeds[0], ...(X.SETS[k].half ? [seeds[0]] : [])], own[m]); const old = d.rows.filter(x => seeds.includes(x.seed)); eq('重跑：審查之後加的情境，列數', r.rows.length, old.length); r.rows.forEach((x, i) => eq('重跑：審查之後加的情境，每一列一樣', JSON.stringify(x), JSON.stringify(old[i]))); })));
+const RT = path.join(__dirname, 'report.js'); if (fs.existsSync(RT)) { const a = require('./report.js').numbers(), f = path.join(__dirname, 'REPORT.md'), txt = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; Object.entries(a).forEach(([k, v]) => { const m = txt.match(new RegExp(`<!-- 表:${k} -->\\n([\\s\\S]*?)\\n<!-- /表 -->`)); eq('REPORT.md 的表 = 現在重算的表', m ? m[1] : '（沒有這張表）' + k, v); }); }
+let bad = 0; Object.entries(out).forEach(([k, c]) => { bad += c.bad; console.log(`${c.bad ? '✗' : '✓'} ${k}：比 ${c.n}，不一致 ${c.bad}${c.on === undefined ? '' : `（有在叫的 ${c.on} 分鐘）`}`); }); console.log('不一致總數：' + bad); fs.writeFileSync(path.join(__dirname, 'results-check.json'), JSON.stringify(out, null, 1)); if (bad) process.exitCode = 1;

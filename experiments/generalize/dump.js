@@ -1,0 +1,3 @@
+'use strict'; // 把原始的線一組一組丟到 stdout，給 indep.py 用。只給資料，不給任何規則的結果
+const L = require('./lib.js'), fs = require('fs'); const [set, kind, regime] = process.argv.slice(2), w = b => { let o = 0; while (o < b.length) { try { o += fs.writeSync(1, b, o); } catch (e) { if (e.code !== 'EAGAIN') throw e; } } };
+for (const d of L.data(kind, L.SETS[set], [L.RG.find(r => r.id === regime)])) { if (d.role === 'surge') continue; const c = d.sc.incidents[0]; w(Buffer.from(JSON.stringify({ share: d.share, role: d.role, type: d.type, lv: d.lv, onset: c ? c.onset : -1, end: c ? c.end : -1, impact: c ? c.impact : -1 }) + '\n')); w(Buffer.from(d.sc.series.main.buffer)); w(Buffer.from(Float64Array.from(d.q).buffer)); }

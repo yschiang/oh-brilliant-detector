@@ -1,0 +1,7024 @@
+{
+ "seeds": [
+  6201,
+  6202,
+  6203,
+  6204,
+  6205,
+  6206,
+  6207,
+  6208,
+  6209,
+  6210,
+  6211,
+  6212
+ ],
+ "rules": {
+  "選中的靜音計時": {
+   "rule": {
+    "t": {
+     "bucket": "mix",
+     "k": 1.5,
+     "dMin": 30
+    },
+    "l": null
+   },
+   "text": "計時 mix k1.5 下限30",
+   "all": {
+    "joint": {
+     "ok": 481,
+     "n": 960,
+     "fa": 2.5,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.75,
+     "reset": 5,
+     "med": 150,
+     "p90": "Infinity",
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.9989583333333334
+    },
+    "by": {
+     "daily": {
+      "ok": 96,
+      "n": 192,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.5
+     },
+     "flat": {
+      "ok": 96,
+      "n": 192,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.5
+     },
+     "weekend": {
+      "ok": 96,
+      "n": 192,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.5
+     },
+     "night": {
+      "ok": 96,
+      "n": 192,
+      "fa": 2.5,
+      "faWhere": "holiday|2",
+      "faNH": 0.6666666666666666,
+      "reset": 0,
+      "med": 155,
+      "p90": "Infinity",
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 2
+     },
+     "batch": {
+      "ok": 97,
+      "n": 192,
+      "fa": 0.75,
+      "faWhere": "lows|0",
+      "faNH": 0.75,
+      "reset": 5,
+      "med": 150,
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.4947916666666667
+     }
+    },
+    "cells": {
+     "zero|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.167,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|1|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.183,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|2|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|2|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.167,
+      "med": 30,
+      "p90": 32,
+      "clockP90": 32,
+      "reset": 3
+     },
+     "decay|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 58,
+      "p90": 59,
+      "clockP90": 35,
+      "reset": 0
+     },
+     "decay|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.183,
+      "med": 58,
+      "p90": 59,
+      "clockP90": 35,
+      "reset": 0
+     },
+     "decay|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 145,
+      "p90": 148,
+      "clockP90": 52,
+      "reset": 0
+     },
+     "decay|1|all": {
+      "ok": 119,
+      "n": 120,
+      "called": 120,
+      "fa": 0.183,
+      "med": 146,
+      "p90": 149,
+      "clockP90": 53,
+      "reset": 0
+     },
+     "decay|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 382,
+      "p90": 386,
+      "clockP90": 98,
+      "reset": 0
+     },
+     "decay|2|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 120,
+      "fa": 0.183,
+      "med": 383,
+      "p90": 387,
+      "clockP90": 99,
+      "reset": 0
+     },
+     "partial|0|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|0|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 2,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|1|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.183,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.183,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.183,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|all": {
+      "ok": 2,
+      "n": 120,
+      "called": 3,
+      "fa": 0.183,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.183,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.2,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.2,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.283,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.183,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.183,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.183,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.2,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.183,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.2,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.483,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.533,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.65,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.183,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "surprise|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.167,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|2|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "decay|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 58,
+      "p90": 58,
+      "clockP90": 34,
+      "reset": 0
+     },
+     "decay|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 146,
+      "p90": 148,
+      "clockP90": 52,
+      "reset": 0
+     },
+     "decay|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 383,
+      "p90": 387,
+      "clockP90": 99,
+      "reset": 0
+     },
+     "partial|0|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|2|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "decay|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 58,
+      "p90": 59,
+      "clockP90": 35,
+      "reset": 0
+     },
+     "decay|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 145,
+      "p90": 147,
+      "clockP90": 51,
+      "reset": 0
+     },
+     "decay|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 381,
+      "p90": 388,
+      "clockP90": 100,
+      "reset": 0
+     },
+     "partial|0|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 3
+     },
+     "zero|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 30,
+      "p90": 35,
+      "clockP90": 35,
+      "reset": 0
+     },
+     "zero|2|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 31,
+      "p90": 45,
+      "clockP90": 45,
+      "reset": 7
+     },
+     "decay|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 58,
+      "p90": 59,
+      "clockP90": 35,
+      "reset": 0
+     },
+     "decay|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 147,
+      "p90": 149,
+      "clockP90": 53,
+      "reset": 0
+     },
+     "decay|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 384,
+      "p90": 387,
+      "clockP90": 99,
+      "reset": 2
+     },
+     "partial|0|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|1|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.667,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.667,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.917,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 2.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 30,
+      "p90": 30,
+      "clockP90": 30,
+      "reset": 0
+     },
+     "zero|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.667,
+      "med": 30,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 10
+     },
+     "zero|1|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.75,
+      "med": 30,
+      "p90": 35,
+      "clockP90": 35,
+      "reset": 6
+     },
+     "zero|2|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.667,
+      "med": 30,
+      "p90": 33,
+      "clockP90": 33,
+      "reset": 7
+     },
+     "decay|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.75,
+      "med": 58,
+      "p90": 64,
+      "clockP90": 40,
+      "reset": 1
+     },
+     "decay|1|batch": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0.75,
+      "med": 145,
+      "p90": 149,
+      "clockP90": 53,
+      "reset": 5
+     },
+     "decay|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0.75,
+      "med": 383,
+      "p90": 387,
+      "clockP90": 99,
+      "reset": 3
+     },
+     "partial|0|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0.667,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|1|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.75,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.75,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.75,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|batch": {
+      "ok": 2,
+      "n": 24,
+      "called": 2,
+      "fa": 0.75,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.75,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.667,
+      "med": 30,
+      "p90": 33,
+      "clockP90": 33,
+      "reset": 0
+     }
+    }
+   },
+   "zeroOnly": {
+    "joint": {
+     "ok": 240,
+     "n": 240,
+     "fa": 2.5,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.75,
+     "reset": 6,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.5
+    },
+    "by": {
+     "daily": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 30,
+      "p90": 30,
+      "fails": [],
+      "excess": 0
+     },
+     "flat": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 30,
+      "p90": 30,
+      "fails": [],
+      "excess": 0
+     },
+     "weekend": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 30,
+      "p90": 30,
+      "fails": [],
+      "excess": 0
+     },
+     "night": {
+      "ok": 48,
+      "n": 48,
+      "fa": 2.5,
+      "faWhere": "holiday|2",
+      "faNH": 0.6666666666666666,
+      "reset": 2,
+      "med": 30,
+      "p90": 30,
+      "fails": [
+       "S2"
+      ],
+      "excess": 1.5
+     },
+     "batch": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0.75,
+      "faWhere": "lows|0",
+      "faNH": 0.75,
+      "reset": 6,
+      "med": 30,
+      "p90": 35,
+      "fails": [],
+      "excess": 0
+     }
+    }
+   }
+  },
+  "選中的組合": {
+   "rule": {
+    "t": {
+     "bucket": "hod",
+     "k": 2,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.55,
+     "F": 30
+    }
+   },
+   "text": "計時 hod k2 下限10 ＋ 低 med3 W15 r0.55 F30",
+   "all": {
+    "joint": {
+     "ok": 839,
+     "n": 960,
+     "fa": 15,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0.9166666666666667,
+     "reset": 14,
+     "med": 38,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.126041666666667
+    },
+    "by": {
+     "daily": {
+      "ok": 170,
+      "n": 192,
+      "fa": 3,
+      "faWhere": "holiday|0",
+      "faNH": 0.5,
+      "reset": 9,
+      "med": 38,
+      "p90": 100,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 2.1145833333333335
+     },
+     "flat": {
+      "ok": 172,
+      "n": 192,
+      "fa": 3.083333333333333,
+      "faWhere": "holiday|0",
+      "faNH": 0.08333333333333333,
+      "reset": 9,
+      "med": 37,
+      "p90": 98,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 2.1874999999999996
+     },
+     "weekend": {
+      "ok": 169,
+      "n": 192,
+      "fa": 3.083333333333333,
+      "faWhere": "holiday|0",
+      "faNH": 0.25,
+      "reset": 9,
+      "med": 37,
+      "p90": 101,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 2.2031249999999996
+     },
+     "night": {
+      "ok": 167,
+      "n": 192,
+      "fa": 2.25,
+      "faWhere": "holiday|0",
+      "faNH": 0,
+      "reset": 9,
+      "med": 38,
+      "p90": 102,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 1.3802083333333333
+     },
+     "batch": {
+      "ok": 161,
+      "n": 192,
+      "fa": 15,
+      "faWhere": "holiday|0",
+      "faNH": 0.9166666666666667,
+      "reset": 14,
+      "med": 42,
+      "p90": 116,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 14.161458333333334
+     }
+    },
+    "cells": {
+     "zero|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 35,
+      "clockP90": 35,
+      "reset": 9
+     },
+     "zero|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.117,
+      "med": 10,
+      "p90": 38,
+      "clockP90": 38,
+      "reset": 10
+     },
+     "zero|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "zero|1|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.117,
+      "med": 10,
+      "p90": 38,
+      "clockP90": 38,
+      "reset": 10
+     },
+     "zero|2|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "zero|2|all": {
+      "ok": 109,
+      "n": 120,
+      "called": 112,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 57,
+      "clockP90": 57,
+      "reset": 11
+     },
+     "decay|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 10
+     },
+     "decay|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.117,
+      "med": 38,
+      "p90": 53,
+      "clockP90": 29,
+      "reset": 10
+     },
+     "decay|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 98,
+      "p90": 108,
+      "clockP90": 12,
+      "reset": 9
+     },
+     "decay|1|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.117,
+      "med": 97,
+      "p90": 109,
+      "clockP90": 13,
+      "reset": 11
+     },
+     "decay|2|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 224,
+      "p90": 258,
+      "clockP90": -30,
+      "reset": 9
+     },
+     "decay|2|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.117,
+      "med": 227,
+      "p90": 263,
+      "clockP90": -25,
+      "reset": 11
+     },
+     "partial|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 39,
+      "p90": 41,
+      "clockP90": 41,
+      "reset": 8
+     },
+     "partial|0|all": {
+      "ok": 116,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 39,
+      "p90": 43,
+      "clockP90": 43,
+      "reset": 8
+     },
+     "partial|1|daily": {
+      "ok": 8,
+      "n": 24,
+      "called": 22,
+      "fa": 0,
+      "med": 90,
+      "p90": 232,
+      "clockP90": 232,
+      "reset": 4
+     },
+     "partial|1|all": {
+      "ok": 36,
+      "n": 120,
+      "called": 101,
+      "fa": 0.117,
+      "med": 91,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 4
+     },
+     "partial|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|2|all": {
+      "ok": 1,
+      "n": 120,
+      "called": 7,
+      "fa": 0.117,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 6
+     },
+     "flap|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.117,
+      "med": 10,
+      "p90": 37,
+      "clockP90": 37,
+      "reset": 7
+     },
+     "flap|1|daily": {
+      "ok": 18,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 40,
+      "p90": 91,
+      "clockP90": 91,
+      "reset": 6
+     },
+     "flap|1|all": {
+      "ok": 87,
+      "n": 120,
+      "called": 119,
+      "fa": 0.1,
+      "med": 42,
+      "p90": 102,
+      "clockP90": 102,
+      "reset": 6
+     },
+     "flap|2|daily": {
+      "ok": 3,
+      "n": 24,
+      "called": 8,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|all": {
+      "ok": 5,
+      "n": 120,
+      "called": 25,
+      "fa": 0.117,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.2,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.35,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 5.283,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3.967,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 2.817,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "surprise|0|all": {
+      "ok": 119,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 39,
+      "clockP90": 39,
+      "reset": 10
+     },
+     "zero|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 9
+     },
+     "zero|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "zero|2|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "decay|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 10
+     },
+     "decay|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 95,
+      "p90": 104,
+      "clockP90": 8,
+      "reset": 9
+     },
+     "decay|2|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 216,
+      "p90": 256,
+      "clockP90": -32,
+      "reset": 10
+     },
+     "partial|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 39,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 8
+     },
+     "partial|1|flat": {
+      "ok": 10,
+      "n": 24,
+      "called": 21,
+      "fa": 0,
+      "med": 64,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 3
+     },
+     "partial|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 6
+     },
+     "flap|1|flat": {
+      "ok": 18,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 40,
+      "p90": 78,
+      "clockP90": 78,
+      "reset": 6
+     },
+     "flap|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.333,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "zero|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 35,
+      "clockP90": 35,
+      "reset": 9
+     },
+     "zero|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "zero|2|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "decay|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 11
+     },
+     "decay|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 98,
+      "p90": 107,
+      "clockP90": 11,
+      "reset": 11
+     },
+     "decay|2|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 224,
+      "p90": 256,
+      "clockP90": -32,
+      "reset": 10
+     },
+     "partial|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 39,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 7
+     },
+     "partial|1|weekend": {
+      "ok": 8,
+      "n": 24,
+      "called": 21,
+      "fa": 0,
+      "med": 75,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 5
+     },
+     "partial|2|weekend": {
+      "ok": 1,
+      "n": 24,
+      "called": 2,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 6
+     },
+     "flap|1|weekend": {
+      "ok": 17,
+      "n": 24,
+      "called": 23,
+      "fa": 0,
+      "med": 42,
+      "p90": 114,
+      "clockP90": 114,
+      "reset": 5
+     },
+     "flap|2|weekend": {
+      "ok": 1,
+      "n": 24,
+      "called": 5,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 2.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "zero|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 35,
+      "clockP90": 35,
+      "reset": 9
+     },
+     "zero|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 10
+     },
+     "zero|2|night": {
+      "ok": 13,
+      "n": 24,
+      "called": 16,
+      "fa": 0,
+      "med": 60,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 11
+     },
+     "decay|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 51,
+      "clockP90": 27,
+      "reset": 9
+     },
+     "decay|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 91,
+      "p90": 106,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "decay|2|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 212,
+      "p90": 240,
+      "clockP90": -48,
+      "reset": 10
+     },
+     "partial|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 39,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 7
+     },
+     "partial|1|night": {
+      "ok": 5,
+      "n": 24,
+      "called": 21,
+      "fa": 0,
+      "med": 96,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 3
+     },
+     "partial|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 2,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 37,
+      "clockP90": 37,
+      "reset": 6
+     },
+     "flap|1|night": {
+      "ok": 18,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 102,
+      "clockP90": 102,
+      "reset": 6
+     },
+     "flap|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 3,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 2.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.667,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|night": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 9
+     },
+     "zero|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.583,
+      "med": 38,
+      "p90": 40,
+      "clockP90": 40,
+      "reset": 15
+     },
+     "zero|1|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.583,
+      "med": 38,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 13
+     },
+     "zero|2|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 38,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 12
+     },
+     "decay|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.583,
+      "med": 52,
+      "p90": 55,
+      "clockP90": 31,
+      "reset": 9
+     },
+     "decay|1|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.583,
+      "med": 103,
+      "p90": 118,
+      "clockP90": 22,
+      "reset": 18
+     },
+     "decay|2|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.583,
+      "med": 259,
+      "p90": 287,
+      "clockP90": -1,
+      "reset": 22
+     },
+     "partial|0|batch": {
+      "ok": 20,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 41,
+      "p90": 66,
+      "clockP90": 66,
+      "reset": 10
+     },
+     "partial|1|batch": {
+      "ok": 5,
+      "n": 24,
+      "called": 16,
+      "fa": 0.583,
+      "med": 136,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0.583,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.583,
+      "med": 37,
+      "p90": 40,
+      "clockP90": 40,
+      "reset": 12
+     },
+     "flap|1|batch": {
+      "ok": 16,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 43,
+      "p90": 113,
+      "clockP90": 113,
+      "reset": 12
+     },
+     "flap|2|batch": {
+      "ok": 1,
+      "n": 24,
+      "called": 8,
+      "fa": 0.583,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.833,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.917,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 15,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 13,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 9.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 38,
+      "p90": 46,
+      "clockP90": 46,
+      "reset": 14
+     }
+    }
+   },
+   "zeroOnly": {
+    "joint": {
+     "ok": 240,
+     "n": 240,
+     "fa": 15,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0.9166666666666667,
+     "reset": 13,
+     "med": 10,
+     "p90": 38,
+     "fails": [
+      "S2"
+     ],
+     "excess": 14
+    },
+    "by": {
+     "daily": {
+      "ok": 48,
+      "n": 48,
+      "fa": 3,
+      "faWhere": "holiday|0",
+      "faNH": 0.5,
+      "reset": 10,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 2
+     },
+     "flat": {
+      "ok": 48,
+      "n": 48,
+      "fa": 3.083333333333333,
+      "faWhere": "holiday|0",
+      "faNH": 0.08333333333333333,
+      "reset": 9,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 2.083333333333333
+     },
+     "weekend": {
+      "ok": 48,
+      "n": 48,
+      "fa": 3.083333333333333,
+      "faWhere": "holiday|0",
+      "faNH": 0.25,
+      "reset": 10,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 2.083333333333333
+     },
+     "night": {
+      "ok": 48,
+      "n": 48,
+      "fa": 2.25,
+      "faWhere": "holiday|0",
+      "faNH": 0,
+      "reset": 9,
+      "med": 10,
+      "p90": 35,
+      "fails": [
+       "S2"
+      ],
+      "excess": 1.25
+     },
+     "batch": {
+      "ok": 48,
+      "n": 48,
+      "fa": 15,
+      "faWhere": "holiday|0",
+      "faNH": 0.9166666666666667,
+      "reset": 13,
+      "med": 38,
+      "p90": 41,
+      "fails": [
+       "S2"
+      ],
+      "excess": 14
+     }
+    }
+   }
+  },
+  "建議的靜音計時": {
+   "rule": {
+    "t": {
+     "bucket": "mix",
+     "k": 2,
+     "dMin": 10
+    },
+    "l": null
+   },
+   "text": "計時 mix k2 下限10",
+   "all": {
+    "joint": {
+     "ok": 565,
+     "n": 960,
+     "fa": 1.25,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.25,
+     "reset": 5,
+     "med": 124,
+     "p90": "Infinity",
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.6614583333333333
+    },
+    "by": {
+     "daily": {
+      "ok": 120,
+      "n": 192,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 116,
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.375
+     },
+     "flat": {
+      "ok": 120,
+      "n": 192,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 115,
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.375
+     },
+     "weekend": {
+      "ok": 120,
+      "n": 192,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 119,
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.375
+     },
+     "night": {
+      "ok": 116,
+      "n": 192,
+      "fa": 1.25,
+      "faWhere": "holiday|2",
+      "faNH": 0.25,
+      "reset": 0,
+      "med": 123,
+      "p90": "Infinity",
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 0.6458333333333333
+     },
+     "batch": {
+      "ok": 89,
+      "n": 192,
+      "fa": 0.16666666666666666,
+      "faWhere": "lows|0",
+      "faNH": 0.16666666666666666,
+      "reset": 5,
+      "med": 180,
+      "p90": "Infinity",
+      "fails": [
+       "S1"
+      ],
+      "excess": 0.5364583333333334
+     }
+    },
+    "cells": {
+     "zero|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.033,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 0
+     },
+     "zero|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|1|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.033,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 0
+     },
+     "zero|2|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|2|all": {
+      "ok": 118,
+      "n": 120,
+      "called": 119,
+      "fa": 0.033,
+      "med": 10,
+      "p90": 43,
+      "clockP90": 43,
+      "reset": 3
+     },
+     "decay|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 0
+     },
+     "decay|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.033,
+      "med": 38,
+      "p90": 62,
+      "clockP90": 38,
+      "reset": 0
+     },
+     "decay|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 125,
+      "p90": 128,
+      "clockP90": 32,
+      "reset": 0
+     },
+     "decay|1|all": {
+      "ok": 112,
+      "n": 120,
+      "called": 120,
+      "fa": 0.033,
+      "med": 127,
+      "p90": 152,
+      "clockP90": 56,
+      "reset": 0
+     },
+     "decay|2|daily": {
+      "ok": 2,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 360,
+      "p90": 365,
+      "clockP90": 77,
+      "reset": 0
+     },
+     "decay|2|all": {
+      "ok": 8,
+      "n": 120,
+      "called": 120,
+      "fa": 0.033,
+      "med": 364,
+      "p90": 386,
+      "clockP90": 98,
+      "reset": 0
+     },
+     "partial|0|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|0|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 1,
+      "fa": 0.033,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|1|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.033,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.033,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "flap|0|all": {
+      "ok": 93,
+      "n": 120,
+      "called": 95,
+      "fa": 0.033,
+      "med": 10,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|1|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 1,
+      "fa": 0.033,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.033,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.05,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.067,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.15,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.133,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.283,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.033,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "surprise|0|all": {
+      "ok": 119,
+      "n": 120,
+      "called": 120,
+      "fa": 0.033,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 0
+     },
+     "zero|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|2|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "decay|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 38,
+      "clockP90": 14,
+      "reset": 0
+     },
+     "decay|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 126,
+      "p90": 128,
+      "clockP90": 32,
+      "reset": 0
+     },
+     "decay|2|flat": {
+      "ok": 1,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 362,
+      "p90": 367,
+      "clockP90": 79,
+      "reset": 0
+     },
+     "partial|0|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "flap|1|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|2|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "decay|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 0
+     },
+     "decay|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 125,
+      "p90": 127,
+      "clockP90": 31,
+      "reset": 0
+     },
+     "decay|2|weekend": {
+      "ok": 5,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 358,
+      "p90": 368,
+      "clockP90": 80,
+      "reset": 0
+     },
+     "partial|0|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "flap|1|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 0
+     },
+     "zero|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 3
+     },
+     "zero|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 43,
+      "clockP90": 43,
+      "reset": 0
+     },
+     "zero|2|night": {
+      "ok": 22,
+      "n": 24,
+      "called": 23,
+      "fa": 0,
+      "med": 41,
+      "p90": 60,
+      "clockP90": 60,
+      "reset": 7
+     },
+     "decay|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 0
+     },
+     "decay|1|night": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 127,
+      "p90": 131,
+      "clockP90": 35,
+      "reset": 0
+     },
+     "decay|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 365,
+      "p90": 377,
+      "clockP90": 89,
+      "reset": 2
+     },
+     "partial|0|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|1|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|night": {
+      "ok": 21,
+      "n": 24,
+      "called": 23,
+      "fa": 0,
+      "med": 10,
+      "p90": 70,
+      "clockP90": 70,
+      "reset": 0
+     },
+     "flap|1|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|night": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 27,
+      "clockP90": 27,
+      "reset": 0
+     },
+     "zero|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 37,
+      "p90": 46,
+      "clockP90": 46,
+      "reset": 10
+     },
+     "zero|1|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 34,
+      "p90": 44,
+      "clockP90": 44,
+      "reset": 6
+     },
+     "zero|2|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 34,
+      "p90": 44,
+      "clockP90": 44,
+      "reset": 7
+     },
+     "decay|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 62,
+      "p90": 76,
+      "clockP90": 52,
+      "reset": 1
+     },
+     "decay|1|batch": {
+      "ok": 17,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 149,
+      "p90": 160,
+      "clockP90": 64,
+      "reset": 5
+     },
+     "decay|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 386,
+      "p90": 395,
+      "clockP90": 107,
+      "reset": 3
+     },
+     "partial|0|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|1|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|1|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 1,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.167,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.167,
+      "med": 34,
+      "p90": 44,
+      "clockP90": 44,
+      "reset": 0
+     }
+    }
+   },
+   "zeroOnly": {
+    "joint": {
+     "ok": 240,
+     "n": 240,
+     "fa": 1.25,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.25,
+     "reset": 6,
+     "med": 10,
+     "p90": 36,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.25
+    },
+    "by": {
+     "daily": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 10,
+      "p90": 10,
+      "fails": [],
+      "excess": 0
+     },
+     "flat": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 10,
+      "p90": 10,
+      "fails": [],
+      "excess": 0
+     },
+     "weekend": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0,
+      "faWhere": "",
+      "faNH": 0,
+      "reset": 0,
+      "med": 10,
+      "p90": 10,
+      "fails": [],
+      "excess": 0
+     },
+     "night": {
+      "ok": 48,
+      "n": 48,
+      "fa": 1.25,
+      "faWhere": "holiday|2",
+      "faNH": 0.25,
+      "reset": 2,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 0.25
+     },
+     "batch": {
+      "ok": 48,
+      "n": 48,
+      "fa": 0.16666666666666666,
+      "faWhere": "lows|0",
+      "faNH": 0.16666666666666666,
+      "reset": 6,
+      "med": 36,
+      "p90": 44,
+      "fails": [],
+      "excess": 0
+     }
+    }
+   }
+  },
+  "建議的組合": {
+   "rule": {
+    "t": {
+     "bucket": "mix",
+     "k": 2,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.5,
+     "F": 30
+    }
+   },
+   "text": "計時 mix k2 下限10 ＋ 低 med3 W15 r0.5 F30",
+   "all": {
+    "joint": {
+     "ok": 795,
+     "n": 960,
+     "fa": 14.166666666666666,
+     "faWhere": "batch|holiday|1",
+     "faNH": 0.5,
+     "reset": 12,
+     "med": 39,
+     "p90": 135,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.338541666666666
+    },
+    "by": {
+     "daily": {
+      "ok": 161,
+      "n": 192,
+      "fa": 6.5,
+      "faWhere": "holiday|0",
+      "faNH": 0,
+      "reset": 8,
+      "med": 39,
+      "p90": 127,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 5.661458333333333
+     },
+     "flat": {
+      "ok": 162,
+      "n": 192,
+      "fa": 6.166666666666666,
+      "faWhere": "holiday|0",
+      "faNH": 0,
+      "reset": 8,
+      "med": 38,
+      "p90": 110,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 5.322916666666666
+     },
+     "weekend": {
+      "ok": 159,
+      "n": 192,
+      "fa": 6.583333333333333,
+      "faWhere": "holiday|0",
+      "faNH": 0.08333333333333333,
+      "reset": 8,
+      "med": 38,
+      "p90": 129,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 5.755208333333333
+     },
+     "night": {
+      "ok": 157,
+      "n": 192,
+      "fa": 4.333333333333334,
+      "faWhere": "holiday|0",
+      "faNH": 0.25,
+      "reset": 8,
+      "med": 38,
+      "p90": 138,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 3.5156250000000004
+     },
+     "batch": {
+      "ok": 156,
+      "n": 192,
+      "fa": 14.166666666666666,
+      "faWhere": "holiday|1",
+      "faNH": 0.5,
+      "reset": 12,
+      "med": 44,
+      "p90": 138,
+      "fails": [
+       "S1",
+       "S2"
+      ],
+      "excess": 13.354166666666666
+     }
+    },
+    "cells": {
+     "zero|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 8
+     },
+     "zero|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 35,
+      "clockP90": 35,
+      "reset": 9
+     },
+     "zero|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "zero|1|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 10
+     },
+     "zero|2|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "zero|2|all": {
+      "ok": 118,
+      "n": 120,
+      "called": 119,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 41,
+      "clockP90": 41,
+      "reset": 10
+     },
+     "decay|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 9
+     },
+     "decay|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 38,
+      "p90": 52,
+      "clockP90": 28,
+      "reset": 9
+     },
+     "decay|1|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 102,
+      "p90": 112,
+      "clockP90": 16,
+      "reset": 8
+     },
+     "decay|1|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 102,
+      "p90": 114,
+      "clockP90": 18,
+      "reset": 9
+     },
+     "decay|2|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 229,
+      "p90": 269,
+      "clockP90": -19,
+      "reset": 8
+     },
+     "decay|2|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 241,
+      "p90": 275,
+      "clockP90": -13,
+      "reset": 9
+     },
+     "partial|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 40,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 7
+     },
+     "partial|0|all": {
+      "ok": 113,
+      "n": 120,
+      "called": 120,
+      "fa": 0.083,
+      "med": 40,
+      "p90": 45,
+      "clockP90": 45,
+      "reset": 7
+     },
+     "partial|1|daily": {
+      "ok": 6,
+      "n": 24,
+      "called": 18,
+      "fa": 0,
+      "med": 140,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 2
+     },
+     "partial|1|all": {
+      "ok": 21,
+      "n": 120,
+      "called": 74,
+      "fa": 0.1,
+      "med": 164,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 1
+     },
+     "partial|2|daily": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "partial|2|all": {
+      "ok": 0,
+      "n": 120,
+      "called": 0,
+      "fa": 0.1,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 5
+     },
+     "flap|0|all": {
+      "ok": 119,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 38,
+      "clockP90": 38,
+      "reset": 6
+     },
+     "flap|1|daily": {
+      "ok": 11,
+      "n": 24,
+      "called": 21,
+      "fa": 0,
+      "med": 66,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 5
+     },
+     "flap|1|all": {
+      "ok": 62,
+      "n": 120,
+      "called": 109,
+      "fa": 0.083,
+      "med": 55,
+      "p90": 162,
+      "clockP90": 162,
+      "reset": 5
+     },
+     "flap|2|daily": {
+      "ok": 1,
+      "n": 24,
+      "called": 4,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "flap|2|all": {
+      "ok": 1,
+      "n": 120,
+      "called": 11,
+      "fa": 0.1,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.117,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.133,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 6.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 7.233,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3.333,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 5.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.333,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3.65,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|daily": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|all": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.1,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|daily": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "surprise|0|all": {
+      "ok": 120,
+      "n": 120,
+      "called": 120,
+      "fa": 0.1,
+      "med": 10,
+      "p90": 34,
+      "clockP90": 34,
+      "reset": 9
+     },
+     "zero|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "zero|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 8
+     },
+     "zero|2|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "decay|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 38,
+      "clockP90": 14,
+      "reset": 9
+     },
+     "decay|1|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 102,
+      "p90": 110,
+      "clockP90": 14,
+      "reset": 8
+     },
+     "decay|2|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 240,
+      "p90": 267,
+      "clockP90": -21,
+      "reset": 9
+     },
+     "partial|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 40,
+      "p90": 42,
+      "clockP90": 42,
+      "reset": 6
+     },
+     "partial|1|flat": {
+      "ok": 5,
+      "n": 24,
+      "called": 13,
+      "fa": 0,
+      "med": 201,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 6
+     },
+     "flap|1|flat": {
+      "ok": 13,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 54,
+      "p90": 89,
+      "clockP90": 89,
+      "reset": 6
+     },
+     "flap|2|flat": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 6.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.917,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|flat": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|flat": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 8
+     },
+     "zero|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 8
+     },
+     "zero|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "zero|2|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 10
+     },
+     "decay|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 10
+     },
+     "decay|1|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 101,
+      "p90": 111,
+      "clockP90": 15,
+      "reset": 9
+     },
+     "decay|2|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 248,
+      "p90": 267,
+      "clockP90": -21,
+      "reset": 9
+     },
+     "partial|0|weekend": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 40,
+      "p90": 43,
+      "clockP90": 43,
+      "reset": 6
+     },
+     "partial|1|weekend": {
+      "ok": 3,
+      "n": 24,
+      "called": 17,
+      "fa": 0,
+      "med": 161,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 2
+     },
+     "partial|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 6
+     },
+     "flap|1|weekend": {
+      "ok": 13,
+      "n": 24,
+      "called": 20,
+      "fa": 0,
+      "med": 54,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 4
+     },
+     "flap|2|weekend": {
+      "ok": 0,
+      "n": 24,
+      "called": 2,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 6.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 3.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 1.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|weekend": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|weekend": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 9
+     },
+     "zero|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 10,
+      "clockP90": 10,
+      "reset": 8
+     },
+     "zero|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 9
+     },
+     "zero|2|night": {
+      "ok": 22,
+      "n": 24,
+      "called": 23,
+      "fa": 0,
+      "med": 41,
+      "p90": 60,
+      "clockP90": 60,
+      "reset": 10
+     },
+     "decay|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 38,
+      "p90": 39,
+      "clockP90": 15,
+      "reset": 8
+     },
+     "decay|1|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 104,
+      "p90": 111,
+      "clockP90": 15,
+      "reset": 9
+     },
+     "decay|2|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 233,
+      "p90": 254,
+      "clockP90": -34,
+      "reset": 9
+     },
+     "partial|0|night": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 40,
+      "p90": 44,
+      "clockP90": 44,
+      "reset": 6
+     },
+     "partial|1|night": {
+      "ok": 3,
+      "n": 24,
+      "called": 15,
+      "fa": 0,
+      "med": 212,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 36,
+      "clockP90": 36,
+      "reset": 5
+     },
+     "flap|1|night": {
+      "ok": 11,
+      "n": 24,
+      "called": 23,
+      "fa": 0,
+      "med": 65,
+      "p90": 138,
+      "clockP90": 138,
+      "reset": 4
+     },
+     "flap|2|night": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "lows|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.083,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.25,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 4.333,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 2.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 2.417,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|night": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|night": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0,
+      "med": 10,
+      "p90": 27,
+      "clockP90": 27,
+      "reset": 8
+     },
+     "zero|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 35,
+      "p90": 40,
+      "clockP90": 40,
+      "reset": 14
+     },
+     "zero|1|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 34,
+      "p90": 39,
+      "clockP90": 39,
+      "reset": 12
+     },
+     "zero|2|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 34,
+      "p90": 40,
+      "clockP90": 40,
+      "reset": 11
+     },
+     "decay|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 53,
+      "p90": 57,
+      "clockP90": 33,
+      "reset": 8
+     },
+     "decay|1|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 107,
+      "p90": 128,
+      "clockP90": 32,
+      "reset": 14
+     },
+     "decay|2|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 259,
+      "p90": 287,
+      "clockP90": -1,
+      "reset": 15
+     },
+     "partial|0|batch": {
+      "ok": 19,
+      "n": 24,
+      "called": 24,
+      "fa": 0.417,
+      "med": 43,
+      "p90": 66,
+      "clockP90": 66,
+      "reset": 7
+     },
+     "partial|1|batch": {
+      "ok": 4,
+      "n": 24,
+      "called": 11,
+      "fa": 0.5,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "partial|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 0,
+      "fa": 0.5,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": null
+     },
+     "flap|0|batch": {
+      "ok": 23,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 38,
+      "p90": 54,
+      "clockP90": 54,
+      "reset": 11
+     },
+     "flap|1|batch": {
+      "ok": 14,
+      "n": 24,
+      "called": 21,
+      "fa": 0.417,
+      "med": 55,
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 6
+     },
+     "flap|2|batch": {
+      "ok": 0,
+      "n": 24,
+      "called": 5,
+      "fa": 0.5,
+      "med": "Infinity",
+      "p90": "Infinity",
+      "clockP90": "Infinity",
+      "reset": 0
+     },
+     "lows|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "lows|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "maint|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "blip|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 12.583,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|1|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 14.167,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "holiday|2|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 11.75,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "normal|0|batch": {
+      "ok": 0,
+      "n": 0,
+      "called": 0,
+      "fa": 0.5,
+      "med": null,
+      "p90": null,
+      "clockP90": null,
+      "reset": null
+     },
+     "surprise|0|batch": {
+      "ok": 24,
+      "n": 24,
+      "called": 24,
+      "fa": 0.5,
+      "med": 34,
+      "p90": 39,
+      "clockP90": 39,
+      "reset": 14
+     }
+    }
+   },
+   "zeroOnly": {
+    "joint": {
+     "ok": 240,
+     "n": 240,
+     "fa": 14.166666666666666,
+     "faWhere": "batch|holiday|1",
+     "faNH": 0.5,
+     "reset": 12,
+     "med": 10,
+     "p90": 35,
+     "fails": [
+      "S2"
+     ],
+     "excess": 13.166666666666666
+    },
+    "by": {
+     "daily": {
+      "ok": 48,
+      "n": 48,
+      "fa": 6.5,
+      "faWhere": "holiday|0",
+      "faNH": 0,
+      "reset": 9,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 5.5
+     },
+     "flat": {
+      "ok": 48,
+      "n": 48,
+      "fa": 6.166666666666666,
+      "faWhere": "holiday|0",
+      "faNH": 0,
+      "reset": 8,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 5.166666666666666
+     },
+     "weekend": {
+      "ok": 48,
+      "n": 48,
+      "fa": 6.583333333333333,
+      "faWhere": "holiday|0",
+      "faNH": 0.08333333333333333,
+      "reset": 9,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 5.583333333333333
+     },
+     "night": {
+      "ok": 48,
+      "n": 48,
+      "fa": 4.333333333333334,
+      "faWhere": "holiday|0",
+      "faNH": 0.25,
+      "reset": 8,
+      "med": 10,
+      "p90": 10,
+      "fails": [
+       "S2"
+      ],
+      "excess": 3.333333333333334
+     },
+     "batch": {
+      "ok": 48,
+      "n": 48,
+      "fa": 14.166666666666666,
+      "faWhere": "holiday|1",
+      "faNH": 0.5,
+      "reset": 12,
+      "med": 35,
+      "p90": 39,
+      "fails": [
+       "S2"
+      ],
+      "excess": 13.166666666666666
+     }
+    }
+   }
+  }
+ }
+}

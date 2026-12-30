@@ -1,0 +1,132 @@
+# 模擬資料調出來的參數，還沒用真實資料驗證。兩個候選，各在不同的情況失靈，看 REPORT.md。不要兩組都沒看就上線。
+# 要先有兩條每分鐘一點的線（service 換成你們的標籤）：
+#   svc:errors:per_min   每分鐘幾個錯誤，例如 sum by (service) (increase(errors_total[1m]))。抓取間隔要 30 秒以內；沒有錯誤也要送 0，不要沒有線
+#   svc:requests:per_min 每分鐘幾筆請求，做法一樣
+# 暖機：比歷史高點的，前 7 天不會叫，滿 14 天才準。用 sigma 的，前一天多不會叫（要先有昨天，再累積 6 小時）；「平常」滿 14 天才是三次取中間，再過 3 天 sigma 才準。
+# 發生過一次事故之後，比歷史高點的會變鈍，最多 14 天。
+groups:
+# 平常就有錯誤，候選甲：比歷史高點，數量或比例（告警 BaseErrorsHigh）
+# 平常就有錯誤，候選乙：10 分鐘平均，高出 5 個 sigma，數量或比例（告警 BaseErrorsSigma）
+- name: errors-with-a-base
+  interval: 1m
+  rules:
+  - record: svc:errors_sum:10m
+    expr: |
+      sum_over_time(svc:errors:per_min[9m30s])
+  - record: svc:errors_sum:10m:high_1
+    expr: |
+      quantile_over_time(1, svc:errors_sum:10m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:10m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share:10m
+    expr: |
+      avg_over_time(svc:errors:per_min[9m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[9m30s]) > 0)
+  - record: svc:errors_share:10m:high_1
+    expr: |
+      quantile_over_time(1, svc:errors_share:10m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:10m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_avg:10m
+    expr: |
+      avg_over_time(svc:errors:per_min[9m30s])
+  - record: svc:errors_normal:10m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_avg:10m offset 1d, "ref", "d1", "", "")
+        or label_replace(svc:errors_avg:10m offset 7d, "ref", "d7", "", "")
+        or label_replace(svc:errors_avg:10m offset 14d, "ref", "d14", "", ""))
+  - record: svc:errors_gap_abs:10m
+    expr: |
+      abs(svc:errors_avg:10m - svc:errors_normal:10m)
+  - record: svc:errors_sigma:10m
+    expr: |
+      1.4826 * quantile_over_time(0.5, svc:errors_gap_abs:10m[71h59m30s])
+        and
+      count_over_time(svc:errors_gap_abs:10m[71h59m30s]) >= 360
+  - record: svc:errors_share_normal:10m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_share:10m offset 1d, "ref", "d1", "", "")
+        or label_replace(svc:errors_share:10m offset 7d, "ref", "d7", "", "")
+        or label_replace(svc:errors_share:10m offset 14d, "ref", "d14", "", ""))
+  - record: svc:errors_share_gap_abs:10m
+    expr: |
+      abs(svc:errors_share:10m - svc:errors_share_normal:10m)
+  - record: svc:errors_share_sigma:10m
+    expr: |
+      1.4826 * quantile_over_time(0.5, svc:errors_share_gap_abs:10m[71h59m30s])
+        and
+      count_over_time(svc:errors_share_gap_abs:10m[71h59m30s]) >= 360
+  - alert: BaseErrorsHigh
+    expr: |
+      svc:errors_sum:10m > 1 * svc:errors_sum:10m:high_1
+        and
+      svc:errors_sum:10m >= 5
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: BaseErrorsHigh
+    expr: |
+      svc:errors_share:10m > 1 * svc:errors_share:10m:high_1
+        and
+      svc:errors_sum:10m >= 5
+    for: 10m
+    labels: { severity: page, part: p1 }
+  - alert: BaseErrorsSigma
+    expr: |
+      (svc:errors_avg:10m - svc:errors_normal:10m)
+        / svc:errors_sigma:10m
+        > 5
+    for: 10m
+    labels: { severity: page, part: p0 }
+  - alert: BaseErrorsSigma
+    expr: |
+      (svc:errors_share:10m - svc:errors_share_normal:10m)
+        / svc:errors_share_sigma:10m
+        > 5
+    for: 10m
+    labels: { severity: page, part: p1 }
+# 平常幾乎沒有錯誤，候選甲：60 分鐘的總數，比歷史高點。第一次事故之後會聾
+- name: errors-near-zero-candidate-high
+  interval: 1m
+  rules:
+  - record: svc:errors_sum:60m
+    expr: |
+      sum_over_time(svc:errors:per_min[59m30s])
+  - record: svc:errors_sum:60m:high_1
+    expr: |
+      quantile_over_time(1, svc:errors_sum:60m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:60m[13d23h59m30s] offset 1h) >= 10080
+  - alert: RareErrorsHigh
+    expr: |
+      svc:errors_sum:60m > 1.5 * svc:errors_sum:60m:high_1
+        and
+      svc:errors_sum:60m >= 3
+    labels: { severity: page, part: p0 }
+# 平常幾乎沒有錯誤，候選乙：60 分鐘裡 5 分鐘以上有錯。只能用在一天幾個錯的；一天 40 個，或有每天會出錯的固定工作，會一直叫
+- name: errors-near-zero-candidate-minutes
+  interval: 1m
+  rules:
+  - record: svc:errors_any
+    expr: |
+      svc:errors:per_min > bool 0
+  - record: svc:errors_minutes:60m
+    expr: |
+      sum_over_time(svc:errors_any[59m30s])
+  - alert: RareErrorsMinutes
+    expr: |
+      svc:errors_minutes:60m >= 5
+    labels: { severity: page, part: p0 }
+# 請求量不見了
+- name: requests-missing
+  interval: 1m
+  rules:
+  - alert: RequestsMissing
+    expr: |
+      count_over_time(svc:errors:per_min[9m30s])
+        unless on (service)
+      count_over_time(svc:requests:per_min[9m30s])
+    for: 5m
+    labels: { severity: page, part: requests_missing }

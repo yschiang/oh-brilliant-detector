@@ -1,0 +1,286 @@
+{
+ "1 倍數規則對 Engine.evalRules（ratio_base）": {
+  "comparisons": 160,
+  "mismatched": 0,
+  "fired": 112
+ },
+ "2 加排除瞬跳對 Engine.evalRules（ratio_nojump）": {
+  "comparisons": 160,
+  "mismatched": 0,
+  "fired": 107
+ },
+ "3 新規則對照字面流程（activeAt + ALERTS）": {
+  "comparisons": 800,
+  "mismatched": 0,
+  "fired": 542
+ },
+ "4 區間計分對 Engine.score": {
+  "comparisons": 800,
+  "mismatched": 0,
+  "fired": 542
+ },
+ "5 總分": {
+  "comparisons": 14,
+  "mismatched": 0,
+  "rows": [
+   {
+    "rules": "merged",
+    "metric": "queue",
+    "want": [
+     348,
+     348,
+     11.92
+    ],
+    "got": [
+     348,
+     348,
+     11.92
+    ],
+    "same": true
+   },
+   {
+    "rules": "baseline-static",
+    "metric": "queue",
+    "want": [
+     247,
+     348,
+     1.42
+    ],
+    "got": [
+     247,
+     348,
+     1.42
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 tuning",
+    "metric": "queue",
+    "want": [
+     264,
+     348,
+     0.6666666666666666,
+     0,
+     null,
+     -10
+    ],
+    "got": [
+     264,
+     348,
+     0.6666666666666666,
+     0,
+     null,
+     -10
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 acceptance",
+    "metric": "queue",
+    "want": [
+     264,
+     348,
+     1.0833333333333335,
+     0,
+     null,
+     -10
+    ],
+    "got": [
+     264,
+     348,
+     1.0833333333333335,
+     0,
+     null,
+     -10
+    ],
+    "same": true
+   },
+   {
+    "rules": "merged",
+    "metric": "cpu",
+    "want": [
+     143,
+     144,
+     1
+    ],
+    "got": [
+     143,
+     144,
+     1
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 tuning",
+    "metric": "cpu",
+    "want": [
+     143,
+     144,
+     3.916666666666667,
+     9,
+     null,
+     364
+    ],
+    "got": [
+     143,
+     144,
+     3.916666666666667,
+     9,
+     null,
+     364
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 acceptance",
+    "metric": "cpu",
+    "want": [
+     142,
+     143,
+     3.333333333333333,
+     9,
+     null,
+     "-Infinity"
+    ],
+    "got": [
+     142,
+     143,
+     3.333333333333333,
+     9,
+     null,
+     "-Infinity"
+    ],
+    "same": true
+   },
+   {
+    "rules": "merged",
+    "metric": "memory",
+    "want": [
+     144,
+     144,
+     0
+    ],
+    "got": [
+     144,
+     144,
+     0
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 tuning",
+    "metric": "memory",
+    "want": [
+     144,
+     144,
+     0.3,
+     4,
+     null,
+     245
+    ],
+    "got": [
+     144,
+     144,
+     0.3,
+     4,
+     null,
+     245
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 acceptance",
+    "metric": "memory",
+    "want": [
+     144,
+     144,
+     0.25,
+     4,
+     null,
+     230
+    ],
+    "got": [
+     144,
+     144,
+     0.25,
+     4,
+     null,
+     230
+    ],
+    "same": true
+   },
+   {
+    "rules": "merged",
+    "metric": "latency",
+    "want": [
+     232,
+     276,
+     0.33
+    ],
+    "got": [
+     232,
+     276,
+     0.33
+    ],
+    "same": true
+   },
+   {
+    "rules": "baseline-static",
+    "metric": "latency",
+    "want": [
+     72,
+     276,
+     5.17
+    ],
+    "got": [
+     72,
+     276,
+     5.17
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 tuning",
+    "metric": "latency",
+    "want": [
+     234,
+     276,
+     0,
+     2,
+     10,
+     10
+    ],
+    "got": [
+     234,
+     276,
+     0,
+     2,
+     10,
+     10
+    ],
+    "same": true
+   },
+   {
+    "rules": "現在搜尋選中 acceptance",
+    "metric": "latency",
+    "want": [
+     230,
+     276,
+     0,
+     2,
+     10,
+     9
+    ],
+    "got": [
+     230,
+     276,
+     0,
+     2,
+     10,
+     9
+    ],
+    "same": true
+   }
+  ]
+ }
+}

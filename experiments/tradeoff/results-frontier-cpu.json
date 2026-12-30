@@ -1,0 +1,1695 @@
+{
+ "group": "cpu",
+ "title": "CPU（叫人）",
+ "grid": [
+  {
+   "method": "ratio_height",
+   "winMin": [
+    5,
+    10,
+    20,
+    30
+   ],
+   "ratio": [
+    1.05,
+    1.08,
+    1.1,
+    1.12,
+    1.15,
+    1.2,
+    1.25,
+    1.3
+   ],
+   "height": [
+    60,
+    65,
+    70,
+    75,
+    80,
+    85
+   ],
+   "forMin": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    30,
+    45,
+    60
+   ],
+   "clear": [
+    1.01,
+    1.02,
+    1.04,
+    1.06,
+    1.1
+   ],
+   "base": "med3"
+  }
+ ],
+ "tried": 6912,
+ "passCounts": [
+  0,
+  55,
+  250,
+  687,
+  748,
+  995,
+  2775,
+  1402
+ ],
+ "poolPass": 7,
+ "pool": 1402,
+ "blockedBy": {},
+ "line": [
+  {
+   "k": 4096,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 20,
+      "ratio": 1.12,
+      "height": 70,
+      "forMin": 45,
+      "clear": 1.04
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 267,
+    "worstEarly": 31,
+    "nEach": 40,
+    "fa": 6,
+    "faBase": 2.25,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -30
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 2.25,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 190,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 19,
+     "jump": null,
+     "lead": 207,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 39,
+     "fa": 1.5,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 135,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 31,
+     "fa": 1,
+     "at": "連假回來，刁鑽",
+     "reset": 18,
+     "jump": null,
+     "lead": -30,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 19,
+     "jump": null,
+     "lead": 426,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 2.875,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 182,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 37,
+     "fa": 6,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 28,
+     "jump": null,
+     "lead": 44,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 7
+  },
+  {
+   "k": 3882,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 20,
+      "ratio": 1.1,
+      "height": 70,
+      "forMin": 45,
+      "clear": 1.04
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 268,
+    "worstEarly": 32,
+    "nEach": 40,
+    "fa": 6.166666666666666,
+    "faBase": 2.25,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -23
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 2.25,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 190,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 19,
+     "jump": null,
+     "lead": 207,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 39,
+     "fa": 1.5,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 135,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 32,
+     "fa": 1,
+     "at": "連假回來，刁鑽",
+     "reset": 18,
+     "jump": null,
+     "lead": -23,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 19,
+     "jump": null,
+     "lead": 426,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 2.875,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 182,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 37,
+     "fa": 6.166666666666666,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 28,
+     "jump": null,
+     "lead": 44,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 8
+  },
+  {
+   "k": 3690,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 20,
+      "ratio": 1.08,
+      "height": 70,
+      "forMin": 45,
+      "clear": 1.04
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 269,
+    "worstEarly": 33,
+    "nEach": 40,
+    "fa": 7,
+    "faBase": 2.25,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -22
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 2.25,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 190,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 19,
+     "jump": null,
+     "lead": 207,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 39,
+     "fa": 2.375,
+     "at": "流量永久變一階，好抓",
+     "reset": 19,
+     "jump": null,
+     "lead": 135,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 33,
+     "fa": 3.875,
+     "at": "流量永久變一階，好抓",
+     "reset": 18,
+     "jump": null,
+     "lead": -22,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 19,
+     "jump": null,
+     "lead": 426,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 2.875,
+     "at": "流量永久變一階，普通",
+     "reset": 19,
+     "jump": null,
+     "lead": 182,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 37,
+     "fa": 7,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 28,
+     "jump": null,
+     "lead": 44,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 9
+  },
+  {
+   "k": 6076,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 30,
+      "ratio": 1.15,
+      "height": 75,
+      "forMin": 0,
+      "clear": 1.1
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 270,
+    "worstEarly": 31,
+    "nEach": 40,
+    "fa": 10,
+    "faBase": 1,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -6
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 26,
+     "jump": null,
+     "lead": 158,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 27,
+     "jump": null,
+     "lead": 167,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 4,
+     "at": "流量永久變一階，普通",
+     "reset": 24,
+     "jump": null,
+     "lead": 139,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 31,
+     "fa": 1,
+     "at": "連假回來，刁鑽",
+     "reset": 22,
+     "jump": null,
+     "lead": -6,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 27,
+     "jump": null,
+     "lead": 335,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1.625,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 26,
+     "jump": null,
+     "lead": 153,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 39,
+     "fa": 10,
+     "at": "流量永久變一階，普通",
+     "reset": 28,
+     "jump": null,
+     "lead": 72,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 6
+  },
+  {
+   "k": 5841,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 30,
+      "ratio": 1.12,
+      "height": 75,
+      "forMin": 5,
+      "clear": 1.1
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 271,
+    "worstEarly": 33,
+    "nEach": 40,
+    "fa": 11.833333333333334,
+    "faBase": 1,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -8
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 26,
+     "jump": null,
+     "lead": 153,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 27,
+     "jump": null,
+     "lead": 162,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 4,
+     "at": "流量永久變一階，普通",
+     "reset": 24,
+     "jump": null,
+     "lead": 136,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 33,
+     "fa": 1,
+     "at": "連假回來，刁鑽",
+     "reset": 22,
+     "jump": null,
+     "lead": -8,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 27,
+     "jump": null,
+     "lead": 327,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1.625,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 26,
+     "jump": null,
+     "lead": 148,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 38,
+     "fa": 11.833333333333334,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 28,
+     "jump": null,
+     "lead": 45,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 6
+  },
+  {
+   "k": 5836,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 30,
+      "ratio": 1.12,
+      "height": 75,
+      "forMin": 0,
+      "clear": 1.1
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 272,
+    "worstEarly": 33,
+    "nEach": 40,
+    "fa": 14,
+    "faBase": 1,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -6
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 26,
+     "jump": null,
+     "lead": 158,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 27,
+     "jump": null,
+     "lead": 167,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 4,
+     "at": "流量永久變一階，普通",
+     "reset": 24,
+     "jump": null,
+     "lead": 149,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 33,
+     "fa": 1.875,
+     "at": "流量永久變一階，好抓",
+     "reset": 22,
+     "jump": null,
+     "lead": -6,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 0,
+     "at": "",
+     "reset": 27,
+     "jump": null,
+     "lead": 335,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1.625,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 26,
+     "jump": null,
+     "lead": 153,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 39,
+     "fa": 14,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 28,
+     "jump": null,
+     "lead": 72,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 7
+  },
+  {
+   "k": 5796,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 30,
+      "ratio": 1.12,
+      "height": 70,
+      "forMin": 0,
+      "clear": 1.1
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 273,
+    "worstEarly": 33,
+    "nEach": 40,
+    "fa": 20.5,
+    "faBase": 5.75,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 28,
+    "jump": null,
+    "lead": -6
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 5.75,
+     "at": "流量永久變一階，普通",
+     "reset": 26,
+     "jump": null,
+     "lead": 251,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 27,
+     "jump": null,
+     "lead": 250,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 4,
+     "at": "流量永久變一階，普通",
+     "reset": 24,
+     "jump": null,
+     "lead": 179,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 33,
+     "fa": 3.5,
+     "at": "流量永久變一階，好抓",
+     "reset": 22,
+     "jump": null,
+     "lead": -6,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 1,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 27,
+     "jump": null,
+     "lead": 535,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 4.875,
+     "at": "流量永久變一階，普通",
+     "reset": 26,
+     "jump": null,
+     "lead": 229,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 20.5,
+     "at": "流量永久變一階，普通",
+     "reset": 28,
+     "jump": null,
+     "lead": 114,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 1,
+   "steps": 8
+  },
+  {
+   "k": 1800,
+   "rules": [
+    {
+     "method": "static",
+     "params": {
+      "thr": 92,
+      "forMin": 10
+     }
+    },
+    {
+     "method": "ratio_height",
+     "params": {
+      "base": "med3",
+      "winMin": 10,
+      "ratio": 1.05,
+      "height": 75,
+      "forMin": 0,
+      "clear": 1.01
+     }
+    }
+   ],
+   "total": {
+    "n": 280,
+    "early": 274,
+    "worstEarly": 34,
+    "nEach": 40,
+    "fa": 29.375,
+    "faBase": 18.25,
+    "missed": 0,
+    "lit": 0,
+    "nPass": 7,
+    "reset": 24,
+    "jump": null,
+    "lead": 4
+   },
+   "cells": [
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 18.25,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 9,
+     "jump": null,
+     "lead": 185,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 3.15,
+     "at": "CPU 慢慢爬（事故題的空檔）",
+     "reset": 13,
+     "jump": null,
+     "lead": 186,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 18.125,
+     "at": "流量永久變一階，普通",
+     "reset": 16,
+     "jump": null,
+     "lead": 154,
+     "lit": 0,
+     "over": 8,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 34,
+     "fa": 29.375,
+     "at": "流量永久變一階，好抓",
+     "reset": 24,
+     "jump": null,
+     "lead": 4,
+     "lit": 0,
+     "over": 16,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 3.8,
+     "at": "CPU 慢慢爬（事故題的空檔）",
+     "reset": 11,
+     "jump": null,
+     "lead": 403,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 13.5,
+     "at": "流量永久變一階，刁鑽",
+     "reset": 18,
+     "jump": null,
+     "lead": 175,
+     "lit": 0,
+     "over": 0,
+     "fails": []
+    },
+    {
+     "n": 40,
+     "missed": 0,
+     "early": 40,
+     "fa": 28.875,
+     "at": "流量永久變一階，普通",
+     "reset": 23,
+     "jump": null,
+     "lead": 109,
+     "lit": 0,
+     "over": 2,
+     "fails": []
+    }
+   ],
+   "tied": 2,
+   "steps": 10
+  }
+ ],
+ "report": [
+  4096,
+  3882,
+  3690,
+  6076,
+  5841,
+  5836,
+  5796,
+  1800
+ ],
+ "nearest": 4096,
+ "edges": {
+  "ratio_height.winMin": {
+   "low": 0,
+   "high": 4
+  },
+  "ratio_height.ratio": {
+   "low": 1,
+   "high": 0
+  },
+  "ratio_height.height": {
+   "low": 0,
+   "high": 0
+  },
+  "ratio_height.forMin": {
+   "low": 4,
+   "high": 0
+  },
+  "ratio_height.clear": {
+   "low": 1,
+   "high": 4
+  }
+ },
+ "worst": {
+  "line": [
+   {
+    "k": 3694,
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 92,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "base": "med3",
+       "winMin": 20,
+       "ratio": 1.08,
+       "height": 70,
+       "forMin": 60,
+       "clear": 1.04
+      }
+     }
+    ],
+    "total": {
+     "n": 280,
+     "early": 266,
+     "worstEarly": 32,
+     "nEach": 40,
+     "fa": 6,
+     "faBase": 2.25,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 28,
+     "jump": null,
+     "lead": -22
+    },
+    "cells": [
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 2.25,
+      "at": "流量永久變一階，普通",
+      "reset": 19,
+      "jump": null,
+      "lead": 175,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 1,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 19,
+      "jump": null,
+      "lead": 190,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 39,
+      "fa": 1.5,
+      "at": "流量永久變一階，普通",
+      "reset": 19,
+      "jump": null,
+      "lead": 120,
+      "lit": 0,
+      "over": 8,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 32,
+      "fa": 1.125,
+      "at": "流量永久變一階，好抓",
+      "reset": 18,
+      "jump": null,
+      "lead": -22,
+      "lit": 0,
+      "over": 16,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 0,
+      "at": "",
+      "reset": 19,
+      "jump": null,
+      "lead": 393,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 2.875,
+      "at": "流量永久變一階，普通",
+      "reset": 19,
+      "jump": null,
+      "lead": 167,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 35,
+      "fa": 6,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 28,
+      "jump": null,
+      "lead": 12,
+      "lit": 0,
+      "over": 2,
+      "fails": []
+     }
+    ],
+    "tied": 2,
+    "steps": 10
+   },
+   {
+    "k": 3690,
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 92,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "base": "med3",
+       "winMin": 20,
+       "ratio": 1.08,
+       "height": 70,
+       "forMin": 45,
+       "clear": 1.04
+      }
+     }
+    ],
+    "total": {
+     "n": 280,
+     "early": 269,
+     "worstEarly": 33,
+     "nEach": 40,
+     "fa": 7,
+     "faBase": 2.25,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 28,
+     "jump": null,
+     "lead": -22
+    },
+    "cells": [
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 2.25,
+      "at": "流量永久變一階，普通",
+      "reset": 19,
+      "jump": null,
+      "lead": 190,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 1,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 19,
+      "jump": null,
+      "lead": 207,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 39,
+      "fa": 2.375,
+      "at": "流量永久變一階，好抓",
+      "reset": 19,
+      "jump": null,
+      "lead": 135,
+      "lit": 0,
+      "over": 8,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 33,
+      "fa": 3.875,
+      "at": "流量永久變一階，好抓",
+      "reset": 18,
+      "jump": null,
+      "lead": -22,
+      "lit": 0,
+      "over": 16,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 0,
+      "at": "",
+      "reset": 19,
+      "jump": null,
+      "lead": 426,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 2.875,
+      "at": "流量永久變一階，普通",
+      "reset": 19,
+      "jump": null,
+      "lead": 182,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 37,
+      "fa": 7,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 28,
+      "jump": null,
+      "lead": 44,
+      "lit": 0,
+      "over": 2,
+      "fails": []
+     }
+    ],
+    "tied": 2,
+    "steps": 9
+   },
+   {
+    "k": 120,
+    "rules": [
+     {
+      "method": "static",
+      "params": {
+       "thr": 92,
+       "forMin": 10
+      }
+     },
+     {
+      "method": "ratio_height",
+      "params": {
+       "base": "med3",
+       "winMin": 5,
+       "ratio": 1.05,
+       "height": 85,
+       "forMin": 0,
+       "clear": 1.01
+      }
+     }
+    ],
+    "total": {
+     "n": 280,
+     "early": 268,
+     "worstEarly": 34,
+     "nEach": 40,
+     "fa": 25.166666666666668,
+     "faBase": 11.25,
+     "missed": 0,
+     "lit": 0,
+     "nPass": 7,
+     "reset": 12,
+     "jump": null,
+     "lead": 3
+    },
+    "cells": [
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 11.25,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 6,
+      "jump": null,
+      "lead": 74,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 6.3999999999999995,
+      "at": "CPU 慢慢爬（事故題的空檔）",
+      "reset": 5,
+      "jump": null,
+      "lead": 72,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 13,
+      "at": "流量永久變一階，普通",
+      "reset": 11,
+      "jump": null,
+      "lead": 57,
+      "lit": 0,
+      "over": 8,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 34,
+      "fa": 21.375,
+      "at": "流量永久變一階，好抓",
+      "reset": 9,
+      "jump": null,
+      "lead": 3,
+      "lit": 0,
+      "over": 16,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 6.35,
+      "at": "CPU 慢慢爬（事故題的空檔）",
+      "reset": 4,
+      "jump": null,
+      "lead": 150,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 40,
+      "fa": 9,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 9,
+      "jump": null,
+      "lead": 63,
+      "lit": 0,
+      "over": 0,
+      "fails": []
+     },
+     {
+      "n": 40,
+      "missed": 0,
+      "early": 34,
+      "fa": 25.166666666666668,
+      "at": "流量永久變一階，刁鑽",
+      "reset": 12,
+      "jump": null,
+      "lead": 7,
+      "lit": 0,
+      "over": 2,
+      "fails": []
+     }
+    ],
+    "tied": 1,
+    "steps": 13
+   }
+  ],
+  "report": [
+   3694,
+   3690,
+   120
+  ]
+ },
+ "current": {
+  "k": 2634,
+  "rules": [
+   {
+    "method": "static",
+    "params": {
+     "thr": 92,
+     "forMin": 10
+    }
+   },
+   {
+    "method": "ratio_height",
+    "params": {
+     "base": "med3",
+     "winMin": 10,
+     "ratio": 1.15,
+     "height": 75,
+     "forMin": 15,
+     "clear": 1.06
+    }
+   }
+  ],
+  "total": {
+   "n": 280,
+   "early": 266,
+   "worstEarly": 30,
+   "nEach": 40,
+   "fa": 9.166666666666666,
+   "faBase": 1,
+   "missed": 0,
+   "lit": 0,
+   "nPass": 7,
+   "reset": 14,
+   "jump": null,
+   "lead": -10
+  },
+  "cells": [
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 40,
+    "fa": 1,
+    "at": "流量永久變一階，刁鑽",
+    "reset": 9,
+    "jump": null,
+    "lead": 156,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 40,
+    "fa": 0,
+    "at": "",
+    "reset": 9,
+    "jump": null,
+    "lead": 160,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 40,
+    "fa": 6.875,
+    "at": "流量永久變一階，普通",
+    "reset": 9,
+    "jump": null,
+    "lead": 137,
+    "lit": 0,
+    "over": 8,
+    "fails": []
+   },
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 30,
+    "fa": 1,
+    "at": "連假回來，刁鑽",
+    "reset": 8,
+    "jump": null,
+    "lead": -10,
+    "lit": 0,
+    "over": 16,
+    "fails": []
+   },
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 40,
+    "fa": 0,
+    "at": "",
+    "reset": 9,
+    "jump": null,
+    "lead": 316,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 40,
+    "fa": 1.625,
+    "at": "流量永久變一階，刁鑽",
+    "reset": 9,
+    "jump": null,
+    "lead": 143,
+    "lit": 0,
+    "over": 0,
+    "fails": []
+   },
+   {
+    "n": 40,
+    "missed": 0,
+    "early": 36,
+    "fa": 9.166666666666666,
+    "at": "流量永久變一階，刁鑽",
+    "reset": 14,
+    "jump": null,
+    "lead": 20,
+    "lit": 0,
+    "over": 2,
+    "fails": []
+   }
+  ],
+  "steps": 0,
+  "onLine": false,
+  "saferSameEarly": 4096,
+  "moreSameFa": 3690
+ }
+}

@@ -1,0 +1,215 @@
+# 模擬資料調出來的參數，還沒用真實資料驗證。看 REPORT.md，不要沒看就上線。
+# 要先有兩條每分鐘一點的線（service 換成你們的標籤）：
+#   svc:errors:per_min   每分鐘幾個錯誤，例如 sum by (service) (increase(errors_total[1m]))。沒有錯誤也要送 0，不要沒有線
+#   svc:requests:per_min 每分鐘幾筆請求，做法一樣
+# 抓取間隔要 30 秒以內。每一段時間都少寫 30 秒（3 分鐘寫 2m30s），才剛好是那麼多點。
+# 暖機：看 14 天分位數的，前 7 天不會叫，滿 14 天才準。
+# 用「同一時段平常」的兩條（BothLines、TimeOfDay）：平常 = 昨天、上週、兩週前同一時間，取中間，滿 14 天才準。資料很抖的服務會一直叫，看 REPORT.md 第 2 題。
+# 幾條是讓人比較的候選，不是要全部一起開。
+# 比例那一條，請求量缺資料時不會叫。要另外看著請求量有沒有斷（generalize/rules-errors.yml 的 RequestsMissing）。
+groups:
+# BaseErrorsSustained：平常就有錯誤：3 分鐘平均，連續 15 分鐘都高過「14 天的 99% 分位數 × 1.2」，數量或比例
+# BaseErrorsSustainedLowerLine：平常就有錯誤，線低一點：最近 15 分鐘有 12 分鐘高過「14 天的 95% 分位數 × 1.5」，數量或比例
+# BaseErrorsSustainedLoose：平常就有錯誤，鬆一點：5 分鐘平均，最近 10 分鐘有 6 分鐘高過「14 天的 99% 分位數 × 1.2」，數量或比例
+# BaseErrorsSustainedBothLines：平常就有錯誤，兩條線都要過：每分鐘的錯誤，最近 10 分鐘有 8 分鐘，同時高過「14 天的 90% 分位數」和「同一時段平常的 1.5 倍」，數量或比例。資料很抖的服務會一直叫
+# BaseErrorsSustainedTimeOfDay：平常就有錯誤，同一時段的線：連續 10 分鐘，每分鐘都高過同一時段平常的 1.5 倍，數量或比例。資料很抖的服務會一直叫
+# RareErrorsSustained：平常幾乎沒有錯誤，線從歷史算：5 分鐘的總數，最近 45 分鐘有 6 分鐘高過 14 天的 99% 分位數
+# RareErrorsSustainedFixed：平常幾乎沒有錯誤，固定的線：5 分鐘裡有 2 個以上的錯誤，最近 45 分鐘有 6 分鐘是這樣
+# RareErrorsSustainedStrict：平常幾乎沒有錯誤，等久一點：同上（線從歷史算），要 15 分鐘
+- name: errors-sustained
+  interval: 1m
+  rules:
+  - record: svc:errors_sum:3m
+    expr: |
+      sum_over_time(svc:errors:per_min[2m30s])
+  - record: svc:errors_sum:3m:p99
+    expr: |
+      quantile_over_time(0.99, svc:errors_sum:3m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:3m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsSustained
+    expr: |
+      svc:errors_sum:3m > bool 1.2 * svc:errors_sum:3m:p99
+  - record: svc:errors_share:3m
+    expr: |
+      avg_over_time(svc:errors:per_min[2m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[2m30s]) > 0)
+  - record: svc:errors_share:3m:p99
+    expr: |
+      quantile_over_time(0.99, svc:errors_share:3m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:3m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsSustained
+    expr: |
+      svc:errors_share:3m > bool 1.2 * svc:errors_share:3m:p99
+  - record: svc:errors_sum:1m:p95
+    expr: |
+      quantile_over_time(0.95, svc:errors:per_min[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors:per_min[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsSustainedLowerLine
+    expr: |
+      svc:errors:per_min > bool 1.5 * svc:errors_sum:1m:p95
+  - record: svc:errors_share:1m
+    expr: |
+      svc:errors:per_min / on (service) (svc:requests:per_min > 0)
+  - record: svc:errors_share:1m:p95
+    expr: |
+      quantile_over_time(0.95, svc:errors_share:1m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:1m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsSustainedLowerLine
+    expr: |
+      svc:errors_share:1m > bool 1.5 * svc:errors_share:1m:p95
+  - record: svc:errors_sum:5m
+    expr: |
+      sum_over_time(svc:errors:per_min[4m30s])
+  - record: svc:errors_sum:5m:p99
+    expr: |
+      quantile_over_time(0.99, svc:errors_sum:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_sum:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_high:BaseErrorsSustainedLoose
+    expr: |
+      svc:errors_sum:5m > bool 1.2 * svc:errors_sum:5m:p99
+  - record: svc:errors_share:5m
+    expr: |
+      avg_over_time(svc:errors:per_min[4m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[4m30s]) > 0)
+  - record: svc:errors_share:5m:p99
+    expr: |
+      quantile_over_time(0.99, svc:errors_share:5m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:5m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share_high:BaseErrorsSustainedLoose
+    expr: |
+      svc:errors_share:5m > bool 1.2 * svc:errors_share:5m:p99
+  - record: svc:errors_sum:1m:p90
+    expr: |
+      quantile_over_time(0.9, svc:errors:per_min[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors:per_min[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_avg:30m
+    expr: |
+      avg_over_time(svc:errors:per_min[29m30s])
+  - record: svc:errors_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_avg:30m offset 1d, "ref", "d1", "", "")
+        or label_replace(svc:errors_avg:30m offset 7d, "ref", "d7", "", "")
+        or label_replace(svc:errors_avg:30m offset 14d, "ref", "d14", "", ""))
+  - record: svc:errors_high:BaseErrorsSustainedBothLines
+    expr: |
+      (svc:errors:per_min > bool svc:errors_sum:1m:p90)
+        * on (service)
+      (svc:errors:per_min > bool 1.5 * svc:errors_normal:30m)
+  - record: svc:errors_share:1m:p90
+    expr: |
+      quantile_over_time(0.9, svc:errors_share:1m[13d23h59m30s] offset 1h)
+        and
+      count_over_time(svc:errors_share:1m[13d23h59m30s] offset 1h) >= 10080
+  - record: svc:errors_share:30m
+    expr: |
+      avg_over_time(svc:errors:per_min[29m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[29m30s]) > 0)
+  - record: svc:errors_share_normal:30m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_share:30m offset 1d, "ref", "d1", "", "")
+        or label_replace(svc:errors_share:30m offset 7d, "ref", "d7", "", "")
+        or label_replace(svc:errors_share:30m offset 14d, "ref", "d14", "", ""))
+  - record: svc:errors_share_high:BaseErrorsSustainedBothLines
+    expr: |
+      (svc:errors_share:1m > bool svc:errors_share:1m:p90)
+        * on (service)
+      (svc:errors_share:1m > bool 1.5 * svc:errors_share_normal:30m)
+  - record: svc:errors_avg:10m
+    expr: |
+      avg_over_time(svc:errors:per_min[9m30s])
+  - record: svc:errors_normal:10m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_avg:10m offset 1d, "ref", "d1", "", "")
+        or label_replace(svc:errors_avg:10m offset 7d, "ref", "d7", "", "")
+        or label_replace(svc:errors_avg:10m offset 14d, "ref", "d14", "", ""))
+  - record: svc:errors_high:BaseErrorsSustainedTimeOfDay
+    expr: |
+      svc:errors:per_min > bool 1.5 * svc:errors_normal:10m
+  - record: svc:errors_share:10m
+    expr: |
+      avg_over_time(svc:errors:per_min[9m30s])
+        / on (service)
+      (avg_over_time(svc:requests:per_min[9m30s]) > 0)
+  - record: svc:errors_share_normal:10m
+    expr: |
+      quantile without (ref) (0.5,
+           label_replace(svc:errors_share:10m offset 1d, "ref", "d1", "", "")
+        or label_replace(svc:errors_share:10m offset 7d, "ref", "d7", "", "")
+        or label_replace(svc:errors_share:10m offset 14d, "ref", "d14", "", ""))
+  - record: svc:errors_share_high:BaseErrorsSustainedTimeOfDay
+    expr: |
+      svc:errors_share:1m > bool 1.5 * svc:errors_share_normal:10m
+  - record: svc:errors_high:RareErrorsSustained
+    expr: |
+      svc:errors_sum:5m > bool svc:errors_sum:5m:p99
+  - record: svc:errors_high:RareErrorsSustainedFixed
+    expr: |
+      svc:errors_sum:5m > bool 1.25
+  - record: svc:errors_high:RareErrorsSustainedStrict
+    expr: |
+      svc:errors_sum:5m > bool svc:errors_sum:5m:p99
+  - alert: BaseErrorsSustained
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustained[14m30s]) >= 15
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustained
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustained[14m30s]) >= 15
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSustainedLowerLine
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustainedLowerLine[14m30s]) >= 12
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustainedLowerLine
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustainedLowerLine[14m30s]) >= 12
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSustainedLoose
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustainedLoose[9m30s]) >= 6
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustainedLoose
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustainedLoose[9m30s]) >= 6
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSustainedBothLines
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustainedBothLines[9m30s]) >= 8
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustainedBothLines
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustainedBothLines[9m30s]) >= 8
+    labels: { severity: page, part: share }
+  - alert: BaseErrorsSustainedTimeOfDay
+    expr: |
+      sum_over_time(svc:errors_high:BaseErrorsSustainedTimeOfDay[9m30s]) >= 10
+    labels: { severity: page, part: count }
+  - alert: BaseErrorsSustainedTimeOfDay
+    expr: |
+      sum_over_time(svc:errors_share_high:BaseErrorsSustainedTimeOfDay[9m30s]) >= 10
+    labels: { severity: page, part: share }
+  - alert: RareErrorsSustained
+    expr: |
+      sum_over_time(svc:errors_high:RareErrorsSustained[44m30s]) >= 6
+    labels: { severity: page, part: count }
+  - alert: RareErrorsSustainedFixed
+    expr: |
+      sum_over_time(svc:errors_high:RareErrorsSustainedFixed[44m30s]) >= 6
+    labels: { severity: page, part: count }
+  - alert: RareErrorsSustainedStrict
+    expr: |
+      sum_over_time(svc:errors_high:RareErrorsSustainedStrict[44m30s]) >= 15
+    labels: { severity: page, part: count }

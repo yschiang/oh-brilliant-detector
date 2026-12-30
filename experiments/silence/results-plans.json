@@ -1,0 +1,9184 @@
+{
+ "plans": {
+  "28 天": {
+   "normal": [
+    0,
+    20160
+   ],
+   "tune": [
+    20160,
+    30240
+   ],
+   "check": [
+    30240,
+    40320
+   ],
+   "base": [
+    "d1",
+    "w1",
+    "med3"
+   ]
+  },
+  "14 天": {
+   "normal": [
+    20160,
+    30240
+   ],
+   "tune": [
+    30240,
+    40320
+   ],
+   "check": null,
+   "base": [
+    "d1",
+    "w1"
+   ]
+  }
+ },
+ "systems": [
+  7001,
+  7002,
+  7003,
+  7004,
+  7005,
+  7006
+ ],
+ "main": {
+  "A": "計時 mix k1.5 下限30",
+  "B": "計時 hod k2 下限10 ＋ 低 med3 W15 r0.55 F30"
+ },
+ "rows": [
+  {
+   "pf": "daily",
+   "sys": 7001,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "低 med3 W30 r0.6 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 30,
+     "r": 0.6,
+     "F": 15
+    }
+   },
+   "passB": 1296,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 19,
+    "med": 31,
+    "p90": 84,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 21,
+    "med": 34,
+    "p90": 71,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7001,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 d1 W30 r0.55 F5",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "d1",
+     "W": 30,
+     "r": 0.55,
+     "F": 5
+    }
+   },
+   "passB": 1620,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 19,
+    "med": 20,
+    "p90": 65,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7002,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 hod k1 下限10",
+   "B": "計時 hod k1 下限10 ＋ 低 med3 W15 r0.5 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.5,
+     "F": 15
+    }
+   },
+   "passB": 810,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 23,
+    "p90": 81,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "checkA": {
+    "ok": 2,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 94,
+    "p90": 119,
+    "fails": [
+     "S1"
+    ],
+    "excess": 0.5
+   },
+   "checkB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 10,
+    "med": 26,
+    "p90": 86,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 5.125
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7002,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 hod k1 下限10",
+   "B": "計時 hod k1 下限10 ＋ 低 w1 W15 r0.6 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.6,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 7,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 36,
+    "p90": 92,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 6.125
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7003,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "低 d1 W45 r0.55 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "d1",
+     "W": 45,
+     "r": 0.55,
+     "F": 5
+    }
+   },
+   "passB": 1215,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 26,
+    "med": 34,
+    "p90": 79,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 33,
+    "med": 33,
+    "p90": 75,
+    "fails": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "excess": 1.1625
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7003,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 w1 W45 r0.55 F5",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 45,
+     "r": 0.55,
+     "F": 5
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 29,
+    "med": 28,
+    "p90": 67,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 1.0625
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7004,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 123,
+   "A": "計時 how k1 下限10",
+   "B": "低 med3 W15 r0.55 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.55,
+     "F": 15
+    }
+   },
+   "passB": 1539,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 26,
+    "p90": 70,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 3,
+    "reset": 8,
+    "med": 23,
+    "p90": 82,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 3.0625
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7004,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 117,
+   "A": "計時 how k1.5 下限10",
+   "B": "計時 hod k1.25 下限10 ＋ 低 w1 W45 r0.55 F20",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1.25,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 45,
+     "r": 0.55,
+     "F": 20
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 27,
+    "med": 40,
+    "p90": 95,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 2.0625
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7005,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "低 med3 W15 r0.6 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.6,
+     "F": 20
+    }
+   },
+   "passB": 1458,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 29,
+    "p90": 56,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "lows|2",
+    "faNH": 3,
+    "reset": 9,
+    "med": 29,
+    "p90": 77,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 2.0625
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7005,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 w1 W30 r0.6 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 30,
+     "r": 0.6,
+     "F": 15
+    }
+   },
+   "passB": 81,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 22,
+    "med": 33,
+    "p90": 86,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7006,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 122,
+   "A": "計時 how k1 下限10",
+   "B": "低 med3 W15 r0.5 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.5,
+     "F": 10
+    }
+   },
+   "passB": 1296,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 20,
+    "p90": 63,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 2,
+    "faWhere": "lows|0",
+    "faNH": 2,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "blip|2",
+    "faNH": 4,
+    "reset": 9,
+    "med": 28,
+    "p90": 65,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   }
+  },
+  {
+   "pf": "daily",
+   "sys": 7006,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 121,
+   "A": "計時 how k1.5 下限10",
+   "B": "計時 hod k1.25 下限10 ＋ 低 w1 W45 r0.5 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1.25,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 45,
+     "r": 0.5,
+     "F": 15
+    }
+   },
+   "passB": 65,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 24,
+    "med": 42,
+    "p90": 88,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7001,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 w1 W15 r0.6 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.6,
+     "F": 30
+    }
+   },
+   "passB": 324,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 37,
+    "p90": 88,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 2,
+    "reset": 10,
+    "med": 39,
+    "p90": 89,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 3.0625
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7001,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 d1 W15 r0.5 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "d1",
+     "W": 15,
+     "r": 0.5,
+     "F": 15
+    }
+   },
+   "passB": 1863,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 8,
+    "med": 24,
+    "p90": 68,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7002,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 122,
+   "A": "計時 hod k1 下限10",
+   "B": "低 med3 W15 r0.5 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.5,
+     "F": 15
+    }
+   },
+   "passB": 729,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 26,
+    "p90": 73,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 2,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 94,
+    "p90": 122,
+    "fails": [
+     "S1"
+    ],
+    "excess": 0.5
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 10,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 9,
+    "med": 29,
+    "p90": 77,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 9.0625
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7002,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 hod k1 下限10",
+   "B": "低 w1 W15 r0.65 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.65,
+     "F": 20
+    }
+   },
+   "passB": 972,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 12,
+    "med": 26,
+    "p90": 74,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7003,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 med3 W30 r0.65 F10",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 30,
+     "r": 0.65,
+     "F": 10
+    }
+   },
+   "passB": 5832,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 21,
+    "med": 23,
+    "p90": 60,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "lows|2",
+    "faNH": 5,
+    "reset": 21,
+    "med": 27,
+    "p90": 69,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7003,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 d1 W15 r0.65 F20",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "d1",
+     "W": 15,
+     "r": 0.65,
+     "F": 20
+    }
+   },
+   "passB": 1944,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 25,
+    "p90": 59,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7004,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 123,
+   "A": "計時 how k1 下限10",
+   "B": "低 med3 W15 r0.55 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.55,
+     "F": 15
+    }
+   },
+   "passB": 1620,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 8,
+    "med": 25,
+    "p90": 77,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 11,
+    "med": 25,
+    "p90": 72,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7004,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 117,
+   "A": "計時 how k1.5 下限10",
+   "B": "低 w1 W30 r0.5 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 30,
+     "r": 0.5,
+     "F": 10
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 20,
+    "med": 28,
+    "p90": 73,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 2.0625
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7005,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 d1 W30 r0.55 F5",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "d1",
+     "W": 30,
+     "r": 0.55,
+     "F": 5
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 19,
+    "med": 23,
+    "p90": 69,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 1.0625
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "lows|2",
+    "faNH": 3,
+    "reset": 20,
+    "med": 23,
+    "p90": 60,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7005,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 1,
+   "A": "計時 global k1 下限10",
+   "B": "低 d1 W15 r0.55 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "d1",
+     "W": 15,
+     "r": 0.55,
+     "F": 20
+    }
+   },
+   "passB": 891,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 30,
+    "p90": 77,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7006,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 120,
+   "A": "計時 how k1 下限10",
+   "B": "低 w1 W30 r0.55 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 30,
+     "r": 0.55,
+     "F": 5
+    }
+   },
+   "passB": 567,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 18,
+    "med": 26,
+    "p90": 68,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 21,
+    "med": 26,
+    "p90": 62,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "flat",
+   "sys": 7006,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 how k1 下限10",
+   "B": "低 w1 W15 r0.6 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.6,
+     "F": 20
+    }
+   },
+   "passB": 486,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 11,
+    "med": 27,
+    "p90": 56,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7001,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 3,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 w1 W15 r0.55 F10",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.55,
+     "F": 10
+    }
+   },
+   "passB": 5022,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 16,
+    "p90": 76,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "blip|2",
+    "faNH": 5,
+    "reset": 11,
+    "med": 17,
+    "p90": 59,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7001,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "低 w1 W15 r0.55 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.55,
+     "F": 20
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 11,
+    "med": 31,
+    "p90": 73,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 4.0625
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7002,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 121,
+   "A": "計時 hod k1 下限10",
+   "B": "低 w1 W15 r0.5 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.5,
+     "F": 15
+    }
+   },
+   "passB": 972,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 11,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 30,
+    "p90": 89,
+    "fails": [
+     "S2"
+    ],
+    "excess": 10
+   },
+   "checkA": {
+    "ok": 2,
+    "n": 4,
+    "fa": 2,
+    "faWhere": "lows|0",
+    "faNH": 2,
+    "reset": 0,
+    "med": 94,
+    "p90": 121,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 1.5
+   },
+   "checkB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 31,
+    "p90": 90,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 5.125
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7002,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 121,
+   "A": "計時 hod k1.5 下限10",
+   "B": "低 w1 W15 r0.5 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.5,
+     "F": 10
+    }
+   },
+   "passB": 910,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 24,
+    "p90": 52,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7003,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "低 med3 W30 r0.55 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 30,
+     "r": 0.55,
+     "F": 10
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 16,
+    "med": 28,
+    "p90": 75,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 1.0625
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "lows|1",
+    "faNH": 5,
+    "reset": 19,
+    "med": 27,
+    "p90": 83,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7003,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 w1 W15 r0.65 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.65,
+     "F": 30
+    }
+   },
+   "passB": 81,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 12,
+    "med": 32,
+    "p90": 72,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7004,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 how k1.5 下限10",
+   "B": "低 w1 W15 r0.5 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.5,
+     "F": 15
+    }
+   },
+   "passB": 1495,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 8,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 24,
+    "p90": 58,
+    "fails": [
+     "S2"
+    ],
+    "excess": 7
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 36,
+    "p90": 85,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 1.0625
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7004,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 121,
+   "A": "計時 how k1.5 下限10",
+   "B": "計時 hod k1.25 下限10 ＋ 低 w1 W30 r0.6 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1.25,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 30,
+     "r": 0.6,
+     "F": 30
+    }
+   },
+   "passB": 65,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 21,
+    "med": 45,
+    "p90": 86,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7005,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 med3 W15 r0.55 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.55,
+     "F": 15
+    }
+   },
+   "passB": 81,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 22,
+    "p90": 75,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 9,
+    "med": 22,
+    "p90": 79,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 2.0625
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7005,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 2,
+   "A": "計時 global k1 下限10",
+   "B": "低 w1 W15 r0.6 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.6,
+     "F": 15
+    }
+   },
+   "passB": 1620,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 13,
+    "med": 23,
+    "p90": 52,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7006,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 125,
+   "A": "計時 how k1 下限10",
+   "B": "計時 hod k1 下限10 ＋ 低 w1 W15 r0.55 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.55,
+     "F": 30
+    }
+   },
+   "passB": 81,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 36,
+    "p90": 79,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 13,
+    "n": 16,
+    "fa": 21,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 10,
+    "med": 40,
+    "p90": 106,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 20.1875
+   }
+  },
+  {
+   "pf": "weekend",
+   "sys": 7006,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 122,
+   "A": "計時 how k1 下限10",
+   "B": "低 w1 W30 r0.4 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 30,
+     "r": 0.4,
+     "F": 5
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 18,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 14,
+    "med": 32,
+    "p90": 106,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 17.125
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7001,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 51,
+   "A": "計時 hod k1 下限10",
+   "B": "低 med3 W30 r0.6 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 30,
+     "r": 0.6,
+     "F": 5
+    }
+   },
+   "passB": 222,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 4,
+    "faWhere": "holiday|2",
+    "faNH": 1,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 23,
+    "med": 24,
+    "p90": 71,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 4,
+    "faWhere": "holiday|2",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 11,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 3,
+    "reset": 20,
+    "med": 23,
+    "p90": 59,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7001,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 32,
+   "A": "計時 hod k1 下限10",
+   "B": "低 w1 W15 r0.55 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.55,
+     "F": 10
+    }
+   },
+   "passB": 724,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 19,
+    "p90": 65,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7002,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 122,
+   "A": "計時 hod k1.5 下限10",
+   "B": "低 w1 W30 r0.55 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 30,
+     "r": 0.55,
+     "F": 5
+    }
+   },
+   "passB": 2758,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|2",
+    "faNH": 1,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 21,
+    "med": 26,
+    "p90": 68,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 3,
+    "n": 4,
+    "fa": 3,
+    "faWhere": "holiday|2",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 183,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 2.25
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 5,
+    "faWhere": "holiday|0",
+    "faNH": 2,
+    "reset": 16,
+    "med": 23,
+    "p90": 75,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7002,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 hod k1.5 下限10",
+   "B": "低 w1 W15 r0.7 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.7,
+     "F": 20
+    }
+   },
+   "passB": 2537,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|2",
+    "faNH": 0,
+    "reset": 14,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 10,
+    "med": 25,
+    "p90": 53,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7003,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 33,
+   "A": "計時 how k2 下限10",
+   "B": "計時 hod k2 下限10 ＋ 低 d1 W15 r0.6 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 2,
+     "dMin": 10
+    },
+    "l": {
+     "base": "d1",
+     "W": 15,
+     "r": 0.6,
+     "F": 15
+    }
+   },
+   "passB": 2013,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 4,
+    "faWhere": "holiday|2",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 12,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 11,
+    "med": 20,
+    "p90": 57,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|1",
+    "faNH": 0,
+    "reset": 1,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 5,
+    "reset": 9,
+    "med": 24,
+    "p90": 78,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7003,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 51,
+   "A": "計時 hod k1.25 下限10",
+   "B": "計時 hod k1.25 下限10 ＋ 低 w1 W15 r0.65 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1.25,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.65,
+     "F": 15
+    }
+   },
+   "passB": 400,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 4,
+    "faWhere": "holiday|1",
+    "faNH": 0,
+    "reset": 2,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 10,
+    "med": 21,
+    "p90": 46,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7004,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 125,
+   "A": "計時 how k3 下限10",
+   "B": "低 med3 W15 r0.7 F20",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.7,
+     "F": 20
+    }
+   },
+   "passB": 1127,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 1,
+    "faWhere": "holiday|1",
+    "faNH": 0,
+    "reset": 1,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 12,
+    "med": 27,
+    "p90": 59,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 1,
+    "faWhere": "holiday|2",
+    "faNH": 0,
+    "reset": 2,
+    "med": 10,
+    "p90": 10,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 13,
+    "med": 26,
+    "p90": 55,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7004,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 122,
+   "A": "計時 mix k1.5 下限10",
+   "B": "低 w1 W15 r0.5 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.5,
+     "F": 10
+    }
+   },
+   "passB": 825,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|2",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 8,
+    "med": 22,
+    "p90": 70,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7005,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 51,
+   "A": "計時 hod k1 下限10",
+   "B": "低 d1 W15 r0.6 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "d1",
+     "W": 15,
+     "r": 0.6,
+     "F": 5
+    }
+   },
+   "passB": 1242,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|1",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 27,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 2,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 12,
+    "p90": 47,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 6,
+    "faWhere": "holiday|1",
+    "faNH": 2,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 13,
+    "faWhere": "blip|1",
+    "faNH": 13,
+    "reset": 11,
+    "med": 14,
+    "p90": 51,
+    "fails": [
+     "S2"
+    ],
+    "excess": 12
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7005,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 28,
+   "A": "計時 how k2 下限15",
+   "B": "計時 how k2 下限10 ＋ 低 w1 W15 r0.6 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "how",
+     "k": 2,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.6,
+     "F": 15
+    }
+   },
+   "passB": 1170,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 4,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 0,
+    "med": 15,
+    "p90": 23,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 6,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 23,
+    "p90": 75,
+    "fails": [
+     "S2"
+    ],
+    "excess": 5
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7006,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 130,
+   "A": "計時 hod k1 下限10",
+   "B": "計時 hod k1 下限10 ＋ 低 med3 W15 r0.6 F15",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.6,
+     "F": 15
+    }
+   },
+   "passB": 1193,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 7,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 10,
+    "med": 20,
+    "p90": 54,
+    "fails": [
+     "S2"
+    ],
+    "excess": 6
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|1",
+    "faNH": 0,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 7,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 11,
+    "med": 21,
+    "p90": 68,
+    "fails": [
+     "S2"
+    ],
+    "excess": 6
+   }
+  },
+  {
+   "pf": "night",
+   "sys": 7006,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 121,
+   "A": "計時 hod k1 下限10",
+   "B": "低 w1 W15 r0.55 F15",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.55,
+     "F": 15
+    }
+   },
+   "passB": 1008,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 5,
+    "faWhere": "holiday|2",
+    "faNH": 1,
+    "reset": 0,
+    "med": 10,
+    "p90": 10,
+    "fails": [
+     "S2"
+    ],
+    "excess": 4
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 3,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 9,
+    "med": 25,
+    "p90": 74,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7001,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 24,
+   "A": "計時 global k1 下限10",
+   "B": "計時 global k1 下限10 ＋ 低 med3 W15 r0.65 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "global",
+     "k": 1,
+     "dMin": 10
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.65,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 5,
+    "med": 24,
+    "p90": 24,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 27,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 14,
+    "med": 38,
+    "p90": 100,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 26.125
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 2,
+    "faWhere": "lows|0",
+    "faNH": 2,
+    "reset": 1,
+    "med": 24,
+    "p90": 24,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1
+   },
+   "checkB": {
+    "ok": 13,
+    "n": 16,
+    "fa": 29.000000000000004,
+    "faWhere": "holiday|0",
+    "faNH": 2,
+    "reset": 25,
+    "med": 42,
+    "p90": 101,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 28.187500000000004
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7001,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 24,
+   "A": "計時 mix k1.5 下限15",
+   "B": "計時 mix k1.5 下限10 ＋ 低 w1 W15 r0.6 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "mix",
+     "k": 1.5,
+     "dMin": 10
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.6,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 24,
+    "p90": 26,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 26,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 42,
+    "p90": 108,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 25.0625
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7002,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 129,
+   "A": "計時 hod k1.5 下限15",
+   "B": "低 med3 W45 r0.5 F30",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 45,
+     "r": 0.5,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 45,
+    "p90": 47,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 11,
+    "n": 16,
+    "fa": 9,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 22,
+    "med": 63,
+    "p90": 134,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 8.3125
+   },
+   "checkA": {
+    "ok": 2,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 11,
+    "med": 94,
+    "p90": 189,
+    "fails": [
+     "S1"
+    ],
+    "excess": 0.5
+   },
+   "checkB": {
+    "ok": 11,
+    "n": 16,
+    "fa": 16,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 27,
+    "med": 66,
+    "p90": 117,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 15.3125
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7002,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 123,
+   "A": "計時 mix k1.5 下限30",
+   "B": "低 w1 W45 r0.4 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 45,
+     "r": 0.4,
+     "F": 5
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 20,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 15,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 24,
+    "med": 44,
+    "p90": 86,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 14.0625
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7003,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 27,
+   "A": "計時 hod k1.25 下限30",
+   "B": "低 med3 W15 r0.65 F30",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.65,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 1,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 25,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 10,
+    "med": 40,
+    "p90": 84,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 24.0625
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 4,
+    "faWhere": "lows|0",
+    "faNH": 4,
+    "reset": 8,
+    "med": 30,
+    "p90": 30,
+    "fails": [
+     "S2"
+    ],
+    "excess": 3
+   },
+   "checkB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 19,
+    "faWhere": "holiday|0",
+    "faNH": 3,
+    "reset": 21,
+    "med": 42,
+    "p90": 87,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 18.0625
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7003,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 28,
+   "A": "計時 global k1.5 下限15",
+   "B": "低 d1 W45 r0.3 F10",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "d1",
+     "W": 45,
+     "r": 0.3,
+     "F": 10
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 42,
+    "p90": 42,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 13,
+    "n": 16,
+    "fa": 22,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 20,
+    "med": 55,
+    "p90": 121,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 21.1875
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7004,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 119,
+   "A": "計時 how k1.25 下限30",
+   "B": "計時 how k1 下限30 ＋ 低 med3 W15 r0.65 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "how",
+     "k": 1,
+     "dMin": 30
+    },
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.65,
+     "F": 30
+    }
+   },
+   "passB": 54,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 0,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 23,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 16,
+    "med": 34,
+    "p90": 96,
+    "fails": [
+     "S2"
+    ],
+    "excess": 22
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 1,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 10,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 25,
+    "faWhere": "holiday|0",
+    "faNH": 5,
+    "reset": 22,
+    "med": 37,
+    "p90": 80,
+    "fails": [
+     "S2"
+    ],
+    "excess": 24
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7004,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 118,
+   "A": "計時 how k1.5 下限30",
+   "B": "計時 how k1.25 下限30 ＋ 低 w1 W15 r0.55 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "how",
+     "k": 1.25,
+     "dMin": 30
+    },
+    "l": {
+     "base": "w1",
+     "W": 15,
+     "r": 0.55,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 5,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 26,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 12,
+    "med": 42,
+    "p90": 147,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 25.125
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7005,
+   "plan": "28 天",
+   "maint": false,
+   "longest": 25,
+   "A": "計時 global k1.5 下限15",
+   "B": "低 w1 W60 r0.4 F5",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "w1",
+     "W": 60,
+     "r": 0.4,
+     "F": 5
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 9,
+    "med": 38,
+    "p90": 38,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 11,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 30,
+    "med": 52,
+    "p90": 111,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 10.0625
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 9,
+    "med": 38,
+    "p90": 38,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 13,
+    "n": 16,
+    "fa": 9,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 31,
+    "med": 56,
+    "p90": 110,
+    "fails": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "excess": 8.220833333333333
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7005,
+   "plan": "14 天",
+   "maint": false,
+   "longest": 34,
+   "A": "計時 hod k1.25 下限30",
+   "B": "計時 hod k1.25 下限10 ＋ 低 d1 W30 r0.55 F30",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1.25,
+     "dMin": 10
+    },
+    "l": {
+     "base": "d1",
+     "W": 30,
+     "r": 0.55,
+     "F": 30
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 6,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 18,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 25,
+    "med": 47,
+    "p90": 79,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 17.0625
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7006,
+   "plan": "28 天",
+   "maint": true,
+   "longest": 127,
+   "A": "計時 how k1.25 下限30",
+   "B": "低 med3 W15 r0.7 F30",
+   "ruleB": {
+    "t": null,
+    "l": {
+     "base": "med3",
+     "W": 15,
+     "r": 0.7,
+     "F": 30
+    }
+   },
+   "passB": 50,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 23,
+    "med": 33,
+    "p90": 33,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 16,
+    "n": 16,
+    "fa": 19,
+    "faWhere": "holiday|1",
+    "faNH": 1,
+    "reset": 15,
+    "med": 38,
+    "p90": 79,
+    "fails": [
+     "S2"
+    ],
+    "excess": 18
+   },
+   "checkA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 3,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "checkB": {
+    "ok": 14,
+    "n": 16,
+    "fa": 24,
+    "faWhere": "holiday|0",
+    "faNH": 0,
+    "reset": 14,
+    "med": 42,
+    "p90": 84,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 23.125
+   }
+  },
+  {
+   "pf": "batch",
+   "sys": 7006,
+   "plan": "14 天",
+   "maint": true,
+   "longest": 132,
+   "A": "計時 how k1.25 下限30",
+   "B": "計時 hod k1 下限30 ＋ 低 w1 W45 r0.5 F20",
+   "ruleB": {
+    "t": {
+     "bucket": "hod",
+     "k": 1,
+     "dMin": 30
+    },
+    "l": {
+     "base": "w1",
+     "W": 45,
+     "r": 0.5,
+     "F": 20
+    }
+   },
+   "passB": 0,
+   "tuneA": {
+    "ok": 4,
+    "n": 4,
+    "fa": 0,
+    "faWhere": "",
+    "faNH": 0,
+    "reset": 3,
+    "med": 30,
+    "p90": 30,
+    "fails": [],
+    "excess": 0
+   },
+   "tuneB": {
+    "ok": 15,
+    "n": 16,
+    "fa": 11,
+    "faWhere": "holiday|0",
+    "faNH": 1,
+    "reset": 24,
+    "med": 54,
+    "p90": 109,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 10.0625
+   }
+  }
+ ],
+ "dDiff": [
+  {
+   "pf": "daily",
+   "sys": 7001,
+   "maint": false,
+   "longest28": 1,
+   "longest14": 1,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "daily",
+   "sys": 7002,
+   "maint": true,
+   "longest28": 119,
+   "longest14": 119,
+   "mean28": 34.43452380952381,
+   "mean14": 34.43452380952381,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "daily",
+   "sys": 7003,
+   "maint": false,
+   "longest28": 1,
+   "longest14": 1,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "daily",
+   "sys": 7004,
+   "maint": true,
+   "longest28": 123,
+   "longest14": 117,
+   "mean28": 34.61309523809524,
+   "mean14": 34.345238095238095,
+   "shorter": 0.02976190476190476,
+   "same": 0.9702380952380952,
+   "longer": 0
+  },
+  {
+   "pf": "daily",
+   "sys": 7005,
+   "maint": false,
+   "longest28": 2,
+   "longest14": 2,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "daily",
+   "sys": 7006,
+   "maint": true,
+   "longest28": 122,
+   "longest14": 121,
+   "mean28": 34.55357142857143,
+   "mean14": 34.523809523809526,
+   "shorter": 0.02976190476190476,
+   "same": 0.9702380952380952,
+   "longer": 0
+  },
+  {
+   "pf": "flat",
+   "sys": 7001,
+   "maint": false,
+   "longest28": 1,
+   "longest14": 1,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "flat",
+   "sys": 7002,
+   "maint": true,
+   "longest28": 122,
+   "longest14": 119,
+   "mean28": 34.55357142857143,
+   "mean14": 34.43452380952381,
+   "shorter": 0.02976190476190476,
+   "same": 0.9702380952380952,
+   "longer": 0
+  },
+  {
+   "pf": "flat",
+   "sys": 7003,
+   "maint": false,
+   "longest28": 1,
+   "longest14": 1,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "flat",
+   "sys": 7004,
+   "maint": true,
+   "longest28": 123,
+   "longest14": 117,
+   "mean28": 34.61309523809524,
+   "mean14": 34.345238095238095,
+   "shorter": 0.02976190476190476,
+   "same": 0.9702380952380952,
+   "longer": 0
+  },
+  {
+   "pf": "flat",
+   "sys": 7005,
+   "maint": false,
+   "longest28": 1,
+   "longest14": 1,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "flat",
+   "sys": 7006,
+   "maint": true,
+   "longest28": 120,
+   "longest14": 119,
+   "mean28": 34.464285714285715,
+   "mean14": 34.43452380952381,
+   "shorter": 0.02976190476190476,
+   "same": 0.9702380952380952,
+   "longer": 0
+  },
+  {
+   "pf": "weekend",
+   "sys": 7001,
+   "maint": false,
+   "longest28": 3,
+   "longest14": 2,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "weekend",
+   "sys": 7002,
+   "maint": true,
+   "longest28": 121,
+   "longest14": 121,
+   "mean28": 34.523809523809526,
+   "mean14": 34.523809523809526,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "weekend",
+   "sys": 7003,
+   "maint": false,
+   "longest28": 2,
+   "longest14": 2,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "weekend",
+   "sys": 7004,
+   "maint": true,
+   "longest28": 119,
+   "longest14": 121,
+   "mean28": 34.43452380952381,
+   "mean14": 34.523809523809526,
+   "shorter": 0,
+   "same": 0.9702380952380952,
+   "longer": 0.02976190476190476
+  },
+  {
+   "pf": "weekend",
+   "sys": 7005,
+   "maint": false,
+   "longest28": 2,
+   "longest14": 2,
+   "mean28": 30,
+   "mean14": 30,
+   "shorter": 0,
+   "same": 1,
+   "longer": 0
+  },
+  {
+   "pf": "weekend",
+   "sys": 7006,
+   "maint": true,
+   "longest28": 125,
+   "longest14": 122,
+   "mean28": 34.70238095238095,
+   "mean14": 34.55357142857143,
+   "shorter": 0.02976190476190476,
+   "same": 0.9702380952380952,
+   "longer": 0
+  },
+  {
+   "pf": "night",
+   "sys": 7001,
+   "maint": false,
+   "longest28": 51,
+   "longest14": 32,
+   "mean28": 33.51190476190476,
+   "mean14": 32.07142857142857,
+   "shorter": 0.19047619047619047,
+   "same": 0.7083333333333334,
+   "longer": 0.10119047619047619
+  },
+  {
+   "pf": "night",
+   "sys": 7002,
+   "maint": true,
+   "longest28": 122,
+   "longest14": 119,
+   "mean28": 40.845238095238095,
+   "mean14": 37.982142857142854,
+   "shorter": 0.23214285714285715,
+   "same": 0.6428571428571429,
+   "longer": 0.125
+  },
+  {
+   "pf": "night",
+   "sys": 7003,
+   "maint": false,
+   "longest28": 33,
+   "longest14": 51,
+   "mean28": 34.279761904761905,
+   "mean14": 33.839285714285715,
+   "shorter": 0.23809523809523808,
+   "same": 0.6666666666666666,
+   "longer": 0.09523809523809523
+  },
+  {
+   "pf": "night",
+   "sys": 7004,
+   "maint": true,
+   "longest28": 125,
+   "longest14": 122,
+   "mean28": 38.214285714285715,
+   "mean14": 38.910714285714285,
+   "shorter": 0.20238095238095238,
+   "same": 0.6785714285714286,
+   "longer": 0.11904761904761904
+  },
+  {
+   "pf": "night",
+   "sys": 7005,
+   "maint": false,
+   "longest28": 51,
+   "longest14": 28,
+   "mean28": 33.517857142857146,
+   "mean14": 32.351190476190474,
+   "shorter": 0.20833333333333334,
+   "same": 0.6904761904761905,
+   "longer": 0.10119047619047619
+  },
+  {
+   "pf": "night",
+   "sys": 7006,
+   "maint": true,
+   "longest28": 130,
+   "longest14": 121,
+   "mean28": 37.50595238095238,
+   "mean14": 37.785714285714285,
+   "shorter": 0.20238095238095238,
+   "same": 0.6190476190476191,
+   "longer": 0.17857142857142858
+  },
+  {
+   "pf": "batch",
+   "sys": 7001,
+   "maint": false,
+   "longest28": 24,
+   "longest14": 24,
+   "mean28": 30.428571428571427,
+   "mean14": 30.285714285714285,
+   "shorter": 0.11904761904761904,
+   "same": 0.8333333333333334,
+   "longer": 0.047619047619047616
+  },
+  {
+   "pf": "batch",
+   "sys": 7002,
+   "maint": true,
+   "longest28": 129,
+   "longest14": 123,
+   "mean28": 37.357142857142854,
+   "mean14": 36.851190476190474,
+   "shorter": 0.4107142857142857,
+   "same": 0.3333333333333333,
+   "longer": 0.25595238095238093
+  },
+  {
+   "pf": "batch",
+   "sys": 7003,
+   "maint": false,
+   "longest28": 27,
+   "longest14": 28,
+   "mean28": 30.80952380952381,
+   "mean14": 31.196428571428573,
+   "shorter": 0.17261904761904762,
+   "same": 0.5297619047619048,
+   "longer": 0.2976190476190476
+  },
+  {
+   "pf": "batch",
+   "sys": 7004,
+   "maint": true,
+   "longest28": 119,
+   "longest14": 118,
+   "mean28": 36.26190476190476,
+   "mean14": 36.089285714285715,
+   "shorter": 0.17857142857142858,
+   "same": 0.6309523809523809,
+   "longer": 0.19047619047619047
+  },
+  {
+   "pf": "batch",
+   "sys": 7005,
+   "maint": false,
+   "longest28": 25,
+   "longest14": 34,
+   "mean28": 31.18452380952381,
+   "mean14": 30.797619047619047,
+   "shorter": 0.25,
+   "same": 0.6845238095238095,
+   "longer": 0.06547619047619048
+  },
+  {
+   "pf": "batch",
+   "sys": 7006,
+   "maint": true,
+   "longest28": 127,
+   "longest14": 132,
+   "mean28": 36.01190476190476,
+   "mean14": 36.25,
+   "shorter": 0.25595238095238093,
+   "same": 0.4642857142857143,
+   "longer": 0.27976190476190477
+  }
+ ],
+ "acceptance": {
+  "28 天|A 重新調": {
+   "joint": {
+    "ok": 360,
+    "n": 360,
+    "fa": 2.444444444444444,
+    "faWhere": "night|holiday|2",
+    "faNH": 1.3888888888888888,
+    "reset": 5,
+    "med": 10,
+    "p90": 30,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1.4444444444444442
+   },
+   "by": {
+    "daily": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.2777777777777778,
+     "faWhere": "lows|0",
+     "faNH": 0.2777777777777778,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.2777777777777778,
+     "faWhere": "lows|0",
+     "faNH": 0.2777777777777778,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.2222222222222222,
+     "faWhere": "lows|0",
+     "faNH": 0.2222222222222222,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "night": {
+     "ok": 72,
+     "n": 72,
+     "fa": 2.444444444444444,
+     "faWhere": "holiday|2",
+     "faNH": 1.3888888888888888,
+     "reset": 2,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.4444444444444442
+    },
+    "batch": {
+     "ok": 72,
+     "n": 72,
+     "fa": 1.2777777777777777,
+     "faWhere": "lows|0",
+     "faNH": 1.2777777777777777,
+     "reset": 5,
+     "med": 30,
+     "p90": 38,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.2777777777777777
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1.3333333333333333,
+     "faWhere": "daily|lows|0",
+     "faNH": 1.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.33333333333333326
+    },
+    "daily|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "daily|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "flat|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "flat|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "flat|lows|0",
+     "faNH": 1,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1.3333333333333333,
+     "faWhere": "weekend|lows|0",
+     "faNH": 1.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.33333333333333326
+    },
+    "weekend|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "night|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 3,
+     "faWhere": "night|holiday|1",
+     "faNH": 1.6666666666666665,
+     "reset": 3,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2
+    },
+    "night|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.333333333333333,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.6666666666666666,
+     "reset": 0,
+     "med": 10,
+     "p90": 44,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.333333333333333
+    },
+    "night|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2,
+     "faWhere": "night|holiday|2",
+     "faNH": 0,
+     "reset": 4,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.6666666666666666,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "night|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 4.666666666666666,
+     "faWhere": "night|holiday|2",
+     "faNH": 3,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 3.666666666666666
+    },
+    "night|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 3,
+     "faWhere": "night|lows|2",
+     "faNH": 3,
+     "reset": 4,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2
+    },
+    "batch|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 5.333333333333333,
+     "faWhere": "batch|lows|0",
+     "faNH": 5.333333333333333,
+     "reset": 8,
+     "med": 24,
+     "p90": 24,
+     "fails": [
+      "S2"
+     ],
+     "excess": 4.333333333333333
+    },
+    "batch|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "batch|",
+     "faNH": 0,
+     "reset": 5,
+     "med": 45,
+     "p90": 47,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.6666666666666666,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.6666666666666666,
+     "reset": 1,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.6666666666666666,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.6666666666666666,
+     "reset": 6,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "batch|",
+     "faNH": 0,
+     "reset": 2,
+     "med": 38,
+     "p90": 38,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "batch|lows|0",
+     "faNH": 1,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    }
+   }
+  },
+  "28 天|A 固定參數": {
+   "joint": {
+    "ok": 360,
+    "n": 360,
+    "fa": 2.5,
+    "faWhere": "night|holiday|2",
+    "faNH": 0.7777777777777777,
+    "reset": 4,
+    "med": 30,
+    "p90": 30,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1.5
+   },
+   "by": {
+    "daily": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0,
+     "faWhere": "",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0,
+     "faWhere": "",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0,
+     "faWhere": "",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "night": {
+     "ok": 72,
+     "n": 72,
+     "fa": 2.5,
+     "faWhere": "holiday|2",
+     "faNH": 0.7777777777777777,
+     "reset": 2,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.5
+    },
+    "batch": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.7777777777777777,
+     "faWhere": "blip|2",
+     "faNH": 0.7777777777777777,
+     "reset": 4,
+     "med": 30,
+     "p90": 32,
+     "fails": [],
+     "excess": 0
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "night|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 4,
+     "faWhere": "night|holiday|2",
+     "faNH": 1.6666666666666665,
+     "reset": 3,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 3
+    },
+    "night|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|2",
+     "faNH": 1,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.6666666666666665
+    },
+    "night|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.333333333333333,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.6666666666666666,
+     "reset": 4,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.333333333333333
+    },
+    "night|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2,
+     "faWhere": "night|holiday|1",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1.6666666666666665,
+     "faWhere": "night|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.6666666666666665
+    },
+    "night|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 3.333333333333333,
+     "faWhere": "night|holiday|2",
+     "faNH": 1,
+     "reset": 4,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2.333333333333333
+    },
+    "batch|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2,
+     "faWhere": "batch|blip|2",
+     "faNH": 2,
+     "reset": 4,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "batch|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 5,
+     "med": 30,
+     "p90": 37,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "batch|lows|0",
+     "faNH": 1,
+     "reset": 1,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.6666666666666666,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.6666666666666666,
+     "reset": 6,
+     "med": 30,
+     "p90": 33,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "batch|",
+     "faNH": 0,
+     "reset": 2,
+     "med": 30,
+     "p90": 32,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.6666666666666666,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.6666666666666666,
+     "reset": 0,
+     "med": 30,
+     "p90": 32,
+     "fails": [],
+     "excess": 0
+    }
+   }
+  },
+  "28 天|B 重新調": {
+   "joint": {
+    "ok": 1337,
+    "n": 1440,
+    "fa": 11.166666666666668,
+    "faWhere": "batch|holiday|0",
+    "faNH": 3.1666666666666665,
+    "reset": 24,
+    "med": 28,
+    "p90": 80,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 10.238194444444446
+   },
+   "by": {
+    "daily": {
+     "ok": 274,
+     "n": 288,
+     "fa": 1.8333333333333335,
+     "faWhere": "holiday|0",
+     "faNH": 1.722222222222222,
+     "reset": 20,
+     "med": 28,
+     "p90": 79,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.8819444444444446
+    },
+    "flat": {
+     "ok": 278,
+     "n": 288,
+     "fa": 2.5555555555555554,
+     "faWhere": "lows|2",
+     "faNH": 2.5555555555555554,
+     "reset": 18,
+     "med": 24,
+     "p90": 73,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.5902777777777777
+    },
+    "weekend": {
+     "ok": 272,
+     "n": 288,
+     "fa": 3.222222222222222,
+     "faWhere": "holiday|0",
+     "faNH": 2.5555555555555554,
+     "reset": 11,
+     "med": 26,
+     "p90": 80,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.2777777777777772
+    },
+    "night": {
+     "ok": 285,
+     "n": 288,
+     "fa": 2.8333333333333335,
+     "faWhere": "holiday|1",
+     "faNH": 2.6666666666666665,
+     "reset": 17,
+     "med": 23,
+     "p90": 58,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.8437500000000002
+    },
+    "batch": {
+     "ok": 228,
+     "n": 288,
+     "fa": 11.166666666666668,
+     "faWhere": "holiday|0",
+     "faNH": 3.1666666666666665,
+     "reset": 24,
+     "med": 50,
+     "p90": 110,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 10.375000000000002
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 47,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "daily|lows|2",
+     "faNH": 1.6666666666666665,
+     "reset": 20,
+     "med": 31,
+     "p90": 74,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.6874999999999999
+    },
+    "daily|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 2.333333333333333,
+     "reset": 8,
+     "med": 26,
+     "p90": 84,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.458333333333333
+    },
+    "daily|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 1.3333333333333333,
+     "faWhere": "daily|lows|2",
+     "faNH": 1.3333333333333333,
+     "reset": 29,
+     "med": 34,
+     "p90": 81,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.43749999999999994
+    },
+    "daily|4": {
+     "ok": 47,
+     "n": 48,
+     "fa": 1,
+     "faWhere": "daily|lows|2",
+     "faNH": 1,
+     "reset": 9,
+     "med": 24,
+     "p90": 74,
+     "fails": [
+      "S1"
+     ],
+     "excess": 0.020833333333333332
+    },
+    "daily|5": {
+     "ok": 47,
+     "n": 48,
+     "fa": 1.3333333333333333,
+     "faWhere": "daily|lows|2",
+     "faNH": 1.3333333333333333,
+     "reset": 9,
+     "med": 28,
+     "p90": 70,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.3541666666666666
+    },
+    "daily|6": {
+     "ok": 48,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "daily|lows|2",
+     "faNH": 2.6666666666666665,
+     "reset": 8,
+     "med": 19,
+     "p90": 51,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.6666666666666665
+    },
+    "flat|1": {
+     "ok": 44,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "flat|holiday|0",
+     "faNH": 1,
+     "reset": 9,
+     "med": 37,
+     "p90": 88,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7500000000000004
+    },
+    "flat|2": {
+     "ok": 47,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "flat|holiday|0",
+     "faNH": 1,
+     "reset": 9,
+     "med": 25,
+     "p90": 69,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.6874999999999998
+    },
+    "flat|3": {
+     "ok": 48,
+     "n": 48,
+     "fa": 5.666666666666667,
+     "faWhere": "flat|lows|2",
+     "faNH": 5.666666666666667,
+     "reset": 21,
+     "med": 24,
+     "p90": 57,
+     "fails": [
+      "S2"
+     ],
+     "excess": 4.666666666666667
+    },
+    "flat|4": {
+     "ok": 47,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "flat|lows|2",
+     "faNH": 2,
+     "reset": 9,
+     "med": 24,
+     "p90": 65,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.0208333333333333
+    },
+    "flat|5": {
+     "ok": 46,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "flat|lows|2",
+     "faNH": 2.6666666666666665,
+     "reset": 18,
+     "med": 24,
+     "p90": 76,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.7083333333333333
+    },
+    "flat|6": {
+     "ok": 46,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "flat|lows|2",
+     "faNH": 3,
+     "reset": 17,
+     "med": 24,
+     "p90": 66,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0416666666666665
+    },
+    "weekend|1": {
+     "ok": 47,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "weekend|lows|2",
+     "faNH": 7,
+     "reset": 9,
+     "med": 18,
+     "p90": 62,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.020833333333333
+    },
+    "weekend|2": {
+     "ok": 45,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 1.6666666666666665,
+     "reset": 8,
+     "med": 25,
+     "p90": 86,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.0625
+    },
+    "weekend|3": {
+     "ok": 48,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "weekend|lows|2",
+     "faNH": 3,
+     "reset": 18,
+     "med": 28,
+     "p90": 65,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2
+    },
+    "weekend|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 8,
+     "med": 26,
+     "p90": 76,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.7708333333333333
+    },
+    "weekend|5": {
+     "ok": 47,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "weekend|lows|2",
+     "faNH": 2,
+     "reset": 9,
+     "med": 24,
+     "p90": 69,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.0208333333333333
+    },
+    "weekend|6": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.125
+    },
+    "night|1": {
+     "ok": 47,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "night|blip|2",
+     "faNH": 3.333333333333333,
+     "reset": 19,
+     "med": 21,
+     "p90": 63,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.3541666666666665
+    },
+    "night|2": {
+     "ok": 48,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "night|holiday|1",
+     "faNH": 1.3333333333333333,
+     "reset": 18,
+     "med": 26,
+     "p90": 51,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|3": {
+     "ok": 48,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "night|holiday|2",
+     "faNH": 1,
+     "reset": 10,
+     "med": 24,
+     "p90": 56,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|4": {
+     "ok": 48,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "night|holiday|1",
+     "faNH": 1.3333333333333333,
+     "reset": 11,
+     "med": 26,
+     "p90": 49,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|5": {
+     "ok": 47,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "night|blip|2",
+     "faNH": 7,
+     "reset": 9,
+     "med": 13,
+     "p90": 51,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.020833333333333
+    },
+    "night|6": {
+     "ok": 47,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "night|holiday|1",
+     "faNH": 3.333333333333333,
+     "reset": 9,
+     "med": 21,
+     "p90": 59,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.3541666666666674
+    },
+    "batch|1": {
+     "ok": 38,
+     "n": 48,
+     "fa": 17.333333333333336,
+     "faWhere": "batch|holiday|0",
+     "faNH": 8,
+     "reset": 15,
+     "med": 38,
+     "p90": 110,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 16.541666666666668
+    },
+    "batch|2": {
+     "ok": 31,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1,
+     "reset": 33,
+     "med": 65,
+     "p90": 116,
+     "fails": [
+      "S1",
+      "S2",
+      "S3"
+     ],
+     "excess": 6.454166666666667
+    },
+    "batch|3": {
+     "ok": 39,
+     "n": 48,
+     "fa": 13,
+     "faWhere": "batch|holiday|0",
+     "faNH": 3.333333333333333,
+     "reset": 13,
+     "med": 43,
+     "p90": 88,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 12.1875
+    },
+    "batch|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 11.666666666666668,
+     "faWhere": "batch|holiday|0",
+     "faNH": 3.333333333333333,
+     "reset": 16,
+     "med": 37,
+     "p90": 86,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 10.770833333333334
+    },
+    "batch|5": {
+     "ok": 37,
+     "n": 48,
+     "fa": 5,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0,
+     "reset": 30,
+     "med": 56,
+     "p90": 118,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.229166666666667
+    },
+    "batch|6": {
+     "ok": 40,
+     "n": 48,
+     "fa": 13,
+     "faWhere": "batch|holiday|0",
+     "faNH": 3.333333333333333,
+     "reset": 14,
+     "med": 38,
+     "p90": 107,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 12.166666666666666
+    }
+   }
+  },
+  "28 天|B 固定參數": {
+   "joint": {
+    "ok": 1259,
+    "n": 1440,
+    "fa": 14.88888888888889,
+    "faWhere": "batch|holiday|0",
+    "faNH": 0.9444444444444444,
+    "reset": 13,
+    "med": 38,
+    "p90": 103,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 14.014583333333334
+   },
+   "by": {
+    "daily": {
+     "ok": 260,
+     "n": 288,
+     "fa": 3.6111111111111116,
+     "faWhere": "holiday|0",
+     "faNH": 0.2222222222222222,
+     "reset": 9,
+     "med": 37,
+     "p90": 97,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.708333333333334
+    },
+    "flat": {
+     "ok": 258,
+     "n": 288,
+     "fa": 3.1111111111111107,
+     "faWhere": "holiday|0",
+     "faNH": 0.05555555555555555,
+     "reset": 9,
+     "med": 38,
+     "p90": 99,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.2152777777777772
+    },
+    "weekend": {
+     "ok": 258,
+     "n": 288,
+     "fa": 4,
+     "faWhere": "holiday|0",
+     "faNH": 0.2777777777777778,
+     "reset": 9,
+     "med": 37,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.1041666666666665
+    },
+    "night": {
+     "ok": 256,
+     "n": 288,
+     "fa": 2.333333333333333,
+     "faWhere": "holiday|0",
+     "faNH": 0.05555555555555555,
+     "reset": 9,
+     "med": 38,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.4444444444444442
+    },
+    "batch": {
+     "ok": 227,
+     "n": 288,
+     "fa": 14.88888888888889,
+     "faWhere": "holiday|0",
+     "faNH": 0.9444444444444444,
+     "reset": 13,
+     "med": 43,
+     "p90": 158,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.100694444444445
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 43,
+     "n": 48,
+     "fa": 5,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 36,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.104166666666667
+    },
+    "daily|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 37,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.791666666666667
+    },
+    "daily|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.4374999999999996
+    },
+    "daily|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.4374999999999996
+    },
+    "daily|5": {
+     "ok": 44,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 96,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0833333333333335
+    },
+    "daily|6": {
+     "ok": 45,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 91,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.395833333333333
+    },
+    "flat|1": {
+     "ok": 44,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 99,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7499999999999996
+    },
+    "flat|2": {
+     "ok": 43,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 91,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.7708333333333333
+    },
+    "flat|3": {
+     "ok": 44,
+     "n": 48,
+     "fa": 1.3333333333333333,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 89,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.4166666666666666
+    },
+    "flat|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "flat|5": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "flat|6": {
+     "ok": 41,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 126,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.8124999999999998
+    },
+    "weekend|1": {
+     "ok": 46,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 10,
+     "med": 36,
+     "p90": 85,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.3749999999999996
+    },
+    "weekend|2": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 35,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.4375000000000004
+    },
+    "weekend|3": {
+     "ok": 45,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 8,
+     "med": 37,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.0625
+    },
+    "weekend|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 105,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7708333333333326
+    },
+    "weekend|5": {
+     "ok": 39,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 115,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.1875
+    },
+    "weekend|6": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 92,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.791666666666667
+    },
+    "night|1": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 37,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.4374999999999996
+    },
+    "night|2": {
+     "ok": 41,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 107,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.1458333333333333
+    },
+    "night|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 39,
+     "p90": 78,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.1041666666666665
+    },
+    "night|4": {
+     "ok": 45,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 82,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0625
+    },
+    "night|5": {
+     "ok": 41,
+     "n": 48,
+     "fa": 1.3333333333333333,
+     "faWhere": "night|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 8,
+     "med": 38,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.47916666666666663
+    },
+    "night|6": {
+     "ok": 43,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "night|holiday|1",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.7708333333333331
+    },
+    "batch|1": {
+     "ok": 36,
+     "n": 48,
+     "fa": 13.666666666666666,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1,
+     "reset": 13,
+     "med": 48,
+     "p90": 158,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 12.916666666666666
+    },
+    "batch|2": {
+     "ok": 36,
+     "n": 48,
+     "fa": 14.666666666666668,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.6666666666666665,
+     "reset": 13,
+     "med": 42,
+     "p90": 149,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.916666666666668
+    },
+    "batch|3": {
+     "ok": 38,
+     "n": 48,
+     "fa": 17.333333333333336,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.6666666666666665,
+     "reset": 12,
+     "med": 49,
+     "p90": 115,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 16.541666666666668
+    },
+    "batch|4": {
+     "ok": 40,
+     "n": 48,
+     "fa": 14,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 13,
+     "med": 40,
+     "p90": 106,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.166666666666666
+    },
+    "batch|5": {
+     "ok": 39,
+     "n": 48,
+     "fa": 16,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0,
+     "reset": 12,
+     "med": 44,
+     "p90": 125,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 15.1875
+    },
+    "batch|6": {
+     "ok": 38,
+     "n": 48,
+     "fa": 13.666666666666666,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1,
+     "reset": 11,
+     "med": 41,
+     "p90": 161,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 12.875
+    }
+   }
+  },
+  "14 天|A 重新調": {
+   "joint": {
+    "ok": 360,
+    "n": 360,
+    "fa": 3.2777777777777777,
+    "faWhere": "night|holiday|2",
+    "faNH": 2.111111111111111,
+    "reset": 5,
+    "med": 10,
+    "p90": 30,
+    "fails": [
+     "S2"
+    ],
+    "excess": 2.2777777777777777
+   },
+   "by": {
+    "daily": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.2222222222222222,
+     "faWhere": "lows|0",
+     "faNH": 0.2222222222222222,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.3333333333333333,
+     "faWhere": "lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.05555555555555555,
+     "faWhere": "lows|0",
+     "faNH": 0.05555555555555555,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "night": {
+     "ok": 72,
+     "n": 72,
+     "fa": 3.2777777777777777,
+     "faWhere": "holiday|2",
+     "faNH": 2.111111111111111,
+     "reset": 2,
+     "med": 10,
+     "p90": 15,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2.2777777777777777
+    },
+    "batch": {
+     "ok": 72,
+     "n": 72,
+     "fa": 1.222222222222222,
+     "faWhere": "lows|0",
+     "faNH": 1.222222222222222,
+     "reset": 5,
+     "med": 30,
+     "p90": 40,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.2222222222222221
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1.3333333333333333,
+     "faWhere": "daily|lows|0",
+     "faNH": 1.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.33333333333333326
+    },
+    "daily|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "flat|lows|0",
+     "faNH": 1,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "flat|lows|0",
+     "faNH": 1,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "weekend|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [],
+     "excess": 0
+    },
+    "night|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 4.666666666666666,
+     "faWhere": "night|holiday|2",
+     "faNH": 3.333333333333333,
+     "reset": 3,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 3.666666666666666
+    },
+    "night|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1.6666666666666665,
+     "faWhere": "night|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 0,
+     "med": 10,
+     "p90": 18,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.6666666666666665
+    },
+    "night|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.333333333333333,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.6666666666666666,
+     "reset": 4,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.333333333333333
+    },
+    "night|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2,
+     "faWhere": "night|holiday|1",
+     "faNH": 1,
+     "reset": 0,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 3.333333333333333,
+     "faWhere": "night|holiday|1",
+     "faNH": 2,
+     "reset": 0,
+     "med": 15,
+     "p90": 15,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2.333333333333333
+    },
+    "night|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 6.666666666666666,
+     "faWhere": "night|holiday|2",
+     "faNH": 6.333333333333333,
+     "reset": 4,
+     "med": 10,
+     "p90": 10,
+     "fails": [
+      "S2"
+     ],
+     "excess": 5.666666666666666
+    },
+    "batch|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 5.666666666666667,
+     "faWhere": "batch|lows|0",
+     "faNH": 5.666666666666667,
+     "reset": 8,
+     "med": 24,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 4.666666666666667
+    },
+    "batch|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 5,
+     "med": 30,
+     "p90": 38,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "batch|",
+     "faNH": 0,
+     "reset": 1,
+     "med": 42,
+     "p90": 42,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 6,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "batch|",
+     "faNH": 0,
+     "reset": 2,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "batch|lows|0",
+     "faNH": 1,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    }
+   }
+  },
+  "14 天|A 固定參數": {
+   "joint": {
+    "ok": 360,
+    "n": 360,
+    "fa": 2.7222222222222223,
+    "faWhere": "night|holiday|2",
+    "faNH": 1.1111111111111112,
+    "reset": 4,
+    "med": 30,
+    "p90": 30,
+    "fails": [
+     "S2"
+    ],
+    "excess": 1.7222222222222223
+   },
+   "by": {
+    "daily": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0,
+     "faWhere": "",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0,
+     "faWhere": "",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0,
+     "faWhere": "",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "night": {
+     "ok": 72,
+     "n": 72,
+     "fa": 2.7222222222222223,
+     "faWhere": "holiday|2",
+     "faNH": 1.1111111111111112,
+     "reset": 2,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.7222222222222223
+    },
+    "batch": {
+     "ok": 72,
+     "n": 72,
+     "fa": 0.7777777777777777,
+     "faWhere": "blip|2",
+     "faNH": 0.7777777777777777,
+     "reset": 4,
+     "med": 30,
+     "p90": 32,
+     "fails": [],
+     "excess": 0
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "daily|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "daily|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "flat|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "flat|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "weekend|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "weekend|",
+     "faNH": 0,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "night|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 4,
+     "faWhere": "night|holiday|2",
+     "faNH": 1.3333333333333333,
+     "reset": 3,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 3
+    },
+    "night|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.6666666666666666,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.6666666666666665
+    },
+    "night|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|2",
+     "faNH": 1,
+     "reset": 4,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.6666666666666665
+    },
+    "night|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2,
+     "faWhere": "night|holiday|1",
+     "faNH": 1,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "night|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 3,
+     "faWhere": "night|holiday|1",
+     "faNH": 1.6666666666666665,
+     "reset": 0,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2
+    },
+    "night|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|2",
+     "faNH": 1.3333333333333333,
+     "reset": 4,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.6666666666666665
+    },
+    "batch|1": {
+     "ok": 12,
+     "n": 12,
+     "fa": 2,
+     "faWhere": "batch|blip|2",
+     "faNH": 2,
+     "reset": 4,
+     "med": 30,
+     "p90": 30,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1
+    },
+    "batch|2": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 5,
+     "med": 30,
+     "p90": 38,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|3": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "batch|lows|0",
+     "faNH": 1,
+     "reset": 1,
+     "med": 30,
+     "p90": 33,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|4": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0.3333333333333333,
+     "faWhere": "batch|lows|0",
+     "faNH": 0.3333333333333333,
+     "reset": 6,
+     "med": 30,
+     "p90": 36,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|5": {
+     "ok": 12,
+     "n": 12,
+     "fa": 0,
+     "faWhere": "batch|",
+     "faNH": 0,
+     "reset": 2,
+     "med": 30,
+     "p90": 30,
+     "fails": [],
+     "excess": 0
+    },
+    "batch|6": {
+     "ok": 12,
+     "n": 12,
+     "fa": 1,
+     "faWhere": "batch|lows|0",
+     "faNH": 1,
+     "reset": 0,
+     "med": 30,
+     "p90": 32,
+     "fails": [],
+     "excess": 0
+    }
+   }
+  },
+  "14 天|B 重新調": {
+   "joint": {
+    "ok": 1338,
+    "n": 1440,
+    "fa": 11.722222222222223,
+    "faWhere": "batch|holiday|0",
+    "faNH": 3.388888888888889,
+    "reset": 25,
+    "med": 30,
+    "p90": 86,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 10.793055555555556
+   },
+   "by": {
+    "daily": {
+     "ok": 272,
+     "n": 288,
+     "fa": 2.2222222222222223,
+     "faWhere": "lows|2",
+     "faNH": 2.2222222222222223,
+     "reset": 25,
+     "med": 33,
+     "p90": 80,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.277777777777778
+    },
+    "flat": {
+     "ok": 273,
+     "n": 288,
+     "fa": 2.5555555555555554,
+     "faWhere": "lows|2",
+     "faNH": 2.5555555555555554,
+     "reset": 12,
+     "med": 28,
+     "p90": 78,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.6076388888888886
+    },
+    "weekend": {
+     "ok": 278,
+     "n": 288,
+     "fa": 3.444444444444444,
+     "faWhere": "holiday|0",
+     "faNH": 2.7222222222222223,
+     "reset": 14,
+     "med": 28,
+     "p90": 79,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.4791666666666665
+    },
+    "night": {
+     "ok": 280,
+     "n": 288,
+     "fa": 2.7777777777777777,
+     "faWhere": "holiday|1",
+     "faNH": 1.9444444444444446,
+     "reset": 10,
+     "med": 22,
+     "p90": 67,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.8055555555555554
+    },
+    "batch": {
+     "ok": 235,
+     "n": 288,
+     "fa": 11.722222222222223,
+     "faWhere": "holiday|0",
+     "faNH": 3.388888888888889,
+     "reset": 23,
+     "med": 49,
+     "p90": 140,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 10.906250000000002
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 47,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "daily|lows|2",
+     "faNH": 3,
+     "reset": 19,
+     "med": 21,
+     "p90": 72,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0208333333333335
+    },
+    "daily|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 3.333333333333333,
+     "reset": 10,
+     "med": 36,
+     "p90": 91,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.458333333333333
+    },
+    "daily|3": {
+     "ok": 48,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "daily|lows|2",
+     "faNH": 1.6666666666666665,
+     "reset": 26,
+     "med": 34,
+     "p90": 67,
+     "fails": [
+      "S2"
+     ],
+     "excess": 0.6666666666666665
+    },
+    "daily|4": {
+     "ok": 45,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "daily|lows|2",
+     "faNH": 1.6666666666666665,
+     "reset": 27,
+     "med": 45,
+     "p90": 86,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.7291666666666665
+    },
+    "daily|5": {
+     "ok": 46,
+     "n": 48,
+     "fa": 2.333333333333333,
+     "faWhere": "daily|lows|2",
+     "faNH": 2.333333333333333,
+     "reset": 21,
+     "med": 29,
+     "p90": 80,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.3749999999999998
+    },
+    "daily|6": {
+     "ok": 44,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "daily|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 26,
+     "med": 41,
+     "p90": 92,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.7499999999999999
+    },
+    "flat|1": {
+     "ok": 44,
+     "n": 48,
+     "fa": 2.333333333333333,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 8,
+     "med": 23,
+     "p90": 81,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.4166666666666663
+    },
+    "flat|2": {
+     "ok": 48,
+     "n": 48,
+     "fa": 7.666666666666668,
+     "faWhere": "flat|lows|2",
+     "faNH": 7.666666666666668,
+     "reset": 11,
+     "med": 27,
+     "p90": 50,
+     "fails": [
+      "S2"
+     ],
+     "excess": 6.666666666666668
+    },
+    "flat|3": {
+     "ok": 48,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "flat|lows|2",
+     "faNH": 3.666666666666667,
+     "reset": 11,
+     "med": 25,
+     "p90": 64,
+     "fails": [
+      "S2"
+     ],
+     "excess": 2.666666666666667
+    },
+    "flat|4": {
+     "ok": 44,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "flat|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 16,
+     "med": 30,
+     "p90": 74,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.0833333333333333
+    },
+    "flat|5": {
+     "ok": 44,
+     "n": 48,
+     "fa": 2.333333333333333,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 29,
+     "p90": 91,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.4166666666666663
+    },
+    "flat|6": {
+     "ok": 45,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "flat|lows|2",
+     "faNH": 1.6666666666666665,
+     "reset": 10,
+     "med": 28,
+     "p90": 76,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.7291666666666665
+    },
+    "weekend|1": {
+     "ok": 47,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "weekend|lows|2",
+     "faNH": 3,
+     "reset": 9,
+     "med": 29,
+     "p90": 72,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0208333333333335
+    },
+    "weekend|2": {
+     "ok": 47,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 2.6666666666666665,
+     "reset": 8,
+     "med": 20,
+     "p90": 72,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.3541666666666674
+    },
+    "weekend|3": {
+     "ok": 47,
+     "n": 48,
+     "fa": 4,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 3,
+     "reset": 10,
+     "med": 36,
+     "p90": 64,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.0208333333333335
+    },
+    "weekend|4": {
+     "ok": 47,
+     "n": 48,
+     "fa": 1.3333333333333333,
+     "faWhere": "weekend|lows|2",
+     "faNH": 1.3333333333333333,
+     "reset": 20,
+     "med": 43,
+     "p90": 81,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.3541666666666666
+    },
+    "weekend|5": {
+     "ok": 47,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "weekend|lows|2",
+     "faNH": 6,
+     "reset": 10,
+     "med": 23,
+     "p90": 58,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.020833333333333
+    },
+    "weekend|6": {
+     "ok": 43,
+     "n": 48,
+     "fa": 6.333333333333333,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 13,
+     "med": 31,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.4375
+    },
+    "night|1": {
+     "ok": 46,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|blip|2",
+     "faNH": 3,
+     "reset": 8,
+     "med": 17,
+     "p90": 75,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0416666666666665
+    },
+    "night|2": {
+     "ok": 48,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|1",
+     "faNH": 1.6666666666666665,
+     "reset": 12,
+     "med": 26,
+     "p90": 58,
+     "fails": [
+      "S2"
+     ],
+     "excess": 1.6666666666666665
+    },
+    "night|3": {
+     "ok": 48,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "night|holiday|2",
+     "faNH": 3.333333333333333,
+     "reset": 10,
+     "med": 22,
+     "p90": 44,
+     "fails": [
+      "S2"
+     ],
+     "excess": 3.333333333333334
+    },
+    "night|4": {
+     "ok": 47,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 8,
+     "med": 19,
+     "p90": 50,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.6874999999999998
+    },
+    "night|5": {
+     "ok": 45,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "night|holiday|1",
+     "faNH": 2,
+     "reset": 11,
+     "med": 22,
+     "p90": 75,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.395833333333334
+    },
+    "night|6": {
+     "ok": 46,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "night|holiday|1",
+     "faNH": 1,
+     "reset": 9,
+     "med": 23,
+     "p90": 82,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.7083333333333331
+    },
+    "batch|1": {
+     "ok": 42,
+     "n": 48,
+     "fa": 20.666666666666668,
+     "faWhere": "batch|holiday|0",
+     "faNH": 8.333333333333334,
+     "reset": 10,
+     "med": 37,
+     "p90": 110,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 19.791666666666668
+    },
+    "batch|2": {
+     "ok": 41,
+     "n": 48,
+     "fa": 11,
+     "faWhere": "batch|holiday|0",
+     "faNH": 5,
+     "reset": 25,
+     "med": 45,
+     "p90": 175,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 10.145833333333334
+    },
+    "batch|3": {
+     "ok": 32,
+     "n": 48,
+     "fa": 10.333333333333334,
+     "faWhere": "batch|holiday|1",
+     "faNH": 0.3333333333333333,
+     "reset": 16,
+     "med": 62,
+     "p90": "Infinity",
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 9.666666666666668
+    },
+    "batch|4": {
+     "ok": 37,
+     "n": 48,
+     "fa": 14.333333333333332,
+     "faWhere": "batch|holiday|0",
+     "faNH": 2,
+     "reset": 13,
+     "med": 49,
+     "p90": 139,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.562499999999998
+    },
+    "batch|5": {
+     "ok": 42,
+     "n": 48,
+     "fa": 10.666666666666666,
+     "faWhere": "batch|holiday|0",
+     "faNH": 2.6666666666666665,
+     "reset": 24,
+     "med": 51,
+     "p90": 107,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 9.791666666666666
+    },
+    "batch|6": {
+     "ok": 41,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "batch|holiday|0",
+     "faNH": 2,
+     "reset": 28,
+     "med": 51,
+     "p90": 120,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.145833333333333
+    }
+   }
+  },
+  "14 天|B 固定參數": {
+   "joint": {
+    "ok": 1259,
+    "n": 1440,
+    "fa": 15,
+    "faWhere": "batch|holiday|0",
+    "faNH": 1.0555555555555556,
+    "reset": 13,
+    "med": 38,
+    "p90": 103,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 14.125694444444445
+   },
+   "by": {
+    "daily": {
+     "ok": 260,
+     "n": 288,
+     "fa": 3.6111111111111116,
+     "faWhere": "holiday|0",
+     "faNH": 0.2222222222222222,
+     "reset": 9,
+     "med": 37,
+     "p90": 97,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.708333333333334
+    },
+    "flat": {
+     "ok": 258,
+     "n": 288,
+     "fa": 3.1111111111111107,
+     "faWhere": "holiday|0",
+     "faNH": 0.05555555555555555,
+     "reset": 9,
+     "med": 38,
+     "p90": 99,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.2152777777777772
+    },
+    "weekend": {
+     "ok": 258,
+     "n": 288,
+     "fa": 4,
+     "faWhere": "holiday|0",
+     "faNH": 0.2777777777777778,
+     "reset": 9,
+     "med": 37,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.1041666666666665
+    },
+    "night": {
+     "ok": 256,
+     "n": 288,
+     "fa": 2.2222222222222223,
+     "faWhere": "holiday|0",
+     "faNH": 0.05555555555555555,
+     "reset": 9,
+     "med": 38,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.3333333333333335
+    },
+    "batch": {
+     "ok": 227,
+     "n": 288,
+     "fa": 15,
+     "faWhere": "holiday|0",
+     "faNH": 1.0555555555555556,
+     "reset": 13,
+     "med": 43,
+     "p90": 158,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.211805555555555
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 43,
+     "n": 48,
+     "fa": 5,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 36,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.104166666666667
+    },
+    "daily|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 37,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.791666666666667
+    },
+    "daily|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.4374999999999996
+    },
+    "daily|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.4374999999999996
+    },
+    "daily|5": {
+     "ok": 44,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 96,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0833333333333335
+    },
+    "daily|6": {
+     "ok": 45,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 91,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.395833333333333
+    },
+    "flat|1": {
+     "ok": 44,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 99,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7499999999999996
+    },
+    "flat|2": {
+     "ok": 43,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 91,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.7708333333333333
+    },
+    "flat|3": {
+     "ok": 44,
+     "n": 48,
+     "fa": 1.3333333333333333,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 89,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.4166666666666666
+    },
+    "flat|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "flat|5": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "flat|6": {
+     "ok": 41,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 126,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.8124999999999998
+    },
+    "weekend|1": {
+     "ok": 46,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 10,
+     "med": 36,
+     "p90": 85,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.3749999999999996
+    },
+    "weekend|2": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 35,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.4375000000000004
+    },
+    "weekend|3": {
+     "ok": 45,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 8,
+     "med": 37,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.0625
+    },
+    "weekend|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 105,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7708333333333326
+    },
+    "weekend|5": {
+     "ok": 39,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 115,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.1875
+    },
+    "weekend|6": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 92,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.791666666666667
+    },
+    "night|1": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 37,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.1041666666666665
+    },
+    "night|2": {
+     "ok": 41,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 107,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.8124999999999999
+    },
+    "night|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 39,
+     "p90": 78,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.1041666666666665
+    },
+    "night|4": {
+     "ok": 45,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 82,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.0625
+    },
+    "night|5": {
+     "ok": 41,
+     "n": 48,
+     "fa": 1.6666666666666665,
+     "faWhere": "night|holiday|2",
+     "faNH": 0.3333333333333333,
+     "reset": 8,
+     "med": 38,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 0.8124999999999999
+    },
+    "night|6": {
+     "ok": 43,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "night|holiday|2",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.1041666666666667
+    },
+    "batch|1": {
+     "ok": 36,
+     "n": 48,
+     "fa": 13.666666666666666,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1,
+     "reset": 13,
+     "med": 48,
+     "p90": 158,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 12.916666666666666
+    },
+    "batch|2": {
+     "ok": 36,
+     "n": 48,
+     "fa": 14.666666666666668,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.6666666666666665,
+     "reset": 13,
+     "med": 42,
+     "p90": 149,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.916666666666668
+    },
+    "batch|3": {
+     "ok": 38,
+     "n": 48,
+     "fa": 17.666666666666664,
+     "faWhere": "batch|holiday|0",
+     "faNH": 2,
+     "reset": 12,
+     "med": 49,
+     "p90": 115,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 16.874999999999996
+    },
+    "batch|4": {
+     "ok": 40,
+     "n": 48,
+     "fa": 14,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 13,
+     "med": 40,
+     "p90": 106,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.166666666666666
+    },
+    "batch|5": {
+     "ok": 39,
+     "n": 48,
+     "fa": 16,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0,
+     "reset": 12,
+     "med": 44,
+     "p90": 125,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 15.1875
+    },
+    "batch|6": {
+     "ok": 38,
+     "n": 48,
+     "fa": 14,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 11,
+     "med": 40,
+     "p90": 161,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.208333333333334
+    }
+   }
+  },
+  "14 天|B 固定參數，改跟 w1 比": {
+   "joint": {
+    "ok": 1239,
+    "n": 1440,
+    "fa": 14.833333333333334,
+    "faWhere": "batch|holiday|1",
+    "faNH": 1.1666666666666665,
+    "reset": 12,
+    "med": 38,
+    "p90": 103,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 13.972916666666666
+   },
+   "by": {
+    "daily": {
+     "ok": 255,
+     "n": 288,
+     "fa": 3.9444444444444446,
+     "faWhere": "holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.059027777777778
+    },
+    "flat": {
+     "ok": 252,
+     "n": 288,
+     "fa": 4.611111111111111,
+     "faWhere": "holiday|0",
+     "faNH": 0.2222222222222222,
+     "reset": 9,
+     "med": 38,
+     "p90": 95,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7361111111111107
+    },
+    "weekend": {
+     "ok": 263,
+     "n": 288,
+     "fa": 5.555555555555555,
+     "faWhere": "holiday|0",
+     "faNH": 0.4444444444444444,
+     "reset": 9,
+     "med": 37,
+     "p90": 96,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.642361111111111
+    },
+    "night": {
+     "ok": 249,
+     "n": 288,
+     "fa": 2.5,
+     "faWhere": "holiday|0",
+     "faNH": 0.05555555555555555,
+     "reset": 9,
+     "med": 38,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.6354166666666667
+    },
+    "batch": {
+     "ok": 220,
+     "n": 288,
+     "fa": 14.833333333333334,
+     "faWhere": "holiday|1",
+     "faNH": 1.1666666666666665,
+     "reset": 12,
+     "med": 49,
+     "p90": 150,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.069444444444445
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 42,
+     "n": 48,
+     "fa": 4,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 10,
+     "med": 35,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.125
+    },
+    "daily|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.791666666666666
+    },
+    "daily|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 38,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "daily|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 95,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7708333333333326
+    },
+    "daily|5": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 113,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.125
+    },
+    "daily|6": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "daily|holiday|0",
+     "faNH": 1,
+     "reset": 9,
+     "med": 38,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "flat|1": {
+     "ok": 42,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 8,
+     "med": 38,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.125
+    },
+    "flat|2": {
+     "ok": 41,
+     "n": 48,
+     "fa": 4,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 89,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.1458333333333335
+    },
+    "flat|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 36,
+     "p90": 80,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.1041666666666665
+    },
+    "flat|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 95,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7708333333333326
+    },
+    "flat|5": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3.333333333333333,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 97,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.458333333333333
+    },
+    "flat|6": {
+     "ok": 41,
+     "n": 48,
+     "fa": 5.666666666666667,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 39,
+     "p90": 97,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.8125
+    },
+    "weekend|1": {
+     "ok": 45,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 36,
+     "p90": 82,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.0625
+    },
+    "weekend|2": {
+     "ok": 45,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 35,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.0625
+    },
+    "weekend|3": {
+     "ok": 45,
+     "n": 48,
+     "fa": 5.333333333333333,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 1,
+     "reset": 8,
+     "med": 37,
+     "p90": 86,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.395833333333333
+    },
+    "weekend|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 39,
+     "p90": 89,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.7708333333333326
+    },
+    "weekend|5": {
+     "ok": 43,
+     "n": 48,
+     "fa": 5.333333333333333,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.4375
+    },
+    "weekend|6": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 9,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.125
+    },
+    "night|1": {
+     "ok": 42,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 37,
+     "p90": 104,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.7916666666666665
+    },
+    "night|2": {
+     "ok": 38,
+     "n": 48,
+     "fa": 2.333333333333333,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 39,
+     "p90": 102,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.5416666666666663
+    },
+    "night|3": {
+     "ok": 41,
+     "n": 48,
+     "fa": 2.333333333333333,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.4791666666666663
+    },
+    "night|4": {
+     "ok": 44,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 78,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7500000000000004
+    },
+    "night|5": {
+     "ok": 40,
+     "n": 48,
+     "fa": 2,
+     "faWhere": "night|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 10,
+     "med": 37,
+     "p90": 100,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.1666666666666667
+    },
+    "night|6": {
+     "ok": 44,
+     "n": 48,
+     "fa": 2.6666666666666665,
+     "faWhere": "night|holiday|1",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.7499999999999998
+    },
+    "batch|1": {
+     "ok": 38,
+     "n": 48,
+     "fa": 16.333333333333336,
+     "faWhere": "batch|holiday|1",
+     "faNH": 1.6666666666666665,
+     "reset": 9,
+     "med": 47,
+     "p90": 142,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 15.54166666666667
+    },
+    "batch|2": {
+     "ok": 36,
+     "n": 48,
+     "fa": 15.333333333333336,
+     "faWhere": "batch|holiday|1",
+     "faNH": 1,
+     "reset": 12,
+     "med": 48,
+     "p90": 173,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.583333333333336
+    },
+    "batch|3": {
+     "ok": 38,
+     "n": 48,
+     "fa": 15.333333333333336,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.6666666666666665,
+     "reset": 14,
+     "med": 50,
+     "p90": 119,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.54166666666667
+    },
+    "batch|4": {
+     "ok": 37,
+     "n": 48,
+     "fa": 14,
+     "faWhere": "batch|holiday|0",
+     "faNH": 1.6666666666666665,
+     "reset": 12,
+     "med": 49,
+     "p90": 139,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.229166666666666
+    },
+    "batch|5": {
+     "ok": 36,
+     "n": 48,
+     "fa": 14,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0,
+     "reset": 12,
+     "med": 55,
+     "p90": 114,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 13.25
+    },
+    "batch|6": {
+     "ok": 35,
+     "n": 48,
+     "fa": 15,
+     "faWhere": "batch|holiday|1",
+     "faNH": 1.3333333333333333,
+     "reset": 8,
+     "med": 52,
+     "p90": 133,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.270833333333334
+    }
+   }
+  },
+  "14 天|B 固定參數，改跟 d1 比": {
+   "joint": {
+    "ok": 1241,
+    "n": 1440,
+    "fa": 16.833333333333332,
+    "faWhere": "batch|holiday|0",
+    "faNH": 2.6666666666666665,
+    "reset": 12,
+    "med": 38,
+    "p90": 107,
+    "fails": [
+     "S1",
+     "S2"
+    ],
+    "excess": 15.971527777777776
+   },
+   "by": {
+    "daily": {
+     "ok": 253,
+     "n": 288,
+     "fa": 5.833333333333334,
+     "faWhere": "holiday|0",
+     "faNH": 1.5,
+     "reset": 9,
+     "med": 37,
+     "p90": 104,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.954861111111112
+    },
+    "flat": {
+     "ok": 262,
+     "n": 288,
+     "fa": 5.277777777777778,
+     "faWhere": "holiday|0",
+     "faNH": 1.2777777777777777,
+     "reset": 9,
+     "med": 37,
+     "p90": 97,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.368055555555555
+    },
+    "weekend": {
+     "ok": 252,
+     "n": 288,
+     "fa": 5.833333333333334,
+     "faWhere": "holiday|0",
+     "faNH": 2.5555555555555554,
+     "reset": 10,
+     "med": 37,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.958333333333334
+    },
+    "night": {
+     "ok": 250,
+     "n": 288,
+     "fa": 3.666666666666667,
+     "faWhere": "holiday|0",
+     "faNH": 1.0555555555555556,
+     "reset": 9,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7986111111111116
+    },
+    "batch": {
+     "ok": 224,
+     "n": 288,
+     "fa": 16.833333333333332,
+     "faWhere": "holiday|0",
+     "faNH": 2.6666666666666665,
+     "reset": 12,
+     "med": 48,
+     "p90": 144,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 16.055555555555554
+    }
+   },
+   "perSystem": {
+    "daily|1": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5.666666666666667,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 36,
+     "p90": 106,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.791666666666667
+    },
+    "daily|2": {
+     "ok": 40,
+     "n": 48,
+     "fa": 8.333333333333334,
+     "faWhere": "daily|holiday|0",
+     "faNH": 3.333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 7.500000000000001
+    },
+    "daily|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 10,
+     "med": 38,
+     "p90": 97,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.4375000000000004
+    },
+    "daily|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 6.333333333333333,
+     "faWhere": "daily|holiday|0",
+     "faNH": 2,
+     "reset": 9,
+     "med": 37,
+     "p90": 108,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.4375
+    },
+    "daily|5": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "daily|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.7708333333333335
+    },
+    "daily|6": {
+     "ok": 42,
+     "n": 48,
+     "fa": 6.666666666666666,
+     "faWhere": "daily|holiday|0",
+     "faNH": 2.333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 99,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.791666666666666
+    },
+    "flat|1": {
+     "ok": 46,
+     "n": 48,
+     "fa": 5,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 9,
+     "med": 36,
+     "p90": 89,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.041666666666667
+    },
+    "flat|2": {
+     "ok": 45,
+     "n": 48,
+     "fa": 5.333333333333333,
+     "faWhere": "flat|holiday|0",
+     "faNH": 2,
+     "reset": 9,
+     "med": 38,
+     "p90": 83,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.395833333333333
+    },
+    "flat|3": {
+     "ok": 45,
+     "n": 48,
+     "fa": 4.333333333333334,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 93,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.395833333333334
+    },
+    "flat|4": {
+     "ok": 43,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "flat|holiday|0",
+     "faNH": 2.333333333333333,
+     "reset": 9,
+     "med": 37,
+     "p90": 94,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.104166666666667
+    },
+    "flat|5": {
+     "ok": 42,
+     "n": 48,
+     "fa": 4,
+     "faWhere": "flat|holiday|0",
+     "faNH": 0,
+     "reset": 9,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.125
+    },
+    "flat|6": {
+     "ok": 41,
+     "n": 48,
+     "fa": 7,
+     "faWhere": "flat|holiday|0",
+     "faNH": 2.6666666666666665,
+     "reset": 9,
+     "med": 38,
+     "p90": 99,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.145833333333333
+    },
+    "weekend|1": {
+     "ok": 44,
+     "n": 48,
+     "fa": 4,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 1.3333333333333333,
+     "reset": 11,
+     "med": 36,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.0833333333333335
+    },
+    "weekend|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 6,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 4.333333333333334,
+     "reset": 10,
+     "med": 34,
+     "p90": 98,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 5.125
+    },
+    "weekend|3": {
+     "ok": 43,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "weekend|holiday|1",
+     "faNH": 1.3333333333333333,
+     "reset": 10,
+     "med": 37,
+     "p90": 103,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.1041666666666665
+    },
+    "weekend|4": {
+     "ok": 42,
+     "n": 48,
+     "fa": 7.666666666666668,
+     "faWhere": "weekend|holiday|1",
+     "faNH": 3,
+     "reset": 11,
+     "med": 38,
+     "p90": 106,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 6.791666666666668
+    },
+    "weekend|5": {
+     "ok": 38,
+     "n": 48,
+     "fa": 10.666666666666666,
+     "faWhere": "weekend|holiday|0",
+     "faNH": 4,
+     "reset": 12,
+     "med": 37,
+     "p90": 120,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 9.875
+    },
+    "weekend|6": {
+     "ok": 43,
+     "n": 48,
+     "fa": 8.333333333333334,
+     "faWhere": "weekend|holiday|2",
+     "faNH": 4,
+     "reset": 9,
+     "med": 37,
+     "p90": 96,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 7.437500000000001
+    },
+    "night|1": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5.666666666666667,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 37,
+     "p90": 96,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.791666666666667
+    },
+    "night|2": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3.666666666666667,
+     "faWhere": "night|holiday|0",
+     "faNH": 2,
+     "reset": 9,
+     "med": 39,
+     "p90": 104,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.791666666666667
+    },
+    "night|3": {
+     "ok": 42,
+     "n": 48,
+     "fa": 3,
+     "faWhere": "night|holiday|0",
+     "faNH": 0,
+     "reset": 8,
+     "med": 39,
+     "p90": 85,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 2.125
+    },
+    "night|4": {
+     "ok": 42,
+     "n": 48,
+     "fa": 5.666666666666667,
+     "faWhere": "night|holiday|1",
+     "faNH": 2.333333333333333,
+     "reset": 8,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 4.791666666666667
+    },
+    "night|5": {
+     "ok": 41,
+     "n": 48,
+     "fa": 2.333333333333333,
+     "faWhere": "night|holiday|0",
+     "faNH": 0.3333333333333333,
+     "reset": 8,
+     "med": 38,
+     "p90": 101,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 1.4791666666666663
+    },
+    "night|6": {
+     "ok": 41,
+     "n": 48,
+     "fa": 4.666666666666666,
+     "faWhere": "night|holiday|1",
+     "faNH": 1.6666666666666665,
+     "reset": 10,
+     "med": 38,
+     "p90": 105,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 3.8124999999999996
+    },
+    "batch|1": {
+     "ok": 37,
+     "n": 48,
+     "fa": 15,
+     "faWhere": "batch|holiday|1",
+     "faNH": 3.333333333333333,
+     "reset": 14,
+     "med": 50,
+     "p90": 139,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 14.229166666666666
+    },
+    "batch|2": {
+     "ok": 39,
+     "n": 48,
+     "fa": 17.666666666666664,
+     "faWhere": "batch|holiday|1",
+     "faNH": 2.6666666666666665,
+     "reset": 13,
+     "med": 43,
+     "p90": 113,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 16.854166666666664
+    },
+    "batch|3": {
+     "ok": 34,
+     "n": 48,
+     "fa": 18,
+     "faWhere": "batch|holiday|0",
+     "faNH": 2,
+     "reset": 8,
+     "med": 51,
+     "p90": 144,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 17.291666666666668
+    },
+    "batch|4": {
+     "ok": 39,
+     "n": 48,
+     "fa": 17.666666666666664,
+     "faWhere": "batch|holiday|0",
+     "faNH": 3.333333333333333,
+     "reset": 14,
+     "med": 44,
+     "p90": 138,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 16.854166666666664
+    },
+    "batch|5": {
+     "ok": 38,
+     "n": 48,
+     "fa": 16.666666666666668,
+     "faWhere": "batch|holiday|0",
+     "faNH": 0.6666666666666666,
+     "reset": 15,
+     "med": 52,
+     "p90": 163,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 15.875000000000002
+    },
+    "batch|6": {
+     "ok": 37,
+     "n": 48,
+     "fa": 18.666666666666664,
+     "faWhere": "batch|holiday|0",
+     "faNH": 4,
+     "reset": 9,
+     "med": 54,
+     "p90": 125,
+     "fails": [
+      "S1",
+      "S2"
+     ],
+     "excess": 17.895833333333332
+    }
+   }
+  }
+ }
+}
