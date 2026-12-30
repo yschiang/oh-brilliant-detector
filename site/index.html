@@ -476,6 +476,11 @@ if (location.protocol !== 'file:') document.write('<link rel="preconnect" href="
         <div class="switch" data-low hidden><label><input type="checkbox" id="try-counts"> 資料是筆數，可以加總（成功率不行）</label></div>
         <p class="small muted try-wide">過去的事故，每件須加上層級欄位，例如 <code>noticed,end,subsite,unit</code>。</p>
       </div>
+      <div class="try-2" data-low hidden>
+        <div class="field"><label for="try-qfor"><span><i class="gt">選填</i>自己定：連續幾分鐘歸零就告警</span></label><input type="number" min="1" step="1" id="try-qfor" inputmode="numeric" placeholder="例如 20"></div>
+        <div class="field"><label for="try-qbelow"><span><i class="gt">選填</i>每分鐘不超過幾筆算歸零</span></label><input type="number" min="0" step="any" id="try-qbelow" inputmode="decimal" placeholder="預設 0"></div>
+        <div class="field try-wide"><label for="try-succ"><span><i class="gt">選填</i><b>成功量檔</b>：上面的資料檔是交易量（全部收到的，成功＋失敗）時，可以一起看</span></label><input type="file" id="try-succ" multiple accept=".json,.csv,.tsv,.txt"></div>
+      </div>
       <details class="more" id="try-opt"><summary>選填：指標類型、現行設定、過去的事故…</summary>
         <div class="try-2">
           <div class="field" data-high><label for="try-kind">指標類型</label><select id="try-kind"><option value="">由工具建議</option><option value="queue">Queue</option><option value="memory">Memory</option><option value="cpu">CPU</option><option value="latency">Latency</option></select></div>
@@ -515,7 +520,7 @@ done</pre>
     <div class="sec-head"><h2>尚未驗證的項目</h2></div>
     <ul class="list">
       <li>本工具只用模擬資料驗證過，尚未使用真實資料。</li>
-      <li>「過低」測試較少。成功率（成功的比例）的規則尚未驗證，本頁未提供。</li>
+      <li>「過低」測試較少。成功 ÷ 交易的門檻來自模擬，沒有用真實資料驗證過。</li>
       <li>本頁採每分鐘平均，線上的 Prometheus 採自己取樣的點。告警時間可能不同：模擬中多數差 0 到 2 分鐘；雜訊很大（3 倍）時最多差 2 小時多。</li>
     </ul>
     <details class="more"><summary>「模擬」評估結果的限制</summary><ul class="list" id="caveats"></ul></details>

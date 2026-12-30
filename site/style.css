@@ -863,7 +863,7 @@ table.grid thead th{background:var(--head)}
 .try-chip{display:inline-block;margin:0 6px 2px 0;padding:0 6px;border:1px solid var(--ink-2);border-radius:3px;background:var(--surface);color:var(--ink);font:400 12.5px/1.6 var(--f-body)}
 .try-chip.here{background:var(--pop);border-color:var(--ink);color:var(--pop-ink);font-weight:700}.try-chip.ask{border:1px dashed var(--ink);font-weight:700}
 .try-t th .try-chip,.try-res .try-chip{margin:0 0 0 6px}.try-tier .try-chip{margin-right:0}
-.try-t .d .try-line>.try-chip{display:inline-block;font-size:12.5px}.try-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px}.try-line>.try-d[open]{flex:1 1 100%}.try-b .try-pre{max-height:140px}
+.try-t .d .try-line>.try-chip{display:inline-block;font-size:12.5px}.try-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px}.try-line>.try-d[open]{flex:1 1 100%}.try-b .try-pre{max-height:140px}.try-b .try-pre-p{max-height:220px}.try-pf{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 14px}.try-pf>details{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.try-pf>details[open]{flex:1 1 100%}
 .try-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px}
 .try-bar{display:block;height:5px;margin:3px 0 1px;background:var(--line)}.try-bar i{display:block;height:100%;background:var(--ink-2)}
 .try-t tr>.n>span,.try-t tr>.n>small{display:block}.try-t .n>.try-bar{display:block}.try-t .n small{line-height:1.4;font-size:12.5px}

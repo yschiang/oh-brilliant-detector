@@ -1,5 +1,5 @@
 /* 自我檢查，好幾個單位一起看的部分。由 selftest.js 呼叫；也可以單獨跑：node backtest/selftest-multi.js
- * 「單條線和以前一字不差」：selftest-golden.json 是單條線輸出的指紋（SHA-256）。Queue、CPU、Memory、貼地是加「好幾個單位」之前的版本跑的；Latency 和 two 在加「瞬跳濾網關著的時間」時重做過。2026-12-30 六個全部重做：只改了說明的字（全部告警、第幾天幾點、可攜出的只有 summary.md、沒有給事故紀錄），數字和規則沒變。小數最後一位會因 Node 版本、CPU 種類不同，所以只在同一種環境比。
+ * 「單條線和以前一字不差」：selftest-golden.json 是單條線輸出的指紋（SHA-256）。Queue、CPU、Memory、貼地是加「好幾個單位」之前的版本跑的；Latency 和 two 在加「瞬跳濾網關著的時間」時重做過。2026-12-30 六個全部重做：只改了說明的字（全部告警、第幾天幾點、可攜出的只有 summary.md、沒有給事故紀錄），數字和規則沒變。同一天驟降或歸零的又重做一次：規則檔改成 shadow、實驗的設定換了名字、多一行提醒，數字沒變。小數最後一位會因 Node 版本、CPU 種類不同，所以只在同一種環境比。
  * 指紋是加「各種策略」那兩張表之前做的，所以這裡加 --no-strategies 跑：證明關掉就和以前一字不差。開著的時候只多出新的段落，由 selftest-strategies.js 比。
  * 重做指紋：node backtest/selftest-multi.js --golden <舊版的 cli.js>（只有刻意要改單條線的輸出時才做） */
 'use strict';

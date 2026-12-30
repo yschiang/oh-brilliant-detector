@@ -10,6 +10,10 @@
       "limit": 92, "current-thr": 85, "current-for": 10 },
     { "kind": "queue",
       "data": ["queue-unit-1.json", "queue-unit-2.json", "queue-unit-3.json", "queue-unit-4.json"],
-      "limit": { "*": 5000, "u2": 800 }, "current-thr": { "*": 4500, "u2": 700 }, "current-for": 5 }
+      "limit": { "*": 5000, "u2": 800 }, "current-thr": { "*": 4500, "u2": 700 }, "current-for": 5 },
+    { "note": "交易量（全部收到的）和成功量，看驟降或歸零。quiet-for 是你自己定的：連續歸零幾分鐘就告警；數字只是範例，不是建議。好幾個單位時不寫規則檔。",
+      "direction": "low", "counts": true, "quiet-for": 20,
+      "data": ["txn-unit-1.json", "txn-unit-2.json", "txn-unit-3.json", "txn-unit-4.json"],
+      "success": ["success-unit-1.json", "success-unit-2.json", "success-unit-3.json", "success-unit-4.json"] }
   ]
 }
