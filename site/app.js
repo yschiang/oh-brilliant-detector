@@ -313,8 +313,8 @@
       b.addEventListener('click', function () { pickScenario(meta.id); location.hash = 'play-tune'; });
       cp.addEventListener('click', function () { copyText(cp, pq, '複製不了，請點開下面手動選取'); });
       row.appendChild(b); row.appendChild(cp); row.appendChild(el('small', 'pat-warn', '僅模擬，先影子上線')); card.appendChild(row); row.className = 'tabs pat-act';
-      var dt = el('details', 'more'), pre = el('pre'); pre.textContent = pq;
-      dt.appendChild(el('summary', null, two ? '細節' : 'PromQL'));
+      var dt = el('details', two ? 'more two' : 'more'), pre = el('pre'); pre.textContent = pq;
+      dt.appendChild(el('summary', null, two ? '細節與 PromQL' : 'PromQL'));
       if (two) { var ul = el('ul', 'list small'); rec.forEach(function (r) { ul.appendChild(el('li', null, (E.tierOf(r) === 'notify' ? 'notify｜' : 'page｜') + namedRule(r, meta))); }); dt.appendChild(ul); }
       dt.appendChild(pre); row.appendChild(dt); // 跟按鈕同一排，打開才佔一整列
       host.appendChild(card);
@@ -481,6 +481,12 @@
     n.appendChild(el('p', 'muted', '來源：「全策略搜尋」報告。每種 ' + int(ST.settings[0]) + ' 到 ' + int(ST.settings[1]) + ' 組設定。種子：調校 ' + span(ST.seeds.tuning) + '，驗收 ' + span(ST.seeds.check) + '，最後一批 ' + span(ST.seeds.final) + '。'));
   }
 
+  function buildBaseQl() { // 概觀：一條採用中的 Strategy 2（Memory）。文字由引擎的 promql() 產生，不手打
+    var id = 'memory', r = RS.merged.rules[id].filter(function (x) { return x.method === 'ratio_base'; })[0], p = r.params;
+    $('ql-name').textContent = 'Memory ' + ruleSentence(r, { meta: E.SC_BY_ID[id] });
+    $('ql-pre').textContent = E.METHODS[r.method].promql(p, PROM_MAIN[id]) + '\nfor: ' + p.forMin + 'm';
+    $('ql-cap').textContent = '三行 offset 是前 1、7、14 天同時段的值，取中位數就是基線。最近 ' + p.winMin + ' 分鐘平均 ÷ 基線 > ' + p.ratio + '，代表高出超過 ' + Math.round((p.ratio - 1) * 100) + '%；for: ' + p.forMin + 'm 是規則檔的欄位，代表持續 ' + p.forMin + ' 分鐘才告警。';
+  }
   function buildHero() {
     var sc = getSim('latency', SEEDS[0]), sr = scoreRules(sc, RS.merged.rules.latency), sb = scoreRules(sc, RS.baseline.rules.latency);
     var pick = 0; sc.incidents.forEach(function (inc, k) { if (inc.kind === 'slow') pick = k; });
@@ -489,7 +495,7 @@
     var an = firstStart(sr), ao = firstStart(sb), run = inc.impact - inc.onset;
     function gap(i) { return fmtDur(Math.abs(inc.impact - i) * mins); }
     function at(i) { return timeParts(sc, i).hm; }
-    function when(i) { return i === null ? '本例：未告警。' : '本例：' + at(i) + ' 告警，' + (i < inc.impact ? '提前 ' : '落後 ') + gap(i) + '。'; }
+    function when(i) { return i === null ? '圖中：未告警。' : '圖中：' + at(i) + ' 告警，' + (i < inc.impact ? '提前 ' : '落後 ') + gap(i) + '。'; }
     $('hero-new').textContent = when(an); $('hero-old').textContent = when(ao);
     var sig = RS.merged.rules.latency.filter(function (r) { return r.params.sigma; })[0];
     $('hero-cap').textContent = at(inc.onset) + ' 開始漂移，' + at(inc.impact) + ' 超出規格。基線經平滑顯示' + (sig ? '；超出基線 ' + sig.params.sigma + ' 倍波動幅度（sigma，平時的上下跳動）時告警。' : '。');
@@ -1393,7 +1399,7 @@
   var LAYERS = ['understand', 'play', 'try', 'use'], ROOMS = ['rules', 'redteam', 'score', 'tune'], built = {}, labDirty = false;
   var OPEN = {
     understand: function () { // 成績先出來；圖分兩次畫，不會卡一整段
-      if (!built.hero) { built.hero = 1; renderGoals(); setTimeout(buildSparks, 0); setTimeout(buildHero, 30); } ensureMain(); },
+      if (!built.hero) { built.hero = 1; buildBaseQl(); renderGoals(); setTimeout(buildSparks, 0); setTimeout(buildHero, 30); } ensureMain(); },
     rules: function () { if (!built.rules) { built.rules = 1; buildPatterns(); buildBenignCard(); } ensureAblation(); },
     redteam: function () { window.RedteamView.open(); },
     score: function () { ensureMain(); renderReport(); renderCompare(); },
